@@ -50,8 +50,6 @@ final class RequestedStructureBatchRegression {
                         id + " is a unique base GTCEu replacement");
             }
         }
-        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json")))
-                .getAsJsonObject().getAsJsonObject("resources");
         for (String name : new String[]{
                 "antientropy_condensation_center", "apocalyptic_torsion_quantum_matrix", "arcanic_astrograph",
                 "dimensionally_transcendent_chemical_plant", "fuxi_bagua_heaven_forging_furnace",
@@ -59,10 +57,8 @@ final class RequestedStructureBatchRegression {
                 "quantum_syphon_matrix", "skeleton_shift_rift_engine", "space_infinity_integrated_ore_processor",
                 "suprachronal_assembly_line", "titan_crip_earthbore", "weather_control", "research_station"}) {
             String pattern = "gtl/" + name + ".pattern.gz";
-            check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern))
-                            && !Files.exists(root.resolve("hollow/" + pattern))
-                            && !hollow.has("/data/gtl_enhancedcore/structures/" + pattern),
-                    name + " keeps ADD geometry without a replacement or hollow mask");
+            check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern)),
+                    name + " keeps ADD geometry");
         }
         long volume = 0, removed = 0;
         for (String row : rows) {

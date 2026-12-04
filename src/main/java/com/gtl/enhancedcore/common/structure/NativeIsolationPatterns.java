@@ -55,7 +55,6 @@ public final class NativeIsolationPatterns {
                 }
             }
         }
-        if (!AddStructureOwnership.owns(id)) NativeHiddenStructureCells.apply(id, original, matches);
         return new BlockPattern(matches, original.structureDir, original.aisleRepetitions,
                 access.enhanced$getCenterOffset().clone());
     }

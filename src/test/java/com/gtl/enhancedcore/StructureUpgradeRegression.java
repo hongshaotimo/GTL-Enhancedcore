@@ -89,7 +89,7 @@ final class StructureUpgradeRegression {
                     : 24),
                     name + " source marker count");
             if (name.equals("superconducting_electromagnetism")) {
-                check(counts['J'] == 180 && counts['K'] == 0, name + " five UEV casings and one lamp replaced");
+                check(counts['J'] == 170 && counts['K'] == 0, name + " retained UEV casings and no white lamps");
                 check(!bindings.has("K"), name + " unused white lamp binding removed");
             }
             for (var count : spec.getAsJsonObject("counts").entrySet())

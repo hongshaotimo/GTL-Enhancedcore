@@ -8,7 +8,6 @@ import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gtl.enhancedcore.common.structure.GtlMegastructurePatterns;
 import com.gtl.enhancedcore.common.structure.NativeIsolationPatterns;
-import com.gtl.enhancedcore.common.structure.NativeStructureHollowing;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.nio.charset.StandardCharsets;
@@ -130,7 +129,6 @@ public final class ControllerCandidateClientChecks {
         result.put("thirdParty", !id.getNamespace().equals("gtl_enhancedcore"));
         result.put("geometryReplaced", GtlMegastructurePatterns.targets(id));
         result.put("nativeIsolationWrapper", NativeIsolationPatterns.targets(id));
-        result.put("removedFixedHiddenCells", NativeStructureHollowing.removedCellsByMachine().getOrDefault(id, 0));
         result.put("size", List.of(grid[0][0].length, grid[0].length, grid.length));
         result.put("minimumStructuralControllerAnchors", anchors);
         result.put("minimumOwnControllerCandidateCellsOutsideAnchor", ownCandidates);

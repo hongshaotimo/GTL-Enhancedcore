@@ -88,6 +88,8 @@ jar {
 }
 
 processResources {
+    exclude "data/gtl_enhancedcore/structures/hollow_structures.py",
+            "data/gtl_enhancedcore/structures/hidden_structure_rules.json"
     filteringCharset = 'UTF-8'
     inputs.property("modVersion", project.version)
     filesMatching("META-INF/mods.toml") { expand(version: project.version) }

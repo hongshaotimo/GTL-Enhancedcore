@@ -68,9 +68,6 @@ public final class RegressionSuite {
         assertions += WirelessChargerRegression.run();
         assertions += PersonalPlotWorldRegression.run();
         structureMigration();
-        assertions += HollowStructureRegression.run();
-        assertions += NativeStructureHollowingRegression.run();
-        assertions += NativeHiddenStructureRegression.run();
         fairScheduling();
         atomicFiles();
         assertions += WeatherAnchorPowerRegression.run();

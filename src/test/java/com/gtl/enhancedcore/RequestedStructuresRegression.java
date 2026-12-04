@@ -19,7 +19,6 @@ final class RequestedStructuresRegression {
         String machine = Files.readString(javaRoot.resolve("common/machine/BasicOreProcessingPlantMachine.java"));
         check(machine.contains("BASE_THREADS = 1") && machine.contains("THREADS_PER_TIER = 4"), "ore plant gains four threads per tier");
         Path root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
-        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json"))).getAsJsonObject().getAsJsonObject("resources");
         var manifests = JsonParser.parseString(Files.readString(root.resolve("gtl/manifest.json"))).getAsJsonObject();
         for (var target : Map.of("mega_extractor", 174, "advanced_vacuum_drying_furnace", 58).entrySet()) {
             String name = target.getKey();
@@ -30,8 +29,6 @@ final class RequestedStructuresRegression {
                     : "gtceu:high_power_casing";
             check(spec.getAsJsonObject("bindings").getAsJsonObject("#").get("fallback").getAsString().equals(fallback),
                     name + " requested empty port casing");
-            var review = hollow.getAsJsonObject("/data/gtl_enhancedcore/structures/gtl/" + name + ".pattern.gz");
-            check(!review.has("optimizedResource") && review.get("removed").getAsInt() == 0, name + " cannot load stale deletion mask");
         }
         var targets = Map.of("dragon_field_proliferation_core", new int[]{252,108,120,24},
                 "high_flux_breeder_reactor", new int[]{47,55,48,112});

@@ -105,13 +105,13 @@
     }
   },
   "counts": {
-    " ": 102331,
+    " ": 102937,
     "X": 112,
-    "A": 10564,
-    "B": 8716,
+    "A": 10361,
+    "B": 8342,
     "F": 204,
     "G": 99,
-    "D": 873,
+    "D": 844,
     "J": 33,
     "E": 470,
     "L": 172,
@@ -121,7 +121,7 @@
   },
   "diamondOreMarkers": 112,
   "sourceSha256": "9491dab677483480da69912419a19b1b1c452651568814a8cb8a5349f9e089fa",
-  "sha256": "dff2585b4152e28457bfd9629d948778d012434675883481fc0ae03633f5be46",
+  "sha256": "63b4d2bad84444f08e6c0adf5870bb73b001cca886b147e6787edeef74e85e0d",
   "sourceSchematic": "SchemTool/input/high_flux_breeder_reactor.schem",
   "sourceRevision": "user-request-20261027",
   "markerAccess": [

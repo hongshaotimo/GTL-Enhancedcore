@@ -3,7 +3,6 @@ package com.gtl.enhancedcore.audit;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
-import com.gtl.enhancedcore.common.structure.HollowStructureResources;
 import com.gtl.enhancedcore.common.structure.StructureData;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import java.io.InputStreamReader;
@@ -285,7 +284,7 @@ public final class StructurePanelClientChecks {
     /** Crop the actual selected resource in pattern coordinates (LEFT / UP / FRONT, north-facing).
      * Keep the 17 x 13 face, two blocks of framing on each edge, and two depth slices on either side. */
     private BlockPos[] sampleOreFace(TrackedDummyWorld world, BlockPos origin, Map<String,Object> observed) throws Exception {
-        var path = HollowStructureResources.resolve(DATA + "gtl/" + new ResourceLocation(ORE).getPath() + ".pattern.gz");
+        var path = DATA + "gtl/" + new ResourceLocation(ORE).getPath() + ".pattern.gz";
         var pattern = new ArrayList<String[]>();
         StructureData.read(StructureData.class.getResourceAsStream(path)).forEachAisle(pattern::add);
         var anchor = oreSpec.getAsJsonArray("controllerPosition");

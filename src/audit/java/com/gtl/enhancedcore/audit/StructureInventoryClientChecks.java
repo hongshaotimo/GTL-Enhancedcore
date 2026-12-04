@@ -6,7 +6,6 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gtl.enhancedcore.common.structure.NativeStructureHollowing;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.io.ByteArrayOutputStream;
@@ -74,7 +73,6 @@ public final class StructureInventoryClientChecks {
             result.put("registeredMultiblockDefinitions", definitions);
             result.put("patternsExported", machines.size());
             result.put("patternFailures", failures.size());
-            result.put("removedFixedHiddenCells", NativeStructureHollowing.removedCellsByMachine());
             result.put("machines", machines);
             result.put("failures", failures);
         } catch (Throwable error) {
@@ -126,8 +124,6 @@ public final class StructureInventoryClientChecks {
         size.put("predicateTypeCountsByPosition", predicateTypes);
         size.put("repetitions", pattern.aisleRepetitions);
         size.put("predicates", predicates);
-        int removed = NativeStructureHollowing.removedCellsByMachine().getOrDefault(definition.getId(), 0);
-        size.put("removedFixedHiddenCells", removed);
         String file = definition.getId().toString().replace(':', '_').replace('/', '_') + ".pattern.gz";
         if (symbols.size() <= SYMBOLS.length) {
             try (var gzip = new GZIPOutputStream(Files.newOutputStream(output.resolve(file)))) {

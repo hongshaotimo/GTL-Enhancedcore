@@ -97,15 +97,15 @@
     }
   },
   "counts": {
-    " ": 142434,
+    " ": 144155,
     "A": 20,
-    "B": 2242,
+    "B": 2011,
     "C": 1,
     "D": 1213,
     "E": 44,
-    "F": 3957,
-    "G": 20293,
-    "I": 2902,
+    "F": 3935,
+    "G": 18897,
+    "I": 2830,
     "J": 29995,
     "K": 1140,
     "X": 184
@@ -114,5 +114,5 @@
   "hatchFallback": "gtlcore:pikyonium_machine_casing",
   "sourceSchematic": "SchemTool/input/mineral_liberation_flotation_complex.schem",
   "sourceSha256": "3079fe3050abaa9cc02639c5fd4069d9400d8c2f73fba8bf0dde5b0a617c0072",
-  "sha256": "a8884e93f40615dce39c5686e745640227df45b3edf1c977efa094c5c66d2ca9"
+  "sha256": "ff746e5d917b8047070d71c2371a2c934ed9f9dc957509255a66d3f9247bd68a"
 }

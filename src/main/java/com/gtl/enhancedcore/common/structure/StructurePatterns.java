@@ -15,13 +15,24 @@ public final class StructurePatterns {
     public static FactoryBlockPattern start(String resource) {
         FactoryBlockPattern builder = FactoryBlockPattern.start();
         data(resource).forEachAisle(builder::aisle);
-        // Removed interior cells accept existing blocks as well as air; built structures remain valid.
+        // Spaces accept air and existing blocks in the stored structure.
         builder.where(' ', com.gregtechceu.gtceu.api.pattern.Predicates.any());
         return builder;
     }
 
+    public static int[] minimumRepetitions(int[][] aisleRepetitions) {
+        int[] minimums = new int[aisleRepetitions.length];
+        for (int aisle = 0; aisle < aisleRepetitions.length; aisle++) {
+            int[] range = aisleRepetitions[aisle];
+            if (range == null || range.length < 2 || range[0] < 1 || range[1] < range[0])
+                throw new IllegalArgumentException("Invalid aisle repetition range");
+            minimums[aisle] = range[0];
+        }
+        return minimums;
+    }
+
     static StructureData data(String resource) {
-        return CACHE.computeIfAbsent(HollowStructureResources.resolve(resource), path -> {
+        return CACHE.computeIfAbsent(resource, path -> {
             try {
                 return StructureData.read(StructurePatterns.class.getResourceAsStream(path));
             } catch (IOException e) {
