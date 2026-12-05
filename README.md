@@ -38,6 +38,14 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 
 产物位于 `build/libs/`；构建包含离线 `regressionTest`。
 
+### 结构中空资源
+
+修改原始 `.pattern.gz` 或 `tools/hidden_structure_rules.json` 后，用 Python 3.10+ 执行
+`python tools/hollow_structures.py`，再执行 `python tools/hollow_structures.py --check`
+（或 Gradle 的 `verifyHollowStructures`）。提交变更的 `structures/hollow/` 产物。
+生成器不改写原始结构；关闭 `replaceOriginalStructures` 时仍加载原始几何。
+无预生成替换的第三方原生结构仍使用旧版兼容逻辑。
+
 源码入口：`src/main/java`；资源和 Mixin：`src/main/resources`；离线回归：`src/test`；隔离审计：`src/audit`。
 
 本项目采用 [GNU Lesser General Public License v3.0](LICENSE)。部分代码参考 GTL-supb、GTL-dishanhai 和 [GregTech CEu Modern](https://github.com/GregTechCEu/GregTech-Modern)。
