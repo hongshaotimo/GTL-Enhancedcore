@@ -99,7 +99,7 @@ public final class StructureSchematicExporter {
                     skipped.add(id + "\t结构图案为空");
                     continue;
                 }
-                int[] repetitions = StructurePatterns.minimumRepetitions(pattern.aisleRepetitions);
+                int[] repetitions = NativeStructureHollowing.minimumRepetitions(pattern.aisleRepetitions);
                 var matches = ((com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor) pattern)
                         .gtlEnhancedcore$getBlockMatches();
                 long repeatedDepth = 0;

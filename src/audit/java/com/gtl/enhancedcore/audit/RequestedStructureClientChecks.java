@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gtl.enhancedcore.common.structure.StructureData;
+import com.gtl.enhancedcore.common.structure.HollowStructureResources;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.io.InputStreamReader;
@@ -87,7 +88,7 @@ public final class RequestedStructureClientChecks {
         Map<Character, TraceabilityPredicate> predicates = new HashMap<>();
         Map<Character, Integer> counts = new HashMap<>();
         int[] aisle = {0};
-        String effective = ROOT + resource + ".pattern.gz";
+        String effective = HollowStructureResources.resolve(ROOT + resource + ".pattern.gz");
         StructureData.read(StructureData.class.getResourceAsStream(effective)).forEachAisle(rows -> {
             int z = aisle[0]++;
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {

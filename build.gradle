@@ -88,8 +88,6 @@ jar {
 }
 
 processResources {
-    exclude "data/gtl_enhancedcore/structures/hollow_structures.py",
-            "data/gtl_enhancedcore/structures/hidden_structure_rules.json"
     filteringCharset = 'UTF-8'
     inputs.property("modVersion", project.version)
     filesMatching("META-INF/mods.toml") { expand(version: project.version) }
@@ -139,6 +137,11 @@ tasks.register("campusMaterialRegistryTest", JavaExec) {
 }
 
 tasks.named("check") { dependsOn "regressionTest", "campusMaterialRegistryTest" }
+
+// Run explicitly when changing structure sources or their offline generator.
+tasks.register("verifyHollowStructures", Exec) {
+    commandLine providers.gradleProperty("pythonExecutable").getOrElse("python"), "tools/hollow_structures.py", "--check"
+}
 
 // Explicit opt-in helper, never included in the production jar or the normal build.
 tasks.register("auditRuntimeJar", Jar) {

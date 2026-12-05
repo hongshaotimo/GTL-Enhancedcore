@@ -81,7 +81,7 @@ public final class StartupConfig {
         p.setProperty("mapRasterThreads", Integer.toString(s.mapRasterThreads()));
         var writer = new StringWriter();
         writer.write("# 修改后完整重启游戏/服务端 / Restart required. 0 threads = auto.\n"
-                + "# replaceOriginalStructures: 使用本模组提供的第三方机器结构；enhanceOriginalMachines: 加强第三方机器（相互独立）。\n"
+                + "# replaceOriginalStructures: 替换第三方结构并启用已审查的隐藏方块优化；enhanceOriginalMachines: 加强第三方机器（相互独立）。\n"
                 + "# autoThreads/backgroundThreads/builderThreads: 客户端线程设置。\n"
                 + "# mapRasterThreads: FTB地图像素线程；0=按硬件自动，1=串行，2..8=指定worker。\n");
         try { p.store(writer, null); } catch (IOException impossible) { throw new UncheckedIOException(impossible); }

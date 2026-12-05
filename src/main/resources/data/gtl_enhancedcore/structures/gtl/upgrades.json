@@ -162,21 +162,21 @@
       }
     },
     "counts": {
-      " ": 36776,
+      " ": 33956,
       "#": 24,
       "@": 1,
       "A": 61,
       "B": 158,
       "C": 25,
-      "D": 2022,
-      "E": 748,
-      "F": 148,
-      "G": 494,
+      "D": 2741,
+      "E": 1422,
+      "F": 418,
+      "G": 549,
       "H": 187,
-      "I": 371,
+      "I": 584,
       "J": 6,
-      "K": 3727,
-      "L": 3097,
+      "K": 3962,
+      "L": 3751,
       "M": 299,
       "N": 576
     },
@@ -187,7 +187,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:iridium_casing",
     "sourceSha256": "07ac1ad97df7b0d45602e8c406859fa6277f61d249b1202867f711ea9598e63d",
-    "sha256": "7526f83da9743456d687f4101b68ff5323d7ec851a3f04c34c0edef1be40cbcc",
+    "sha256": "309e5bd7dba15794ba03e38faddd6b7d08543671f7955a2d7e8221435662ca5e",
     "casingReplacements": {
       "gtceu:high_power_casing": "gtlcore:iridium_casing"
     }
@@ -569,24 +569,24 @@
       }
     },
     "counts": {
-      " ": 2095495,
+      " ": 2053813,
       "#": 24,
       "@": 1,
-      "A": 2162,
+      "A": 2756,
       "B": 985,
-      "C": 6137,
-      "D": 4265,
+      "C": 8634,
+      "D": 6579,
       "E": 917,
-      "F": 13647,
-      "G": 1372,
-      "H": 37,
-      "I": 10958,
-      "J": 18315,
-      "K": 40669,
+      "F": 13764,
+      "G": 1595,
+      "H": 41,
+      "I": 11458,
+      "J": 39323,
+      "K": 44740,
       "L": 11521,
-      "M": 305,
-      "N": 2904,
-      "O": 4910
+      "M": 357,
+      "N": 8606,
+      "O": 9510
     },
     "hatches": [
       "#"
@@ -595,7 +595,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:dimensionally_transcendent_casing",
     "sourceSha256": "2001af52c649bd011894701ec1915b9c6bb4edaadfb27a70dd415974f9f7b1e8",
-    "sha256": "1642a25c4cea0960790266c1ac349efb48e85fdd472913c0e174b1181ffc1df7"
+    "sha256": "96bc0c616a5f2009fa522c37a19bc35785750baed15f74081fae7112f65fc467"
   },
   "star_ultimate_material_forge_factory": {
     "namespace": "gtceu",
@@ -782,25 +782,25 @@
       }
     },
     "counts": {
-      " ": 5020380,
+      " ": 4979593,
       "#": 24,
       "@": 1,
-      "A": 6162,
-      "B": 75,
-      "C": 18469,
-      "D": 6465,
+      "A": 6533,
+      "B": 77,
+      "C": 22189,
+      "D": 10230,
       "E": 28,
-      "F": 10478,
-      "G": 2259,
+      "F": 10855,
+      "G": 2864,
       "H": 163,
-      "I": 65525,
-      "J": 43616,
-      "K": 13368,
-      "L": 647,
+      "I": 72144,
+      "J": 61276,
+      "K": 16078,
+      "L": 972,
       "M": 3023,
-      "N": 4541,
+      "N": 6783,
       "O": 10996,
-      "P": 11215
+      "P": 13606
     },
     "hatches": [
       "#"
@@ -809,7 +809,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:molecular_casing",
     "sourceSha256": "69dd58193824065ea10a091403a8c1c15bd36876d3bd59d70575b810ccbd05c8",
-    "sha256": "7bc81d8f1404e3c5a4e26389b41c8d0b4d202cecf09fa7a97370277830d034f3",
+    "sha256": "d4a2d6e0012727da82030db02d4e825435c3687d99f75895121d94660be53bc1",
     "casingReplacements": {
       "gtlcore:iridium_casing": "gtlcore:molecular_casing"
     }
@@ -992,25 +992,25 @@
       }
     },
     "counts": {
-      " ": 5595236,
+      " ": 5509618,
       "#": 24,
       "@": 1,
       "A": 234,
       "B": 1927,
       "C": 292,
-      "D": 2953,
-      "E": 36726,
+      "D": 8666,
+      "E": 60560,
       "F": 266,
-      "G": 8286,
-      "H": 5122,
+      "G": 8392,
+      "H": 6292,
       "I": 144,
-      "J": 36722,
-      "K": 34277,
-      "L": 15020,
-      "M": 3816,
+      "J": 52932,
+      "K": 69382,
+      "L": 18281,
+      "M": 3828,
       "N": 2613,
       "O": 2128,
-      "P": 3593
+      "P": 3800
     },
     "hatches": [
       "#"
@@ -1019,7 +1019,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:manipulator",
     "sourceSha256": "12d66d33c81dd205d6b34a2f1df6f14367ffdbc55e8fb9b5490cb13581088f3b",
-    "sha256": "d0c921ebcf34505e86bc6e92d1b52b50fa282615a5691cca13a869d543104c03"
+    "sha256": "8f9c5040320d062d825a64f154450e6b950754986bdeee265dc2c4f62b80c281"
   },
   "nano_core": {
     "namespace": "gtceu",
@@ -1193,25 +1193,25 @@
       }
     },
     "counts": {
-      " ": 1490991,
+      " ": 1485192,
       "#": 24,
       "@": 1,
       "A": 810,
       "B": 27,
       "C": 292,
       "D": 568,
-      "E": 1211,
+      "E": 1537,
       "F": 30,
       "G": 13200,
-      "H": 19367,
-      "I": 26027,
-      "J": 8280,
-      "K": 10661,
-      "L": 908,
-      "M": 4387,
+      "H": 21130,
+      "I": 26909,
+      "J": 8415,
+      "K": 12855,
+      "L": 921,
+      "M": 4388,
       "N": 1870,
-      "O": 3534,
-      "P": 3512
+      "O": 3708,
+      "P": 3823
     },
     "hatches": [
       "#"
@@ -1220,7 +1220,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:hyper_mechanical_casing",
     "sourceSha256": "8a06dcfe4fa63a91d22f0b19739e2ab2407b3be021e11219332dda6514571497",
-    "sha256": "2a406eb9e089df96f8dcb3a910f68115b9039dbed9184f8642aa54417f150ed3",
+    "sha256": "55d7d020683aae3b2727f618df02e0f56c7c3ddc020fbee890b54bda050fb7a9",
     "casingReplacements": {
       "gtceu:inert_machine_casing": "gtlcore:hyper_mechanical_casing"
     }
@@ -1415,27 +1415,27 @@
       }
     },
     "counts": {
-      " ": 1514006,
+      " ": 1443279,
       "#": 24,
       "@": 1,
-      "A": 746,
+      "A": 786,
       "B": 159,
       "C": 20612,
-      "D": 1909,
-      "E": 2992,
-      "F": 1653,
-      "G": 270,
+      "D": 1969,
+      "E": 3652,
+      "F": 2699,
+      "G": 370,
       "H": 30,
-      "I": 24204,
+      "I": 31789,
       "J": 10200,
-      "K": 8949,
-      "L": 35830,
-      "M": 28067,
+      "K": 27578,
+      "L": 49288,
+      "M": 45063,
       "N": 114,
-      "O": 4118,
+      "O": 9560,
       "P": 58,
-      "Q": 5373,
-      "R": 26154
+      "Q": 6930,
+      "R": 31308
     },
     "hatches": [
       "#"
@@ -1444,7 +1444,7 @@
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:sps_casing",
     "sourceSha256": "1ccffaf42cd16e41077e8a1bec85eca369cd08e48f9bbdd629ca99487345dd14",
-    "sha256": "3c2003ea6f55cb2c960d149decd1012afc5b10b485801fcb910c54d748a54b41",
+    "sha256": "437a76cf6b85cbb1a02d1723a301401fffb150d9e3433968ee8450219a61dc8c",
     "casingReplacements": {
       "gtceu:inert_machine_casing": "gtlcore:sps_casing"
     }

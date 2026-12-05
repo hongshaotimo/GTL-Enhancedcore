@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Bake hidden interior blocks into .pattern.gz resources using reviewed symbol rules.
 
-Run with no arguments to update the patterns, or with --check to preview changes.
+Run with no arguments to regenerate hollow/ variants, or --check to verify them.
 For new patterns, record the confirmed opaque shell symbols, removable symbols and
 any minimum retained counts in hidden_structure_rules.json. Unlisted symbols are kept.
-Refresh any import manifest counts and hash if its pattern changes.
+Original patterns and their import metadata are never modified.
 """
 
 import argparse
@@ -16,7 +16,9 @@ import json
 from pathlib import Path
 import re
 
-STRUCTURES = Path(__file__).resolve().parent
+TOOLS = Path(__file__).resolve().parent
+STRUCTURES = TOOLS.parent / "src/main/resources/data/gtl_enhancedcore/structures"
+HOLLOW = STRUCTURES / "hollow"
 SUFFIX = ".pattern.gz"
 OPEN_SPAN = re.compile(rb"\x00+")
 
@@ -116,37 +118,45 @@ def hollow(rows, size, opaque, floors):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="report changes without writing files")
+    parser.add_argument("--check", action="store_true", help="verify generated files without writing")
     args = parser.parse_args()
-    rules = json.loads((STRUCTURES / "hidden_structure_rules.json").read_text(encoding="utf-8"))
-    paths = {path.relative_to(STRUCTURES).as_posix(): path for path in STRUCTURES.rglob("*" + SUFFIX)}
-    if unreviewed := paths.keys() - rules.keys():
-        parser.error("missing symbol rules for " + ", ".join(sorted(unreviewed)))
+    rules = json.loads((TOOLS / "hidden_structure_rules.json").read_text(encoding="utf-8"))
+    paths = {path.relative_to(STRUCTURES).as_posix(): path
+             for path in STRUCTURES.rglob("*" + SUFFIX) if not path.is_relative_to(HOLLOW)}
+    if paths.keys() != rules.keys():
+        parser.error(f"symbol rules do not match sources: {sorted(paths.keys() ^ rules.keys())}")
 
-    changed = total = 0
+    expected = set()
+    stale = total = 0
     for relative, path in sorted(paths.items()):
         header, size, rows = read_pattern(path)
         rule = rules[relative]
         opaque = set(rule["opaque"].encode("ascii"))
-        minimum = rule.get("minimum", {})
-        floors = {ord(symbol): minimum.get(symbol, 0) for symbol in rule["removable"]}
+        floors = {ord(symbol): rule.get("minimum", {}).get(symbol, 0) for symbol in rule["removable"]}
         converted, removed = hollow(rows, size, opaque, floors)
         if not removed:
             continue
-        count = removed.total()
-        print(f"{relative}: {count} hidden blocks")
+        target = HOLLOW / relative
+        expected.add(target)
+        total += removed.total()
+        payload = b"\n".join([header, *converted, b""])
+        if target.is_file() and gzip.decompress(target.read_bytes()) == payload:
+            continue
+        print(f"{relative}: regenerate ({removed.total()} hidden blocks)")
+        stale += 1
         if not args.check:
-            payload = b"\n".join([header, *converted, b""])
-            # Keep the existing file intact until compression and writing have succeeded.
-            temp = path.with_suffix(".tmp")
-            with temp.open("xb") as output:
-                output.write(gzip.compress(payload, mtime=0))
-            temp.replace(path)
-        changed += 1
-        total += count
+            target.parent.mkdir(parents=True, exist_ok=True)
+            temp = target.with_suffix(".tmp")
+            temp.write_bytes(gzip.compress(payload, mtime=0))
+            temp.replace(target)
 
-    print(f"{len(paths)} structures, {changed} changed, {total} hidden blocks")
-    return int(args.check and bool(changed))
+    for target in sorted(set(HOLLOW.rglob("*" + SUFFIX)) - expected):
+        print(f"{target.relative_to(STRUCTURES)}: obsolete")
+        stale += 1
+        if not args.check:
+            target.unlink()
+    print(f"{len(paths)} sources, {len(expected)} variants, {total} hidden blocks, {stale} updates")
+    return int(args.check and bool(stale))
 
 
 if __name__ == "__main__":
