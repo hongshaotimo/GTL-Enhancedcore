@@ -35,7 +35,7 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 
 ## 构建
 
-需要 JDK 21，依赖 JAR 放在 `libs/`。Oculus 1.8.0 仅用于编译光影适配，不随核心打包。Windows 执行：
+需要 JDK 21。依赖 JAR 不入库，请按 `gradle/local-dependencies.json` 自行放入 `libs/`（构建时会校验，缺失直接报错）。Oculus 1.8.0 仅用于编译光影适配，不随核心打包。Windows 执行：
 
 ```powershell
 .\build.bat --no-pause --offline --deploy

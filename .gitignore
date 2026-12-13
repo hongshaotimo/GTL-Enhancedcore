@@ -82,19 +82,9 @@ build_log.txt
 /instance/
 /assets/
 
-# Dependency JARs: only the versions pinned in gradle/local-dependencies.json are
-# tracked so the project builds without hunting down exact third-party builds.
-!/libs/*.jar
-/libs/gtladditions-3.2.8Custom-fix2.jar
-/libs/gtladditions-3.3.1Custom.jar
-/libs/gtladditions-3.6.2Custom.jar
-/libs/gtladditions-3.6.2Custom-fix1.jar
-/libs/gtlcore-1.2.3.2-fix3.jar
-/libs/gtlcore-1.2.3.2-fix4.jar
-/libs/gtlcore-1.2.3.3-fix3.jar
-/libs/gtlcore-1.2.3.3-fix4.jar
-/libs/gtmadvancedhatch-0.1.10-fix2.jar
-/libs/ldlib-forge-1.20.1-1.0.33.jar
+# Dependency JARs are not tracked. Place them in libs/ per
+# gradle/local-dependencies.json before building.
+/libs/*.jar
 /libs/README.txt
 
 # Local tool scratch
