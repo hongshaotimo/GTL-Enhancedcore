@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -68,6 +69,7 @@ public class GTLEnhancedcore {
         com.gtl.enhancedcore.common.world.plot.PlotWorldRegistration.register(bus);
         REGISTRATE.registerEventListeners(bus);
         TABS.register(bus);
+        com.gtl.enhancedcore.common.builder.BuilderRegistration.register(bus);
 
         // 物品注册（Registrate）：样板生成工具（gtlcore debug_pattern_test 移植，删冲突分析、加玩家绑定）。
         GTLEnhancedcoreItems.init();
@@ -90,7 +92,11 @@ public class GTLEnhancedcore {
                 });
 
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
+            if (event.getTabKey().equals(CreativeModeTabs.TOOLS_AND_UTILITIES)) {
+                event.accept(GTLEnhancedcoreItems.ASTRAL_WINGS.get());
+            }
             if (event.getTab() != MAIN_TAB.get()) return;
+            event.accept(GTLEnhancedcoreItems.ASTRAL_WINGS.get());
             GTLEnhancedcoreMachines.all().forEach(definition -> event.accept(definition.asStack()));
             Item patternGenerator = GTLEnhancedcoreItems.getPatternGenerator();
             if (patternGenerator != null) event.accept(patternGenerator.getDefaultInstance());
@@ -106,7 +112,7 @@ public class GTLEnhancedcore {
                     var removed = new java.util.ArrayList<ItemStack>();
                     for (var entry : event.getEntries()) {
                         var id = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(entry.getKey().getItem());
-                        if (id != null && com.gtl.enhancedcore.common.registration.RetiredMachines.contains(id.toString()))
+                        if (id != null && com.gtl.enhancedcore.common.registration.RetiredMachines.hidden(id.toString()))
                             removed.add(entry.getKey());
                     }
                     removed.forEach(event.getEntries()::remove);

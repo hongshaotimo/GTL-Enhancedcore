@@ -118,6 +118,8 @@ public final class LateGameMemoryChecks {
 
     private LateGameMemoryChecks() {}
 
+    static boolean performanceComplete() { return performanceComplete != 0; }
+
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (!ENABLED || finished || event.phase != TickEvent.Phase.END) return;

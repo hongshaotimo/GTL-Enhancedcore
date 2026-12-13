@@ -8,7 +8,7 @@ import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.requiredBlock;
 
-/** Atmospheric receiver and MAX Taiji vessel, with their original functional IO. */
+/** Atmospheric receiver and MAX Causality Terminal, with their original functional IO. */
 public final class FieldMachineStructures {
     private FieldMachineStructures() {}
 
@@ -31,12 +31,17 @@ public final class FieldMachineStructures {
         return StructurePatterns.start("/data/gtl_enhancedcore/structures/causality_terminal.pattern.gz")
                 .where('C', Predicates.controller(Predicates.blocks(new IMachineBlock[]{definition.get()})))
                 .where('H', requiredBlock("gtceu:high_power_casing"))
+                .where('D', requiredBlock("gtlcore:dimensionally_transcendent_casing"))
+                .where('I', requiredBlock("gtlcore:iridium_casing"))
+                .where('B', requiredBlock("gtlcore:hyper_mechanical_casing"))
                 .where('F', requiredBlock("gtlcore:dimension_connection_casing"))
-                .where('J', requiredBlock("gtceu:superconducting_coil"))
-                .where('S', requiredBlock("gtceu:spacetime_block"))
-                .where('W', requiredBlock("minecraft:quartz_block"))
-                .where('K', requiredBlock("minecraft:polished_blackstone_bricks"))
-                .where('L', requiredBlock("minecraft:sea_lantern"))
+                .where('E', requiredBlock("gtlcore:echo_casing"))
+                .where('U', requiredBlock("gtlcore:space_elevator_mechanical_casing"))
+                .where('G', requiredBlock("gtlcore:graviton_field_constraint_casing"))
+                .where('S', requiredBlock("kubejs:spacetime_compression_field_generator"))
+                .where('K', requiredBlock("kubejs:dimensional_stability_casing"))
+                .where('N', requiredBlock("kubejs:neutronium_pipe_casing"))
+                .where('L', requiredBlock("kubejs:glowing_iron_pillar"))
                 .where('X', requiredBlock("gtceu:high_power_casing")
                         .or(Predicates.abilities(PartAbility.MAINTENANCE).setPreviewCount(1).setMaxGlobalLimited(1))
                         .or(Predicates.abilities(PartAbility.INPUT_LASER).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(2))

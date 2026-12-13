@@ -48,7 +48,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Server-owned destination indexes; this channel cannot select a world or arbitrary coordinates. */
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID)
 public final class CampusTeleportNetwork {
-    private static final String PROTOCOL = "5";
+    private static final String PROTOCOL = "6";
     private static final long SESSION_TICKS = 20 * 120, REQUEST_COOLDOWN = 20, OPEN_COOLDOWN = 10;
     private static final int SAFE_RADIUS = 8;
     private static final int MAX_LAYOUT_IDENTITY_LENGTH = 1024;
@@ -79,6 +79,16 @@ public final class CampusTeleportNetwork {
     private record Travel(UUID id, int index) {}
     private record Close(UUID id) {}
     private record Reply(UUID id, Result result) {}
+    private record ArrivalMarker(ResourceLocation dimension, int floorY, BlockPos controller) {
+        static void encode(ArrivalMarker packet, FriendlyByteBuf buffer) {
+            buffer.writeResourceLocation(packet.dimension);
+            buffer.writeInt(packet.floorY);
+            buffer.writeNullable(packet.controller, FriendlyByteBuf::writeBlockPos);
+        }
+        static ArrivalMarker decode(FriendlyByteBuf buffer) {
+            return new ArrivalMarker(buffer.readResourceLocation(), buffer.readInt(), buffer.readNullable(FriendlyByteBuf::readBlockPos));
+        }
+    }
     private CampusTeleportNetwork() {}
 
     public static synchronized void register() {
@@ -108,6 +118,12 @@ public final class CampusTeleportNetwork {
                             com.gtl.enhancedcore.client.plot.CampusPlanScreen.receiveTeleportResult(p.id, p.result)));
                     ctx.setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, ArrivalMarker.class, ArrivalMarker::encode, ArrivalMarker::decode, (p, supplier) -> {
+            var ctx = supplier.get();
+            ctx.enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () ->
+                    com.gtl.enhancedcore.client.plot.CampusArrivalBeam.receive(p.dimension, p.floorY, p.controller)));
+            ctx.setPacketHandled(true);
+        }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         initialized = true;
     }
 
@@ -227,6 +243,11 @@ public final class CampusTeleportNetwork {
         if (player.level() != level || player.distanceToSqr(x, y, z) > .01) { reply(player, packet.id, Result.CANCELLED); return; }
         player.fallDistance = 0; player.setDeltaMovement(0, 0, 0);
         state.sessions.remove(player.getUUID());
+        var plot = target.plot();
+        int surfaceY = generator.settings().surfaceY();
+        BlockPos controller = plot == null ? null : new BlockPos(plot.controllerX(), surfaceY + plot.controllerY(), plot.controllerZ());
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                new ArrivalMarker(level.dimension().location(), surfaceY + 1, controller));
         reply(player, packet.id, Result.SUCCESS);
     }
 

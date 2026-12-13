@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.mixin.gtlcore.client;
 
 import appeng.api.stacks.AEItemKey;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gtl.enhancedcore.client.preview.PreviewMaterialAccess;
 import com.gtl.enhancedcore.client.preview.PreviewMaterialRows;
@@ -76,6 +77,7 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
 
     @Override public Map<BlockPos, TraceabilityPredicate> enhanced$predicates() { return predicateMap; }
     @Override public BlockPos enhanced$controllerPosition() { return controllerBase.self().getPos(); }
+    @Override public MultiblockControllerMachine enhanced$previewController() { return controllerBase.self(); }
 
     @Override public List<BlockPos> enhanced$chamberPositions() {
         if (enhanced$chambers == null) {

@@ -37,7 +37,18 @@ public final class RequestedStructureClientChecks {
     private static final List<String> IDS = List.of(
             "gtl_enhancedcore:stellar_confinement_fusion_reactor",
             "gtceu:advanced_sps_crafting", "gtceu:super_particle_collider", "gtceu:huge_incubator", "gtceu:eye_of_harmony",
+            "gtladditions:fuxi_bagua_heaven_forging_furnace", "gtladditions:space_infinity_integrated_ore_processor",
             "gtl_enhancedcore:stellar_vortex_space_station", "gtl_enhancedcore:lanthanide_refining_hub");
+    private static final List<String> ADD_BLUEPRINTS = List.of(
+            "gtladditions:antientropy_condensation_center",
+            "gtladditions:arcanic_astrograph",
+            "gtladditions:lucid_etchdreamer",
+            "gtladditions:macro_atomic_resonant_fragment_stripper",
+            "gtladditions:quantum_syphon_matrix",
+            "gtladditions:skeleton_shift_rift_engine",
+            "gtladditions:titan_crip_earthbore",
+            "gtladditions:fuxi_bagua_heaven_forging_furnace",
+            "gtladditions:space_infinity_integrated_ore_processor");
     private final List<String> checks = new ArrayList<>();
     private final List<String> failures = new ArrayList<>();
     private final List<Map<String, Object>> machines = new ArrayList<>();
@@ -49,7 +60,9 @@ public final class RequestedStructureClientChecks {
     private void tick(TickEvent.ClientTickEvent event) {
         if (done || event.phase != TickEvent.Phase.END || !Boolean.getBoolean("gtl.enhancedcore.requestedStructureAudit")) return;
         var mc = Minecraft.getInstance();
-        if (mc.getOverlay() != null || !(mc.screen instanceof TitleScreen)) return;
+        String target = System.getProperty("gtl.enhancedcore.requestedStructureTarget");
+        if (mc.getOverlay() != null || mc.screen == null || mc.level != null
+                || target == null && !(mc.screen instanceof TitleScreen)) return;
         try {
             if (next == 0) {
                 Path directory = mc.gameDirectory.toPath().toAbsolutePath().normalize();
@@ -57,10 +70,16 @@ public final class RequestedStructureClientChecks {
                         && Files.isRegularFile(directory.resolve("requested-structures.marker"))
                         && mc.level == null && mc.getSingleplayerServer() == null, "Marked isolated client without a player world");
             }
-            if (next < IDS.size()) {
-                String id = IDS.get(next++);
+            boolean addBlueprints = "add-blueprints".equals(target);
+            if (target != null && !addBlueprints) check(IDS.contains(target) || ADD_BLUEPRINTS.contains(target),
+                    "Requested structure is in the supported list");
+            List<String> selected = addBlueprints ? ADD_BLUEPRINTS : target == null ? IDS : List.of(target);
+            if (next < selected.size()) {
+                String id = selected.get(next++);
                 try { verify(id); }
                 catch (Throwable failure) { failures.add(id + ": " + failure); failure.printStackTrace(); }
+            } else if (target != null) {
+                finish(failures.isEmpty() ? null : new AssertionError(String.join("; ", failures)));
             } else {
                 try { LanthanideRecipeRuntimeChecks.run(checks); }
                 catch (Throwable failure) { failures.add("lanthanide recipes: " + failure); failure.printStackTrace(); }
@@ -145,6 +164,8 @@ public final class RequestedStructureClientChecks {
         var shapes = definition.getMatchingShapes();
         check(shapes.size() == 1, id + " one actual registered preview shape");
         BlockInfo[][][] preview = shapes.getFirst().getBlocks();
+        check(preview.length == w && preview[0].length == h && preview[0][0].length == d,
+                id + " preview uses replacement dimensions");
         int controllers = 0, nulls = 0;
         for (var plane : preview) for (var row : plane) for (var info : row) {
             if (info == null) { nulls++; continue; }
@@ -154,6 +175,11 @@ public final class RequestedStructureClientChecks {
             }
         }
         check(controllers == 1, id + " preview contains exactly one actual controller block");
+        if (name.equals("lucid_etchdreamer")) check(nulls >= counts.get(' '), id + " unconstrained cells remain sparse");
+        if (name.equals("arcanic_astrograph")) {
+            Class.forName("com.gtladd.gtladditions.client.render.machine.ArcanicAstrographStarRenderer", false,
+                    RequestedStructureClientChecks.class.getClassLoader());
+        }
         int controllerPredicates = 0;
         for (var plane : grid) for (var row : plane) for (var predicate : row)
             if (predicate.isController) controllerPredicates++;
@@ -170,7 +196,7 @@ public final class RequestedStructureClientChecks {
     private static JsonObject specification(String name, boolean own) throws Exception {
         if (own) return read(name + ".json");
         for (String file : List.of("gtl/manifest.json", "gtl/upgrades.json", "gtl/upgrades_20260927.json",
-                "gtl/super_particle_collider.json", "gtl/upgrades_20261013.json",
+                "gtl/lucid_etchdreamer.json", "gtl/super_particle_collider.json", "gtl/upgrades_20261013.json",
                 "gtl/upgrades_20261102.json")) {
             var entries = read(file);
             if (entries.has(name)) return entries.getAsJsonObject(name);

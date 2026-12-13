@@ -2,6 +2,62 @@
   "schema": 1,
   "algorithm": "exterior-26-once; immutable-visible-shell; removed-to-any",
   "resources": {
+    "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz",
+      "size": [
+        121,
+        87,
+        97
+      ],
+      "sourceSha256": "9e61a65f2d983044a046ed51cb3b02afc82889135373c4dd0b8f078b7bec9ebc",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 96303,
+      "review": "2026-11-02 import already removes 0 certified hidden fixed blocks; no secondary deletion mask"
+    },
+    "/data/gtl_enhancedcore/structures/gtl/skeleton_shift_rift_engine.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/skeleton_shift_rift_engine.pattern.gz",
+      "size": [
+        31,
+        31,
+        48
+      ],
+      "sourceSha256": "2c88b55cf401b10c78ff3cb1bac67d41f5823e06f165016207176f3abb20cf8c",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 12742,
+      "review": "2026-10-27 replacement; no old deletion mask"
+    },
+    "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz",
+      "size": [
+        175,
+        175,
+        175
+      ],
+      "sourceSha256": "31cdaa0a8b4bf97b1d6943e25a6889a0bf8743da2514b6fbb331bb4c64427ca3",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 160603,
+      "review": "2026-11-02 import already removes 13840 certified hidden fixed blocks; no secondary deletion mask"
+    },
+    "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer_preview_panel.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer_preview_panel.pattern.gz",
+      "size": [
+        11,
+        11,
+        3
+      ],
+      "sourceSha256": "40b7fa7799c0d90eb787e3425729fed08a05c0f322d0b6947856ce68d75210c2",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 218,
+      "review": "2026-11-02 panel from cleaned blueprint"
+    },
     "/data/gtl_enhancedcore/structures/gtl/advanced_vacuum_drying_furnace.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_vacuum_drying_furnace.pattern.gz",
       "size": [
@@ -648,26 +704,6 @@
       "remaining": 3383,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/bxjljzstructure.pattern.gz",
       "optimizedSha256": "35603c3e0b4c5832101a12aa7d872d231b032eb8500ae53b85dc827de7519ebf"
-    },
-    "/data/gtl_enhancedcore/structures/causality_terminal.pattern.gz": {
-      "resource": "/data/gtl_enhancedcore/structures/causality_terminal.pattern.gz",
-      "size": [
-        181,
-        181,
-        81
-      ],
-      "sourceSha256": "ddecbbe7c29ee03ddb6de068cc63f45a5f58891de4d338b12f36836962348068",
-      "removed": 210878,
-      "removedBySymbol": {
-        "F": 7532,
-        "H": 163158,
-        "K": 4953,
-        "W": 35235
-      },
-      "opaqueSymbols": "FHLW",
-      "remaining": 180164,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/causality_terminal.pattern.gz",
-      "optimizedSha256": "6b74b5f880f2edf949278328e8b1a17080759fe3a3fbbc726bcd9099a9e92d70"
     },
     "/data/gtl_enhancedcore/structures/dragonfieldproliferationcorestructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/dragonfieldproliferationcorestructure.pattern.gz",

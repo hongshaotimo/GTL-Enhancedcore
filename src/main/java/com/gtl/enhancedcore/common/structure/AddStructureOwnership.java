@@ -3,7 +3,7 @@ package com.gtl.enhancedcore.common.structure;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 
-/** ADD 3.6.2 owns its machine geometry and the upstream patterns it changes structurally. */
+/** Keep native ADD geometry where the project has no registered replacement blueprint. */
 public final class AddStructureOwnership {
     private static final Set<String> LEGACY = Set.of(
             "atomic_transmutation_core", "apocalyptic_torsion_quantum_matrix",
@@ -14,7 +14,7 @@ public final class AddStructureOwnership {
     public static boolean owns(ResourceLocation id) {
         if (id == null) return false;
         return switch (id.getNamespace()) {
-            case "gtladditions" -> true;
+            case "gtladditions" -> !GtlMegastructurePatterns.targets(id);
             case "gtceu" -> switch (id.getPath()) {
                 case "weather_control", "suprachronal_assembly_line", "research_station" -> true;
                 default -> false;

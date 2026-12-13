@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
 import com.gtl.enhancedcore.common.structure.AddStructureOwnership;
+import com.gtl.enhancedcore.common.structure.CreateAggregation;
 import com.gtl.enhancedcore.common.structure.GtlMegastructurePatterns;
 import com.gtl.enhancedcore.common.structure.SpaceElevatorMaintenance;
 import com.gtl.enhancedcore.common.structure.NativeIsolationPatterns;
@@ -23,6 +24,7 @@ public abstract class GtlMegastructurePatternMixin {
         var definition = (MultiblockMachineDefinition) (Object) this;
         boolean enhance = MachineOverrideConfig.current().enhanceOriginalMachines();
         boolean replace = MachineOverrideConfig.current().replaceOriginalStructures();
+        if (replace && CreateAggregation.ID.equals(definition.getId())) return Suppliers.memoize(CreateAggregation::pattern);
         if (enhance && SpaceElevatorMaintenance.matches(definition.getId()))
             return Suppliers.memoize(() -> {
                 var pattern = SpaceElevatorMaintenance.forbidden(original.get());
@@ -47,13 +49,14 @@ public abstract class GtlMegastructurePatternMixin {
         boolean enhance = MachineOverrideConfig.current().enhanceOriginalMachines();
         var id = definition.getId();
         boolean baseElevator = enhance && id.getNamespace().equals("gtceu") && SpaceElevatorMaintenance.matches(id);
-        if (!(replace && GtlMegastructurePatterns.targets(id) || baseElevator)) return original;
+        if (!(replace && (CreateAggregation.ID.equals(id) || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;
         // Keep native ADD preview suppliers and tier variants, including the MKII elevator.
         // The base elevator still rebuilds its page to reflect the maintenance-port restriction.
-        return Suppliers.memoize(() -> {
+        // Keep only the recipe for rebuilding the preview. GTLCore already bounds its client shape cache.
+        return () -> {
             var pattern = definition.getPatternFactory().get();
             int[] repetitions = NativeStructureHollowing.minimumRepetitions(pattern.aisleRepetitions);
             return List.of(new MultiblockShapeInfo(pattern.getPreview(repetitions)));
-        });
+        };
     }
 }

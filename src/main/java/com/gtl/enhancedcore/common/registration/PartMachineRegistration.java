@@ -3,12 +3,15 @@ package com.gtl.enhancedcore.common.registration;
 import com.gregtechceu.gtceu.GTCEu;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.data.RotationState;
+import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
+import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.client.renderer.machine.OverlayTieredMachineRenderer;
 import com.gregtechceu.gtceu.client.renderer.machine.OverlayTieredActiveMachineRenderer;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.hatch.MEDrivePartMachine;
+import com.gtl.enhancedcore.common.machine.hatch.NeutronArrayHatchMachine;
 import com.gtl.enhancedcore.common.machine.hatch.QuantumDataAccessHatchMachine;
 import com.gtl.enhancedcore.common.machine.hatch.CircuitEncoderHatchMachine;
 import com.gtl.enhancedcore.common.machine.hatch.CreativeComputationReceiverHatchMachine;
@@ -18,6 +21,23 @@ import java.util.Map;
 /** Machine builders, invoked only during the GTCEu registration event. */
 public final class PartMachineRegistration {
     private PartMachineRegistration() {}
+
+    public static MachineDefinition registerNeutronArrayHatch() {
+        var tooltips = MachineTooltips.create("neutron_array_hatch");
+        return GTLEnhancedcore.REGISTRATE
+                .machine("neutron_array_hatch", MachineDefinition::createDefinition, NeutronArrayHatchMachine::new,
+                        MetaMachineBlock::new, NeutronArrayHatchMachine.ArrayItem::new, MetaMachineBlockEntity::createBlockEntity)
+                .langValue("中子阵列仓")
+                .rotationState(RotationState.ALL)
+                .tier(GTValues.ZPM)
+                .renderer(() -> new OverlayTieredMachineRenderer(GTValues.ZPM,
+                        GTLEnhancedcore.id("block/machine/part/neutron_array_hatch")))
+                .tooltipBuilder((stack, lines) -> {
+                    lines.add(NeutronArrayHatchMachine.stackInfo(stack));
+                    tooltips.accept(stack, lines);
+                })
+                .register();
+    }
 
     public static MachineDefinition registerCircuitEncoderHatch() {
         return GTLEnhancedcore.REGISTRATE

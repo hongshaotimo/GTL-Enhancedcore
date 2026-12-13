@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.storage.LevelResource;
@@ -32,7 +33,7 @@ import org.slf4j.LoggerFactory;
 public final class PatternCutService {
     private static final Logger LOG = LoggerFactory.getLogger("GTL-Enhancedcore/PatternCut");
     private static final Map<ServerPlayer, Session> SESSIONS = new WeakHashMap<>();
-    private static final class Session { UUID selected; boolean smart; }
+    private static final class Session { UUID selected; boolean smart = true; }
     private PatternCutService() {}
     private static Session session(ServerPlayer player) {
         return SESSIONS.computeIfAbsent(player, unused -> new Session());
@@ -41,7 +42,7 @@ public final class PatternCutService {
         return new PatternCutStore(player.server.getWorldPath(LevelResource.ROOT)
                 .resolve("data/gtl_enhancedcore/pattern_cut").resolve(player.getUUID().toString()));
     }
-    public static Component text(String key, Object... args) {
+    public static MutableComponent text(String key, Object... args) {
         return Component.translatable("gtl_enhancedcore.pattern_cut." + key, args);
     }
     private static boolean holding(ServerPlayer player, InteractionHand hand) {

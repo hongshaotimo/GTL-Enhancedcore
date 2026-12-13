@@ -19561,8 +19561,8 @@
           "gtceu:space_elevator"
         ],
         "materials": [
-          "ad_astra:glowing_iron_pillar",
-          "ad_astra:marked_iron_pillar",
+          "kubejs:glowing_iron_pillar",
+          "kubejs:marked_iron_pillar",
           "gtceu:neutronium_frame",
           "gtlcore:power_core",
           "gtlcore:power_module",

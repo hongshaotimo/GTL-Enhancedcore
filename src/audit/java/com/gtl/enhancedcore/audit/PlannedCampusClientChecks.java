@@ -333,7 +333,7 @@ public final class PlannedCampusClientChecks {
 
     private void openEditor(Minecraft mc) {
         int[] size = SIZES[sizeIndex]; resize(mc, size[0], size[1], size[2]);
-        screen = new CreateWorldPlotScreen(new TitleScreen(), PlotSettings.defaults(),
+        screen = new CreateWorldPlotScreen(new TitleScreen(), PlotSettings.plannedCampus(),
                 Component.translatable("screen.gtl_enhancedcore.personal_plot.editor_title"),
                 Component.translatable("gui.done"), ignored -> {});
         mc.setScreen(screen); selected = false; frames = 0;

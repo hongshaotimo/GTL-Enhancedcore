@@ -1,0 +1,7 @@
+{
+  "parent": "gtceu:block/overlay/front_emissive",
+  "textures": {
+    "overlay": "gtl_enhancedcore:block/machine/part/neutron_array_hatch",
+    "overlay_emissive": "gtl_enhancedcore:block/machine/part/neutron_array_hatch_emissive"
+  }
+}

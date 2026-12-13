@@ -26,7 +26,9 @@ final class FileCampusEngineRegression {
         try (var reader = new InputStreamReader(CampusPresetRegistry.class.getResourceAsStream(CampusPresetRegistry.RESOURCE), StandardCharsets.UTF_8)) {
             manifest = JsonParser.parseReader(reader).getAsJsonObject();
         }
-        var additional = manifest.getAsJsonArray("presets").get(0).getAsJsonObject().deepCopy();
+        var additional = manifest.getAsJsonArray("presets").asList().stream().map(value -> value.getAsJsonObject())
+                .filter(definition -> definition.get("id").getAsString().equals(originalDefinition.id()))
+                .findFirst().orElseThrow().deepCopy();
         additional.addProperty("id", "isolated_file_engine_check");
         additional.addProperty("nameKey", "gtl_enhancedcore.preset.engine_check.name");
         additional.addProperty("descriptionKey", "gtl_enhancedcore.preset.engine_check.description");

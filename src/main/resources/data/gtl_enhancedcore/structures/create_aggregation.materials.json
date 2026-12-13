@@ -1,0 +1,15 @@
+[
+  "gtlcore:create_casing",
+  "gtlcore:degenerate_rhenium_constrained_casing",
+  "gtlcore:dimension_connection_casing",
+  "gtlcore:dimension_injection_casing",
+  "gtlcore:enhance_hyper_mechanical_casing",
+  "gtlcore:graviton_field_constraint_casing",
+  "gtlcore:hyper_mechanical_casing",
+  "gtlcore:iridium_casing",
+  "gtlcore:lafium_mechanical_casing",
+  "kubejs:create_aggregatione_core",
+  "kubejs:dimensional_bridge_casing",
+  "kubejs:glowing_iron_pillar",
+  "kubejs:spacetime_compression_field_generator"
+]

@@ -1448,5 +1448,154 @@
     "casingReplacements": {
       "gtceu:inert_machine_casing": "gtlcore:sps_casing"
     }
+  },
+  "antientropy_condensation_center": {
+    "namespace": "gtladditions",
+    "originalSize": [
+      27,
+      31,
+      27
+    ],
+    "sourceSize": [
+      121,
+      87,
+      97
+    ],
+    "size": [
+      121,
+      87,
+      97
+    ],
+    "sourceController": [
+      60,
+      42,
+      26
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      60,
+      42,
+      70
+    ],
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "@": {
+        "mode": "original",
+        "sample": [
+          26,
+          15,
+          13
+        ]
+      },
+      "#": {
+        "mode": "hatch",
+        "sample": [
+          26,
+          14,
+          11
+        ],
+        "block": "gtlcore:antifreeze_heatproof_machine_casing",
+        "fallback": "gtlcore:antifreeze_heatproof_machine_casing"
+      },
+      "J": {
+        "mode": "literal",
+        "block": "gtceu:cyan_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
+      },
+      "I": {
+        "mode": "literal",
+        "block": "gtceu:fusion_glass",
+        "properties": {}
+      },
+      "G": {
+        "mode": "literal",
+        "block": "gtceu:high_power_casing",
+        "properties": {}
+      },
+      "F": {
+        "mode": "literal",
+        "block": "gtceu:superconducting_coil",
+        "properties": {
+          "active": "false"
+        }
+      },
+      "A": {
+        "mode": "casing",
+        "sample": [
+          26,
+          14,
+          11
+        ],
+        "block": "gtlcore:antifreeze_heatproof_machine_casing"
+      },
+      "D": {
+        "mode": "original",
+        "sample": [
+          0,
+          12,
+          13
+        ],
+        "block": "gtlcore:molecular_casing"
+      }
+    },
+    "counts": {
+      " ": 924816,
+      "#": 30,
+      "@": 1,
+      "A": 50289,
+      "D": 36382,
+      "F": 7445,
+      "G": 12,
+      "I": 2007,
+      "J": 137
+    },
+    "hatches": [
+      "#"
+    ],
+    "controller": "@",
+    "diamondOreMarkers": 30,
+    "hatchFallback": "gtlcore:antifreeze_heatproof_machine_casing",
+    "sourceSha256": "d695aa614b817c523353e1e33fdd03d8254a7a4df2b655321e16b87e21a15f42",
+    "sha256": "9e61a65f2d983044a046ed51cb3b02afc82889135373c4dd0b8f078b7bec9ebc",
+    "sourceRevision": "user-request-20261102",
+    "sourceSchematic": "SchemTool/input/antientropy_condensation_center.schem",
+    "sourceCounts": {
+      " ": 924816,
+      "#": 30,
+      "@": 1,
+      "A": 50289,
+      "D": 36382,
+      "F": 7445,
+      "G": 12,
+      "I": 2007,
+      "J": 137
+    },
+    "rawPatternSha256": "9e61a65f2d983044a046ed51cb3b02afc82889135373c4dd0b8f078b7bec9ebc",
+    "hiddenRemoval": {
+      "algorithm": "exterior-26-once; opaque-model-and-texture-evidence; removed-to-any",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "G",
+      "protectedModes": [
+        "controller",
+        "hatch",
+        "original",
+        "casing",
+        "heating_coils",
+        "distorter_coils"
+      ],
+      "protectedLiteralCoilsAndStates": true
+    }
   }
 }

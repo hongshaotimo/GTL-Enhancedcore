@@ -57,8 +57,9 @@ public final class GalaxyConnectionPatterns {
         }
         // Original SimplePredicate identities carry all shared global/layer limits and IO metadata.
         var center = access.enhanced$getCenterOffset().clone();
-        return source instanceof AdvancedBlockPattern
+        var extended = source instanceof AdvancedBlockPattern
                 ? new AdvancedBlockPattern(copy, source.structureDir, source.aisleRepetitions, center)
                 : new BlockPattern(copy, source.structureDir, source.aisleRepetitions, center);
+        return GtlMegastructurePatterns.inheritBlueprint(source, extended);
     }
 }

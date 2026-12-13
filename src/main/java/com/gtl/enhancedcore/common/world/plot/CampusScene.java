@@ -17,6 +17,8 @@ public final class CampusScene {
     private static final long MAX_TILE_REFERENCES = 1_000_000;
     private final Map<Long, List<PlacedShape>> tiles;
     private final Set<String> materials;
+    private final Map<String, Integer> previewColors;
+    private final Integer groundCoverSeed;
     private final int maxHeight;
     private final int shapeCount;
 
@@ -35,7 +37,20 @@ public final class CampusScene {
         }
         Set<String> used = new HashSet<>(palette.values());
         used.add("minecraft:air");
+        groundCoverSeed = scene.has("groundCoverSeed") ? integer(scene.get("groundCoverSeed"), "scene.groundCoverSeed") : null;
+        if (groundCoverSeed != null) used.addAll(CampusGroundCover.materials());
         materials = Set.copyOf(used);
+        Map<String, Integer> colors = new HashMap<>();
+        if (scene.has("previewColors")) {
+            for (var entry : object(scene.get("previewColors"), "scene.previewColors").entrySet()) {
+                String material = palette.get(entry.getKey());
+                int color = integer(entry.getValue(), "scene preview color");
+                if (material == null || color < 0 || color > 0xffffff)
+                    throw new IllegalArgumentException("Invalid scene preview color: " + entry.getKey());
+                colors.put(material, 0xff000000 | color);
+            }
+        }
+        previewColors = Map.copyOf(colors);
         Map<String, List<Shape>> templates = new HashMap<>();
         if (scene.has("templates")) for (var entry : object(scene.get("templates"), "scene.templates").entrySet())
             templates.put(entry.getKey(), shapes(array(entry.getValue(), "template " + entry.getKey()), palette));
@@ -77,6 +92,7 @@ public final class CampusScene {
     }
 
     public Set<String> materials() { return materials; }
+    Integer previewColor(String material) { return previewColors.get(material); }
     public int maxHeight() { return maxHeight; }
     public int shapeCount() { return shapeCount; }
 
@@ -88,6 +104,31 @@ public final class CampusScene {
             if (shape.contains(x, y, z)) return shape.shape.material;
         }
         return null;
+    }
+
+    /** The authored shape wins. Sample both plant cells against the same soil and clearance. */
+    String decorationAt(int x, int y, int z, String defaultSurface) {
+        String authored = blockAt(x, y, z);
+        if (authored != null || groundCoverSeed == null || y > CampusGroundCover.maxHeight()) return authored;
+        int habitat = soilHabitat(x, z, defaultSurface);
+        if (habitat < 0) return null;
+        String cover = CampusGroundCover.above(x, y, z, groundCoverSeed, habitat);
+        return cover != null && blockAt(x, 3 - y, z) == null ? cover : null;
+    }
+
+    int decorationTop(int x, int z, String defaultSurface) {
+        int top = topAt(x, z);
+        int plantHeight = CampusGroundCover.maxHeight();
+        return groundCoverSeed != null && top < plantHeight && soilHabitat(x, z, defaultSurface) >= 0 ? plantHeight : top;
+    }
+
+    private int soilHabitat(int x, int z, String defaultSurface) {
+        String surface = blockAt(x, 0, z);
+        return switch (surface == null ? defaultSurface : surface) {
+            case "minecraft:grass_block" -> 0;
+            case "minecraft:podzol", "minecraft:rooted_dirt", "minecraft:coarse_dirt" -> 1;
+            default -> -1;
+        };
     }
 
     /** Conservative column ceiling from intersecting AABBs, including authored air cutters. */
@@ -118,7 +159,16 @@ public final class CampusScene {
     }
 
     private record Point(double u, double v) {}
-    private record Shape(String type, Bounds bounds, String material, int inner, int axis, List<Point> points) {
+    private record Taper(int x, int y, int z, int dx, int dy, int dz, int radius, int deltaRadius, double inverseLengthSquared) {
+        boolean contains(int px, int py, int pz) {
+            double ox = px - x, oy = py - y, oz = pz - z;
+            double t = Math.clamp((ox * dx + oy * dy + oz * dz) * inverseLengthSquared, 0, 1);
+            double u = ox - t * dx, v = oy - t * dy, w = oz - t * dz;
+            double r = radius + t * deltaRadius;
+            return u * u + v * v + w * w <= r * r;
+        }
+    }
+    private record Shape(String type, Bounds bounds, String material, int inner, int axis, List<Point> points, Taper taper) {
         boolean contains(int x, int y, int z) {
             if (!bounds.contains(x, y, z) || !volume(x, y, z, 0)) return false;
             return inner == 0 || !volume(x, y, z, inner);
@@ -128,6 +178,7 @@ public final class CampusScene {
             int maxX = bounds.maxX - inset, maxY = bounds.maxY - inset, maxZ = bounds.maxZ - inset;
             if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ) return false;
             if (type.equals("box")) return true;
+            if (taper != null) return taper.contains(x, y, z);
             if (type.equals("ellipsoid")) return normalized(x, minX, maxX) + normalized(y, minY, maxY)
                     + normalized(z, minZ, maxZ) <= 1.0 + 1.0e-10;
             int u = axis == 0 ? y : x, v = axis == 2 ? y : z;
@@ -194,7 +245,7 @@ public final class CampusScene {
         for (JsonElement element : array) {
             JsonObject json = object(element, "shape");
             String type = string(json.get("type"), "shape.type");
-            if (!Set.of("box", "ellipsoid", "cylinder", "cone", "polygon").contains(type))
+            if (!Set.of("box", "ellipsoid", "cylinder", "cone", "polygon", "taper").contains(type))
                 throw new IllegalArgumentException("Unknown scene shape: " + type);
             JsonArray b = array(json.get("bounds"), "shape.bounds");
             if (b.size() != 6) throw new IllegalArgumentException("Scene bounds require six coordinates");
@@ -227,10 +278,30 @@ public final class CampusScene {
                 for (Point point : points) { area += previous.u * point.v - point.u * previous.v; previous = point; }
                 if (Math.abs(area) < 1.0e-9) throw new IllegalArgumentException("Scene polygon must have nonzero area");
             }
-            result.add(new Shape(type, bounds, material, inner, axis, List.copyOf(points)));
+            Taper taper = type.equals("taper") ? taper(bounds, array(json.get("endpoints"), "shape.endpoints")) : null;
+            result.add(new Shape(type, bounds, material, inner, axis, List.copyOf(points), taper));
         }
         return List.copyOf(result);
     }
+    /** A straight, tapering branch with rounded ends; bounds may clip it at grade. */
+    private static Taper taper(Bounds bounds, JsonArray endpoints) {
+        if (endpoints.size() != 2) throw new IllegalArgumentException("Scene taper requires two endpoints");
+        int[][] values = new int[2][4];
+        for (int i = 0; i < 2; i++) {
+            JsonArray endpoint = array(endpoints.get(i), "taper endpoint");
+            if (endpoint.size() != 4) throw new IllegalArgumentException("Scene taper endpoint requires x, y, z, radius");
+            for (int j = 0; j < 4; j++) values[i][j] = coordinate(endpoint.get(j));
+            int[] p = values[i];
+            if (p[3] < 1 || !bounds.contains(p[0], p[1], p[2]))
+                throw new IllegalArgumentException("Invalid scene taper endpoint");
+        }
+        int[] p = values[0], q = values[1];
+        int dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2];
+        double lengthSquared = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+        if (lengthSquared == 0) throw new IllegalArgumentException("Scene taper endpoints must differ");
+        return new Taper(p[0], p[1], p[2], dx, dy, dz, p[3], q[3] - p[3], 1 / lengthSquared);
+    }
+
     private static JsonObject object(JsonElement value, String name) {
         if (value == null || !value.isJsonObject()) throw new IllegalArgumentException("Missing or invalid " + name);
         return value.getAsJsonObject();

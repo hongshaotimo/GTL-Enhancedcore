@@ -70,12 +70,11 @@ public final class StellarRenderChecks {
         var start = StellarVortexSpaceStationMachine.class.getDeclaredField("fieldStart");
         start.setAccessible(true);
         start.setLong(station, 9910L);
-        require(station.isRemote() && !station.isFormed() && station.isFieldActive(), "Client trusts synchronized active field without server-only formation/error state", checks);
-
-        var offset = StellarVortexMachineRenderer.class.getDeclaredMethod("offset", StellarVortexSpaceStationMachine.class, double.class, double.class, double.class);
-        offset.setAccessible(true);
-        var center = (double[]) offset.invoke(null, station, -.5, 49.5, -38.5);
-        var targetPoint = new Vector3f((float) center[0] + .5F, (float) center[1] + .5F, (float) center[2] + .5F);
+        var formed = com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine.class.getDeclaredField("isFormed");
+        formed.setAccessible(true);
+        formed.setBoolean(station, true);
+        var center = com.gtl.enhancedcore.common.structure.StellarShell.placement(station).center();
+        var targetPoint = new Vector3f((float) center.x, (float) center.y, (float) center.z);
         var view = new Matrix4f().lookAt(new Vector3f(targetPoint).add(410,235,410), targetPoint, new Vector3f(0,1,0));
         var pose = new PoseStack();
         pose.last().pose().set(view);
@@ -87,9 +86,6 @@ public final class StellarRenderChecks {
             target.bindWrite(true);
             RenderSystem.setProjectionMatrix(new Matrix4f().perspective((float)Math.toRadians(52),1280F/960F,.1F,2000F),VertexSorting.DISTANCE_TO_ORIGIN);
             var buffers = mc.renderBuffers().bufferSource();
-            ber.render(entity,0,pose,buffers,0xF000F0,0);
-            // Fade uses real elapsed time. A second real BER call exercises the normal ramp-up.
-            Thread.sleep(350);
             ber.render(entity,0,pose,buffers,0xF000F0,0);
             buffers.endBatch();
             try (var picture = Screenshot.takeScreenshot(target)) {

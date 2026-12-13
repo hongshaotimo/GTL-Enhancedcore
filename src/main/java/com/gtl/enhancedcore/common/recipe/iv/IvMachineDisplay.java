@@ -76,6 +76,8 @@ public final class IvMachineDisplay {
         }
         isolation(text, IvMachineScope.parallel(machine), IvMachineScope.threads(machine),
                 ((IvNativeAccess)machine.getRecipeLogic()).iv$summary());
+        if (IvExoticChemical.ID.equals(machine.getDefinition().getId()))
+            text.add(Component.translatable("gtl_enhancedcore.gui.iv_exotic_limits").withStyle(ChatFormatting.GRAY));
     }
 
     /** The upstream capacity rows retain their position, gray labels and colored values. */

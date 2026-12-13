@@ -13,6 +13,7 @@ public final class RetiredMachines {
     private RetiredMachines() {}
     public static boolean contains(String id) { return IDS.contains(id); }
     public static Set<String> ids() { return IDS; }
+    public static boolean hidden(String id) { return contains(id) || GridEnergyHatches.retired(id); }
     /** Covers GT content/ingredient wrappers, vanilla results and recursive ingredient alternatives. */
     public static boolean recipeReferencesRetiredItem(JsonElement value) {
         if (value == null || value.isJsonNull()) return false;

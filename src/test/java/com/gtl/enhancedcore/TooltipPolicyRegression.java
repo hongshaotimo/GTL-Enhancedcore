@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 
 public final class TooltipPolicyRegression {
     private static int assertions;
@@ -44,9 +45,12 @@ public final class TooltipPolicyRegression {
                         net.minecraft.network.chat.Component.translatable("thirdparty.machine.rule"),
                         net.minecraft.network.chat.Component.translatable("tooltip.gtl_enhancedcore.galaxy.allowed"),
                         net.minecraft.network.chat.Component.translatable(TooltipPolicy.CREDIT_KEY)));
+        BooleanSupplier unexpectedInspection = () -> {
+            throw new AssertionError("Galaxy tooltips without an IV thread row must not inspect the structure");
+        };
         var lines = new ArrayList<net.minecraft.network.chat.Component>();
         com.gtl.enhancedcore.common.util.MachineTooltips.appendGalaxyCapability(original,
-                null, lines, true, false, key -> net.minecraft.network.chat.Component.translatable(key)
+                null, lines, true, unexpectedInspection, key -> net.minecraft.network.chat.Component.translatable(key)
                         .withStyle(net.minecraft.ChatFormatting.LIGHT_PURPLE));
         require(lines.stream().anyMatch(line -> com.gtl.enhancedcore.common.util.MachineTooltips.containsKey(
                         line, "thirdparty.machine.rule")),
@@ -65,10 +69,19 @@ public final class TooltipPolicyRegression {
         var ordinary = (java.util.function.BiConsumer<net.minecraft.world.item.ItemStack, List<net.minecraft.network.chat.Component>>)
                 (stack, target) -> target.add(net.minecraft.network.chat.Component.translatable("thirdparty.machine.rule"));
         com.gtl.enhancedcore.common.util.MachineTooltips.appendGalaxyCapability(ordinary,
-                null, withoutPermission, false, false, net.minecraft.network.chat.Component::translatable);
+                null, withoutPermission, false, unexpectedInspection, net.minecraft.network.chat.Component::translatable);
         require(withoutPermission.stream().noneMatch(line -> com.gtl.enhancedcore.common.util.MachineTooltips.containsKey(
                         line, "tooltip.gtl_enhancedcore.galaxy.allowed")),
                 "Disallowed machine gets no Galaxy connection capability claim");
+        var threaded = (java.util.function.BiConsumer<net.minecraft.world.item.ItemStack, List<net.minecraft.network.chat.Component>>)
+                (stack, target) -> target.add(net.minecraft.network.chat.Component.translatable("gtl_enhancedcore.tooltip.iv_native_threads"));
+        for (boolean supported : new boolean[]{true, false}) {
+            var withThreads = new ArrayList<net.minecraft.network.chat.Component>();
+            com.gtl.enhancedcore.common.util.MachineTooltips.appendGalaxyCapability(threaded,
+                    null, withThreads, false, () -> supported, net.minecraft.network.chat.Component::translatable);
+            require((indexOf(withThreads, "tooltip.gtl_enhancedcore.thread_engine.supported") >= 0) == supported,
+                    "IV engine tooltip follows structure support independently of the Galaxy allowlist");
+        }
         for (String page : List.of("steam_platform", "processing_plus", "assembling_plus", "separating_plus",
                 "mixing_plus", "stellar_confinement_fusion_reactor", "add_threads", "wood_distillation")) {
             require(!TooltipPolicy.page(page).summary().contains(TooltipPolicy.CROSS_RECIPE_KEY),
@@ -269,8 +282,8 @@ public final class TooltipPolicyRegression {
             require(selected.contains(summary), "joint factory always retains the actionable short summary");
             require(selected.contains(TooltipPolicy.JOINT_FACTORY_FLAVOR) == expanded,
                     "requested historical flavor appears only in Shift details");
-            require(selected.contains("tooltip.gtl_enhancedcore.universal_joint_factory.hatches"),
-                    "workshop station roles stay visible without Shift");
+            require(selected.contains("tooltip.gtl_enhancedcore.iv_only_super_buffer"),
+                    "super-buffer requirement stays visible without Shift");
         }
         require(TooltipPolicy.translationIssues(TooltipPolicy.JOINT_FACTORY_FLAVOR, "flavor", "en_us", true)
                 .stream().anyMatch(issue -> issue.contains("Shift details only")), "historical flavor cannot be assigned to a summary");
@@ -530,8 +543,8 @@ public final class TooltipPolicyRegression {
         require(chinese.get(TooltipPolicy.RECIPE_SEPARATOR).equals(" ") && english.get(TooltipPolicy.RECIPE_SEPARATOR).equals(" "),
                 "Both languages use the requested space-separated recipe catalog format");
         require(TooltipPolicy.page("universal_joint_factory").select(false, TooltipPolicy.SHIFT_HINT)
-                        .contains("tooltip.gtl_enhancedcore.universal_joint_factory.service"),
-                "The joint factory displays its separate power and service sockets without Shift");
+                        .contains("tooltip.gtl_enhancedcore.iv_admission"),
+                "The joint factory shows the AE cancellation reminder without Shift");
         require(chinese.get("tooltip.gtl_enhancedcore.void_constrained_mining_field.input").startsWith("两种模式均消耗钻井液")
                         && chinese.get("tooltip.gtl_enhancedcore.void_constrained_mining_field.input").contains("精准模式还需矿脉精华"),
                 "Both mining modes need drilling fluid and targeted mining additionally needs vein essence");

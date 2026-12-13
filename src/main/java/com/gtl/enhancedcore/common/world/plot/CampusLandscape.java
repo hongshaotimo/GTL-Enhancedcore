@@ -50,6 +50,57 @@ public final class CampusLandscape {
     private CampusLandscape() {}
 
     public static Set<String> materials() { return MATERIALS; }
+    @FunctionalInterface
+    interface FixtureSampler { String sample(int x, int y, int z); }
+
+    /**
+     * V7 adapter shared by belt, roadside, park, grove and parterre fixtures, plus old forecourts.
+     * Inspect the frozen sampler, never the adapted result. The two-state signature excludes
+     * pavilion lanterns. The cross-shaped head stays inside a one-block reservation around its stem.
+     */
+    static String refinedPathLights(int x, int y, int z, FixtureSampler original) {
+        String block = refinedPathLightAt(x, y, z, original);
+        return block == null ? original.sample(x, y, z) : block;
+    }
+
+    static String refinedPathLightAt(int x, int y, int z, FixtureSampler original) {
+        return refinedPathLightAt(x, y, z, original, 0);
+    }
+
+    static String refinedPathLightAt(int x, int y, int z, FixtureSampler original, int sidePhase) {
+        if (y > 0 && y <= WoodlandDetails.REFINED_PATH_HEIGHT) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (Math.abs(dx) + Math.abs(dz) > (y >= 8 || y == 1 ? 1 : 0)) continue;
+                int stemX = x - dx, stemZ = z - dz;
+                if (!originalPathLight(stemX, stemZ, original)) continue;
+                // AIR is intentional: null would fall back to the frozen pole and pedestal.
+                if (!keepPathLight(stemX, stemZ, original, sidePhase)) return "minecraft:air";
+                String block = WoodlandDetails.refinedPathLight(dx, y, dz);
+                if (block != null) return block;
+            }
+        }
+        return null;
+    }
+
+    private static boolean originalPathLight(int x, int z, FixtureSampler original) {
+        return WoodlandDetails.pathLight(9).equals(original.sample(x, 9, z))
+                && WoodlandDetails.pathLight(8).equals(original.sample(x, 8, z));
+    }
+
+    /** Bounded probes recognize at least three consecutive stems; isolated and short pairs survive. */
+    private static boolean keepPathLight(int x, int z, FixtureSampler original, int sidePhase) {
+        for (int pitch : new int[]{16, 32, 40, 48}) for (int axis = 0; axis < 2; axis++) {
+            int dx = axis == 0 ? pitch : 0, dz = axis == 1 ? pitch : 0;
+            boolean before = originalPathLight(x - dx, z - dz, original);
+            boolean after = originalPathLight(x + dx, z + dz, original);
+            boolean row = before && after
+                    || before && originalPathLight(x - 2 * dx, z - 2 * dz, original)
+                    || after && originalPathLight(x + 2 * dx, z + 2 * dz, original);
+            if (row) return Math.floorMod(Math.floorDiv(axis == 0 ? x : z, pitch) + sidePhase, 2) == 0;
+        }
+        return true;
+    }
+
     public static int radius() { return RADIUS; }
     /** Inclusive relative Y: includes all tree crowns, lamp caps and pergola roofs. */
     public static int height() { return HEIGHT; }
@@ -105,12 +156,16 @@ public final class CampusLandscape {
 
     /** Empty cells return null. No sampler touches a world or places functional equipment. */
     public static String above(int dx, int y, int dz, int variant) {
+        return above(dx, y, dz, variant, false);
+    }
+
+    static String above(int dx, int y, int dz, int variant, boolean detailed) {
         if (y <= 0 || y > HEIGHT || !contains(dx, dz)) return null;
         return switch (Math.floorMod(variant, 4)) {
             case 0 -> poolAbove(dx, y, dz, variant);
-            case 1 -> groveAbove(dx, y, dz, variant);
+            case 1 -> groveAbove(dx, y, dz, variant, detailed);
             case 2 -> pergolaAbove(dx, y, dz, variant);
-            default -> parterreAbove(dx, y, dz, variant);
+            default -> parterreAbove(dx, y, dz, variant, detailed);
         };
     }
 
@@ -146,7 +201,12 @@ public final class CampusLandscape {
     }
 
     public static String beltAbove(int along, int y, int across, int halfLength, int variant) {
+        return beltAbove(along, y, across, halfLength, variant, false);
+    }
+
+    static String beltAbove(int along, int y, int across, int halfLength, int variant, boolean detailed) {
         if (y <= 0 || y > HEIGHT || !beltContains(along, across, halfLength)) return null;
+        if (detailed && beltWater(along, across, halfLength, variant)) return null;
         int a = Math.abs(across), tree = beltTreeAlong(along, halfLength);
         if (!waterSide(across, variant) && (y > CampusGroundCover.maxHeight() || a >= 2)) {
             String block = treeAbove(along - tree, y, a - 3, treeSeed(tree, across > 0 ? 3 : -3, variant));
@@ -158,7 +218,7 @@ public final class CampusLandscape {
         if (a == 2 && Math.abs(distance) <= 1 && bay <= halfLength - 3 && y == 1)
             return seat(across > 0 ? "south" : "north");
         if (a == 3 && Math.abs(distance) == 2 && bay <= halfLength - 3 && y == 1) return STONE_SLAB;
-        if (a == 4 && distance == 0 && bay <= halfLength - 3 && !waterSide(across, variant)) return lamp(y);
+        if (a == 4 && distance == 0 && bay <= halfLength - 3 && !waterSide(across, variant)) return detailed ? WoodlandDetails.pathLight(y) : lamp(y);
         if (y == 1 && a == 5 && Math.abs(along) < halfLength - 1)
             return Math.floorMod(along + halfLength, 4) == 0 ? FLOWER : HEDGE;
         return null;
@@ -178,10 +238,16 @@ public final class CampusLandscape {
      * Trees and lights repeat at 16 blocks; reserve [-halfWidth,halfWidth] in full.
      */
     public static String roadsideSurface(int along, int across, int halfLength, int halfWidth, int variant) {
+        return roadsideSurface(along, across, halfLength, halfWidth, variant, false);
+    }
+
+    static String roadsideSurface(int along, int across, int halfLength, int halfWidth, int variant, boolean detailed) {
         if (!roadsideContains(along, across, halfLength, halfWidth)) return null;
         int tree = beltTreeAlong(along, halfLength), treeAcross = halfWidth - 2;
-        if (halfWidth >= 3 && Math.abs(along - tree) <= 2 && Math.abs(across - treeAcross) <= 2)
-            return treeSurface(along - tree, across - treeAcross);
+        if (halfWidth >= 3 && Math.abs(along - tree) <= 2 && Math.abs(across - treeAcross) <= 2) {
+            String bed = detailed ? WoodlandDetails.treeBed(along - tree, across - treeAcross) : null;
+            return bed == null ? treeSurface(along - tree, across - treeAcross) : bed;
+        }
         if (across == halfWidth && Math.abs(along) < halfLength - 1) return SOIL;
         return across <= halfWidth - 3 || Math.abs(along) >= halfLength - 1 ? STONE : PALE;
     }
@@ -192,23 +258,31 @@ public final class CampusLandscape {
     }
 
     public static String roadsideAbove(int along, int y, int across, int halfLength, int halfWidth, int variant) {
-        if (y <= 0 || y > roadsideHeight(halfWidth)
+        return roadsideAbove(along, y, across, halfLength, halfWidth, variant, false);
+    }
+
+    static String roadsideAbove(int along, int y, int across, int halfLength, int halfWidth, int variant, boolean detailed) {
+        if (y <= 0 || y > (detailed ? HEIGHT : roadsideHeight(halfWidth))
                 || !roadsideContains(along, across, halfLength, halfWidth)) return null;
         if (halfWidth >= 3) {
             int centre = beltTreeAlong(along, halfLength);
-            String tree = treeAbove(along - centre, y, across - (halfWidth - 2), treeSeed(centre, halfWidth, variant));
+            int dx = along - centre, dz = across - (halfWidth - 2), seed = treeSeed(centre, halfWidth, variant);
+            String tree = detailed && WoodlandDetails.treeBed(dx, dz) != null
+                    ? CampusTreeShapes.above(dx, y, dz, seed, false) : treeAbove(dx, y, dz, seed);
             if (tree != null) return tree;
         }
         int bay = beltBayAlong(along, halfLength), distance = along - bay;
         if (bay <= halfLength - 3) {
-            if (across == halfWidth && distance == 0) return lamp(y);
+            if (across == halfWidth && distance == 0) return detailed ? WoodlandDetails.pathLight(y) : lamp(y);
             if (halfWidth >= 2 && across == halfWidth - 1 && Math.abs(distance) <= 1 && y == 1)
                 return seat("south");
             if (halfWidth >= 2 && across == halfWidth - 1 && Math.abs(distance) == 2 && y == 1)
                 return STONE_SLAB;
         }
-        if (y == 1 && across == halfWidth && Math.abs(along) < halfLength - 1)
+        if (y == 1 && across == halfWidth && Math.abs(along) < halfLength - 1) {
+            if (detailed) return WoodlandDetails.hedge(along, -halfLength + 2, halfLength - 2);
             return Math.floorMod(along + variant * 3, 6) == 0 ? FLOWER : HEDGE;
+        }
         return null;
     }
 
@@ -227,9 +301,13 @@ public final class CampusLandscape {
      * Place only on reserved landscape ground, never on player production floors.
      */
     public static String courtyardSurface(int dx, int dz, int halfWidth, int halfDepth, int variant) {
+        return courtyardSurface(dx, dz, halfWidth, halfDepth, variant, false);
+    }
+
+    static String courtyardSurface(int dx, int dz, int halfWidth, int halfDepth, int variant, boolean detailed) {
         if (!courtContains(dx, dz, halfWidth, halfDepth)) return null;
         if (courtFringe(dx, dz, halfWidth, halfDepth))
-            return courtFringeBlock(dx, 0, dz, halfWidth, halfDepth, variant, 0);
+            return courtFringeBlock(dx, 0, dz, halfWidth, halfDepth, variant, 0, detailed);
         int x = courtLocal(dx, halfWidth, COURT_X_PITCH), z = courtLocal(dz, halfDepth, COURT_Z_PITCH);
         if (contains(x, z)) return surface(x, z, courtTheme(dx, dz, halfWidth, halfDepth, variant));
         return courtGapPath(x, z) ? STONE : GRASS;
@@ -238,17 +316,21 @@ public final class CampusLandscape {
     public static String courtyardFoundation(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
         if (!courtContains(dx, dz, halfWidth, halfDepth)) return null;
         if (courtFringe(dx, dz, halfWidth, halfDepth))
-            return courtFringeBlock(dx, y, dz, halfWidth, halfDepth, variant, 1);
+            return courtFringeBlock(dx, y, dz, halfWidth, halfDepth, variant, 1, false);
         int x = courtLocal(dx, halfWidth, COURT_X_PITCH), z = courtLocal(dz, halfDepth, COURT_Z_PITCH);
         return contains(x, z) ? foundation(x, y, z, courtTheme(dx, dz, halfWidth, halfDepth, variant)) : null;
     }
 
     public static String courtyardAbove(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
+        return courtyardAbove(dx, y, dz, halfWidth, halfDepth, variant, false);
+    }
+
+    static String courtyardAbove(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, boolean detailed) {
         if (y <= 0 || y > HEIGHT || !courtContains(dx, dz, halfWidth, halfDepth)) return null;
         if (courtFringe(dx, dz, halfWidth, halfDepth))
-            return courtFringeBlock(dx, y, dz, halfWidth, halfDepth, variant, 2);
+            return courtFringeBlock(dx, y, dz, halfWidth, halfDepth, variant, 2, detailed);
         int x = courtLocal(dx, halfWidth, COURT_X_PITCH), z = courtLocal(dz, halfDepth, COURT_Z_PITCH);
-        if (contains(x, z)) return above(x, y, z, courtTheme(dx, dz, halfWidth, halfDepth, variant));
+        if (contains(x, z)) return above(x, y, z, courtTheme(dx, dz, halfWidth, halfDepth, variant), detailed);
         return !courtGapPath(x, z) ? CampusGroundCover.above(dx, y, dz, variant, 0) : null;
     }
 
@@ -267,19 +349,34 @@ public final class CampusLandscape {
      * formal paths stay at least three blocks clear and every complete crown stays in its park.
      */
     public static String parkSurface(int dx, int dz, int halfWidth, int halfDepth, int variant) {
+        return parkSurface(dx, dz, halfWidth, halfDepth, variant, 0);
+    }
+
+    static String parkSurface(int dx, int dz, int halfWidth, int halfDepth, int variant, int style) {
         if (!parkContains(dx, dz, halfWidth, halfDepth)) return null;
         int theme = Math.floorMod(variant, 3), x = Math.abs(dx), z = Math.abs(dz);
         if (theme == 0) {
             int wx = lakeHalfWidth(halfWidth), wz = lakeHalfDepth(halfDepth);
             if (lakeInside(x, z, wx, wz, 0))
-                return z == 2 && Math.floorMod(dx, 12) == 0 ? QUARTZ : WATER;
+                return style == 0 ? z == 2 && Math.floorMod(dx, 12) == 0 ? QUARTZ : WATER
+                        : WoodlandDetails.bridgePier(dx, dz, wx, style)
+                        ? style >= 100 ? WoodlandDetails.pierMaterial(dx, dz) : STONE : WATER;
             if (lakeInside(x, z, wx, wz, 1)) return QUARTZ;
-            if (lakeDeck(x, z, wz)) return WOOD_TOP;
+            if (style != 0 && WoodlandDetails.bridgeZone(dx, dz, wx, style))
+                return style >= 100 ? WoodlandDetails.bridgeSurface(dx, dz, wx, style) : STONE;
+            if (style >= 100 ? WoodlandDetails.shoreDeck(dx, dz, wz, style) : lakeDeck(x, z, wz))
+                return style >= 100 ? WoodlandDetails.shoreSurface(dx, dz, wz, style) : WOOD_TOP;
             if (shoreFlowerBed(x, z, wx, wz)) return SOIL;
             if (Math.abs(x - (wx + 8)) <= 6 && z <= 4) return STONE;
         }
-        if (theme == 1 && x <= 6 && z <= 4) return STONE;
-        if (theme == 2 && contains(dx, dz)) return surface(dx, dz, 2);
+        if (theme == 1 && (style == 0 ? x <= 6 && z <= 4 : WoodlandDetails.pavilionFloor(dx, dz, style)))
+            return style == 0 ? STONE : style >= 100 ? WoodlandDetails.pavilionSurface(dx, dz, style) : WoodlandDetails.PAVERS;
+        if (theme == 2 && contains(dx, dz)) {
+            if (style < 100) return surface(dx, dz, 2);
+            if (WoodlandDetails.pavilionFloor(dx, dz, style)) return WoodlandDetails.pavilionSurface(dx, dz, style);
+            if (x >= 8 && x <= 11 && z >= 6 && z <= 10) return SOIL;
+            return x <= 1 || z <= 1 ? STONE : GRASS;
+        }
         if (parkFlowerBed(x, z, halfDepth, theme)) return SOIL;
         if (parkLampSite(x, z, halfWidth, halfDepth, theme)) return STONE;
         if (parkPath(dx, dz, halfWidth, halfDepth, theme))
@@ -289,6 +386,10 @@ public final class CampusLandscape {
 
     /** Three-to-six source-water layers, sealed side walls, and a solid terraced mineral bed. */
     public static String parkFoundation(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
+        return parkFoundation(dx, y, dz, halfWidth, halfDepth, variant, 0);
+    }
+
+    static String parkFoundation(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, int style) {
         if (y >= 0 || y < -6 || !parkContains(dx, dz, halfWidth, halfDepth)
                 || Math.floorMod(variant, 3) != 0) return null;
         int x = Math.abs(dx), z = Math.abs(dz), wx = lakeHalfWidth(halfWidth), wz = lakeHalfDepth(halfDepth);
@@ -296,7 +397,9 @@ public final class CampusLandscape {
         if (!lakeInside(x, z, wx, wz, 0)) return QUARTZ;
         int depth = lakeDepth(x, z, wx, wz);
         if (y < -depth) return null;
-        if (z == 2 && Math.floorMod(dx, 12) == 0) return QUARTZ;
+        if (style == 0 && z == 2 && Math.floorMod(dx, 12) == 0) return QUARTZ;
+        if (style != 0 && WoodlandDetails.bridgePier(dx, dz, wx, style))
+            return style >= 100 ? WoodlandDetails.pierMaterial(dx, dz) : STONE;
         if (y == -depth) return lakeBed(dx, dz, variant);
         int plant = Math.floorMod(plantHash(dx, dz, variant), 19);
         if (plant == 0 && z > 5) {
@@ -308,42 +411,58 @@ public final class CampusLandscape {
     }
 
     public static String parkAbove(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
+        return parkAbove(dx, y, dz, halfWidth, halfDepth, variant, 0, null);
+    }
+
+    static String parkAbove(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, int style, TreeClearance clearance) {
         if (y <= 0 || y > HEIGHT || !parkContains(dx, dz, halfWidth, halfDepth)) return null;
-        String fixture = parkFixture(dx, y, dz, halfWidth, halfDepth, variant);
+        String fixture = parkFixture(dx, y, dz, halfWidth, halfDepth, variant, style);
         if (fixture != null) return fixture;
-        String tree = parkWoodland(dx, y, dz, halfWidth, halfDepth, variant);
+        String tree = parkWoodland(dx, y, dz, halfWidth, halfDepth, variant, clearance);
         if (tree != null) return tree;
-        return parkGroundCover(dx, y, dz, halfWidth, halfDepth, variant);
+        return parkGroundCover(dx, y, dz, halfWidth, halfDepth, variant, style, clearance);
     }
 
     public static int parkTop(int dx, int dz, int halfWidth, int halfDepth, int variant) {
+        return parkTop(dx, dz, halfWidth, halfDepth, variant, 0, null);
+    }
+
+    static int parkTop(int dx, int dz, int halfWidth, int halfDepth, int variant, int style, TreeClearance clearance) {
         if (!parkContains(dx, dz, halfWidth, halfDepth)) return 0;
-        int top = parkWoodlandTop(dx, dz, halfWidth, halfDepth, variant);
+        int top = parkWoodlandTop(dx, dz, halfWidth, halfDepth, variant, clearance);
         if (Math.floorMod(variant, 3) == 2 && contains(dx, dz)) top = Math.max(top, top(dx, dz, 2));
-        for (int y = 8; y > top; y--)
-            if (parkFixture(dx, y, dz, halfWidth, halfDepth, variant) != null) return y;
+        int theme = Math.floorMod(variant, 3);
+        boolean tall = style != 0 && (theme == 0 && WoodlandDetails.bridgeZone(dx, dz, lakeHalfWidth(halfWidth), style)
+                || (theme == 1 || style >= 100 && theme == 2) && WoodlandDetails.pavilionFloor(dx, dz, style));
+        int fixtureCap = tall ? HEIGHT : style != 0 && parkLampSite(Math.abs(dx), Math.abs(dz), halfWidth, halfDepth, theme) ? 9 : 8;
+        for (int y = fixtureCap; y > top; y--)
+            if (parkFixture(dx, y, dz, halfWidth, halfDepth, variant, style) != null) return y;
         for (int y = 2; y > top; y--)
-            if (parkGroundCover(dx, y, dz, halfWidth, halfDepth, variant) != null) return y;
+            if (parkGroundCover(dx, y, dz, halfWidth, halfDepth, variant, style, clearance) != null) return y;
         return top;
     }
 
-    private static String parkFixture(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
+    private static String parkFixture(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, int style) {
         int theme = Math.floorMod(variant, 3), x = Math.abs(dx), z = Math.abs(dz);
         if (theme == 0) {
             int wx = lakeHalfWidth(halfWidth), wz = lakeHalfDepth(halfDepth);
-            if (x <= wx + 1 && z <= 2) {
+            if (style != 0 && WoodlandDetails.bridgeZone(dx, dz, wx, style))
+                return WoodlandDetails.bridge(dx, y, dz, wx, style);
+            if (style == 0 && x <= wx + 1 && z <= 2) {
                 if (y == 1) return z == 2 ? QUARTZ : WOOD_SLAB;
                 return y == 2 && z == 2 ? SLAB : null;
             }
-            if (x <= wx + 4 && z <= 1 && y == 1) return SLAB;
+            if (style == 0 && x <= wx + 4 && z <= 1 && y == 1) return SLAB;
             if (lakeInside(x, z, wx, wz, 0)) {
                 return y == 1 && z > 7 && !lakeInside(x, z, wx, wz, -3)
                         && Math.floorMod(plantHash(dx, dz, variant), 23) == 0 ? LILY_PAD : null;
             }
             if (lakeInside(x, z, wx, wz, 1)) return null;
-            String pavilion = parkPavilion(x - wx - 8, y, dz);
+            String pavilion = style == 0 ? parkPavilion(x - wx - 8, y, dz) : null;
             if (pavilion != null) return pavilion;
-            if (y == 1 && x == 4 && z == wz + 7) return seat(dz > 0 ? "south" : "north");
+            if (style >= 100 && WoodlandDetails.shoreDeck(dx, dz, wz, style))
+                return WoodlandDetails.shoreAbove(dx, y, dz, wz, style);
+            if (style < 100 && y == 1 && x == 4 && z == wz + 7) return seat(dz > 0 ? "south" : "north");
             if (y == 1 && x == wx + 5 && z > 7 && z <= wz - 4
                     && Math.floorMod(z, 32) >= 10 && Math.floorMod(z, 32) <= 14)
                 return seat(dx > 0 ? "east" : "west");
@@ -352,17 +471,24 @@ public final class CampusLandscape {
                 return patch == 0 ? FLOWER : patch == 1 ? HEDGE : patch == 2 ? PURPLE_FLOWER : WHITE_FLOWER;
             }
         } else if (theme == 1) {
-            String pavilion = parkPavilion(dx, y, dz);
+            String pavilion = style == 0 ? parkPavilion(dx, y, dz) : WoodlandDetails.pavilion(dx, y, dz, style);
             if (pavilion != null) return pavilion;
         } else if (contains(dx, dz)) {
-            return above(dx, y, dz, 2);
+            if (style >= 100) {
+                if (WoodlandDetails.pavilionFloor(dx, dz, style)) return WoodlandDetails.pavilion(dx, y, dz, style);
+                if (y == 1 && x >= 8 && x <= 11 && z >= 6 && z <= 10)
+                    return x == 8 || x == 11 || z == 6 || z == 10 ? STONE_SLAB
+                            : (dx + dz + style) % 3 == 0 ? PURPLE_FLOWER : WHITE_FLOWER;
+                return null;
+            }
+            return above(dx, y, dz, 2, style != 0);
         }
         if (parkFlowerBed(x, z, halfDepth, theme) && y == 1) {
             if (x == 6 || x == 10 || z == 14 || z == halfDepth - 10) return SLAB;
             return Math.floorMod(plantHash(dx / 3, dz / 4, variant), 4) == 0 ? FLOWER
                     : Math.floorMod(dx + dz, 3) == 0 ? PURPLE_FLOWER : WHITE_FLOWER;
         }
-        if (parkLampSite(x, z, halfWidth, halfDepth, theme)) return lamp(y);
+        if (parkLampSite(x, z, halfWidth, halfDepth, theme)) return style != 0 ? WoodlandDetails.pathLight(y) : lamp(y);
         if (y == 1 && theme != 0 && x == halfWidth - 7 && z > 5
                 && Math.floorMod(z, 48) >= 22 && Math.floorMod(z, 48) <= 24)
             return seat(dx > 0 ? "east" : "west");
@@ -372,12 +498,12 @@ public final class CampusLandscape {
     }
 
     /** No ground cover can straddle paving, a stem, a seat, or the upper half of another fixture. */
-    private static String parkGroundCover(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
-        if (y < 1 || y > 2 || !GRASS.equals(parkSurface(dx, dz, halfWidth, halfDepth, variant))) return null;
-        if (parkFixture(dx, 1, dz, halfWidth, halfDepth, variant) != null
-                || parkFixture(dx, 2, dz, halfWidth, halfDepth, variant) != null
-                || parkWoodland(dx, 1, dz, halfWidth, halfDepth, variant) != null
-                || parkWoodland(dx, 2, dz, halfWidth, halfDepth, variant) != null) return null;
+    private static String parkGroundCover(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, int style, TreeClearance clearance) {
+        if (y < 1 || y > 2 || !GRASS.equals(parkSurface(dx, dz, halfWidth, halfDepth, variant, style))) return null;
+        if (parkFixture(dx, 1, dz, halfWidth, halfDepth, variant, style) != null
+                || parkFixture(dx, 2, dz, halfWidth, halfDepth, variant, style) != null
+                || parkWoodland(dx, 1, dz, halfWidth, halfDepth, variant, clearance) != null
+                || parkWoodland(dx, 2, dz, halfWidth, halfDepth, variant, clearance) != null) return null;
         int theme = Math.floorMod(variant, 3), habitat = 1;
         int x = Math.abs(dx), z = Math.abs(dz);
         if (theme == 0 && lakeInside(x, z, lakeHalfWidth(halfWidth), lakeHalfDepth(halfDepth), 14)) habitat = 2;
@@ -386,28 +512,32 @@ public final class CampusLandscape {
         return CampusGroundCover.above(dx, y, dz, variant, habitat);
     }
 
+    interface TreeClearance { boolean fits(int across, int along); }
+
     /** A bounded 3x3 neighbourhood finds complete jittered crowns without scanning a park. */
-    private static String parkWoodland(int dx, int y, int dz, int halfWidth, int halfDepth, int variant) {
+    private static String parkWoodland(int dx, int y, int dz, int halfWidth, int halfDepth, int variant, TreeClearance clearance) {
         if (y > CampusTreeShapes.maxHeight()) return null;
         int cellX = Math.floorDiv(dx, 10), cellZ = Math.floorDiv(dz, 11);
         int theme = Math.floorMod(variant, 3);
         for (int iz = cellZ - 1; iz <= cellZ + 1; iz++) for (int ix = cellX - 1; ix <= cellX + 1; ix++) {
             int tx = woodlandX(ix, iz, variant), tz = woodlandZ(ix, iz, variant);
             if (Math.abs(dx - tx) > 4 || Math.abs(dz - tz) > 4
-                    || !parkTreeAllowed(tx, tz, halfWidth, halfDepth, theme, variant)) continue;
+                    || !parkTreeAllowed(tx, tz, halfWidth, halfDepth, theme, variant)
+                    || clearance != null && !clearance.fits(tx, tz)) continue;
             String block = CampusTreeShapes.above(dx - tx, y, dz - tz, treeSeed(tx, tz, variant), true);
             if (block != null) return block;
         }
         return null;
     }
 
-    private static int parkWoodlandTop(int dx, int dz, int halfWidth, int halfDepth, int variant) {
+    private static int parkWoodlandTop(int dx, int dz, int halfWidth, int halfDepth, int variant, TreeClearance clearance) {
         int cellX = Math.floorDiv(dx, 10), cellZ = Math.floorDiv(dz, 11), top = 0;
         int theme = Math.floorMod(variant, 3);
         for (int iz = cellZ - 1; iz <= cellZ + 1; iz++) for (int ix = cellX - 1; ix <= cellX + 1; ix++) {
             int tx = woodlandX(ix, iz, variant), tz = woodlandZ(ix, iz, variant);
             if (Math.abs(dx - tx) <= 4 && Math.abs(dz - tz) <= 4
-                    && parkTreeAllowed(tx, tz, halfWidth, halfDepth, theme, variant))
+                    && parkTreeAllowed(tx, tz, halfWidth, halfDepth, theme, variant)
+                    && (clearance == null || clearance.fits(tx, tz)))
                 top = Math.max(top, CampusTreeShapes.top(dx - tx, dz - tz, treeSeed(tx, tz, variant), true));
         }
         return top;
@@ -509,14 +639,14 @@ public final class CampusLandscape {
         return null;
     }
 
-    private static String groveAbove(int dx, int y, int dz, int variant) {
+    private static String groveAbove(int dx, int y, int dz, int variant, boolean detailed) {
         int x = Math.abs(dx), z = Math.abs(dz);
         String tree = treeAbove(x - 7, y, dz - groveTreeZ(dz), treeSeed(dx < 0 ? -7 : 7, groveTreeZ(dz), variant));
         if (tree != null) return tree;
         if (x == 4 && z >= 3 && z <= 5 && y == 1) return seat(dx > 0 ? "east" : "west");
         if (x == 4 && (z == 2 || z == 6) && y == 1) return STONE_SLAB;
         if (x == 11 && z >= 3 && z <= 9 && y == 1) return z % 3 == 0 ? FLOWER : HEDGE;
-        if (x == 3 && z == 10) return lamp(y);
+        if (x == 3 && z == 10) return detailed ? WoodlandDetails.pathLight(y) : lamp(y);
         return null;
     }
 
@@ -536,7 +666,7 @@ public final class CampusLandscape {
         return null;
     }
 
-    private static String parterreAbove(int dx, int y, int dz, int variant) {
+    private static String parterreAbove(int dx, int y, int dz, int variant, boolean detailed) {
         int x = Math.abs(dx), z = Math.abs(dz);
         int tx = parterreTreeX(dx, dz), tz = parterreTreeZ(dx, dz);
         String tree = treeAbove(dx - tx, y, dz - tz, treeSeed(tx, tz, variant));
@@ -546,7 +676,7 @@ public final class CampusLandscape {
             return (x + z) % 2 == 0 ? WHITE_FLOWER : PURPLE_FLOWER;
         }
         if (y == 1 && z == 10 && x >= 2 && x <= 5) return seat(dz > 0 ? "south" : "north");
-        if (x == 10 && z == 3) return lamp(y);
+        if (x == 10 && z == 3) return detailed ? WoodlandDetails.pathLight(y) : lamp(y);
         return null;
     }
 
@@ -644,7 +774,7 @@ public final class CampusLandscape {
         return Math.abs(x) > courtGridHalf(halfWidth, COURT_X_PITCH) || Math.abs(z) > courtGridHalf(halfDepth, COURT_Z_PITCH);
     }
     /** Layer 0/1/2 is surface/foundation/above. Each edge is its own complete reservation. */
-    private static String courtFringeBlock(int x, int y, int z, int halfWidth, int halfDepth, int variant, int layer) {
+    private static String courtFringeBlock(int x, int y, int z, int halfWidth, int halfDepth, int variant, int layer, boolean detailed) {
         int gridDepth = courtGridHalf(halfDepth, COURT_Z_PITCH);
         boolean end = Math.abs(z) > gridDepth;
         int edge = end ? halfDepth : halfWidth;
@@ -658,13 +788,13 @@ public final class CampusLandscape {
             block = switch (layer) {
                 case 0 -> beltSurface(along, across, length, variant);
                 case 1 -> beltFoundation(along, y, across, length, variant);
-                default -> beltAbove(along, y, across, length, variant);
+                default -> beltAbove(along, y, across, length, variant, detailed);
             };
         } else {
             block = switch (layer) {
-                case 0 -> roadsideSurface(along, across, length, stripHalfWidth, variant);
+                case 0 -> roadsideSurface(along, across, length, stripHalfWidth, variant, detailed);
                 case 1 -> roadsideFoundation(along, y, across, length, stripHalfWidth, variant);
-                default -> roadsideAbove(along, y, across, length, stripHalfWidth, variant);
+                default -> roadsideAbove(along, y, across, length, stripHalfWidth, variant, detailed);
             };
         }
         return block == null && layer == 0 ? GRASS : courtFringeFacing(block, end, (end ? z : x) > 0);

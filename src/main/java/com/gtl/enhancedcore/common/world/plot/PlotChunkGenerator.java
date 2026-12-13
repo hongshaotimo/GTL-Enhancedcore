@@ -86,29 +86,29 @@ public final class PlotChunkGenerator extends ChunkGenerator {
             for (var plot : markerPlots) addDevice(plot.controllerX(), plot.controllerY(), plot.controllerZ(), plot);
             addDevice(0, 1, 0, null);
             if (fileCampus == null || fileCampus.physicalSigns()) {
-            addSign(0, 1, 18, Component.translatable("gtl_enhancedcore.campus.sign.ae"),
-                    Component.translatable("gtl_enhancedcore.campus.sign.ae_space"),
-                    Component.translatable("gtl_enhancedcore.campus.sign.gallery"),
-                    Component.translatable("gtl_enhancedcore.campus.sign.freedom"));
-            for (var workshop : settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FACTORY
-                    || settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE ? List.<PlannedCampus.Workshop>of() : campusWorkshops())
-                addSign(workshop.x() + workshop.width() / 2, 1, workshop.z() - 3,
-                        Component.translatable("gtl_enhancedcore.campus.sign.shared"),
-                        Component.translatable("gtl_enhancedcore.campus.sign.shared_small"),
-                        Component.translatable("gtl_enhancedcore.campus.sign.shared_passive"),
+                addSign(0, 1, 18, Component.translatable("gtl_enhancedcore.campus.sign.ae"),
+                        Component.translatable("gtl_enhancedcore.campus.sign.ae_space"),
+                        Component.translatable("gtl_enhancedcore.campus.sign.gallery"),
                         Component.translatable("gtl_enhancedcore.campus.sign.freedom"));
-            if (settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FACTORY || settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE) {
-                var halls = fileCampus.halls();
-                for (int i = 0; i < halls.size(); i++) {
-                    var hall = halls.get(i);
-                    addSign(hall.signX(), 1, hall.signZ(),
-                            Component.translatable(fileCampus.definition().nameKey()),
-                            Component.translatable("gtl_enhancedcore.factory.department." + hall.department()),
-                            Component.translatable("gtl_enhancedcore.factory.stage." + hall.stage()),
-                            Component.translatable(hall.outdoor() ? "gtl_enhancedcore.factory.sign.outdoor"
-                                    : "gtl_enhancedcore.factory.sign.hall", String.format(java.util.Locale.ROOT, "%02d", i + 1)));
+                if (fileCampus == null || fileCampus.usesOriginalWoodland()) {
+                    for (var workshop : campusWorkshops())
+                        addSign(workshop.x() + workshop.width() / 2, 1, workshop.z() - 3,
+                                Component.translatable("gtl_enhancedcore.campus.sign.shared"),
+                                Component.translatable("gtl_enhancedcore.campus.sign.shared_small"),
+                                Component.translatable("gtl_enhancedcore.campus.sign.shared_passive"),
+                                Component.translatable("gtl_enhancedcore.campus.sign.freedom"));
+                } else {
+                    var halls = fileCampus.halls();
+                    for (int i = 0; i < halls.size(); i++) {
+                        var hall = halls.get(i);
+                        addSign(hall.signX(), 1, hall.signZ(),
+                                Component.translatable(fileCampus.definition().nameKey()),
+                                Component.translatable("gtl_enhancedcore.factory.department." + hall.department()),
+                                Component.translatable("gtl_enhancedcore.factory.stage." + hall.stage()),
+                                Component.translatable(hall.outdoor() ? "gtl_enhancedcore.factory.sign.outdoor"
+                                        : "gtl_enhancedcore.factory.sign.hall", String.format(java.util.Locale.ROOT, "%02d", i + 1)));
+                    }
                 }
-            }
             }
         }
     }
@@ -173,19 +173,8 @@ public final class PlotChunkGenerator extends ChunkGenerator {
             default -> List.of();
         };
     }
-    private boolean campusTerrain(int x, int z) {
-        return switch (settings.roadStyle()) {
-            case CAMPUS -> LegacyPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_PARK -> ParkPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_COMPACT -> CompactPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_DENSE -> DensePlannedCampus.hasTerrain(x, z);
-            case CAMPUS_WOODLAND -> PlannedCampus.hasTerrain(x, z);
-            case CAMPUS_FACTORY -> FactoryCampus.hasTerrain(x, z);
-            case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).hasTerrain(x, z);
-            default -> false;
-        };
-    }
-    private int campusCeiling(int x, int z) {
+    private int campusCeiling(PlotLayout.Column column) {
+        int x = column.worldX(), z = column.worldZ();
         int ceiling = switch (settings.roadStyle()) {
             case CAMPUS -> LegacyPlannedCampus.maxDecorationYAt(x, z);
             case CAMPUS_PARK -> ParkPlannedCampus.maxDecorationYAt(settings, x, z);
@@ -193,7 +182,7 @@ public final class PlotChunkGenerator extends ChunkGenerator {
             case CAMPUS_DENSE -> DensePlannedCampus.maxDecorationYAt(settings, x, z);
             case CAMPUS_WOODLAND -> PlannedCampus.maxDecorationYAt(settings, x, z);
             case CAMPUS_FACTORY -> FactoryCampus.maxDecorationYAt(settings, x, z);
-            case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).maxDecorationYAt(settings, x, z);
+            case CAMPUS_FILE -> column.file().maxDecorationYAt(settings, x, z);
             default -> 0;
         };
         return Math.max(ceiling, deviceHeights.getOrDefault(net.minecraft.world.level.ChunkPos.asLong(x, z), 0));
@@ -227,14 +216,20 @@ public final class PlotChunkGenerator extends ChunkGenerator {
     @Override public int getGenDepth() { return 384; }
     @Override public int getSeaLevel() { return -63; }
     @Override public int getSpawnHeight(LevelHeightAccessor height) { return settings.surfaceY() + 1; }
-    private BlockState stateAt(int x, int y, int z) {
-        CampusDevice device = devicesByPosition.get(BlockPos.asLong(x, y, z));
+    private int signY(PlotLayout.Column column) {
+        return column.campus() ? signHeights.getOrDefault(
+                net.minecraft.world.level.ChunkPos.asLong(column.worldX(), column.worldZ()), Integer.MIN_VALUE)
+                : Integer.MIN_VALUE;
+    }
+
+    private BlockState stateAt(PlotLayout.Column column, int y, int signY) {
+        CampusDevice device = devicesByPosition.get(BlockPos.asLong(column.worldX(), y, column.worldZ()));
         if (device != null)
             return device.plot() == null ? CampusDeviceBlocks.CENTRAL_TELEPORTER.get().defaultBlockState()
                     : CampusDeviceBlocks.VIRTUAL_MARKER.get().defaultBlockState();
-        if (settings.isCampus() && signHeights.getOrDefault(net.minecraft.world.level.ChunkPos.asLong(x, z), Integer.MIN_VALUE) == y)
+        if (column.campus() && signY == y)
             return Blocks.OAK_SIGN.defaultBlockState().setValue(StandingSignBlock.ROTATION, 8);
-        String id = PlotLayout.blockIdAt(settings, x, y, z);
+        String id = column.blockIdAt(y);
         return switch (id) {
             case "minecraft:air" -> Blocks.AIR.defaultBlockState();
             case "minecraft:bedrock" -> Blocks.BEDROCK.defaultBlockState();
@@ -250,13 +245,16 @@ public final class PlotChunkGenerator extends ChunkGenerator {
         BlockPos.MutableBlockPos position = new BlockPos.MutableBlockPos();
         int originX = chunk.getPos().getMinBlockX(), originZ = chunk.getPos().getMinBlockZ();
         for (int x = 0; x < 16; x++) for (int z = 0; z < 16; z++) {
-            if (settings.isCampus() && !campusTerrain(originX + x, originZ + z)) continue;
-            int maxY = Math.min(settings.surfaceY() + (settings.isCampus()
-                    ? campusCeiling(originX + x, originZ + z) : 0), chunk.getMaxBuildHeight() - 1);
+            int worldX = originX + x, worldZ = originZ + z;
+            var column = PlotLayout.column(settings, worldX, worldZ);
+            if (!column.hasTerrain()) continue;
+            int maxY = Math.min(settings.surfaceY() + (column.campus() ? campusCeiling(column) : 0),
+                    chunk.getMaxBuildHeight() - 1);
+            int signY = signY(column);
             for (int y = minY; y <= maxY; y++) {
-                BlockState state = stateAt(originX + x, y, originZ + z);
+                BlockState state = stateAt(column, y, signY);
                 if (state.isAir()) continue;
-                chunk.setBlockState(position.set(originX + x, y, originZ + z), state, false);
+                chunk.setBlockState(position.set(worldX, y, worldZ), state, false);
                 ocean.update(x, y, z, state);
                 surface.update(x, y, z, state);
             }
@@ -320,18 +318,21 @@ public final class PlotChunkGenerator extends ChunkGenerator {
     }
 
     @Override public int getBaseHeight(int x, int z, Heightmap.Types type, LevelHeightAccessor height, RandomState random) {
-        if (settings.isCampus() && !campusTerrain(x, z)) return height.getMinBuildHeight();
-        int top = settings.surfaceY() + (settings.isCampus() ? campusCeiling(x, z) : 0);
-        top = Math.max(top, signHeights.getOrDefault(net.minecraft.world.level.ChunkPos.asLong(x, z), top));
+        var column = PlotLayout.column(settings, x, z);
+        if (!column.hasTerrain()) return height.getMinBuildHeight();
+        int signY = signY(column);
+        int top = Math.max(settings.surfaceY() + (column.campus() ? campusCeiling(column) : 0), signY);
         for (int y = Math.min(top, height.getMaxBuildHeight() - 1); y >= Math.max(settings.bedrockY(), height.getMinBuildHeight()); y--)
-            if (type.isOpaque().test(stateAt(x, y, z))) return y + 1;
+            if (type.isOpaque().test(stateAt(column, y, signY))) return y + 1;
         return height.getMinBuildHeight();
     }
     @Override public NoiseColumn getBaseColumn(int x, int z, LevelHeightAccessor height, RandomState random) {
         int minY = height.getMinBuildHeight();
-        BlockState[] column = new BlockState[height.getHeight()];
-        for (int index = 0; index < column.length; index++) column[index] = stateAt(x, minY + index, z);
-        return new NoiseColumn(minY, column);
+        var column = PlotLayout.column(settings, x, z);
+        int signY = signY(column);
+        BlockState[] states = new BlockState[height.getHeight()];
+        for (int index = 0; index < states.length; index++) states[index] = stateAt(column, minY + index, signY);
+        return new NoiseColumn(minY, states);
     }
     @Override public void buildSurface(WorldGenRegion region, StructureManager structures, RandomState random, ChunkAccess chunk) {}
     @Override public void applyCarvers(WorldGenRegion region, long seed, RandomState random, BiomeManager biomes,

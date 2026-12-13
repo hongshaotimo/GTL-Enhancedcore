@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.mixin.gtlcore;
 import appeng.api.crafting.IPatternDetails;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.crafting.*;
+import appeng.api.networking.energy.IEnergyService;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.KeyCounter;
 import appeng.api.stacks.AEKey;
@@ -11,9 +12,13 @@ import appeng.api.config.Actionable;
 import appeng.crafting.CraftingLink;
 import appeng.crafting.inv.ListCraftingInventory;
 import appeng.crafting.inv.ICraftingInventory;
+import appeng.me.service.CraftingService;
 import com.gtl.enhancedcore.common.recipe.iv.*;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
 import org.gtlcore.gtlcore.integration.ae2.crafting.CraftingPatternAutoExpand;
 import org.gtlcore.gtlcore.integration.ae2.crafting.transfinite.TransfiniteCraftingLogic;
 import org.gtlcore.gtlcore.integration.ae2.crafting.transfinite.TransfiniteCraftingCPU;
@@ -82,6 +87,18 @@ public abstract class IvTransfiniteCraftingMixin {
             if(key!=null && key.getTag()!=null && key.getTag().contains(IvBuffers.ROUTE_KEY))iv$requiresProducedOutput=true;
         }
     }
+    @WrapMethod(method = "executeCrafting(JLappeng/me/service/CraftingService;Lappeng/api/networking/energy/IEnergyService;Lnet/minecraft/world/level/Level;)J", require = 1)
+    private long iv$withDispatchScope(long budget, CraftingService service, IEnergyService energy, Level level,
+            Operation<Long> original) {
+        IvDispatchContext.clear();
+        try {
+            return original.call(budget, service, energy, level);
+        } finally {
+            // Extraction or power checks can exit before the provider dispatch hook.
+            IvDispatchContext.clear();
+        }
+    }
+
     @Redirect(method="executeCrafting",at=@At(value="INVOKE",target="Lorg/gtlcore/gtlcore/integration/ae2/crafting/CraftingPatternAutoExpand;getOperations(ZLappeng/api/networking/crafting/ICraftingProvider;Lappeng/api/crafting/IPatternDetails;J)J"))
     private long iv$remember(boolean processing,ICraftingProvider provider,IPatternDetails pattern,long requested){
         IvDispatchContext.clear();long operations=CraftingPatternAutoExpand.getOperations(processing,provider,pattern,requested);

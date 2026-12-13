@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.recipe.logic.OCResult;
 import com.gregtechceu.gtceu.api.recipe.OverclockingLogic;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gtl.enhancedcore.common.machine.NeutronControlFactoryMachine;
 import com.gtl.enhancedcore.common.machine.PlusFactoryMachine;
 import java.util.List;
 import org.gtlcore.gtlcore.api.recipe.IGTRecipe;
@@ -19,8 +20,6 @@ import org.gtlcore.gtlcore.common.data.GTLRecipeModifiers;
 /** Processing policy kept separate from machine registration. */
 public final class MachineRecipeModifiers {
     public static final int ASSEMBLY_LINE_PARALLEL = 64;
-    /** 固定值。 */
-    public static final int NEUTRON_FACTORY_PARALLEL = 4096;
     private static final long NEUTRON_EU_PER_EVT = 2000L;
     private MachineRecipeModifiers() {}
 
@@ -79,7 +78,8 @@ public final class MachineRecipeModifiers {
         recipe.tickInputs.put(EURecipeCapability.CAP,
                 List.of(new Content(eut, ChanceLogic.getMaxChancedValue(), ChanceLogic.getMaxChancedValue(), 0, null, null)));
         IGTRecipe.of(recipe).setHasTick(true);
-        result.init(eut, recipe.duration, NEUTRON_FACTORY_PARALLEL, params.getOcAmount());
+        int parallel = ((NeutronControlFactoryMachine) machine).parallelLimit();
+        result.init(eut, recipe.duration, parallel, params.getOcAmount());
         return recipe;
     }
 }

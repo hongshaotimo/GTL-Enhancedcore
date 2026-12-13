@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.client.preview;
 
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
+import com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoWrapper;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
@@ -17,6 +18,7 @@ import java.util.Set;
 import java.util.WeakHashMap;
 import net.minecraft.world.item.ItemStack;
 import org.gtlcore.gtlcore.api.gui.PatternPreviewWidget;
+import org.gtlcore.gtlcore.integration.jei.PreviewJeiTransfer;
 
 /**
  * Lightweight JEI wrapper widget. GTLCore's preview constructor expands every
@@ -30,6 +32,7 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
 
     private final MultiblockMachineDefinition definition;
     private PatternPreviewWidget delegate;
+    private MultiblockInfoWrapper pendingTransferBinding;
     private final Map<ModularUI, Set<Runnable>> delegateCloseListeners = new IdentityHashMap<>();
 
     /** Implemented by a client Mixin without exposing the Mixin class at runtime. */
@@ -65,7 +68,16 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
         Set<Runnable> before = snapshotCloseListeners(getGui());
         addWidget(delegate);
         rememberCloseListeners(getGui(), before);
+        // The loading layout returned before Core's bind call. Bind the attached
+        // delegate now, even if JEI reuses its cached layout on refresh.
+        if (pendingTransferBinding != null) {
+            var wrapper = pendingTransferBinding;
+            pendingTransferBinding = null;
+            PreviewJeiTransfer.bind(wrapper);
+        }
     }
+
+    public PatternPreviewWidget readyTransferWidget() { return delegate; }
 
     public boolean isReady() { return delegate != null; }
 
@@ -127,7 +139,7 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
      * path returns false and lets the original method enumerate all widgets.
      */
     public static boolean prepare(Object builder, Object wrapper) {
-        if (!(wrapper instanceof com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoWrapper info)) {
+        if (!(wrapper instanceof MultiblockInfoWrapper info)) {
             return false;
         }
         if (builder != null && builder.getClass().getName().equals(
@@ -144,6 +156,7 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
             if (!lazy.isReady()) {
                 // The visible loading shell has no material widgets yet. Once ready,
                 // JEI rebuilds this layout and the original category binds native slots.
+                lazy.pendingTransferBinding = info;
                 info.setRecipeWidget(0, 0);
                 return true;
             }
@@ -207,6 +220,7 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
     /** Release delegate widgets and their references to the shared dummy world. */
     public synchronized void clearLoaded() {
         PreviewPreparation.cancel(this);
+        pendingTransferBinding = null;
         if (delegate != null) {
             // LDLib keeps SceneWidget::releaseCacheBuffer callbacks after
             // removeWidget. Remove exactly the callbacks added by this delegate.

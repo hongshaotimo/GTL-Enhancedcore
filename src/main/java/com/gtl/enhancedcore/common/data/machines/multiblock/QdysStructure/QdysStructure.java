@@ -34,8 +34,8 @@ public final class QdysStructure {
                 .where('A', block("gtceu:spacetime_block"))
                 .where('B', block("ae2:mysterious_cube"))
                 .where('C', block("gtceu:superconducting_coil"))
-                .where('D', block("minecraft:sea_lantern"))
-                .where('E', block("minecraft:glowstone"))
+                .where('D', block("kubejs:glowing_iron_pillar"))
+                .where('E', block("kubejs:spacetime_compression_field_generator"))
                 .where('F', block("gtlcore:dimension_connection_casing"))
                 .where('G', block("kubejs:eternity_coil_block"))
                 .where('H', block("gtlcore:enhance_hyper_mechanical_casing"))
@@ -43,9 +43,9 @@ public final class QdysStructure {
                 .where('J', block("minecraft:chain"))
                 .where('K', block("gtlcore:lafium_mechanical_casing"))
                 .where('L', block("gtlcore:fusion_casing_mk5"))
-                .where('M', block("minecraft:shroomlight"))
+                .where('M', block("gtlcore:dimension_injection_casing"))
                 .where('N', block("kubejs:magic_core"))
-                .where('O', block("minecraft:gold_block"))
+                .where('O', block("gtladditions:extreme_density_casing"))
                 .build();
     }
 

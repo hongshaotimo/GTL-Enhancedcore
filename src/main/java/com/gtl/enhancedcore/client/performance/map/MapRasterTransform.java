@@ -20,17 +20,12 @@ public final class MapRasterTransform {
             return;
         }
 
-        short[] heightSnapshot = height.clone();
-        short[] waterLightSnapshot = waterLightAndBiome.clone();
-        int[] foliageSnapshot = foliage.clone();
-        int[] grassSnapshot = grass.clone();
-        int[] waterColorSnapshot = water.clone();
+        // The save task owns snapshots; workers can read them directly.
         List<java.util.concurrent.Callable<Void>> tasks = new ArrayList<>(5);
         for (int plane = 0; plane < 5; plane++) {
             final int index = plane;
             tasks.add(() -> {
-                fillPlane(heightSnapshot, waterLightSnapshot, foliageSnapshot, grassSnapshot,
-                        waterColorSnapshot, output[index], index);
+                fillPlane(height, waterLightAndBiome, foliage, grass, water, output[index], index);
                 return null;
             });
         }
@@ -46,8 +41,15 @@ public final class MapRasterTransform {
 
     private static void fill(short[] height, short[] waterLightAndBiome, int[] foliage, int[] grass, int[] water,
                              int[][] output) {
-        for (int plane = 0; plane < output.length; plane++)
-            fillPlane(height, waterLightAndBiome, foliage, grass, water, output[plane], plane);
+        int[] data = output[0], leaves = output[1], grasses = output[2], waters = output[3], blocks = output[4];
+        for (int i = 0; i < height.length; i++) {
+            int f = foliage[i], g = grass[i], w = water[i];
+            data[i] = (height[i] & 0xffff) << 16 | (waterLightAndBiome[i] & 0xffff);
+            leaves[i] = f & 0x00ffffff;
+            grasses[i] = g & 0x00ffffff;
+            waters[i] = w & 0x00ffffff;
+            blocks[i] = ((f >>> 24) << 16) | ((g >>> 24) << 8) | (w >>> 24);
+        }
     }
 
     private static void fillPlane(short[] height, short[] waterLightAndBiome, int[] foliage, int[] grass, int[] water,

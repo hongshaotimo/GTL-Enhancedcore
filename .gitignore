@@ -88,9 +88,11 @@ build_log.txt
 /libs/gtladditions-3.2.8Custom-fix2.jar
 /libs/gtladditions-3.3.1Custom.jar
 /libs/gtladditions-3.6.2Custom.jar
+/libs/gtladditions-3.6.2Custom-fix1.jar
 /libs/gtlcore-1.2.3.2-fix3.jar
 /libs/gtlcore-1.2.3.2-fix4.jar
 /libs/gtlcore-1.2.3.3-fix3.jar
+/libs/gtlcore-1.2.3.3-fix4.jar
 /libs/gtmadvancedhatch-0.1.10-fix2.jar
 /libs/ldlib-forge-1.20.1-1.0.33.jar
 /libs/README.txt
@@ -107,3 +109,8 @@ build_log.txt
 # Pack-facing promo materials kept outside the code repository
 /GTL增强版介绍.html
 /模组介绍·玩家版.md
+
+# Pack configuration, art sources and cleanup manifests (not mod source)
+/pack-config/
+/art/
+/_cleanup-manifest-*.txt

@@ -11,14 +11,16 @@ import java.util.Collection;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/** FTB Chunks 2001.3.8: optionally parallelize only the pure map pixel conversion. */
+/** FTB Chunks 2001.3.8: finish pixel conversion off the client thread, in save order. */
 @Mixin(value = MapRegionData.class, remap = false)
 public abstract class MapRegionPackedImageMixin {
+    @Unique private static BufferedImage[] enhanced$writeImages; // Only accessed by MAP_EXECUTOR.
     @Shadow @Final public dev.ftb.mods.ftbchunks.client.map.MapRegion region;
     @Shadow @Final public short[] height;
     @Shadow @Final public short[] waterLightAndBiome;
@@ -42,16 +44,19 @@ public abstract class MapRegionPackedImageMixin {
             return;
         }
 
-        BufferedImage data = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_ARGB);
-        BufferedImage foliageImage = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
-        BufferedImage grassImage = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
-        BufferedImage waterImage = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
-        BufferedImage blocksImage = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
-        MapRasterWorkers.populate(height, waterLightAndBiome, foliage, grass, water,
-                new BufferedImage[]{data, foliageImage, grassImage, waterImage, blocksImage});
+        short[] heights = height.clone(), light = waterLightAndBiome.clone();
+        int[] leaves = foliage.clone(), grassColors = grass.clone(), waterColors = water.clone();
         FTBChunksClient.MAP_EXECUTOR.execute(() -> {
             try {
-                enhanced$writeData(modified, data, foliageImage, grassImage, waterImage, blocksImage);
+                if (enhanced$writeImages == null) {
+                    enhanced$writeImages = new BufferedImage[5];
+                    enhanced$writeImages[0] = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_ARGB);
+                    for (int i = 1; i < 5; i++)
+                        enhanced$writeImages[i] = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
+                }
+                var images = enhanced$writeImages;
+                MapRasterWorkers.populate(heights, light, leaves, grassColors, waterColors, images);
+                enhanced$writeData(modified, images[0], images[1], images[2], images[3], images[4]);
             } catch (Exception error) {
                 System.getLogger("FTB Chunks").log(System.Logger.Level.ERROR,
                         "Failed saving map region " + region, error);

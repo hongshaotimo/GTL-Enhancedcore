@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.common.recipe.iv;
 
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalRecipeLogic;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
 import java.math.BigInteger;
 import java.util.UUID;
@@ -11,7 +12,8 @@ public final class IvTimeAcceleration {
     private IvTimeAcceleration() {}
 
     public static boolean accelerate(RecipeLogic logic, UUID player) {
-        if (logic.getMachine().isRemote() || !IvMachineScope.crossRecipeEnabled(logic.getMachine())
+        // The complex coordinator has no executable batch; only its units own orders.
+        if (logic instanceof ExoticChemicalRecipeLogic || logic.getMachine().isRemote() || !IvMachineScope.crossRecipeEnabled(logic.getMachine())
                 || !logic.isWorkingEnabled() || !logic.isWorking()) return false;
         int steps = IvTimeAccelerationBudget.steps(logic.getDuration(), logic.getProgress());
         return IvTimeAccelerationBudget.run(steps, () -> cost(logic),

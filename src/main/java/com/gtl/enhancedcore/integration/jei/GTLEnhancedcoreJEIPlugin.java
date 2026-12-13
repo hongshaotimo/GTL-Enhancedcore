@@ -40,7 +40,7 @@ public class GTLEnhancedcoreJEIPlugin implements IModPlugin {
         var retired = manager.getAllIngredients(mezz.jei.api.constants.VanillaTypes.ITEM_STACK).stream()
                 .filter(stack -> {
                     var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
-                    return id != null && com.gtl.enhancedcore.common.registration.RetiredMachines.contains(id.toString());
+                    return id != null && com.gtl.enhancedcore.common.registration.RetiredMachines.hidden(id.toString());
                 }).toList();
         manager.removeIngredientsAtRuntime(mezz.jei.api.constants.VanillaTypes.ITEM_STACK, retired);
     }

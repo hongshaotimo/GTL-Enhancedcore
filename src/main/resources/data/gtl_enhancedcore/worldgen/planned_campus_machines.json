@@ -14538,7 +14538,7 @@
       "tierEvidence": {
         "kind": "instance-construction-voltage",
         "source": "instance:kubejs/server_scripts/machine_components.js",
-        "excerpt": "gtr.assembly_line(\"gtceu:space_elevator\")\n        .itemInputs(\"16x gtceu:gravitation_engine_unit\", \"8x gtceu:uv_field_generator\", \"8x #gtceu:circuits/uhv\", \"16x #gtceu:circuits/uv\",\n            \"32x #gtceu:circuits/zpm\", \"64x #gtceu:circuits/luv\", \"4x kubejs:module_connector\",\n            \"32x gtceu:indium_tin_barium_titanium_cuprate_hex_wire\", \"16x gtceu:uranium_rhodium_dinaquadide_hex_wire\",\n            \"8x gtceu:enriched_naquadah_trinium_europium_duranide_hex_wire\", \"48x gtceu:americium_huge_restrictive_item_pipe\",\n            \"48x gtceu:duranium_huge_fluid_pipe\", \"64x gtceu:carbon_nanoswarm\", \"64x gtceu:carbon_nanoswarm\", \"32x gtceu:double_pikyonium_plate\",\n            \"16x gtceu:double_orichalcum_plate\")\n        .itemOutputs(\"gtceu:space_elevator\")\n        .inputFluids(\"gtceu:soldering_alloy 4096\", \"gtceu:mendelevium 4096\", \"gtceu:nobelium 4096\", \"gtceu:lawrencium 4096\")\n        .EUt(GTValues.VA[GTValues.UV]).duration(1600)\n        .stationResearch(b => b.researchStack(Registries.getItemStack(\"ad_astra_rocketed:tier_7_rocket\")).EUt(GTValues.VA[GTValues.UV]).dataStack(Registries.getItemStack(\"gtceu:data_module\")).CWUt(64))",
+        "excerpt": "gtr.assembly_line(\"gtceu:space_elevator\")\n        .itemInputs(\"16x gtceu:gravitation_engine_unit\", \"8x gtceu:uv_field_generator\", \"8x #gtceu:circuits/uhv\", \"16x #gtceu:circuits/uv\",\n            \"32x #gtceu:circuits/zpm\", \"64x #gtceu:circuits/luv\", \"4x kubejs:module_connector\",\n            \"32x gtceu:indium_tin_barium_titanium_cuprate_hex_wire\", \"16x gtceu:uranium_rhodium_dinaquadide_hex_wire\",\n            \"8x gtceu:enriched_naquadah_trinium_europium_duranide_hex_wire\", \"48x gtceu:americium_huge_restrictive_item_pipe\",\n            \"48x gtceu:duranium_huge_fluid_pipe\", \"64x gtceu:carbon_nanoswarm\", \"64x gtceu:carbon_nanoswarm\", \"32x gtceu:double_pikyonium_plate\",\n            \"16x gtceu:double_orichalcum_plate\")\n        .itemOutputs(\"gtceu:space_elevator\")\n        .inputFluids(\"gtceu:soldering_alloy 4096\", \"gtceu:mendelevium 4096\", \"gtceu:nobelium 4096\", \"gtceu:lawrencium 4096\")\n        .EUt(GTValues.VA[GTValues.UV]).duration(1600)\n        .stationResearch(b => b.researchStack(Registries.getItemStack(\"kubejs:disabled_rocket_tier_7\")).EUt(GTValues.VA[GTValues.UV]).dataStack(Registries.getItemStack(\"gtceu:data_module\")).CWUt(64))",
         "line": 228,
         "sourceSha256": "fe8006ba28045d66b33dffa74ed8b7b236bafdaf0eb6d18c83519de79912381a",
         "status": "voltage-confirmed",
@@ -22256,8 +22256,8 @@
           "gtceu:space_elevator"
         ],
         "materials": [
-          "ad_astra:glowing_iron_pillar",
-          "ad_astra:marked_iron_pillar",
+          "kubejs:glowing_iron_pillar",
+          "kubejs:marked_iron_pillar",
           "gtceu:neutronium_frame",
           "gtlcore:power_core",
           "gtlcore:power_module",

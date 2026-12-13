@@ -139,7 +139,13 @@ public final class CampusPlanAccess {
         Plan base = plan(campus.plots(), campus.workshops(), campus.bounds(), campus.aeCoreBounds(), campus::planningTier);
         List<Target> targets = new ArrayList<>(base.targets());
         for (Target target : base.targets()) {
-            if (target.kind() != Kind.WORKSHOP) continue;
+            if (target.kind() == Kind.MACHINE) {
+                var forecourt = campus.forecourt(target.plot());
+                if (forecourt != null) targets.set(target.index(), new Target(target.index(), target.kind(), target.bounds(),
+                        target.plot(), target.stage(), target.ordinal(), forecourt.x(), forecourt.z()));
+                continue;
+            }
+            if (target.kind() != Kind.WORKSHOP || campus.usesOriginalWoodland()) continue;
             var bounds = target.bounds();
             var hall = campus.hallAt((bounds.minX() + bounds.maxX()) / 2, (bounds.minZ() + bounds.maxZ()) / 2);
             targets.set(target.index(), new Target(target.index(), target.kind(), target.bounds(), null,

@@ -139,20 +139,7 @@ public final class CosmicVfxClientChecks {
                 var station = (StellarVortexSpaceStationMachine) machine;
                 field(StellarVortexSpaceStationMachine.class, "fieldActive").setBoolean(station, true);
                 field(StellarVortexSpaceStationMachine.class, "fieldStart").setLong(station, 9910L);
-                var offset = StellarVortexMachineRenderer.class.getDeclaredMethod("offset",
-                        StellarVortexSpaceStationMachine.class, double.class, double.class, double.class);
-                offset.setAccessible(true);
-                var delta = (double[]) offset.invoke(null, station, -.5, 49.5, -38.5);
-                center = new Vec3(delta[0] + .5, delta[1] + .5, delta[2] + .5);
-                // Capture the normal fully-visible state without waiting for the wall-clock fade.
-                var renderer = (StellarVortexMachineRenderer) definition.getRenderer();
-                var fade = Class.forName(StellarVortexMachineRenderer.class.getName() + "$Fade");
-                var constructor = fade.getDeclaredConstructor();
-                constructor.setAccessible(true);
-                var fadeState = constructor.newInstance();
-                field(fade, "visibility").setFloat(fadeState, 1F);
-                ((Map<BlockEntity, Object>) field(StellarVortexMachineRenderer.class, "visibility").get(renderer))
-                        .put(entity, fadeState);
+                center = com.gtl.enhancedcore.common.structure.StellarShell.placement(station).center();
             }
             var ber = mc.getBlockEntityRenderDispatcher().getRenderer(entity);
             require(ber != null, "Registered BER " + id);

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "gtl_enhancedcore:block/crafting/overlimit_crafting_storage"
+  }
+}

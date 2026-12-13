@@ -73,9 +73,13 @@ public final class IvBufferRegistry {
 
     /** Isolated buffers and ordinary material ports are mutually exclusive. */
     public static TraceabilityPredicate materialPorts(int maxSuperBuffers) {
+        return materialPorts(maxSuperBuffers, true);
+    }
+
+    static TraceabilityPredicate materialPorts(int maxSuperBuffers, boolean required) {
         if (maxSuperBuffers < 0 && maxSuperBuffers != -1)
             throw new IllegalArgumentException("Maximum buffer count must be -1 (unlimited) or non-negative");
-        return new TraceabilityPredicate(world -> {
+        var predicate = new TraceabilityPredicate(world -> {
             var block = world.getBlockState().getBlock();
             if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyConnectionHatch.isConnectionPortBlock(block)) return true;
             var id = ForgeRegistries.BLOCKS.getKey(block);
@@ -99,8 +103,8 @@ public final class IvBufferRegistry {
                                 || IvNativeHatches.materials(block))),
                 registeredIds().stream().sorted().map(ForgeRegistries.BLOCKS::getValue)
                         .filter(block -> block != null && block != Blocks.AIR))
-                .distinct().map(block -> new BlockInfo(block.defaultBlockState())).toArray(BlockInfo[]::new))
-                .setMinGlobalLimited(1).setPreviewCount(1);
+                .distinct().map(block -> new BlockInfo(block.defaultBlockState())).toArray(BlockInfo[]::new));
+        return required ? predicate.setMinGlobalLimited(1).setPreviewCount(1) : predicate.setPreviewCount(0);
     }
 
     private static final class MaterialPortSelection {

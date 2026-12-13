@@ -4,6 +4,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.common.recipe.iv.*;
+import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalRecipeLogic;
+import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalUnitLogic;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
@@ -48,6 +50,7 @@ public abstract class IvNativeRecipeLogicMixin implements IvNativeAccess {
     }
 
     @Override public boolean iv$onWorking() {
+        if ((Object)this instanceof ExoticChemicalUnitLogic unit) return unit.getUnitMachine().onWorking();
         var machine = (WorkableMultiblockMachine)((RecipeLogic)(Object)this).getMachine();
         var id = machine.getDefinition().getId();
         boolean periodicCoolant = id.getNamespace().equals("gtceu")
@@ -75,7 +78,10 @@ public abstract class IvNativeRecipeLogicMixin implements IvNativeAccess {
         }
         return iv$engine;
     }
-    @Override public CompoundTag iv$summary() { return iv$summary.copy(); }
+    @Override public CompoundTag iv$summary() {
+        return (Object)this instanceof ExoticChemicalRecipeLogic coordinator && !coordinator.getMachine().isRemote()
+                ? IvExoticChemical.summary(coordinator) : iv$summary.copy();
+    }
     @Override public String iv$message() { return iv$message; }
     @Override public boolean iv$managed() { return iv$managed; }
     @Override public void iv$managed(boolean value) { iv$managed = value; }
@@ -88,7 +94,10 @@ public abstract class IvNativeRecipeLogicMixin implements IvNativeAccess {
         waitingReason = status == RecipeLogic.Status.WAITING && !details.isEmpty() ? details.getFirst() : null;
     }
     @Unique private boolean iv$isCrossRecipeEnabled() {
-        return IvMachineScope.crossRecipeEnabled(((RecipeLogic)(Object)this).getMachine());
+        var logic = (RecipeLogic)(Object)this;
+        if (logic instanceof ExoticChemicalUnitLogic unit) return IvExoticChemical.enabled(unit);
+        // The ADD coordinator only manages unit state; it must never tick the orders itself.
+        return !(logic instanceof ExoticChemicalRecipeLogic) && IvMachineScope.crossRecipeEnabled(logic.getMachine());
     }
     @Unique private void iv$restoreWorkingState() {
         if (!iv$workingStateStored) {
@@ -103,9 +112,11 @@ public abstract class IvNativeRecipeLogicMixin implements IvNativeAccess {
     }
     @Inject(method = "setWorkingEnabled", at = @At("HEAD"))
     private void iv$setWorkingEnabled(boolean enabled, CallbackInfo ci) {
-        if (!IvMachineScope.crossRecipeEnabled(((RecipeLogic)(Object)this).getMachine())) return;
+        var logic = (RecipeLogic)(Object)this;
+        // Unit pause settings also survive a switch back from ordinary hatches to the super buffer.
+        if (!(logic instanceof ExoticChemicalUnitLogic) && !iv$isCrossRecipeEnabled()) return;
         iv$workingEnabled = enabled; iv$workingStateStored = true;
-        ((RecipeLogic)(Object)this).getMachine().markDirty();
+        logic.getMachine().markDirty();
     }
     @Inject(method = "getProgressPercent", at = @At("HEAD"), cancellable = true)
     private void iv$orderProgressDisplay(CallbackInfoReturnable<Double> cir) {
@@ -129,22 +140,29 @@ public abstract class IvNativeRecipeLogicMixin implements IvNativeAccess {
     @WrapMethod(method = "serverTick")
     private void iv$tick(Operation<Void> original) {
         var logic = (RecipeLogic)(Object)this;
-        if (!IvMachineScope.crossRecipeEnabled(logic.getMachine())) {
+        if (!iv$isCrossRecipeEnabled()) {
             if (iv$engine != null) iv$engine.resetIdlePolling();
+            if (logic instanceof ExoticChemicalUnitLogic && iv$managed) {
+                iv$managed = false;
+                iv$publish(new CompoundTag(), "", null, 0, 0, iv$workingEnabled
+                        ? RecipeLogic.Status.IDLE : RecipeLogic.Status.SUSPEND);
+                logic.getMachine().markDirty();
+            }
             original.call();
             return;
         }
         iv$restoreWorkingState();
-        iv$managed = true;
+        if (!(logic instanceof ExoticChemicalUnitLogic)) iv$managed = true;
         iv$engine().tick();
     }
     @Inject(method = "updateTickSubscription", at = @At("HEAD"), cancellable = true)
     private void iv$subscription(CallbackInfo ci) {
         var logic = (RecipeLogic)(Object)this;
-        if (!IvMachineScope.crossRecipeEnabled(logic.getMachine())) return;
+        if (!iv$isCrossRecipeEnabled()) return;
         var machine = (WorkableMultiblockMachine)logic.getMachine();
         if (machine.isRemote()) return;
-        if (machine.isFormed()) subscription = machine.subscribeServerTick(subscription, logic::serverTick);
+        if (logic instanceof ExoticChemicalUnitLogic unit ? unit.isRecipeLogicAvailable() : machine.isFormed())
+            subscription = machine.subscribeServerTick(subscription, logic::serverTick);
         else if (subscription != null) { subscription.unsubscribe(); subscription = null; }
         ci.cancel();
     }

@@ -21,6 +21,7 @@ public class GTLEnhancedcoreJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(new MachineDiagnosticProvider(), MetaMachineBlockEntity.class);
+        registration.registerBlockDataProvider(new NeutronArrayInfoProvider(), MetaMachineBlockEntity.class);
         registration.registerBlockDataProvider(new SteamPlatformInfoProvider(), MetaMachineBlockEntity.class);
         registration.registerBlockDataProvider(new FusionParallelInfoProvider(), MetaMachineBlockEntity.class);
         registration.registerBlockDataProvider(new AssemblyLineParallelProvider(), MetaMachineBlockEntity.class);
@@ -33,6 +34,7 @@ public class GTLEnhancedcoreJadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerBlockComponent(new MachineDiagnosticProvider(), MetaMachineBlock.class);
+        registration.registerBlockComponent(new NeutronArrayInfoProvider(), MetaMachineBlock.class);
         registration.registerBlockComponent(new SteamPlatformInfoProvider(), MetaMachineBlock.class);
         registration.registerBlockComponent(new FusionParallelInfoProvider(), MetaMachineBlock.class);
         registration.registerBlockComponent(new AssemblyLineParallelProvider(), MetaMachineBlock.class);

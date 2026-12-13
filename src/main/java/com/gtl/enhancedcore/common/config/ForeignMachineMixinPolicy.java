@@ -8,8 +8,15 @@ public final class ForeignMachineMixinPolicy {
     private static final Set<String> PERSONAL_WORLD_LIFECYCLE_MIXINS = Set.of(
             "mc.PersonalPlotFilePackMixin", "mc.PersonalPlotStorageMixin");
     private static final Set<String> STRUCTURE_MIXINS = Set.of(
-            "gtceu.GtlMegastructurePatternMixin",
+            "gtceu.GtlMegastructurePatternMixin", "gtceu.LucidEtchdreamerPreviewMixin",
+            "gtlcore.client.LucidSparsePreviewShapeMixin",
+            "gtladditions.ArcanicAstrographCollectionAnchorMixin",
+            "gtladditions.client.ArcanicAstrographEffectAnchorMixin",
+            "gtladditions.client.ArcanicAstrographStarAnchorMixin",
+            "gtladditions.AntientropyBlueprintStructureMixin",
+            "gtladditions.client.AntientropyBlueprintRenderMixin",
             "gtlcore.client.EyeOfHarmonyEffectAnchorMixin",
+            "gtceu.client.DraconicCollapseLifecycleMixin", "gtceu.DraconicVolumeLifecycleMixin",
             "gtlcore.client.CelestialEffectViewDistanceMixin");
     private static final Set<String> ENHANCEMENT_MIXINS = Set.of(
             "gtlcore.PrimitiveVoidOreRecipeMixin", "gtlcore.PrimitiveVoidOreDimensionMixin",

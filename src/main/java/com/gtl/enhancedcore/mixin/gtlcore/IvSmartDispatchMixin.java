@@ -10,10 +10,15 @@ import appeng.crafting.inv.ListCraftingInventory;
 import appeng.api.stacks.AEKey;
 import appeng.api.networking.IGrid;
 import appeng.api.networking.crafting.*;
+import appeng.api.networking.energy.IEnergyService;
 import appeng.api.networking.security.IActionSource;
 import appeng.me.cluster.implementations.CraftingCPUCluster;
+import appeng.me.service.CraftingService;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.Level;
 import com.gtl.enhancedcore.common.recipe.iv.*;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import org.gtlcore.gtlcore.integration.ae2.crafting.CraftingPatternAutoExpand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,6 +51,18 @@ public abstract class IvSmartDispatchMixin {
     @Unique private long iv$waiting(AEKey key) {
         return ((ExecutingCraftingJobAccessor) job).getWaitingFor().list.get(key);
     }
+    @WrapMethod(method = "executeCrafting(ILappeng/me/service/CraftingService;Lappeng/api/networking/energy/IEnergyService;Lnet/minecraft/world/level/Level;)I", require = 1)
+    private int iv$withDispatchScope(int budget, CraftingService service, IEnergyService energy, Level level,
+            Operation<Integer> original) {
+        IvDispatchContext.clear();
+        try {
+            return original.call(budget, service, energy, level);
+        } finally {
+            // Extraction or power checks can exit before the provider dispatch hook.
+            IvDispatchContext.clear();
+        }
+    }
+
     @Redirect(method = "executeCrafting", at = @At(value = "INVOKE", target = "Lorg/gtlcore/gtlcore/integration/ae2/crafting/CraftingPatternAutoExpand;getOperations(ZLappeng/api/networking/crafting/ICraftingProvider;Lappeng/api/crafting/IPatternDetails;J)J"))
     private long iv$rememberOrder(boolean processing, ICraftingProvider provider, IPatternDetails pattern, long requested) {
         IvDispatchContext.clear();

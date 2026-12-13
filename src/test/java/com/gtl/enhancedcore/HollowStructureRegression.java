@@ -101,6 +101,8 @@ final class HollowStructureRegression {
         check(total > 0, "interior blocks actually removed from runtime geometry");
         check(HollowStructureResources.resolve(ROOT + "legacy/compact_high_power.pattern.gz", true)
                 .equals(ROOT + "legacy/compact_high_power.pattern.gz"), "inactive legacy geometry retained");
+        check(HollowStructureResources.resolve(ROOT + "causality_terminal.pattern.gz", true)
+                .equals(ROOT + "causality_terminal.pattern.gz"), "CT-1 always uses the authored pattern");
         String loader = Files.readString(Path.of("src/main/java/com/gtl/enhancedcore/common/structure/StructurePatterns.java"));
         check(loader.contains("HollowStructureResources.resolve(path)") && loader.contains("builder.where(' '"),
                 "runtime uses reviewed optimized geometry and old-block-compatible wildcard");

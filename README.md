@@ -4,7 +4,7 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 
 - 模组 ID：`gtl_enhancedcore`
 - 环境：Minecraft 1.20.1 / Forge 47.x / Java 21
-- 当前版本：5.4.8（以 `gradle.properties` 为准）
+- 当前版本：6.4.1（以 `gradle.properties` 为准）
 - 许可：[LGPL-3.0](LICENSE)
 
 ## 主要功能
@@ -21,12 +21,17 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 - 样板切割：在预览界面直接切割样板并粘贴到目标仓室，支持命名与存档。
 - 样板生成工具、气象锚点、因果重构终端、领地置换终端及第三方结构/配方适配。
 - 光影兼容：机器场与宇宙之心特效接入 Oculus 最终画面，开关光影后状态不泄漏；43 台第三方替换结构的仓室按机壳绘制。
+- 龙域体系：龙域捕获、龙域崩塌核心与龙域奇点渲染，配套碰撞与体积处理。
+- 星辰之翼：飞行状态、加速与网络同步，含专属 JEI 归属。
+- 存储与合成：超限合成存储、存储管理器接入、创造储罐与 AE 精确累加/输出缓冲。
+- 仓室与工具：中子阵列仓、电网能源仓、世界碎片收集器、多方块构筑器。
+- 自然林湖园区：v1–v9 多版布局与细节生成，支持稳定 ID 隔离。
 
 恒星约束聚变堆从无线电网扣 EU，并行与跨配方线程取无限上限，单批固定 20 tick，结构只接受输入/输出仓。星核剥离装置定位 UHV，碎片世界采集配方，固定 128 条跨配方线程。
 
 ## 依赖
 
-需要 Forge 47.3.7+、Minecraft 1.20.1、GTCEu 1.4.4、GTLCore 1.2.3.3-fix4、GTLAdditions 3.6.2Custom-fix1、LDLib、GTMThings、AE2、ExtendedAE、FTB Chunks/Library/Teams 和 Architectury。JEI、Jade 为可选客户端依赖；准确版本以 `gradle/local-dependencies.json` 和整合包清单为准。
+需要 Forge 47.3.7+、Minecraft 1.20.1、GTCEu 1.4.4、GTLCore 1.2.3.3-fix5、GTLAdditions 3.6.3Custom、LDLib、GTMThings、AE2、ExtendedAE、FTB Chunks/Library/Teams 和 Architectury。JEI、Jade 为可选客户端依赖；准确版本以 `gradle/local-dependencies.json` 和整合包清单为准。
 
 ## 构建
 

@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.client.gui;
 
+import com.gtl.enhancedcore.common.gui.GuiStyle;
 import com.mojang.blaze3d.platform.InputConstants;
 import java.util.Optional;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
@@ -34,7 +35,9 @@ public final class RecipeViewport<R> implements IRecipeLayoutDrawable<R> {
     public RecipeViewport(IRecipeLayoutDrawable<R> content) {
         this.content = content;
         Rect2i rect = content.getRect();
-        if (content.getRecipe() instanceof com.gregtechceu.gtceu.integration.jei.recipe.GTRecipeWrapper wrapper) {
+        Object displayRecipe = content instanceof GtRecipeUiOwnership.Layout layout
+                ? layout.enhancedcore$getDisplayRecipe() : content.getRecipe();
+        if (displayRecipe instanceof com.gregtechceu.gtceu.integration.jei.recipe.GTRecipeWrapper wrapper) {
             naturalWidth = wrapper.getWidget().getSizeWidth();
             naturalHeight = wrapper.getWidget().getSizeHeight();
         } else {
@@ -119,7 +122,7 @@ public final class RecipeViewport<R> implements IRecipeLayoutDrawable<R> {
             content.drawRecipe(graphics, mouseX, mouseY);
             return;
         }
-        graphics.fill(x - border, y - border, x + width() + border, y + height() + border, 0xff22262b);
+        graphics.fill(x - border, y - border, x + width() + border, y + height() + border, GuiStyle.DARK_PANEL);
         graphics.enableScissor(x, y, x + contentWidth(), y + contentHeight());
         content.drawRecipe(graphics, containsContent(mouseX, mouseY) ? mouseX : -10000,
                 containsContent(mouseX, mouseY) ? mouseY : -10000);
@@ -140,7 +143,7 @@ public final class RecipeViewport<R> implements IRecipeLayoutDrawable<R> {
         int bottom = horizontal ? top + BAR - 2 : top + length;
         graphics.fill(left, top, right, bottom, 0xff343a43);
         graphics.fill(left + (horizontal ? start : 0), top + (horizontal ? 0 : start),
-                horizontal ? left + start + thumb : right, horizontal ? bottom : top + start + thumb, 0xffb8c0cc);
+                horizontal ? left + start + thumb : right, horizontal ? bottom : top + start + thumb, GuiStyle.DARK_SECONDARY);
     }
 
     private int thumbLength(boolean horizontal) {

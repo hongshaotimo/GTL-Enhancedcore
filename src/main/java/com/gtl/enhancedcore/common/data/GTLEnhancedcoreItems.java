@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.data;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.item.AstralWingsItem;
 import com.gtl.enhancedcore.common.item.PatternGeneratorBehavior;
 import com.gtl.enhancedcore.common.machine.LargeFurnaceMachine;
 import com.gregtechceu.gtceu.api.item.ComponentItem;
@@ -23,10 +24,15 @@ public final class GTLEnhancedcoreItems {
     public static ItemEntry<com.gtl.enhancedcore.common.item.AssemblyManagerItem> ASSEMBLY_MANAGER;
     public static ItemEntry<com.gtl.enhancedcore.common.item.PortableCentralTeleporterItem> PORTABLE_CENTRAL_TELEPORTER;
 
+    public static ItemEntry<AstralWingsItem> ASTRAL_WINGS;
+
     private GTLEnhancedcoreItems() {
     }
 
     public static void init() {
+        ASTRAL_WINGS = GTLEnhancedcore.REGISTRATE.item("astral_wings", AstralWingsItem::new)
+                .model(com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
+                .register();
         PORTABLE_CENTRAL_TELEPORTER = GTLEnhancedcore.REGISTRATE
                 .item("portable_central_teleporter", com.gtl.enhancedcore.common.item.PortableCentralTeleporterItem::new)
                 .model(com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())

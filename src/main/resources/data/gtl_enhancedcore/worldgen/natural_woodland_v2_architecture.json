@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "physicalSigns": true,
+  "removeWalks": [
+    {"vertical":false,"axis":-906,"start":-289,"end":-33,"halfWidth":2},
+    {"vertical":true,"axis":557,"start":572,"end":702,"halfWidth":2},
+    {"vertical":true,"axis":561,"start":572,"end":702,"halfWidth":2}
+  ],
+  "addWalks": [
+    {"vertical":false,"axis":-910,"start":-289,"end":-33,"halfWidth":2},
+    {"vertical":true,"axis":-287,"start":-912,"end":-909,"halfWidth":2},
+    {"vertical":true,"axis":-34,"start":-912,"end":-909,"halfWidth":2},
+    {"vertical":false,"axis":632,"start":434,"end":453,"halfWidth":2},
+    {"vertical":true,"axis":178,"start":-607,"end":-437,"halfWidth":2},
+    {"vertical":false,"axis":-540,"start":179,"end":200,"halfWidth":2}
+  ]
+}

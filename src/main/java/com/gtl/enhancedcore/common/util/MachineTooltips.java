@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 import net.minecraft.ChatFormatting;
@@ -114,18 +115,19 @@ public final class MachineTooltips {
     /** Preserve the selected builder's existing rows and place an animated policy row before attribution. */
     public static void appendGalaxyCapability(BiConsumer<ItemStack, List<Component>> original,
                                               ItemStack stack, List<Component> lines,
-                                              boolean allowed, boolean engineSupported) {
+                                              boolean allowed, BooleanSupplier engineSupported) {
         appendGalaxyCapability(original, stack, lines, allowed, engineSupported, PlayerTooltipStyles::rainbow);
     }
 
     public static void appendGalaxyCapability(BiConsumer<ItemStack, List<Component>> original,
                                               ItemStack stack, List<Component> lines,
-                                              boolean allowed, boolean engineSupported,
+                                              boolean allowed, BooleanSupplier engineSupported,
                                               java.util.function.Function<String, Component> animated) {
         if (original != null) original.accept(stack, lines);
         if (allowed) insertBeforeAttribution(lines, TooltipPolicy.GALAXY_ALLOWED_KEY, animated);
-        if (engineSupported && lines.stream().anyMatch(line -> containsKey(
-                line, "gtl_enhancedcore.tooltip.iv_native_threads")))
+        // JEI builds tooltips in bulk; only inspect a structure when its engine row can be shown.
+        if (lines.stream().anyMatch(line -> containsKey(line, "gtl_enhancedcore.tooltip.iv_native_threads"))
+                && engineSupported.getAsBoolean())
             insertBeforeAttribution(lines, "tooltip.gtl_enhancedcore.thread_engine.supported", Component::translatable);
     }
 

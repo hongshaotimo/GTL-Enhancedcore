@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "gtceu:block/casings/voltage/iv/side",
+    "up": "gtl_enhancedcore:block/multiblock_builder_top",
+    "down": "gtceu:block/casings/voltage/iv/bottom",
+    "north": "gtl_enhancedcore:block/multiblock_builder_front",
+    "east": "gtceu:block/casings/voltage/iv/side",
+    "south": "gtceu:block/casings/voltage/iv/side",
+    "west": "gtceu:block/casings/voltage/iv/side"
+  }
+}
