@@ -1,7 +1,0 @@
-newmtl causality_orbits
-map_Kd #texture0
-Kd 1 1 1
-Ka 1 1 1
-Ke 1 1 1
-d 1
-illum 2

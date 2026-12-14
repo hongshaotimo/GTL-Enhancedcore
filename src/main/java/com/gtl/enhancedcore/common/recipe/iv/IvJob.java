@@ -38,6 +38,8 @@ public final class IvJob {
     public long supplyPower;
     public String error = "";
     public boolean halted;
+    // Runtime only; queued orders are checked once until they start or are retired.
+    boolean nativeAccountingChecked;
     public String cycle = "";
     /** Transient cooldown after ME rejects an output; retried immediately after any delivered progress. */
     private long outputRetryAfterTick;

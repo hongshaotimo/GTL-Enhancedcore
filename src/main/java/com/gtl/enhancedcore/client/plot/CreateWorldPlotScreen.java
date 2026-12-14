@@ -110,11 +110,13 @@ public final class CreateWorldPlotScreen extends Screen {
         building = false; validate(); updateScroll(scroll);
     }
     private int presetsPage() {
-        edit(() -> tr("campus_preset"), editorX, 0, editorWidth, 30,
-                () -> selectTerrainPreset(PlotSettings.plannedCampus()),
-                () -> draft.roadStyle() == PlotSettings.plannedCampus().roadStyle())
-                .setTooltip(Tooltip.create(tr("campus_preset_hint")));
-        int y = hint(tr("campus_preset_hint"), 39);
+        int y = 0;
+        if (draft.roadStyle() == PlotSettings.RoadStyle.CAMPUS_WOODLAND) {
+            edit(() -> tr("campus_preset"), editorX, 0, editorWidth, 30,
+                    () -> selectTerrainPreset(PlotSettings.plannedCampus()), () -> true)
+                    .setTooltip(Tooltip.create(tr("campus_preset_hint")));
+            y = hint(tr("campus_preset_hint"), 39);
+        }
         for (var definition : CampusPresetRegistry.creationDefinitions()) {
             edit(() -> Component.translatable(definition.nameKey()), editorX, y + 8, editorWidth, 30,
                     () -> selectTerrainPreset(definition),
@@ -147,7 +149,7 @@ public final class CreateWorldPlotScreen extends Screen {
             y = heading("campus_districts", y + 6);
             y = hint(presetHint(definition, "districts_hint"), y);
             y = hint(presetHint(definition, "controller_hint"), y + 6);
-            if (!authored) {
+            if (!authored || definition.engine().equals("woodland_sites")) {
                 FlatButton frames = edit(() -> tr(draft.showMachineFrames() ? "campus_frames_on" : "campus_frames_off"),
                         editorX, y + 6, editorWidth, 21,
                         () -> { draft = draft.withMachineFrames(!draft.showMachineFrames()); validate(); rebuildWidgets(); },
@@ -256,7 +258,7 @@ public final class CreateWorldPlotScreen extends Screen {
     private static Component presetHint(CampusPresetRegistry.Definition definition, String suffix) {
         String prefix = definition == null ? "campus" : switch (definition.engine()) {
             case "quartz_factory" -> "factory";
-            case "file_scene" -> definition.id();
+            case "file_scene", "woodland_sites" -> definition.id();
             default -> "file";
         };
         return tr(prefix + "_" + suffix);

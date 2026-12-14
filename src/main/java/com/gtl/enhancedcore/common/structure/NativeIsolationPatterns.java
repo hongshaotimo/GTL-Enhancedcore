@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gtl.enhancedcore.common.recipe.iv.IvExoticChemical;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
 import com.gtl.enhancedcore.common.recipe.iv.IvNativeHatches;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
@@ -34,7 +35,8 @@ public final class NativeIsolationPatterns {
     public static BlockPattern restrict(ResourceLocation id, BlockPattern original) {
         var access = (BlockPatternAccessor) original;
         var matches = access.gtlEnhancedcore$getBlockMatches().clone();
-        var hatches = new IvNativeHatches();
+        // ADD allows the exotic complex to form with all unit ports still blank.
+        var hatches = new IvNativeHatches(!IvExoticChemical.ID.equals(id));
         // This path also owns shockburst after its custom geometry was withdrawn.
         // One shared predicate makes the optional maximum global across every port position.
         var maintenance = MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath())

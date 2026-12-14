@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.CoilWorkableElectricMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.*;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
@@ -18,6 +19,7 @@ import com.gtl.enhancedcore.common.util.FairRecipeSelector;
 import com.gtl.enhancedcore.common.recipe.GridEnergyInputs;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtladd.gtladditions.api.machine.IWirelessElectricMultiblockMachine;
+import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalUnitLogic;
 import com.gtladd.gtladditions.api.machine.trait.IWirelessNetworkEnergyHandler;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
@@ -42,6 +44,8 @@ public final class IvNativeEngine {
     private final WorkableMultiblockMachine machine;
     private final RecipeLogic logic;
     private final IvNativeAccess access;
+    private final ExoticChemicalUnitLogic chemical;
+    private final IRecipeLogicMachine recipeMachine;
     private final FairRecipeSelector<Ref> selector = new FairRecipeSelector<>();
     private final FairRecipeSelector<Ref> runningSelector = new FairRecipeSelector<>();
     private final FairRecipeSelector<Ref> deliverySelector = new FairRecipeSelector<>();
@@ -58,13 +62,15 @@ public final class IvNativeEngine {
 
     public IvNativeEngine(WorkableMultiblockMachine machine, RecipeLogic logic, IvNativeAccess access) {
         this.machine = machine; this.logic = logic; this.access = access;
+        chemical = logic instanceof ExoticChemicalUnitLogic unit ? unit : null;
+        recipeMachine = chemical == null ? machine : chemical.getUnitMachine();
         if (!IvMachineScope.nativeTarget(machine))
             throw new IllegalArgumentException("Not an isolated native machine");
     }
     public void tick() {
         advanced = false;
         if (machine.isRemote()) return;
-        if (!machine.isRecipeLogicAvailable() || !machine.hasProxies()) {
+        if (!recipeMachine.isRecipeLogicAvailable() || !recipeMachine.hasProxies()) {
             invalidateRuntime();
             var summary = access.iv$summary();
             summary.putLong("eut", 0);
@@ -97,7 +103,7 @@ public final class IvNativeEngine {
     /** Mode/load changes clear only polling; ordinary native execution keeps its own runtime state. */
     public void resetIdlePolling() { idlePolling.reset(); }
     private boolean allOrdersEmpty() {
-        var parts = machine.getParts();
+        var parts = chemical == null ? machine.getParts() : IvExoticChemical.parts(chemical);
         boolean found = false;
         for (int index = 0; index < parts.size(); index++) {
             var part = parts.get(index);
@@ -236,8 +242,10 @@ public final class IvNativeEngine {
         }
         if (!access.iv$managed()) { access.iv$managed(true); machine.markDirty(); }
         List<Ref> all = new ArrayList<>();
+        List<Ref> pending = new ArrayList<>();
         int buffers = 0;
-        for (var buffer : IvBuffers.collect(machine)) {
+        var unitBuffers = chemical == null ? IvBuffers.collect(machine) : IvExoticChemical.buffers(chemical);
+        for (var buffer : unitBuffers) {
             buffers++;
             if (!IvBuffers.bind(buffer, machine)) {
                 var state = IvBuffers.state(buffer);
@@ -248,14 +256,10 @@ public final class IvNativeEngine {
             }
             for (var job : IvBuffers.jobs(buffer)) {
                 var ref = new Ref(buffer, job);
-                try { validateNativeJob(job); }
-                catch (RuntimeException failure) {
-                    boolean newlyHalted = !job.halted || !job.error.equals("gtl_enhancedcore.diagnostic.iv_failure");
-                    job.halted = true;
-                    waiting(ref, "gtl_enhancedcore.diagnostic.iv_failure", nativeDetail("fault", failure.getClass().getSimpleName()));
-                    if (newlyHalted) {
-                        buffer.markDirty(); IvTaskLog.error(buffer, job, "NATIVE_ACCOUNTING", failure);
-                    }
+                if (!job.halted && (job.active() || !job.nativeAccountingChecked)) validateOrHalt(ref);
+                if (!job.halted) {
+                    if (!job.pending.isEmpty()) pending.add(ref);
+                    else if (job.pendingOperations > 0) acknowledgeDelivery(ref);
                 }
                 all.add(ref);
             }
@@ -264,27 +268,49 @@ public final class IvNativeEngine {
             message = "gtl_enhancedcore.diagnostic.iv_native_buffer";
             machineDetails.add(nativeDetail("buffer"));
         }
-        for (var ref : all) if (!ref.job.halted && ref.job.pending.isEmpty()) acknowledgeDelivery(ref);
-        var pending = all.stream().filter(ref -> !ref.job.halted && !ref.job.pending.isEmpty()).toList();
-        for (var ref : IvWorkBudget.deliveries(pending, deliverySelector, ref -> ref.job.id.toString())) flush(ref);
+        for (var ref : IvWorkBudget.deliveries(pending, deliverySelector, ref -> ref.job.id.toString())) {
+            if (validateOrHalt(ref)) flush(ref);
+        }
         all.removeIf(ref -> {
-            if (ref.job.halted || !ref.job.done()) return false;
+            if (ref.job.halted || !ref.job.done() || !validateOrHalt(ref)) return false;
             IvBuffers.state(ref.buffer).removeJob(ref.job); ref.buffer.markDirty();
             IvTaskLog.event(ref.buffer, ref.job, "RETIRE", "FULLY_DELIVERED",
                     "totalOperations", ref.job.totalOperations, "deliveredOperations", ref.job.deliveredOperations,
                     "cancelledOperations", ref.job.cancelledOperations);
             return true;
         });
-        if (logic.isWorkingEnabled()) { start(all); advance(all); }
+        if (logic.isWorkingEnabled()) {
+            boolean stopAfterBatch = chemical != null && chemical.getSuspendAfterFinish();
+            if (!stopAfterBatch) start(all);
+            advance(all);
+            if (stopAfterBatch && all.stream().noneMatch(ref -> ref.job.active() && !ref.job.halted)) {
+                chemical.setSuspendAfterFinish(false);
+                logic.setWorkingEnabled(false);
+            }
+        }
         if (all.stream().noneMatch(ref -> !ref.job.halted && (ref.job.active() || ref.job.remaining > 0)))
             ComputationNetwork.forget(machine);
         publish(all);
+    }
+    private boolean validateOrHalt(Ref ref) {
+        var job = ref.job;
+        try {
+            validateNativeJob(job);
+            job.nativeAccountingChecked = true;
+            return true;
+        } catch (RuntimeException failure) {
+            job.halted = true;
+            waiting(ref, "gtl_enhancedcore.diagnostic.iv_failure", nativeDetail("fault", failure.getClass().getSimpleName()));
+            ref.buffer.markDirty();
+            IvTaskLog.error(ref.buffer, job, "NATIVE_ACCOUNTING", failure);
+            return false;
+        }
     }
     private IWirelessNetworkEnergyHandler wireless() {
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return null;
         var galaxy = com.gtl.enhancedcore.common.machine.galaxy.GalaxyWirelessEnergyHandler.forMachine((WorkableElectricMultiblockMachine) machine);
         if (galaxy != null) return galaxy;
-        return IvMachineScope.batching(machine) && machine instanceof IWirelessElectricMultiblockMachine wireless
+        return (chemical != null || IvMachineScope.batching(machine)) && machine instanceof IWirelessElectricMultiblockMachine wireless
                 ? wireless.getWirelessNetworkEnergyHandler() : null;
     }
     private boolean lockAllows(Ref ref) {
@@ -303,7 +329,11 @@ public final class IvNativeEngine {
             return false;
         }
         if (!lockAllows(ref)) return false;
-        if (machine instanceof WorkableElectricMultiblockMachine && IGTRecipe.of(job.recipe).getEuTier() > ((WorkableElectricMultiblockMachine) machine).getTier()) {
+        if (chemical != null) {
+            var reason = IvExoticChemical.rejection(chemical, job);
+            if (reason != null) { waiting(ref, "gtl_enhancedcore.diagnostic.conditions", reason); return false; }
+        }
+        if (chemical == null && machine instanceof WorkableElectricMultiblockMachine && IGTRecipe.of(job.recipe).getEuTier() > ((WorkableElectricMultiblockMachine) machine).getTier()) {
             waiting(ref, "gtl_enhancedcore.diagnostic.voltage", nativeDetail("voltage", IGTRecipe.of(job.recipe).getEuTier(), ((WorkableElectricMultiblockMachine) machine).getTier()));
             return false;
         }
@@ -341,15 +371,17 @@ public final class IvNativeEngine {
         return true;
     }
     private void start(List<Ref> all) {
-        long budget = IvMachineScope.budget(machine);
+        long budget = parallelBudget();
         int slots = IvMachineScope.activeThreads(machine);
         for (var ref : all) if (ref.job.active() && !ref.job.halted) {
             budget = Math.max(0, budget - ref.job.nativeCapacity);
             slots--;
         }
         if (slots <= 0) {
+            int threads = IvMachineScope.threads(machine);
+            var detail = nativeDetail("threads", threads - slots, threads);
             for (var ref : all) if (!ref.job.halted && !ref.job.active() && ref.job.remaining > 0 && ref.job.pending.isEmpty())
-                waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel", nativeDetail("threads", IvMachineScope.threads(machine) - slots, IvMachineScope.threads(machine)));
+                waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel", detail);
             return;
         }
         var ready = new ArrayList<Ref>();
@@ -364,17 +396,21 @@ public final class IvNativeEngine {
         var chosen = new ArrayList<>(selector.select(ready, slots, ref -> ref.job.id.toString()));
         var selected = new HashSet<>(chosen);
         int scheduledSlots = IvMachineScope.threads(machine) - slots + chosen.size();
-        for (var ref : ready) if (!selected.contains(ref))
-            waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel", nativeDetail("threads", scheduledSlots, IvMachineScope.threads(machine)));
+        if (chosen.size() < ready.size()) {
+            var detail = nativeDetail("threads", scheduledSlots, IvMachineScope.threads(machine));
+            for (var ref : ready) if (!selected.contains(ref)) waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel", detail);
+        }
         long[] wants = new long[chosen.size()];
         long[] freeParallel = new long[chosen.size()];
         for (int i = 0; i < wants.length; i++) {
             var ref = chosen.get(i);
             var virtual = IvBuffers.availableVirtual(ref.buffer, ref.job);
-            if (IvMachineScope.unmeteredBatch(machine, ref.job.recipe)) {
+            if (chemical != null ? IvExoticChemical.unmetered(chemical, ref.job.recipe)
+                    : IvMachineScope.unmeteredBatch(machine, ref.job.recipe)) {
                 freeParallel[i] = IvRecipeInputs.maxParallel(ref.job.recipe, ref.job.inventory, virtual, ref.job.remaining);
             } else {
-                long limit = Math.min(IvNativeCapacity.candidateCapacity(machine, ref.job.recipe, budget), ref.job.remaining);
+                long limit = Math.min(chemical == null
+                        ? IvNativeCapacity.candidateCapacity(machine, ref.job.recipe, budget) : budget, ref.job.remaining);
                 wants[i] = IvRecipeInputs.maxParallel(ref.job.recipe, ref.job.inventory, virtual, limit);
             }
             if (wants[i] == 0 && freeParallel[i] == 0)
@@ -393,6 +429,9 @@ public final class IvNativeEngine {
                 lock.setLock(true); lock.setLockRecipe(ref.job.recipe); machine.markDirty();
             }
         }
+    }
+    private long parallelBudget() {
+        return chemical == null ? IvMachineScope.budget(machine) : chemical.getParallelLimit();
     }
     private double multiplier(MultipleRecipesLogic multiple) {
         return ((com.gtl.enhancedcore.mixin.gtlcore.IvNativeMultipleAccessor)multiple).iv$euMultiplier();
@@ -420,7 +459,7 @@ public final class IvNativeEngine {
             BigInteger wirelessTotal = null;
             long parallel;
             // Research duration is paid work, not a fixed-energy batch window.
-            if (IvMachineScope.batching(machine) && !job.recipe.data.getBoolean("duration_is_total_cwu")) {
+            if ((chemical != null || IvMachineScope.batching(machine)) && !job.recipe.data.getBoolean("duration_is_total_cwu")) {
                 parallel = granted;
                 GTRecipe scaleSource = job.recipe;
                 if (wireless != null) {
@@ -428,15 +467,22 @@ public final class IvNativeEngine {
                     scaleSource.tickInputs.remove(EURecipeCapability.CAP);
                 }
                 if (wireless != null) {
-                    scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(scaleSource, parallel);
-                    BigInteger cost = BigDecimal.valueOf(job.recipe.duration * multiplier())
-                            .multiply(BigDecimal.valueOf(batchEUt(job.recipe)))
-                            .multiply(BigDecimal.valueOf(parallel)).toBigInteger();
-                    if (wireless.getMaxAvailableEnergy().compareTo(cost) < 0) {
+                    var powerLimit = wireless.getMaxAvailableEnergy();
+                    var operationCost = BigDecimal.valueOf(job.recipe.duration * multiplier())
+                            .multiply(BigDecimal.valueOf(batchEUt(job.recipe)));
+                    if (chemical != null && operationCost.signum() > 0) {
+                        parallel = new BigDecimal(powerLimit).divide(operationCost, 0, RoundingMode.FLOOR)
+                                .min(BigDecimal.valueOf(parallel)).longValueExact();
+                        if (parallel < 1) { waiting(ref, "gtl_enhancedcore.diagnostic.power"); return; }
+                        if (capacity != 0) capacity = parallel;
+                    }
+                    BigInteger cost = operationCost.multiply(BigDecimal.valueOf(parallel)).toBigInteger();
+                    if (powerLimit.compareTo(cost) < 0) {
                         waiting(ref, "gtl_enhancedcore.diagnostic.power"); return;
                     }
-                    var powerLimit = wireless.getMaxAvailableEnergy();
-                    var plan = com.gtl.enhancedcore.common.recipe.GalaxyBatchAccounting.plan(cost, 20, powerLimit.max(BigInteger.ONE));
+                    scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(scaleSource, parallel);
+                    int minimumTicks = chemical == null ? 20 : chemical.getUnitMachine().getLimitedDuration();
+                    var plan = com.gtl.enhancedcore.common.recipe.GalaxyBatchAccounting.plan(cost, minimumTicks, powerLimit.max(BigInteger.ONE));
                     if (plan == null) return;
                     wirelessEUt = plan.eut(); wirelessTotal = cost;
                     timing = scaled.copy(); timing.duration = plan.duration(); timing.tickInputs.remove(EURecipeCapability.CAP);
@@ -537,7 +583,7 @@ public final class IvNativeEngine {
             GTRecipe.ActionResult tickMatch;
             try (var context = IvComputationContext.begin(job, logic, tick);
                  var scope = ComputationRecipes.begin(machine, tick)) {
-                tickMatch = tick.matchTickRecipe(machine);
+                tickMatch = tick.matchTickRecipe(recipeMachine);
             }
             if (!tickMatch.isSuccess()) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.conditions", resultDetail(tickMatch, "gtl_enhancedcore.diagnostic.conditions"));
@@ -547,20 +593,21 @@ public final class IvNativeEngine {
             if (!powerReady(ref, firstPayment, wireless, inputPower())) return;
             GTRecipeSerializer.CODEC.encodeStart(NbtOps.INSTANCE, committed).getOrThrow(false, ignored -> {});
             try (var callback = access.iv$recipeContext(scaled, job.recipe, 0, timing.duration)) {
-                if (!machine.beforeWorking(scaled)) {
+                if (!recipeMachine.beforeWorking(scaled)) {
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions", nativeDetail("startup", job.recipe.id.toString()));
                     return;
                 }
             }
-            GTRecipe outputs = IParallelLogic.getRecipeOutputChance(machine, scaled);
+            GTRecipe outputs = IParallelLogic.getRecipeOutputChance(recipeMachine, scaled);
             GTRecipe inputRoll = scaled.copy(); inputRoll.outputs.clear();
             RecipeExtensionCopier.copy(scaled, inputRoll);
             scaled.inputs.forEach((cap, contents) -> {
                 var consumed = contents.stream().filter(content -> content.chance > 0).toList();
                 if (!consumed.isEmpty()) inputRoll.outputs.put(cap, consumed);
             });
-            var consumed = IvRecipeInputs.plan(IParallelLogic.getRecipeOutputChance(machine, inputRoll).outputs, job.inventory, Map.of(), 1);
+            var consumed = IvRecipeInputs.plan(IParallelLogic.getRecipeOutputChance(recipeMachine, inputRoll).outputs, job.inventory, Map.of(), 1);
             if (consumed == null) throw new IllegalStateException("Native input commit changed");
+            if (chemical != null) IvExoticChemical.boost(chemical, outputs, parallel);
             var produced = IvRecipeInputs.outputs(outputs.outputs);
             BigInteger totalEnergy = research ? firstPayment : wirelessTotal != null ? wirelessTotal
                     : firstPayment.multiply(BigInteger.valueOf(timing.duration));
@@ -594,7 +641,7 @@ public final class IvNativeEngine {
         return repeated;
     }
     private void advance(List<Ref> all) {
-        long parallelBudget = IvMachineScope.budget(machine);
+        long parallelBudget = parallelBudget();
         long powerBudget = inputPower();
         var running = new ArrayList<>(runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(),
                 IvMachineScope.activeThreads(machine), ref -> ref.job.id.toString()));
@@ -626,7 +673,7 @@ public final class IvNativeEngine {
             try (var callback = access.iv$recipeContext(job.nativeRecipe, job.recipe, job.elapsed, job.duration);
                  var context = IvComputationContext.begin(job, logic, tick);
                  var scope = ComputationRecipes.begin(machine, tick)) {
-                var tickMatch = tick.matchTickRecipe(machine);
+                var tickMatch = tick.matchTickRecipe(recipeMachine);
                 if (!tickMatch.isSuccess()) {
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions", resultDetail(tickMatch, "gtl_enhancedcore.diagnostic.conditions"));
                     continue;
@@ -701,7 +748,7 @@ public final class IvNativeEngine {
                 ref.buffer.markDirty();
                 if (all.stream().noneMatch(other -> other.job.active() && other.job.cycle.equals(job.cycle))) {
                     try (var callback = access.iv$recipeContext(completedRecipe, job.recipe, job.elapsed, job.duration)) {
-                        machine.afterWorking();
+                        recipeMachine.afterWorking();
                     }
                 }
                 IvTaskLog.event(ref.buffer, job, "BATCH_COMPLETE", "OK",
@@ -792,7 +839,10 @@ public final class IvNativeEngine {
             Component reason = null;
             if (!job.error.isEmpty()) {
                 if (message.isEmpty()) message = job.error;
-                reason = rejectionDetails.getOrDefault(job.id, Component.translatable(job.error));
+                if (rows.size() < 6 || reasons.size() < 8) {
+                    reason = rejectionDetails.get(job.id);
+                    if (reason == null) reason = Component.translatable(job.error);
+                }
                 if (reasons.size() < 8 && !reasons.contains(reason)) reasons.add(reason);
             }
             if (rows.size() >= 6) continue;

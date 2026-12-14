@@ -2,6 +2,32 @@
   "schema": 1,
   "recipes": [
     {
+      "output": "multiblock_builder",
+      "tier": "iv",
+      "method": "crafting",
+      "pattern": ["ARA", "CHC", "ETE"],
+      "key": {
+        "A": { "item": "gtceu:iv_robot_arm", "count": 1 },
+        "R": { "item": "minecraft:amethyst_shard", "count": 1 },
+        "C": { "tag": "gtceu:circuits/iv", "count": 1 },
+        "H": { "item": "gtceu:iv_machine_hull", "count": 1 },
+        "E": { "item": "ae2:engineering_processor", "count": 1 },
+        "T": { "item": "ae2:terminal", "count": 1 }
+      }
+    },
+    {
+      "output": "overlimit_crafting_storage",
+      "tier": "max",
+      "method": "crafting",
+      "pattern": ["ASA", "EME", "ASA"],
+      "key": {
+        "A": { "item": "ae2:crafting_accelerator", "count": 1 },
+        "S": { "item": "ae2:singularity", "count": 1 },
+        "E": { "item": "ae2:engineering_processor", "count": 1 },
+        "M": { "item": "gtlcore:max_storage", "count": 1 }
+      }
+    },
+    {
       "output": "portable_central_teleporter",
       "tier": "hv",
       "method": "crafting",
@@ -946,6 +972,19 @@
           "amount": 9216
         }
       ]
+    },
+    {
+      "output": "neutron_array_hatch",
+      "tier": "zpm",
+      "method": "assembler",
+      "duration": 600,
+      "ingredients": [
+        { "item": "gtl_enhancedcore:neutron_control_factory", "count": 1 },
+        { "item": "gtceu:zpm_machine_hull", "count": 1 },
+        { "item": "gtceu:zpm_field_generator", "count": 2 },
+        { "item": "gtceu:zpm_emitter", "count": 4 }
+      ],
+      "fluids": []
     },
     {
       "output": "neutron_control_factory",

@@ -27,7 +27,7 @@ import org.gtlcore.gtlcore.common.machine.multiblock.electric.HarmonyMachine;
 
 /** ADD allocation for the two no-energy Harmony controllers; their native entities stay intact. */
 public final class HarmonyAddRecipes {
-    public static final int THREADS = 128;
+    public static final int THREADS = 2;
     public static final String RECIPE_COUNT = "gtleHarmonyAddRecipeCount";
 
     private HarmonyAddRecipes() {}

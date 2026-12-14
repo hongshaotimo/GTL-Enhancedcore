@@ -3,11 +3,15 @@ package com.gtl.enhancedcore.common.performance;
 import com.gtl.enhancedcore.common.config.ForeignMachineMixinPolicy;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.integration.GtlTerminalExtras;
+import com.gtl.enhancedcore.common.integration.FtbMapBiomeScratchBinding;
 import com.gtl.enhancedcore.common.integration.AdvancedHatchLaserRecipeCompatibility;
 import com.gtl.enhancedcore.common.integration.AddSkyTearsRecipeCompatibility;
+import com.gtl.enhancedcore.common.integration.AllTheLeaksChunkTracking;
 import com.gtl.enhancedcore.common.integration.GtlFtbRectangleClaim;
+import com.gtl.enhancedcore.common.integration.VoxelRegionPacketStats;
 import com.gtl.enhancedcore.common.integration.ExPatternTerminalExtras;
 import com.gtl.enhancedcore.common.integration.JerMobWorldLaziness;
+import com.gtl.enhancedcore.common.integration.GtRecipeIndexFactoryBinding;
 import com.gtl.enhancedcore.common.integration.MultiblockPreviewLaziness;
 import java.util.List;
 import java.util.Set;
@@ -30,9 +34,14 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
     @Override public String getRefMapperConfig() { return null; }
 
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (AllTheLeaksChunkTracking.MIXIN.equals(mixinClassName)
+                || mixinClassName.endsWith(".BlockStateTransitionsMixin")
+                || mixinClassName.endsWith(".ClonedChunkSectionExpiryMixin")) return hasClass(targetClassName);
         if (mixinClassName.equals("com.gtl.enhancedcore.mixin.gtceu.ServerAmountSetWidgetMixin"))
             return org.spongepowered.asm.mixin.MixinEnvironment.getDefaultEnvironment().getSide()
                     == org.spongepowered.asm.mixin.MixinEnvironment.Side.SERVER;
+        if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.jeiguess.client."))
+            return hasClass(targetClassName);
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.extendedae.client."))
             return hasClass(targetClassName);
         if (mixinClassName.equals("com.gtl.enhancedcore.mixin.jade.WeatherAnchorRecipeLogicProviderMixin"))
@@ -42,12 +51,21 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ftbquests.client."))
             return hasClass(targetClassName);
         if (!ForeignMachineMixinPolicy.shouldApply(MachineOverrideConfig.current(), mixinClassName)) return false;
+        if (FtbMapBiomeScratchBinding.MIXIN.equals(mixinClassName)) return hasClass(targetClassName);
         if (mixinClassName.endsWith(".MapRegionPackedImageMixin") || mixinClassName.endsWith(".BloomPendingPruneMixin")
                 || mixinClassName.endsWith(".BloomChunkProductionMixin"))
             return PerformanceMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ae2ct.client.")
                 || mixinClassName.startsWith("com.gtl.enhancedcore.mixin.jer.client."))
             return PerformanceMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+        if (mixinClassName.endsWith(".GridEnergyHatchUlvMixin")
+                || mixinClassName.endsWith(".GridEnergyHatchScriptRecipesMixin")) return hasClass(targetClassName);
+        if (mixinClassName.endsWith(".GridEnergyHatchGeneratedRecipesMixin"))
+            return hasClass("dev.latvian.mods.kubejs.recipe.RecipesEventJS");
+        if (mixinClassName.endsWith(".WorldFragmentRecipesMixin") || mixinClassName.endsWith(".GridEnergyHatchPackRecipesMixin"))
+            return !hasClass("dev.latvian.mods.kubejs.recipe.RecipesEventJS");
+        if (mixinClassName.endsWith(".WorldFragmentScriptRecipesMixin"))
+            return hasClass("dev.latvian.mods.kubejs.recipe.RecipesEventJS");
         if (JEI_RECIPE_COPY.equals(mixinClassName)) return jeiPresent();
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.jei.")) return jeiPresent();
         if (GRID_HATCH_MIXIN.equals(mixinClassName)
@@ -83,11 +101,13 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
+        if (AllTheLeaksChunkTracking.MIXIN.equals(mixinClassName))
+            AllTheLeaksChunkTracking.bind(targetClass, mixinClassName);
         if (AdvancedHatchLaserRecipeCompatibility.MARKER.equals(mixinClassName))
             AdvancedHatchLaserRecipeCompatibility.transform(targetClass);
         if (AddSkyTearsRecipeCompatibility.MARKER.equals(mixinClassName))
             AddSkyTearsRecipeCompatibility.transform(targetClass);
-        if (mixinClassName.equals("com.gtl.enhancedcore.mixin.gtladditions.client.CreativeStructureTierLabelMixin")
+        if (mixinClassName.equals("com.gtl.enhancedcore.mixin.gtladditions.client.StructureTierEmiCompatibilityMixin")
                 && !hasClass("dev.emi.emi.api.stack.EmiStack")) {
             for (var method : targetClass.methods) {
                 if (!method.name.equals("getXEIIngredientOverMouse") || !method.desc.equals("(DD)Ljava/lang/Object;")) {
@@ -104,10 +124,14 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
                 }
             }
         }
+        OverlimitCraftingHostBinding.postApply(targetClass, mixinClassName);
         GtlTerminalExtras.postApply(targetClassName, targetClass, mixinClassName);
         ExPatternTerminalExtras.postApply(targetClassName, targetClass, mixinClassName);
         MultiblockPreviewLaziness.postApply(targetClassName, targetClass, mixinClassName);
+        GtRecipeIndexFactoryBinding.bind(targetClass, mixinClassName);
         JerMobWorldLaziness.postApply(targetClassName, targetClass, mixinClassName);
         GtlFtbRectangleClaim.postApply(targetClassName, targetClass, mixinClassName);
+        VoxelRegionPacketStats.postApply(targetClass, mixinClassName);
+        FtbMapBiomeScratchBinding.bind(targetClass, mixinClassName);
     }
 }

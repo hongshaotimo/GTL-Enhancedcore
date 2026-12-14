@@ -1,9 +1,11 @@
 package com.gtl.enhancedcore.client.preview;
 
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.pattern.MultiblockState;
 
 /** Implemented only on GTLCore's private client preview data object. */
 public interface PreviewPatternMemory {
+    MultiblockControllerMachine enhanced$previewController();
     void enhanced$releasePreviewMemory();
     java.util.List<net.minecraft.core.BlockPos> enhanced$chamberPositions();
 

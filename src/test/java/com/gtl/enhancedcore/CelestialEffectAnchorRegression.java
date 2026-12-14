@@ -42,8 +42,8 @@ final class CelestialEffectAnchorRegression {
                 "Approved Heart shader/culling and renderer distance");
         var spec = JsonParser.parseString(Files.readString(STRUCTURES.resolve("upgrades_20261102.json"))).getAsJsonObject();
         cavity(spec, "eye_of_harmony", new int[]{95,95,95}, new int[]{0,-55,-91}, 36);
-        check(!spec.has("arcanic_astrograph") && !spec.has("heart_of_the_universe"),
-                "ADD machines no longer use the enlarged celestial cavity blueprints");
+        cavity(spec, "arcanic_astrograph", new int[]{145,145,73}, new int[]{0,103,-75}, 12);
+        check(!spec.has("heart_of_the_universe"), "Heart retains its ADD geometry");
         try (var core = new ZipFile("libs/gtlcore-1.2.3.3-fix3.jar"); var add = new ZipFile("libs/gtladditions-3.3.1Custom.jar")) {
             var eye = read(core, CORE + "client/renderer/machine/EyeOfHarmonyRenderer");
             check(calls(method(eye, "render"), "com/mojang/blaze3d/vertex/PoseStack", "m_85837_") == 1, "Eye has one parent translation");

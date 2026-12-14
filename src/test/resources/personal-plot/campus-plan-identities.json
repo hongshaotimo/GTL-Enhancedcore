@@ -24,7 +24,7 @@
         79
       ],
       "resources": {
-        "/data/gtl_enhancedcore/worldgen/campus_legacy_layout.json.gz": "474a85ea60c62695d559eabe2d3c06e41a8bfe10f62c057abc5ee8d5e74dff8f"
+        "/data/gtl_enhancedcore/worldgen/campus_legacy_layout.json.gz": "7b45f664032a82e803511da239f97bed58b4de7fc8f68bc84aec15f230742f0e"
       }
     },
     {
@@ -47,7 +47,7 @@
         79
       ],
       "resources": {
-        "/data/gtl_enhancedcore/worldgen/campus_park_layout.json.gz": "0da4e07d74c7be0e3a04750f693c800c98275d8cfbf409193460d69c1860f7a9"
+        "/data/gtl_enhancedcore/worldgen/campus_park_layout.json.gz": "3c26ee0d68482898090a359a1a922544881c0af93f4e4819772aecc97f05680c"
       }
     },
     {
@@ -70,7 +70,7 @@
         79
       ],
       "resources": {
-        "/data/gtl_enhancedcore/worldgen/campus_compact_layout.json.gz": "0b0b7f7184fcd501f3c826be4c794ae9062978e176c85ac1399679dc22e49f1c"
+        "/data/gtl_enhancedcore/worldgen/campus_compact_layout.json.gz": "b76b78d91c52e2ab246e7d378d988fc2747840f95c421903452ac443bbe677df"
       }
     },
     {
@@ -93,7 +93,7 @@
         79
       ],
       "resources": {
-        "/data/gtl_enhancedcore/worldgen/campus_dense_layout.json.gz": "d4000072dd4455bb0e37bbfdfa66e082782eee6460d4f162a0246fd6b0708fa7"
+        "/data/gtl_enhancedcore/worldgen/campus_dense_layout.json.gz": "a60db1454e95fa8b3bcc449ef83430ba1dcf0354c069134f26db43e47e8fc2ae"
       }
     },
     {
@@ -116,7 +116,7 @@
         79
       ],
       "resources": {
-        "/data/gtl_enhancedcore/worldgen/campus_woodland_layout.json.gz": "368c31adfd288230a8131a13f3f5134418228892ee5c0a30b353f969bf7b3ec4"
+        "/data/gtl_enhancedcore/worldgen/campus_woodland_layout.json.gz": "a4ca1c7a83a04072f1abbb261a824877c51b8f66741d98c1b43ae92a03463806"
       }
     },
     {

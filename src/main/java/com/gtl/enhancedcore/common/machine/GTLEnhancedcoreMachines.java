@@ -25,6 +25,7 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MachineDefinition galaxySourceHatch, galaxyTargetHatch;
     private static volatile MultiblockMachineDefinition stellarVortexStation;
     private static volatile MachineDefinition meDrive;
+    private static MultiblockMachineDefinition overlimitCraftingStorage;
     private static volatile MachineDefinition claimReplacementTerminal;
     private static volatile MachineDefinition quantumDataAccessHatch;
     private static volatile MachineDefinition creativeComputationReceiverHatch;
@@ -39,6 +40,7 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MultiblockMachineDefinition weatherAnchor;
     private static volatile MultiblockMachineDefinition causalityTerminal;
     private static volatile MultiblockMachineDefinition infinitySingularityCompressor;
+    private static volatile MachineDefinition neutronArrayHatch;
     private static volatile MultiblockMachineDefinition neutronControlFactory;
     private static volatile MultiblockMachineDefinition starCoreStripper;
     private static volatile MultiblockMachineDefinition highFluxBreederReactor;
@@ -72,6 +74,7 @@ public final class GTLEnhancedcoreMachines {
         galaxyTargetHatch = GalaxyMachineRegistration.hatch(false);
         stellarVortexStation = GalaxyMachineRegistration.station();
         meDrive = PartMachineRegistration.registerMEDrive();
+        overlimitCraftingStorage = OverlimitCraftingStorageRegistration.register();
         circuitEncoderHatch = PartMachineRegistration.registerCircuitEncoderHatch();
         adaptiveMaintenanceHatch = PartMachineRegistration.registerAdaptiveMaintenanceHatch();
         claimReplacementTerminal = PartMachineRegistration.registerClaimReplacementTerminal();
@@ -86,6 +89,7 @@ public final class GTLEnhancedcoreMachines {
         weatherAnchor = SpecialMachineRegistration.registerWeatherAnchor();
         causalityTerminal = SpecialMachineRegistration.registerCausalityTerminal();
         infinitySingularityCompressor = SpecialMachineRegistration.registerInfinitySingularityCompressor();
+        neutronArrayHatch = PartMachineRegistration.registerNeutronArrayHatch();
         neutronControlFactory = SpecialMachineRegistration.registerNeutronControlFactory();
         starCoreStripper = SpecialMachineRegistration.registerStarCoreStripper();
         highFluxBreederReactor = SpecialMachineRegistration.registerHighFluxBreederReactor();
@@ -182,6 +186,10 @@ public final class GTLEnhancedcoreMachines {
         return infinitySingularityCompressor;
     }
 
+    public static MachineDefinition getNeutronArrayHatch() {
+        return neutronArrayHatch;
+    }
+
     public static MultiblockMachineDefinition getNeutronControlFactory() {
         return neutronControlFactory;
     }
@@ -256,11 +264,11 @@ public final class GTLEnhancedcoreMachines {
         if (!initialized) return List.of();
         List<MachineDefinition> result = new ArrayList<>(List.of(
                 galaxySourceHatch, galaxyTargetHatch, stellarVortexStation,
-                meDrive, circuitEncoderHatch, adaptiveMaintenanceHatch, claimReplacementTerminal, quantumDataAccessHatch,
+                meDrive, overlimitCraftingStorage, circuitEncoderHatch, adaptiveMaintenanceHatch, claimReplacementTerminal, quantumDataAccessHatch,
                 creativeComputationReceiverHatch,
                 largeFurnace, steamPlatform, plasmaMachineTool, hadronRefinery, quantumMassArray,
                 fusionAssembler, weatherAnchor, causalityTerminal, infinitySingularityCompressor,
-                neutronControlFactory, starCoreStripper, highFluxBreederReactor, hydrothermalLeachingComplex,
+                neutronControlFactory, neutronArrayHatch, starCoreStripper, highFluxBreederReactor, hydrothermalLeachingComplex,
                 extremeReactor, platinumRefiningMatrix, lanthanideRefiningHub, mineralLiberationFlotationComplex,
                 voidConstrainedMiningField, dragonFieldProliferationCore,
                 stellarConfinementFusionReactor,

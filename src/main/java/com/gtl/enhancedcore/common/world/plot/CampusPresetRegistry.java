@@ -47,7 +47,7 @@ public final class CampusPresetRegistry {
         return definitions().stream().filter(definition -> isAvailableForCreation(definition.id())).toList();
     }
     public static boolean isAvailableForCreation(String id) {
-        return contains(id) && !id.equals("pink_dream_home_v1");
+        return contains(id) && !Set.of("pink_dream_home_v1", "natural_woodland_v1", "natural_woodland_v2", "natural_woodland_v3", "natural_woodland_v4", "natural_woodland_v5", "natural_woodland_v6", "natural_woodland_v7", "natural_woodland_v8", "woodland_lakes_v2", "woodland_lakes_v2_rebuilt").contains(id);
     }
     public static boolean contains(String id) { return Holder.REGISTRY.byId.containsKey(id); }
     public static Definition get(String id) {

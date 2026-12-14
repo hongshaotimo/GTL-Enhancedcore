@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.addon.GTAddon;
 import com.gregtechceu.gtceu.api.addon.IGTAddon;
 import com.gregtechceu.gtceu.api.registry.registrate.GTRegistrate;
 import com.gtl.enhancedcore.common.data.machine.InfinitySingularityRecipeLoader;
+import com.gtl.enhancedcore.common.data.machine.GridLaserHatchRecipeLoader;
 import com.gtl.enhancedcore.common.data.machine.EquipmentRecipeLoader;
 import com.gtl.enhancedcore.common.data.machine.PlatinumRefiningRecipeLoader;
 import com.gtl.enhancedcore.common.data.machine.LanthanideRefiningRecipeLoader;
@@ -49,6 +50,7 @@ public class GTLEnhancedcoreGTAddon implements IGTAddon {
 
     @Override
     public void addRecipes(Consumer<FinishedRecipe> provider) {
+        com.gtl.enhancedcore.common.structure.CreateAggregation.registerPreview(provider);
         EquipmentRecipeLoader.registerRecipes(provider);
         InfinitySingularityRecipeLoader.registerRecipes(provider);
         PlatinumRefiningRecipeLoader.registerRecipes(provider);
@@ -57,6 +59,7 @@ public class GTLEnhancedcoreGTAddon implements IGTAddon {
         ExoticProliferationRecipeLoader.registerRecipes(provider);
         ExtremeReactionRecipeLoader.registerRecipes(provider);
         HydrogenPeroxideRecipeLoader.registerRecipes(provider);
+        GridLaserHatchRecipeLoader.registerRecipes(provider);
         com.gtl.enhancedcore.common.data.machine.BrilliantStarsRecipeLoader.registerRecipes(provider);
     }
 }

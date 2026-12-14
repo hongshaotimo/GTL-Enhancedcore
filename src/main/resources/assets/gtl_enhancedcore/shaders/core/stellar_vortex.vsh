@@ -1,18 +1,19 @@
 #version 150
 in vec3 Position;
-in vec4 Color;
 in vec2 UV0;
+in vec4 Color;
+in vec3 Normal;
+uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
-uniform int Kind;
-uniform mat4 FieldViewMat;
-out vec4 vertexColor;
-out vec2 fieldUV;
-out vec3 localPosition;
-flat out vec3 volumeHalfSize;
-void main(){
- localPosition=Position;vertexColor=Color;fieldUV=UV0;
- volumeHalfSize=abs(Position);
- gl_Position=ProjMat*FieldViewMat*vec4(Position,1.0);
- // Far clipping the proxy would also erase visible mist in front of that plane.
- if(Kind==0)gl_Position.z=min(gl_Position.z,gl_Position.w);
+uniform mat3 NormalToWorld;
+uniform mat4 Parts[32];
+out vec2 uv;
+out vec3 normal;
+flat out vec4 material;
+void main() {
+    mat4 part = Parts[gl_InstanceID];
+    uv = UV0;
+    material = Color;
+    normal = normalize(NormalToWorld * transpose(inverse(mat3(part))) * Normal);
+    gl_Position = ProjMat * ModelViewMat * part * vec4(Position, 1.0);
 }

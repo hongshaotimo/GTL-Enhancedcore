@@ -10,7 +10,13 @@ import net.minecraft.world.level.block.Block;
 /** Retains the original energy, laser, maintenance, data and coil predicates and their limits. */
 public final class IvNativeHatches {
     private final Map<TraceabilityPredicate, TraceabilityPredicate> changed = new IdentityHashMap<>();
-    private final TraceabilityPredicate materialPorts = IvBufferRegistry.materialPorts(-1);
+    private final TraceabilityPredicate materialPorts;
+
+    public IvNativeHatches() { this(true); }
+
+    public IvNativeHatches(boolean required) {
+        materialPorts = IvBufferRegistry.materialPorts(-1, required);
+    }
 
     public static boolean materials(Block block) {
         if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyConnectionHatch.isConnectionPortBlock(block)) return false;

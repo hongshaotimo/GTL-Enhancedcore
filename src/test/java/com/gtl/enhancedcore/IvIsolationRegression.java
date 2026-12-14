@@ -364,9 +364,9 @@ public final class IvIsolationRegression {
                             new net.minecraft.resources.ResourceLocation("gtceu", path)),
                     "the module is matched under gtladditions, not gtceu: " + path);
         }
-        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.FOREIGN_NATIVE_IDS
-                        .get("gtladditions").size() == 2,
-                "the foreign whitelist holds only the vault and Fuxi furnace");
+        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.FOREIGN_NATIVE_IDS.get("gtladditions")
+                        .equals(java.util.Set.of("inferno_cleft_smelting_vault", "fuxi_bagua_heaven_forging_furnace", "exotic_chemical_complex")),
+                "only the vault, Fuxi furnace and Exotic Chemical Complex opt into ADD IV orders");
         // 派生判定：无定制几何的原生机器都应被结构侧接管（四台 mk 均无 pattern.gz）。
         for (int mk = 1; mk <= 4; mk++) {
             var id = new net.minecraft.resources.ResourceLocation("gtladditions", "nexus_satellite_factory_mk" + mk);

@@ -1,0 +1,134 @@
+{
+  "schema": "Impulse-2",
+  "machine": "gtl_enhancedcore:infinity_singularity_compressor",
+  "units": "blocks",
+  "work_center": [
+    141.5,
+    30.5,
+    141.5
+  ],
+  "offset_NORTH": [
+    0,
+    16,
+    83
+  ],
+  "offset_left_up_front": [
+    0,
+    16,
+    -83
+  ],
+  "glb_to_mc": [
+    -1,
+    1,
+    -1
+  ],
+  "cull_min": [
+    -150,
+    -34,
+    -150
+  ],
+  "cull_max": [
+    150,
+    101,
+    150
+  ],
+  "atlas_size": [
+    384,
+    256
+  ],
+  "tiles": [
+    "Night",
+    "Hull",
+    "Void",
+    "Silver",
+    "Ivory",
+    "Gold",
+    "Bronze",
+    "Fibre",
+    "Marine",
+    "Wine",
+    "Jewel",
+    "Frost",
+    "Vein",
+    "Opal",
+    "Plum",
+    "Ingot"
+  ],
+  "model_format": "SHM1",
+  "mask_format": "IQM1",
+  "shell_format": "CTV1",
+  "ticks_per_second": 20,
+  "base": {
+    "samples": 481,
+    "fps": 24,
+    "loop": true,
+    "period_ticks": 400,
+    "frame_interval": "[0,480)",
+    "clock": "recipe progress tick mod 400 + partial when working"
+  },
+  "modes": {
+    "0": "formed (fixed meshes, static copies, top gem, press)",
+    "1": "only while working"
+  },
+  "tag": {
+    "0": "opaque, includes top gem and mode 1 billet",
+    "1": "opaque tools: standby frame 0",
+    "2": "working additive mesh",
+    "3": "working analytic volume"
+  },
+  "passes": [
+    {
+      "tags": [
+        0,
+        1
+      ],
+      "GlowPass": 0,
+      "depth_write": true,
+      "blend": "off"
+    },
+    {
+      "tags": [
+        2
+      ],
+      "GlowPass": 2,
+      "depth_write": false,
+      "blend": "ONE ONE"
+    },
+    {
+      "tags": [
+        3
+      ],
+      "GlowPass": 3,
+      "depth_write": false,
+      "blend": "ONE ONE"
+    }
+  ],
+  "uniforms": {
+    "PressFrame": "working sample float [0,480), 0 if idle",
+    "GlowPass": "float by pass"
+  },
+  "depth_test": true,
+  "cull_faces": false,
+  "priority": [
+    "unformed: world blocks only",
+    "working: 0+1",
+    "formed standby: 0"
+  ],
+  "scale_cutoff": 0.0001,
+  "interpolation": {
+    "translation": "linear",
+    "rotation": "shortest arc quaternion XYZW",
+    "scale": "linear"
+  },
+  "landmarks_frames": {
+    "first_contact": 59,
+    "first_blow": 90,
+    "side_lock": 118,
+    "six_face_contact": 238,
+    "final_blow": 248,
+    "kick": 252,
+    "release": 276,
+    "transfer": 384,
+    "reset": 430
+  }
+}

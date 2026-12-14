@@ -9,5 +9,7 @@ public final class MachineShaders {
 
     private MachineShaders() {}
 
+    public static boolean shaderPack() { return OCULUS && IrisApi.getInstance().isShaderPackInUse(); }
+
     public static boolean shadow() { return OCULUS && IrisApi.getInstance().isRenderingShadowPass(); }
 }

@@ -97,7 +97,7 @@ public final class GalaxyClientChecks {
                 "IV material-port predicates retain the connection hatch candidate");
         var pattern=(BlockPatternAccessor)station.getPatternFactory().get();
         var cells=pattern.gtlEnhancedcore$getBlockMatches();
-        check(cells.length==199 && cells[0].length==216 && cells[0][0].length==199,"New station pattern is 199 x 216 x 199");
+        check(cells.length==219 && cells[0].length==219 && cells[0][0].length==451,"New station pattern is 451 x 219 x 219");
         result.put("controllerOffset",pattern.enhanced$getCenterOffset());
         var preview=station.getMatchingShapes().getFirst().getBlocks();
         int present=0,sourceCount=0,controllers=0;
@@ -106,7 +106,7 @@ public final class GalaxyClientChecks {
             if(info.getBlockState().is(GTLEnhancedcoreMachines.getGalaxySourceHatch().getBlock()))sourceCount++;
             if(info.getBlockState().is(station.getBlock())) { controllers++;check(info.hasBlockEntity(),"Preview controller retains its machine entity"); }
         }
-        check(present<199*216*199/2 && present>10000,"Preview unconstrained cells stay null");
+        check(present==73758,"Preview unconstrained cells stay null");
         check(sourceCount==1 && controllers==1,"Preview contains exactly one source hatch and one controller");
         result.put("previewNonNullCells",present);
         check(station.getRecipeTypes().length==1 && station.getRecipeTypes()[0].registryName.getPath().equals("brilliant_stars"),"Dedicated Brilliant Stars recipe mode");
@@ -284,7 +284,7 @@ public final class GalaxyClientChecks {
             target.setClearColor(.003F,.006F,.015F,1);target.clear(Minecraft.ON_OSX);target.bindWrite(true);
             RenderSystem.setProjectionMatrix(new Matrix4f().perspective((float)Math.toRadians(52),1280F/960F,.1F,2000F),VertexSorting.DISTANCE_TO_ORIGIN);
             var view=new Matrix4f().lookAt(new Vector3f(410,235,410),new Vector3f(0,0,0),new Vector3f(0,1,0));
-            StellarVortexRenderer.render(view,4.5,600,1);
+            StellarVortexRenderer.draw(view,RenderSystem.getProjectionMatrix(),90,3,64,1);
             try(var picture=Screenshot.takeScreenshot(target)) {
                 picture.writeToFile(directory.resolve("galaxy-shader.png"));
                 int lit=0;

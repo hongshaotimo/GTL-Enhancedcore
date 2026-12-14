@@ -16,7 +16,7 @@ public final class EquipmentRecipeCatalog {
             "uv", "uhv", "uev", "uiv", "uxv", "opv", "max");
     /** 无限资源仓室只通过创造模式或命令获取，不生成生存配方。 */
     public static final Set<String> CREATIVE_MODE_ONLY_OUTPUTS = Set.of(
-            "creative_computation_receiver_hatch", "plot_world_controller");
+            "creative_computation_receiver_hatch", "plot_world_controller", "astral_wings");
     /** 园区预设生成的专属设备；可在生存中使用，但不提供合成配方。 */
     public static final Set<String> CAMPUS_PRESET_ONLY_OUTPUTS = Set.of("virtual_marker", "central_teleporter");
     public record Ingredient(String id, boolean tag, int count) {}

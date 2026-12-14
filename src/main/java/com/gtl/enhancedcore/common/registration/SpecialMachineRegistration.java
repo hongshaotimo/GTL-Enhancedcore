@@ -15,6 +15,7 @@ import com.gtl.enhancedcore.common.data.GTLEnhancedcoreRecipeTypes;
 import com.gtl.enhancedcore.common.data.machines.multiblock.GTLStructures;
 import com.gtl.enhancedcore.common.data.machines.multiblock.FieldMachineStructures;
 import com.gtl.enhancedcore.client.renderer.machine.MachineFieldRenderer;
+import com.gtl.enhancedcore.client.renderer.machine.CausalityMachineRenderer;
 import com.gtl.enhancedcore.common.util.MachineTooltips;
 import com.gtl.enhancedcore.common.recipe.ExtremeReactorFuel;
 import com.gtl.enhancedcore.common.structure.ExtremeReactorStructure;
@@ -45,7 +46,7 @@ public final class SpecialMachineRegistration {
                         // The tooltip uses the same fixed power value as the machine.
                         new Object[]{GTValues.VN[WeatherAnchorMachine.ANCHOR_TIER] + " " + WeatherAnchorMachine.anchorAmps() + "A"}),
                         GTLEnhancedcoreRecipeTypes.ANCHOR_MODES))
-                .renderer(() -> new MachineFieldRenderer(false))
+                .renderer(() -> new MachineFieldRenderer())
                 .hasTESR(true)
                 .register();
     }
@@ -60,14 +61,14 @@ public final class SpecialMachineRegistration {
                 .pattern(FieldMachineStructures::causality)
                 .tooltipBuilder(MachineTooltips.create("causality_terminal", Map.of(
                         "tooltip.gtl_enhancedcore.causality_terminal.power", new Object[]{GTValues.VN[GTValues.MAX] + " 163840A"})))
-                .renderer(() -> new MachineFieldRenderer(true))
+                .renderer(() -> new CausalityMachineRenderer())
                 .hasTESR(true)
                 .register();
     }
 
     public static MultiblockMachineDefinition registerInfinitySingularityCompressor() {
         return GTLEnhancedcore.REGISTRATE
-                .multiblock("infinity_singularity_compressor", holder -> new WorkableElectricMultiblockMachine(holder))
+                .multiblock("infinity_singularity_compressor", com.gtl.enhancedcore.common.machine.InfinitySingularityCompressorMachine::new)
                 .langValue("无限奇点压缩器")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .appearanceBlock(() -> requiredBlockBlock("ae2:mysterious_cube"))
@@ -85,7 +86,7 @@ public final class SpecialMachineRegistration {
 
     public static MultiblockMachineDefinition registerNeutronControlFactory() {
         return GTLEnhancedcore.REGISTRATE
-                .multiblock("neutron_control_factory", holder -> new WorkableElectricMultiblockMachine(holder))
+                .multiblock("neutron_control_factory", NeutronControlFactoryMachine::new)
                 .langValue("中子控制工厂")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .appearanceBlock(() -> requiredBlockBlock("gtlcore:process_machine_casing"))
@@ -94,7 +95,7 @@ public final class SpecialMachineRegistration {
                 .recipeModifier(MachineRecipeModifiers::neutronFactory, false)
                 .tooltipBuilder(MachineTooltips.create("neutron_control_factory", Map.of(
                         "tooltip.gtl_enhancedcore.neutron_control_factory.parallel",
-                        new Object[]{MachineRecipeModifiers.NEUTRON_FACTORY_PARALLEL}), GTLRecipeTypes.NEUTRON_ACTIVATOR_RECIPES))
+                        new Object[]{NeutronControlFactoryMachine.BASE_PARALLEL}), GTLRecipeTypes.NEUTRON_ACTIVATOR_RECIPES))
                 .workableCasingRenderer(new ResourceLocation("gtlcore", "block/casings/process_machine_casing"),
                         GTLEnhancedcore.id("block/multiblock/neutron_control_factory"))
                 .register();

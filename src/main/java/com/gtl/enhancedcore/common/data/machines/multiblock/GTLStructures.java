@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.data.machines.multiblock;
 import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gtl.enhancedcore.common.machine.GTLEnhancedcoreMachines;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
@@ -223,6 +224,8 @@ public final class GTLStructures {
                 .where('A', Predicates.blocks(GTMachines.MUFFLER_HATCH[GTValues.ZPM].getBlock()).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(1))
                 .where('B', block("gtlcore:process_machine_casing"))
                 .where('D', block("gtlcore:process_machine_casing")
+                        .or(Predicates.blocks(GTLEnhancedcoreMachines.getNeutronArrayHatch().getBlock())
+                                .setMaxGlobalLimited(1))
                         .or(Predicates.abilities(PartAbility.MAINTENANCE).setPreviewCount(1).setMaxGlobalLimited(1))
                         .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(2))
                         .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1).setMaxGlobalLimited(4))

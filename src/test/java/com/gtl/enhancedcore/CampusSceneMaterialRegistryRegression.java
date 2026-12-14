@@ -116,6 +116,13 @@ public final class CampusSceneMaterialRegistryRegression {
         report.put("failures", failures);
         report.put("clientStarted", false);
         report.put("worldOpened", false);
+        try {
+            report.put("woodlandAlignment", WoodlandAlignmentRegression.run(Path.of(args.length == 0
+                    ? "build/reports/campus-scene-material-registry.json" : args[0])));
+        } catch (Throwable failure) {
+            failures.add("Woodland entrance alignment: " + failure);
+            report.put("status", "FAIL");
+        }
         report.put("boundary", "Independent JVM Minecraft Bootstrap, real local Minecraft block-state definitions and the actual compiled PlotChunkGenerator material resolvers. All FileCampus definitions and their entire material sets are checked; every file preset constructs a real PlotChunkGenerator using a minimal direct biome holder and verifies its resolved palette. No Forge mod lifecycle, GUI, chunks, client or world is started.");
         Path output = Path.of(args.length == 0 ? "build/reports/campus-scene-material-registry.json" : args[0]);
         Files.createDirectories(output.toAbsolutePath().getParent());

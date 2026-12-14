@@ -78,7 +78,8 @@ public final class PersonalPlotStore {
         try {
             JsonObject value = new JsonObject(); value.addProperty("version", 1); value.addProperty("owner", owner.toString());
             Files.writeString(temporary, value.toString(), StandardCharsets.UTF_8); force(temporary);
-            Files.createLink(target, temporary); committed = true;
+            Files.move(temporary, target);
+            committed = true;
         } catch (IOException error) { failure = error; throw error; }
         finally { cleanupTemporary(temporary, committed, failure); }
     }
@@ -124,7 +125,6 @@ public final class PersonalPlotStore {
     }
     private static void writePack(Path root, UUID owner, PlotSettings settings) throws IOException {
         Path target = packPath(root, owner); Files.createDirectories(target.getParent());
-        if (Files.exists(target)) throw new IOException("Personal plot pack already exists; refusing overwrite");
         Path temporary = Files.createTempFile(target.getParent(), ".personal-plot-", ".tmp");
         boolean committed = false; IOException failure = null;
         try {
@@ -137,9 +137,8 @@ public final class PersonalPlotStore {
             }
             force(temporary);
             if (!readPack(temporary, owner).equals(settings)) throw new IOException("Personal plot pack verification failed");
-            // Atomic publication with no overwrite. ATOMIC_MOVE alone does not guarantee no replacement.
-            // Unsupported filesystems fail safely; no existing world's ZIP is ever reopened for writing.
-            Files.createLink(target, temporary);
+            // Publish the verified ZIP with a same-directory move that refuses an existing target.
+            Files.move(temporary, target);
             // A crash before this removal leaves a tombstone and safely retries cleanup, never resurrecting old chunks.
             Files.deleteIfExists(deletionPath(root, owner));
             committed = true;

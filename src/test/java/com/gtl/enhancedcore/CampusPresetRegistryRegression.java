@@ -35,7 +35,8 @@ final class CampusPresetRegistryRegression {
             original = JsonParser.parseReader(reader).getAsJsonObject();
         }
         var extended = original.deepCopy();
-        var additional = original.getAsJsonArray("presets").get(0).getAsJsonObject().deepCopy();
+        var first = original.getAsJsonArray("presets").get(0).getAsJsonObject();
+        var additional = first.deepCopy();
         additional.addProperty("id", "second_file_preset");
         additional.addProperty("nameKey", "gtl_enhancedcore.preset.second.name");
         additional.addProperty("descriptionKey", "gtl_enhancedcore.preset.second.description");
@@ -45,10 +46,10 @@ final class CampusPresetRegistryRegression {
                         && decoded.getLast().id().equals("second_file_preset"),
                 "Adding another file entry requires no RoadStyle enum or Java registration");
         var invalid = extended.deepCopy();
-        invalid.getAsJsonArray("presets").get(1).getAsJsonObject().addProperty("id", quartz.id());
+        invalid.getAsJsonArray("presets").get(1).getAsJsonObject().add("id", first.get("id"));
         rejects(() -> CampusPresetRegistry.decode(invalid), "Duplicate preset IDs fail at the authoring boundary");
         var duplicateName = extended.deepCopy();
-        duplicateName.getAsJsonArray("presets").get(1).getAsJsonObject().addProperty("nameKey", quartz.nameKey());
+        duplicateName.getAsJsonArray("presets").get(1).getAsJsonObject().add("nameKey", first.get("nameKey"));
         rejects(() -> CampusPresetRegistry.decode(duplicateName), "Duplicate translated menu identities are rejected");
         var unknownField = original.deepCopy(); unknownField.addProperty("typo", true);
         rejects(() -> CampusPresetRegistry.decode(unknownField), "Unknown registry fields cannot be silently ignored");

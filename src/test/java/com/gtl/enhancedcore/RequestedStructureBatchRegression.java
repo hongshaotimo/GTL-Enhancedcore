@@ -17,23 +17,32 @@ final class RequestedStructureBatchRegression {
     static int run() throws Exception {
         Path root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
         var specs = new HashMap<String,JsonObject>();
-        for (String file : new String[]{"upgrades.json", "super_particle_collider.json", "upgrades_20261102.json"}) {
+        for (String file : new String[]{"upgrades.json", "lucid_etchdreamer.json", "super_particle_collider.json", "upgrades_20261102.json"}) {
             var entries = JsonParser.parseString(Files.readString(root.resolve("gtl/" + file))).getAsJsonObject();
             for (var entry : entries.entrySet()) specs.put(entry.getKey(), entry.getValue().getAsJsonObject());
         }
         String[] own = {"stellar_confinement_fusion_reactor", "stellar_vortex_space_station", "lanthanide_refining_hub"};
         for (String name : own) specs.put(name, JsonParser.parseString(Files.readString(root.resolve(name + ".json"))).getAsJsonObject());
         String[] rows = {
+                "antientropy_condensation_center 121 87 97 30 gtlcore:antifreeze_heatproof_machine_casing",
+                "lucid_etchdreamer 175 175 175 108 gtlcore:iridium_casing",
+                "macro_atomic_resonant_fragment_stripper 101 101 59 184 gtlcore:hyper_mechanical_casing",
+                "quantum_syphon_matrix 73 69 73 194 gtceu:high_power_casing",
+                "titan_crip_earthbore 109 157 109 116 gtlcore:echo_casing",
+                "arcanic_astrograph 291 291 149 230 gtlcore:create_casing",
                 "stellar_confinement_fusion_reactor 167 95 167 40 gtlcore:iridium_casing",
                 "advanced_sps_crafting 73 77 73 68 gtceu:fusion_casing_mk2",
                 "super_particle_collider 131 55 139 174 gtlcore:lafium_mechanical_casing",
                 "huge_incubator 59 68 59 394 gtceu:inert_machine_casing",
                 "eye_of_harmony 191 191 187 220 gtlcore:dimensionally_transcendent_casing",
-                "stellar_vortex_space_station 200 216 200 298 gtlcore:dimensionally_transcendent_casing",
+                "fuxi_bagua_heaven_forging_furnace 157 182 162 186 gtlcore:dimension_injection_casing",
+                "space_infinity_integrated_ore_processor 171 101 237 220 gtlcore:space_elevator_mechanical_casing",
+                "stellar_vortex_space_station 451 219 219 6 gtlcore:dimensionally_transcendent_casing",
                 "lanthanide_refining_hub 57 45 71 64 gtceu:computer_casing"};
         var replacementIds = new java.util.HashSet<String>();
+        var addReplacements = new java.util.HashSet<String>();
         for (String file : new String[]{"manifest.json", "upgrades.json", "upgrades_20260927.json",
-                "super_particle_collider.json", "upgrades_20261013.json", "upgrades_20261102.json"}) {
+                "lucid_etchdreamer.json", "super_particle_collider.json", "upgrades_20261013.json", "upgrades_20261102.json"}) {
             var entries = JsonParser.parseString(Files.readString(root.resolve("gtl/" + file))).getAsJsonObject();
             for (var entry : entries.entrySet()) {
                 var spec = entry.getValue().getAsJsonObject();
@@ -46,24 +55,37 @@ final class RequestedStructureBatchRegression {
                         check(!binding.has(candidate) || !binding.get(candidate).getAsString().equals(id),
                                 id + " non-controller cell cannot use its own controller: " + bindingEntry.getKey());
                 }
-                check(replacementIds.add(entry.getKey()) && id.startsWith("gtceu:"),
-                        id + " is a unique base GTCEu replacement");
+                check(replacementIds.add(entry.getKey()) && (id.startsWith("gtceu:") || id.startsWith("gtladditions:")),
+                        id + " is a unique supported replacement");
+                check(Files.isRegularFile(root.resolve("gtl/" + entry.getKey() + ".pattern.gz")), id + " has a packaged blueprint");
+                if (id.startsWith("gtladditions:")) addReplacements.add(entry.getKey());
             }
         }
+        check(addReplacements.equals(java.util.Set.of(
+                "antientropy_condensation_center",
+                "arcanic_astrograph",
+                "lucid_etchdreamer",
+                "macro_atomic_resonant_fragment_stripper",
+                "quantum_syphon_matrix",
+                "skeleton_shift_rift_engine",
+                "titan_crip_earthbore",
+                "fuxi_bagua_heaven_forging_furnace",
+                "space_infinity_integrated_ore_processor")), "Every supported ADD blueprint is retained");
         for (String name : new String[]{
-                "antientropy_condensation_center", "apocalyptic_torsion_quantum_matrix", "arcanic_astrograph",
-                "dimensionally_transcendent_chemical_plant", "fuxi_bagua_heaven_forging_furnace",
-                "heart_of_the_universe", "lucid_etchdreamer", "macro_atomic_resonant_fragment_stripper",
-                "quantum_syphon_matrix", "skeleton_shift_rift_engine", "space_infinity_integrated_ore_processor",
-                "suprachronal_assembly_line", "titan_crip_earthbore", "weather_control", "research_station"}) {
+                "dimensionally_transcendent_chemical_plant", "exotic_chemical_complex",
+                "heart_of_the_universe", "heart_of_the_cosmos", "apocalyptic_torsion_quantum_matrix", "apocalyptic_quantum_warp_matrix",
+                "suprachronal_assembly_line", "light_hunter_space_station", "nexus_satellite_factory_mk1",
+                "nexus_satellite_factory_mk2", "nexus_satellite_factory_mk3", "nexus_satellite_factory_mk4",
+                "weather_control", "research_station"}) {
             String pattern = "gtl/" + name + ".pattern.gz";
-            check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern)),
-                    name + " keeps ADD geometry");
+            check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern))
+                            && !Files.exists(root.resolve("hollow/" + pattern)),
+                    name + " keeps ADD geometry without a replacement or hollow mask");
         }
         long volume = 0, removed = 0;
         for (String row : rows) {
             String[] columns = row.split(" "); String name = columns[0]; var spec = specs.get(name);
-            check(spec != null && spec.get("sourceRevision").getAsString().equals("user-request-20261102"), name + " current source revision");
+            check(spec != null && spec.get("sourceRevision").getAsString().equals(name.equals("stellar_vortex_space_station") ? "two-shores-20261212" : "user-request-20261102"), name + " current source revision");
             long cells = 1;
             for (int i=0;i<3;i++) { int size=Integer.parseInt(columns[i+1]); cells*=size; check(spec.getAsJsonArray("size").get(i).getAsInt()==size,name+" source dimensions"); }
             volume += cells;
@@ -103,7 +125,7 @@ final class RequestedStructureBatchRegression {
             }
             check(removedSum==deleted,name+" removal total");
         }
-        check(volume == 20_786_040L && removed == 128_607L, "retained geometry and removal totals");
+        check(volume == 63_487_519L && removed == 1_264_963L, "retained geometry and removal totals");
         check(specs.get("advanced_sps_crafting").get("minimumCasing").getAsInt()==162,"SPS minimum fixed casings retained");
         String preview=Files.readString(Path.of("src/main/java/com/gtl/enhancedcore/common/structure/StellarVortexStructure.java"));
         check(preview.contains("width-1-x") && preview.contains("depth-1-z") && !preview.contains("new BlockInfo[199]"),"station preview follows actual imported dimensions");

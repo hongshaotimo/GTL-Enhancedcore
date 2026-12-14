@@ -38,7 +38,8 @@ public final class IvMachineScope {
     public static final Map<String, Set<String>> FOREIGN_NATIVE_IDS = Map.of(
             "gtladditions", Set.of(
                     "inferno_cleft_smelting_vault",
-                    "fuxi_bagua_heaven_forging_furnace"));
+                    "fuxi_bagua_heaven_forging_furnace",
+                    IvExoticChemical.ID.getPath()));
 
     /**
      * 未装超级样板总成时**不**把跨配方线程压到 1 的白名单机器（用户 2026-10-14 指定）。
@@ -50,7 +51,8 @@ public final class IvMachineScope {
      */
     public static final Set<String> KEEP_NATIVE_THREADS_WITHOUT_BUFFER = Set.of(
             "inferno_cleft_smelting_vault",
-            "fuxi_bagua_heaven_forging_furnace");
+            "fuxi_bagua_heaven_forging_furnace",
+            IvExoticChemical.ID.getPath());
 
     /** 未启用隔离时是否保留上游原生线程（而不是压到 1）。 */
     public static boolean keepsNativeThreads(WorkableMultiblockMachine machine) {
@@ -147,6 +149,8 @@ public final class IvMachineScope {
         if (unlimitedThreads(machine)) return Integer.MAX_VALUE;
         if (machine instanceof TieredParallelMachine iv) return grantGalaxyThreads(machine, Math.max(1, iv.getThreadsForTier()));
         int modifier = modifierThreads(machine);
+        if (machine.getRecipeLogic() instanceof com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalRecipeLogic chemical)
+            return chemical.getMultipleThreads();
         if (nativeTarget(machine)) {
             // 按机器 ID 判定原有 64 线程，避免 ADD mutable 模式/部件状态改变提示口径。
             var id = machine.getDefinition().getId();
@@ -186,6 +190,7 @@ public final class IvMachineScope {
     /** 按机器 ID 给出超级总成模式的线程基准（不含 Ω，供物品提示等定义级显示使用）。 */
     public static int baseThreadsFor(String path) {
         if (path == null) return NATIVE_CROSS_RECIPE_THREADS;
+        if (IvExoticChemical.ID.getPath().equals(path)) return IvExoticChemical.BASE_THREADS;
         return BATCH_IDS.contains(path) ? batchThreads(0) : nativeThreads(0);
     }
 

@@ -19,11 +19,7 @@ public abstract class GalaxyDefinitionPolicyMixin {
     private BiConsumer<ItemStack, List<Component>> galaxy$capabilities(BiConsumer<ItemStack, List<Component>> upstream) {
         var definition = (MachineDefinition)(Object)this;
         if (!(definition instanceof MultiblockMachineDefinition multiblock)) return upstream;
-        var original = upstream;
-        upstream = (stack, lines) -> {
-            MachineTooltips.appendGalaxyCapability(original, stack, lines,
-                    GalaxyConnectionConfig.allows(definition.getId()), GalaxyEngineSupport.supports(multiblock));
-        };
-        return upstream;
+        return (stack, lines) -> MachineTooltips.appendGalaxyCapability(upstream, stack, lines,
+                GalaxyConnectionConfig.allows(definition.getId()), () -> GalaxyEngineSupport.supports(multiblock));
     }
 }

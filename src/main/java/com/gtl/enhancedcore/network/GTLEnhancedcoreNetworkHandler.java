@@ -14,7 +14,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  */
 public final class GTLEnhancedcoreNetworkHandler {
     public static final GTLEnhancedcoreNetworkHandler INSTANCE = new GTLEnhancedcoreNetworkHandler();
-    public static final String PROTOCOL_VERSION = "3";
+    public static final String PROTOCOL_VERSION = "4";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GTLEnhancedcore.MOD_ID, "main"),
             () -> PROTOCOL_VERSION,
@@ -38,6 +38,9 @@ public final class GTLEnhancedcoreNetworkHandler {
                 Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(3, ConfigFilePackets.Response.class,
                 ConfigFilePackets.Response::encode, ConfigFilePackets.Response::decode, ConfigFilePackets.Response::handle,
+                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(4, DraconicCapturePacket.class,
+                DraconicCapturePacket::encode, DraconicCapturePacket::decode, DraconicCapturePacket::handle,
                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         initialized = true;
         GTLEnhancedcore.LOGGER.debug("GTL-Enhancedcore network handler initialized");

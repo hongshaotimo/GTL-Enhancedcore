@@ -17,7 +17,9 @@ final class PreviewPageTransformer {
     private static final String POS = "Lnet/minecraft/core/BlockPos;";
     private static final String INFO = "Lcom/lowdragmc/lowdraglib/utils/BlockInfo;";
     private static final String CONTROLLER = "Lcom/gregtechceu/gtceu/api/machine/feature/multiblock/IMultiController;";
-    private static final String HOST = "Lorg/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost;";
+    private static final String DEFINITION = "Lcom/gregtechceu/gtceu/api/machine/MultiblockMachineDefinition;";
+    private static final String SHAPE = "Lcom/gregtechceu/gtceu/api/pattern/MultiblockShapeInfo;";
+    private static final String DIRECTION = "Lnet/minecraft/core/Direction;";
 
     private PreviewPageTransformer() {}
 
@@ -79,8 +81,8 @@ final class PreviewPageTransformer {
                 "(Lnet/minecraft/world/level/block/state/BlockState;)" + INFO, false);
         delegate(node, "enhanced$formPreview", "loadControllerFormed",
                 "(Ljava/util/Collection;" + CONTROLLER + ")V", false);
-        delegate(node, "enhanced$initializeModules", "initializeModules",
-                "(" + HOST + POS + MAP + MAP + SET + ")Ljava/util/List;", true);
+        delegate(node, "enhanced$initializeModule", "initializeModule",
+                "(" + DEFINITION + SHAPE + POS + DIRECTION + DIRECTION + MAP + MAP + SET + ")" + CONTROLLER, true);
         delegate(node, "enhanced$mergeModulePredicates", "mergeModulePredicates",
                 "(" + CONTROLLER + MAP + ")V", false);
         extractDrop(node);

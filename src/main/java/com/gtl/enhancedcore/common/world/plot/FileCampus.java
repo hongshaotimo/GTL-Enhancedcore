@@ -24,6 +24,7 @@ public final class FileCampus {
     private final CampusPresetRegistry.Definition definition;
     private final FactoryArchitecture.Renderer renderer;
     private final CampusScene scene;
+    private final PlannedCampus.SiteTerrain woodland;
     private final boolean physicalSigns;
     private final boolean authoritativeSurface;
     private final String QUARTZ,DARK,FLOOR,ROAD,LIGHT,YELLOW,GREEN,LEAVES,SLAB,IRON,COLUMN,ACCENT;
@@ -36,7 +37,7 @@ public final class FileCampus {
     }
     public FileCampus(CampusPresetRegistry.Definition definition) {
         this.definition=definition;
-        if(!Set.of("quartz_factory", "file_scene").contains(definition.engine()))
+        if(!Set.of("quartz_factory", "file_scene", "woodland_sites").contains(definition.engine()))
             throw new IllegalArgumentException("Unknown campus engine: "+definition.engine());
         JsonObject layout=read(definition.layoutResource());
         JsonObject architecture=read(definition.architectureResource());
@@ -44,7 +45,8 @@ public final class FileCampus {
         authoritativeSurface=architecture.has("authoritativeSurface") && architecture.get("authoritativeSurface").getAsBoolean();
         renderer=definition.engine().equals("quartz_factory")
                 ? FactoryArchitecture.forResource(definition.architectureResource()) : null;
-        scene=definition.engine().equals("file_scene") ? new CampusScene(architecture) : null;
+        scene=definition.engine().equals("file_scene") || definition.engine().equals("woodland_sites") && architecture.has("scene")
+                ? new CampusScene(architecture) : null;
         var m=definition.materials();
         QUARTZ=m.get("quartz");DARK=m.get("dark");FLOOR=m.get("floor");ROAD=m.get("road");
         LIGHT=m.get("light");YELLOW=m.get("yellow");GREEN=m.get("green");LEAVES=m.get("leaves");
@@ -52,10 +54,30 @@ public final class FileCampus {
         Set<String> palette=new LinkedHashSet<>();
         if(renderer!=null) palette.addAll(renderer.materials());
         if(scene!=null) palette.addAll(scene.materials());
-        palette.addAll(m.values());MATERIALS=Set.copyOf(palette);
         BOUNDS=readBounds(layout,"bounds");AE=readBounds(layout,"aeBounds");
         plan=build(read(definition.catalogResource()),layout);
+        woodland=definition.engine().equals("woodland_sites") ? woodlandTerrain(layout, architecture) : null;
+        if (woodland != null) {
+            palette.addAll(PlannedCampus.materials());
+            palette.addAll(woodland.materials());
+        }
+        palette.addAll(m.values());MATERIALS=Set.copyOf(palette);
         gardens=renderer==null?List.of():buildGardens();
+    }
+    private PlannedCampus.SiteTerrain woodlandTerrain(JsonObject layout, JsonObject architecture) {
+        Map<PlannedCampus.Plot, PlannedCampus.Bounds> courts = new HashMap<>();
+        Map<PlannedCampus.Plot, Forecourt> westEntrances = new HashMap<>();
+        Map<PlannedCampus.Plot, Integer> elevations = new HashMap<>();
+        var sites = layout.getAsJsonArray("plots");
+        for (int i=0; i<sites.size(); i++) {
+            var site = sites.get(i).getAsJsonObject();
+            var plot = plan.plots.get(i);
+            if (site.has("courtBounds")) courts.put(plot, readBounds(site,"courtBounds"));
+            if (site.has("elevation")) elevations.put(plot, site.get("elevation").getAsInt());
+            if (site.has("forecourt") && site.has("frontFacing") && site.get("frontFacing").getAsString().equals("west"))
+                westEntrances.put(plot, plan.forecourts.get(plot));
+        }
+        return new PlannedCampus.SiteTerrain(BOUNDS, plan.plots, courts, westEntrances, elevations, architecture);
     }
     private static PlannedCampus.Bounds readBounds(JsonObject layout,String key) {
         return readBounds(layout.getAsJsonArray(key));
@@ -68,6 +90,7 @@ public final class FileCampus {
     public String catalogResource() { return definition.catalogResource(); }
     public CampusPresetRegistry.Definition definition() { return definition; }
     public boolean physicalSigns() { return physicalSigns; }
+    public boolean usesOriginalWoodland() { return woodland != null; }
     /** Explicitly authored scenes also own their foundation instead of the legacy AE gallery. */
     public boolean authoritativeTerrain() { return scene != null && authoritativeSurface; }
     public String resourceIdentity() {
@@ -76,18 +99,22 @@ public final class FileCampus {
             for(String value:List.of(definition.id(),definition.engine(),new TreeMap<>(definition.materials()).toString(),
                     new TreeMap<>(definition.dimensions()).toString(),new TreeMap<>(definition.previewColors()).toString()))
                 digest.update(value.getBytes(StandardCharsets.UTF_8));
-            for(String resource:List.of(definition.catalogResource(),definition.layoutResource(),definition.architectureResource()))
+            var resources = new ArrayList<>(List.of(definition.catalogResource(), definition.layoutResource(), definition.architectureResource()));
+            if (woodland != null) resources.addAll(List.of(PlannedCampus.CATALOG, PlannedCampus.FROZEN_LAYOUT_RESOURCE));
+            for(String resource:resources)
                 try(var stream=FileCampus.class.getResourceAsStream(resource)) { digest.update(stream.readAllBytes()); }
             return HexFormat.of().formatHex(digest.digest());
         } catch(IOException | NoSuchAlgorithmException error) { throw new IllegalStateException("Cannot fingerprint preset resources",error); }
     }
     /** Marker-only metadata never becomes an independent reservation or travel destination. */
     public record ControllerMarker(PlannedCampus.Plot plot, String host, String frontFacing, String upwardsFacing) {}
+    public record Forecourt(int x, int z) {}
     private record Plan(List<PlannedCampus.Plot> plots, List<ControllerMarker> markers, List<FactoryArchitecture.Hall> halls,
                         List<PlannedCampus.Workshop> workshops, Map<Long,List<FactoryArchitecture.Hall>> tiles,
-                        Map<String,Integer> tiers, int shared, int height) {}
+                        Map<PlannedCampus.Plot, Forecourt> forecourts, Map<String,Integer> tiers, int shared, int height) {}
     public Set<String> materials() { return MATERIALS; }
     public List<PlannedCampus.Plot> plots() { return plan.plots; }
+    public Forecourt forecourt(PlannedCampus.Plot plot) { return plan.forecourts.get(plot); }
     public List<ControllerMarker> markers() { return plan.markers; }
     public List<FactoryArchitecture.Hall> halls() { return plan.halls; }
     public List<FactoryArchitecture.Hall> coveredHalls() { return halls().stream().filter(h->!h.outdoor()).toList(); }
@@ -96,13 +123,16 @@ public final class FileCampus {
     public PlannedCampus.Bounds bounds() { return BOUNDS; }
     public PlannedCampus.Bounds aeCoreBounds() { return AE; }
     public PlannedCampus.Bounds previewBounds(boolean overview) {
+        if (woodland != null) return overview ? BOUNDS : PlannedCampus.previewBounds(false);
         return overview ? BOUNDS : new PlannedCampus.Bounds(-320,-320,319,319);
     }
     public int sharedMachineCount() { return plan.shared; }
     public int planningTier(String id) { return plan.tiers.get(id); }
     public int maxHeight() { return scene==null?plan.height:Math.max(plan.height,scene.maxHeight()); }
     public boolean fitsHeight(PlotSettings settings) { return settings.surfaceY()+maxHeight()<=319; }
-    public boolean hasTerrain(int x, int z) { return BOUNDS.contains(x,z); }
+    public boolean hasTerrain(int x, int z) {
+        return woodland != null ? woodland.hasTerrain(x,z) : BOUNDS.contains(x,z);
+    }
     private long key(int x,int z) { return (long)x << 32 ^ z & 0xffffffffL; }
     private List<FactoryArchitecture.Hall> nearby(int x,int z) {
         return plan.tiles.getOrDefault(key(Math.floorDiv(x,64),Math.floorDiv(z,64)),List.of());
@@ -136,6 +166,13 @@ public final class FileCampus {
         return Math.max(Math.max(hall.x()-x,x-hall.maxX()),Math.max(hall.z()-z,z-hall.maxZ()));
     }
     public String surfaceBlock(PlotSettings settings,int x,int z) {
+        if (woodland != null) {
+            if (scene != null && woodland.hasTerrain(x,z)) {
+                String authored=scene.blockAt(x,0,z);
+                if (authored!=null) return authored;
+            }
+            return woodland.surfaceBlock(x,z);
+        }
         if (!hasTerrain(x,z)) return "minecraft:air";
         if(scene!=null) {
             String authored=scene.blockAt(x,0,z);
@@ -193,6 +230,10 @@ public final class FileCampus {
         return QUARTZ;
     }
     public String foundationBlockAt(int x,int y,int z) {
+        if (woodland != null) {
+            String authored=scene==null?null:scene.blockAt(x,y,z);
+            return authored==null?woodland.foundationBlockAt(x,y,z):authored;
+        }
         if (y>=0 || !hasTerrain(x,z)) return null;
         if(scene!=null) return scene.blockAt(x,y,z);
         // Two walkable service galleries beneath the dispatch hub, with real floors and ceilings.
@@ -206,8 +247,19 @@ public final class FileCampus {
         return null;
     }
     public String blockAboveAt(PlotSettings settings,int x,int y,int z) {
+        if (woodland != null) {
+            if (scene != null && y>0 && woodland.hasTerrain(x,z)) {
+                String authored=scene.decorationAt(x,y,z,"minecraft:air");
+                if (authored!=null) return authored;
+                if (y<=2) {
+                    String floor=scene.blockAt(x,0,z);
+                    if (floor!=null && !floor.equals(GREEN)) return null;
+                }
+            }
+            return woodland.blockAboveAt(settings,x,y,z);
+        }
         if (!hasTerrain(x,z) || y<1) return null;
-        if(scene!=null) return scene.blockAt(x,y,z);
+        if(scene!=null) return scene.decorationAt(x,y,z,GREEN);
         var hall=hallAt(x,z);
         if (hall!=null) return renderer.above(hall,x,y,z);
         if (AE.contains(x,z)) return coreAbove(x,y,z);
@@ -243,20 +295,28 @@ public final class FileCampus {
         return null;
     }
     public int maxDecorationYAt(PlotSettings settings,int x,int z) {
+        if (woodland != null) {
+            int top=woodland.maxDecorationYAt(settings,x,z);
+            return scene==null ? top : Math.max(top,scene.decorationTop(x,z,"minecraft:air"));
+        }
         if (!hasTerrain(x,z)) return 0;
-        if(scene!=null) return scene.topAt(x,z);
+        if(scene!=null) return scene.decorationTop(x,z,GREEN);
         var hall=hallAt(x,z);
         if (hall!=null) return renderer.top(hall,x,z);
         if (AE.contains(x,z)) return 25;
         return 7;
     }
     public int previewColorAt(int x,int z) {
+        if (woodland != null) return PlannedCampus.previewColor(surfaceBlock(null,x,z));
         if (!hasTerrain(x,z)) return preview("background");
         if(scene!=null) {
             int top=scene.topAt(x,z);
             for(int y=top;y>=0;y--) {
                 String block=scene.blockAt(x,y,z);
-                if(block!=null&&!block.equals("minecraft:air")) return preview(sceneColor(block));
+                if (block != null && !block.equals("minecraft:air")) {
+                    Integer authoredColor = scene.previewColor(block);
+                    return authoredColor == null ? preview(sceneColor(block)) : authoredColor;
+                }
             }
             return preview(previewColorForSurface(surfaceBlock(null,x,z)));
         }
@@ -310,35 +370,45 @@ public final class FileCampus {
         } catch(IOException error) { throw new IllegalStateException("Cannot read factory resource",error); }
     }
     private Plan build(JsonObject catalog,JsonObject layout) {
+        boolean woodlandSites = definition.engine().equals("woodland_sites");
         Map<String,JsonObject> machines=new HashMap<>(); Map<String,Integer> tiers=new HashMap<>();
         for(var element:catalog.getAsJsonArray("reservations")) {
             var machine=element.getAsJsonObject(); String id=machine.get("id").getAsString();
             machines.put(id,machine); tiers.put(id,machine.get("planningTier").getAsInt());
         }
+        int structureHeight = layout.has("maxStructureHeight") ? layout.get("maxStructureHeight").getAsInt() : 0;
         List<FactoryArchitecture.Hall> halls=new ArrayList<>();
         List<PlannedCampus.Workshop> workshops=new ArrayList<>();
         Map<Long,List<FactoryArchitecture.Hall>> tiles=new HashMap<>(); int height=renderer==null?0:25;
-        for(var element:layout.getAsJsonArray("halls")) {
-            var h=element.getAsJsonObject();
-            var hall=new FactoryArchitecture.Hall(h.get("id").getAsString(),h.get("department").getAsString(),
-                    h.get("stage").getAsString(),h.get("x").getAsInt(),h.get("z").getAsInt(),
-                    h.get("width").getAsInt(),h.get("depth").getAsInt(),h.get("clearHeight").getAsInt(),h.get("variant").getAsInt(),
-                    h.get("outdoor").getAsBoolean(),h.has("entranceFacing")?h.get("entranceFacing").getAsString():"north");
-            halls.add(hall); height=Math.max(height, renderer!=null ? renderer.maxHeight(hall) : hall.clearHeight());
-            if(h.get("shared").getAsBoolean()) {
-                var floor=h.has("productionBounds")
-                        ? readBounds(h.getAsJsonArray("productionBounds")) : hall.productionBounds();
-                workshops.add(new PlannedCampus.Workshop(hall.stage(),floor.minX(),floor.minZ(),floor.width(),floor.depth()));
+        if (woodlandSites) {
+            workshops.addAll(PlannedCampus.workshops());
+        } else {
+            for(var element:layout.getAsJsonArray("halls")) {
+                var h=element.getAsJsonObject();
+                var hall=new FactoryArchitecture.Hall(h.get("id").getAsString(),h.get("department").getAsString(),
+                        h.get("stage").getAsString(),h.get("x").getAsInt(),h.get("z").getAsInt(),
+                        h.get("width").getAsInt(),h.get("depth").getAsInt(),h.get("clearHeight").getAsInt(),h.get("variant").getAsInt(),
+                        h.get("outdoor").getAsBoolean(),h.has("entranceFacing")?h.get("entranceFacing").getAsString():"north");
+                halls.add(hall); height=Math.max(height, renderer!=null ? renderer.maxHeight(hall) : hall.clearHeight());
+                if(h.get("shared").getAsBoolean()) {
+                    var floor=h.has("productionBounds")
+                            ? readBounds(h.getAsJsonArray("productionBounds")) : hall.productionBounds();
+                    workshops.add(new PlannedCampus.Workshop(hall.stage(),floor.minX(),floor.minZ(),floor.width(),floor.depth()));
+                }
+                for(int tx=Math.floorDiv(hall.x()-10,64);tx<=Math.floorDiv(hall.maxX()+10,64);tx++)
+                    for(int tz=Math.floorDiv(hall.z()-10,64);tz<=Math.floorDiv(hall.maxZ()+10,64);tz++)
+                        tiles.computeIfAbsent(key(tx,tz),unused->new ArrayList<>()).add(hall);
             }
-            for(int tx=Math.floorDiv(hall.x()-10,64);tx<=Math.floorDiv(hall.maxX()+10,64);tx++)
-                for(int tz=Math.floorDiv(hall.z()-10,64);tz<=Math.floorDiv(hall.maxZ()+10,64);tz++)
-                    tiles.computeIfAbsent(key(tx,tz),unused->new ArrayList<>()).add(hall);
         }
         List<PlannedCampus.Plot> plots=new ArrayList<>();
         List<ControllerMarker> markers=new ArrayList<>();
+        Map<PlannedCampus.Plot, Forecourt> forecourts = new HashMap<>();
         for(var element:layout.getAsJsonArray("plots")) {
             var p=element.getAsJsonObject();String id=p.get("id").getAsString();var m=machines.get(id);
-            var size=m.getAsJsonArray("size");var anchor=m.getAsJsonArray("groundOffset");
+            var size=p.has("size")?p.getAsJsonArray("size"):m.getAsJsonArray("size");
+            var anchor=p.has("groundOffset")?p.getAsJsonArray("groundOffset"):m.getAsJsonArray("groundOffset");
+            if(size.size()!=3 || anchor.size()!=3 || size.asList().stream().anyMatch(n->n.getAsInt()<1))
+                throw new IllegalArgumentException("Invalid oriented reservation for "+id);
             int x=p.get("x").getAsInt(),z=p.get("z").getAsInt();
             var controller=p.has("controller")?p.getAsJsonArray("controller"):null;
             if(controller!=null && controller.size()!=3
@@ -353,8 +423,13 @@ public final class FileCampus {
                     m.get("patternResource").getAsString(),p.get("slotIndex").getAsInt(),m.get("theme").getAsString(),
                     m.has("displayNameKey")?m.get("displayNameKey").getAsString():"");
             plots.add(plot);
+            if (woodlandSites && p.has("forecourt")) {
+                var arrival = p.getAsJsonArray("forecourt");
+                forecourts.put(plot, new Forecourt(arrival.get(0).getAsInt(), arrival.get(1).getAsInt()));
+            }
             if(!p.has("preplaceMarker") || p.get("preplaceMarker").getAsBoolean())
-                markers.add(new ControllerMarker(plot,"","north","up"));
+                markers.add(new ControllerMarker(plot,"",p.has("frontFacing") ? p.get("frontFacing").getAsString() : "north",
+                        p.has("upwardsFacing") ? p.get("upwardsFacing").getAsString() : "up"));
             if(controller!=null) height=Math.max(height,plot.controllerY());
             if(p.has("controllerMarkers")) for(var markerElement:p.getAsJsonArray("controllerMarkers")) {
                 var marker=markerElement.getAsJsonObject();
@@ -376,7 +451,7 @@ public final class FileCampus {
             }
         }
         tiles.replaceAll((key,value)->List.copyOf(value));
-        return new Plan(List.copyOf(plots),List.copyOf(markers),List.copyOf(halls),List.copyOf(workshops),java.util.Collections.unmodifiableMap(tiles),Map.copyOf(tiers),
-                catalog.getAsJsonArray("effectiveSharedIds").size(),height);
+        return new Plan(List.copyOf(plots),List.copyOf(markers),List.copyOf(halls),List.copyOf(workshops),java.util.Collections.unmodifiableMap(tiles),Map.copyOf(forecourts),Map.copyOf(tiers),
+                catalog.getAsJsonArray("effectiveSharedIds").size(),Math.max(height, structureHeight));
     }
 }

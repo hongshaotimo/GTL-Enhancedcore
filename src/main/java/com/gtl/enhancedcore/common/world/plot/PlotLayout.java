@@ -136,45 +136,59 @@ public final class PlotLayout {
     }
 
     public static String blockIdAt(PlotSettings settings, int worldX, int y, int worldZ) {
-        if (settings.isCampus() && !campusTerrain(settings, worldX, worldZ)) return "minecraft:air";
-        if (y < settings.bedrockY()) return "minecraft:air";
-        if (y > settings.surfaceY()) {
-            if (!settings.isCampus()) return "minecraft:air";
-            String above = switch (settings.roadStyle()) {
-                case CAMPUS -> LegacyPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_PARK -> ParkPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_COMPACT -> CompactPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_DENSE -> DensePlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_WOODLAND -> PlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_FACTORY -> FactoryCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                default -> throw new IllegalStateException("Not a campus preset");
-            };
-            return above == null ? "minecraft:air" : above;
-        }
-        if (y == settings.bedrockY()) return "minecraft:bedrock";
-        if (y == settings.surfaceY()) return surfaceBlock(settings, worldX, worldZ);
-        if (settings.isCampus()) {
-            boolean authoredTerrain = settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE
-                    && FileCampus.of(settings.campusPresetId()).authoritativeTerrain();
-            String service = authoredTerrain ? null : campusFoundationAt(worldX, y - settings.surfaceY(), worldZ);
-            if (service != null) return service;
-            String facing = switch (settings.roadStyle()) {
-                case CAMPUS -> LegacyPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_PARK -> ParkPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_COMPACT -> CompactPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_DENSE -> DensePlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_WOODLAND -> PlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_FACTORY -> FactoryCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                default -> throw new IllegalStateException("Not a campus preset");
-            };
-            if (facing != null) return facing;
-        }
-        return settings.groundBlock();
+        return column(settings, worldX, worldZ).blockIdAt(y);
     }
 
-    private static boolean campusTerrain(PlotSettings settings, int x, int z) {
+    static Column column(PlotSettings settings, int x, int z) {
+        boolean campus = settings.isCampus();
+        FileCampus file = settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE
+                ? FileCampus.of(settings.campusPresetId()) : null;
+        return new Column(settings, x, z, file, campus, !campus || campusTerrain(settings, x, z, file),
+                file != null && file.authoritativeTerrain());
+    }
+
+    record Column(PlotSettings settings, int worldX, int worldZ, FileCampus file,
+                  boolean campus, boolean hasTerrain, boolean authoredTerrain) {
+        String blockIdAt(int y) {
+            if (!hasTerrain) return "minecraft:air";
+            if (y < settings.bedrockY()) return "minecraft:air";
+            if (y > settings.surfaceY()) {
+                if (!campus) return "minecraft:air";
+                String above = switch (settings.roadStyle()) {
+                    case CAMPUS -> LegacyPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_PARK -> ParkPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_COMPACT -> CompactPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_DENSE -> DensePlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_WOODLAND -> PlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_FACTORY -> FactoryCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_FILE -> file.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
+                    default -> throw new IllegalStateException("Not a campus preset");
+                };
+                return above == null ? "minecraft:air" : above;
+            }
+            if (y == settings.bedrockY()) return "minecraft:bedrock";
+            if (y == settings.surfaceY()) return file != null ? file.surfaceBlock(settings, worldX, worldZ)
+                    : surfaceBlock(settings, worldX, worldZ);
+            if (campus) {
+                String service = authoredTerrain ? null : campusFoundationAt(worldX, y - settings.surfaceY(), worldZ);
+                if (service != null) return service;
+                String facing = switch (settings.roadStyle()) {
+                    case CAMPUS -> LegacyPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_PARK -> ParkPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_COMPACT -> CompactPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_DENSE -> DensePlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_WOODLAND -> PlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_FACTORY -> FactoryCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    case CAMPUS_FILE -> file.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
+                    default -> throw new IllegalStateException("Not a campus preset");
+                };
+                if (facing != null) return facing;
+            }
+            return settings.groundBlock();
+        }
+    }
+
+    private static boolean campusTerrain(PlotSettings settings, int x, int z, FileCampus file) {
         return switch (settings.roadStyle()) {
             case CAMPUS -> LegacyPlannedCampus.hasTerrain(x, z);
             case CAMPUS_PARK -> ParkPlannedCampus.hasTerrain(x, z);
@@ -182,7 +196,7 @@ public final class PlotLayout {
             case CAMPUS_DENSE -> DensePlannedCampus.hasTerrain(x, z);
             case CAMPUS_WOODLAND -> PlannedCampus.hasTerrain(x, z);
             case CAMPUS_FACTORY -> FactoryCampus.hasTerrain(x, z);
-            case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).hasTerrain(x, z);
+            case CAMPUS_FILE -> file.hasTerrain(x, z);
             default -> false;
         };
     }

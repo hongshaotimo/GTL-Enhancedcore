@@ -224,20 +224,25 @@
     ]
   },
   "causality_terminal.pattern.gz": {
-    "width": 181,
-    "height": 181,
-    "depth": 81,
-    "sha256": "aa0c2e8cd8c57d051f13a153d0ae230123dbac49ee608b8e8fb847da8fe9d4d5",
+    "width": 209,
+    "height": 185,
+    "depth": 191,
+    "sha256": "6fe0f58f5eadff03c67eb183d6ecfcab3e95c34c114016cfb6546e655ef3ceec",
     "characters": [
       " ",
+      "B",
       "C",
+      "D",
+      "E",
       "F",
+      "G",
       "H",
-      "J",
+      "I",
       "K",
       "L",
+      "N",
       "S",
-      "W",
+      "U",
       "X"
     ]
   },

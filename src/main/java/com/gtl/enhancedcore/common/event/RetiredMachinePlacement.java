@@ -7,13 +7,13 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
-/** Reject player and automation placement. Commands can only create the inert registered shell. */
+/** Reject placing retired components through normal player and automation paths. */
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID)
 public final class RetiredMachinePlacement {
     private RetiredMachinePlacement() {}
     @SubscribeEvent
     public static void place(BlockEvent.EntityPlaceEvent event) {
         var id = ForgeRegistries.BLOCKS.getKey(event.getPlacedBlock().getBlock());
-        if (id != null && RetiredMachines.contains(id.toString())) event.setCanceled(true);
+        if (id != null && RetiredMachines.hidden(id.toString())) event.setCanceled(true);
     }
 }

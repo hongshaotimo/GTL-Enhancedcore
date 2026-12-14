@@ -35,6 +35,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 import javax.annotation.Nullable;
 
@@ -48,7 +49,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
- * 因果重构终端：MAX 级悬空太极巨构。
+ * 因果重构终端：MAX 级断序巨构。
  *
  * 核心规则：
  * - 不走 RecipeMap：内置 GUI 样板编辑器（Phantom 槽手写"泥土→钻石"映射），
@@ -119,6 +120,26 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
     @Persisted
     @DescSynced
     private int progress;
+
+    // An ordered block-entity tracking update, not a command to start a local timer.
+    // One atomic snapshot prevents a new type being combined with the previous start time.
+    @Persisted @DescSynced private CompoundTag verdict = new CompoundTag();
+    @Persisted @DescSynced private long activeStart = -1;
+    public static final byte REJECTED = 1, ESTABLISHED = 2;
+
+    public long getActiveStart() { return activeStart; }
+    public long getVerdictTick() { return verdict.getLong("tick"); }
+    public byte getVerdictKind() { return verdict.getByte("kind"); }
+
+    private void publishVerdict(byte kind) {
+        var next = verdict.copy();
+        if (!next.hasUUID("instance")) next.putUUID("instance", UUID.randomUUID());
+        next.putLong("sequence", next.getLong("sequence") + 1);
+        next.putByte("kind", kind);
+        next.putLong("tick", getLevel().getGameTime());
+        verdict = next;
+        markDirty();
+    }
 
     private final Random random = new Random();
     private boolean runPartsReady;
@@ -222,7 +243,15 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
     public void onStructureInvalid() {
         this.runPartsReady = false;
         super.onStructureInvalid();
-        if (!this.isRemote()) cancelRun();
+        if (!this.isRemote()) {
+            cancelRun();
+            if (getVerdictKind() != 0) {
+                var next = verdict.copy();
+                next.remove("kind");
+                verdict = next;
+                markDirty();
+            }
+        }
     }
 
     private void runTick() {
@@ -254,6 +283,7 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
         this.pendingOutput = ItemStack.EMPTY;
         this.pendingSuccess = true;
         this.progress = 0;
+        this.activeStart = -1;
         this.markDirty();
     }
 
@@ -275,6 +305,7 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
             this.pendingOutput = new ItemStack(mapping.getValue());
             this.pendingSuccess = rollOutputSuccess(this.random);
             this.progress = 0;
+            this.activeStart = getLevel().getGameTime();
             this.markDirty();
             return;
         }
@@ -288,6 +319,7 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
     private void tryFinish() {
         if (!this.pendingSuccess) {
             cancelRun();
+            publishVerdict(REJECTED);
             return;
         }
         List<Ingredient> remainder = MachineRecipeIO.transfer(itemHandlers(IO.OUT), IO.OUT,
@@ -295,6 +327,7 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
         int count = MachineRecipeIO.remainingCount(remainder);
         if (count == 0) {
             cancelRun();
+            publishVerdict(ESTABLISHED);
         } else if (count != this.pendingOutput.getCount()) {
             // Persist only the uninserted remainder; retrying the original stack duplicated outputs.
             this.pendingOutput.setCount(count);

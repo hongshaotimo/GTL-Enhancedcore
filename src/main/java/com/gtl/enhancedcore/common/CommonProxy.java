@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common;
 
+import com.gtl.enhancedcore.common.item.AstralFlightNetwork;
 import com.gtl.enhancedcore.network.GTLEnhancedcoreNetworkHandler;
 import com.gtl.enhancedcore.integration.avaritia.FlightStateConcurrency;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -15,6 +16,7 @@ public final class CommonProxy {
     public static void register(IEventBus bus) {
         bus.addListener((FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
             GTLEnhancedcoreNetworkHandler.init();
+            com.gtl.enhancedcore.common.builder.BuilderWire.register();
             com.gtl.enhancedcore.network.RemoteProviderPackets.register();
             com.gtl.enhancedcore.common.world.plotinfo.PlotWorldInfoNetwork.register();
             com.gtl.enhancedcore.common.world.personalplot.PersonalPlotNetwork.register();
@@ -22,6 +24,7 @@ public final class CommonProxy {
             com.gtl.enhancedcore.common.assembly.AssemblyManagerNetwork.register();
             com.gtl.enhancedcore.common.assembly.AssemblyMirrorNetwork.register();
             com.gtl.enhancedcore.common.patterncut.PatternCutNetwork.register();
+            AstralFlightNetwork.register();
             FlightStateConcurrency.install();
         }));
     }

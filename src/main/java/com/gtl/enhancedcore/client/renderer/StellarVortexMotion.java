@@ -1,9 +1,19 @@
 package com.gtl.enhancedcore.client.renderer;
 
-public final class StellarVortexMotion {
+/** Visibility groups written by import_stellar_shores.py. */
+final class StellarVortexMotion {
     private StellarVortexMotion() {}
 
-    public static double rotationAngle(double seconds) {
-        return -seconds * Math.PI / 120;
+    static boolean visible(int mode, int quality, int arrays) {
+        return switch (mode) {
+            case 0 -> true; // formed meridian
+            case 2 -> quality > 0 && arrays == 64;
+            case 4 -> quality >= 2; // fine dust and survey arcs
+            default -> quality > 0;
+        };
+    }
+
+    static float ticks(long now, long start, float partial) {
+        return (Math.floorMod(now - start, 480) + partial) % 480;
     }
 }

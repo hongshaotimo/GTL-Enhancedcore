@@ -1,0 +1,443 @@
+package com.gtl.enhancedcore.audit;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonParser;
+import com.gregtechceu.gtceu.api.block.IMachineBlock;
+import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
+import com.gtladd.gtladditions.api.machine.feature.IStructureTierMachine;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.pattern.MultiblockState;
+import com.gregtechceu.gtceu.api.pattern.error.SinglePredicateError;
+import net.minecraft.world.item.BlockItem;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
+import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
+import com.gtl.enhancedcore.common.world.plot.PlotSettings;
+import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
+import com.gtl.enhancedcore.mixin.gtceu.StructureSearchFormationInvoker;
+import com.lowdragmc.lowdraglib.utils.BlockInfo;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.*;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.common.Mod;
+
+/** Builds a standalone populated world; never installed in the delivered save or development instance. */
+@Mod("enhancedcore_audit")
+public final class WoodlandSaveBuilder {
+    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v4");
+    private static final String WORLD = "Natural-Woodland-Machines";
+    private static final boolean INSPECT = Boolean.getBoolean("gtl.enhancedcore.woodlandInspect");
+    private static final int VIEW_DISTANCE = Integer.getInteger("gtl.enhancedcore.woodlandViewDistance", 16);
+    private static final boolean REOPEN = Boolean.getBoolean("gtl.enhancedcore.woodlandReopen");
+    private static final PlotSettings SETTINGS = PlotSettings.fileCampus(PRESET);
+    private record Site(String id, BlockPos at, Direction front, Direction up, boolean module) {}
+    private record Result(String id, String at, boolean module, boolean formed, String detail) {}
+    private record View(String name, double x, double y, double z, double targetX, double targetY, double targetZ) {}
+    private record Plant(String id, int x, int y, int z) {}
+    private final List<Site> sites = new ArrayList<>();
+    private final List<Result> results = new ArrayList<>();
+    private final Set<Long> tickets = new HashSet<>();
+    private volatile boolean started, done;
+    private Path root;
+    private View[] views = {};
+    private int viewIndex, viewTicks, renderedTicks;
+    private volatile boolean viewing;
+    private int index, delay;
+    private Plant[] plants = {};
+    private boolean planted;
+    private static final boolean REPAIR = Boolean.getBoolean("gtl.enhancedcore.woodlandRepair");
+    private static final boolean PRIORITIZE_HOSTS = Boolean.getBoolean("gtl.enhancedcore.woodlandPrioritizeHosts");
+    private static final Set<String> CONFLICTED_HOSTS = Set.of("gtceu:molecular_assembler_matrix",
+            "gtceu:suprachronal_assembly_line", "gtladditions:space_elevator_mkii", "gtladditions:taixu_turbid_array");
+    private boolean repairAttempted;
+    private MultiblockControllerMachine current;
+
+    public WoodlandSaveBuilder() {
+        MinecraftForge.EVENT_BUS.addListener(this::client);
+        MinecraftForge.EVENT_BUS.addListener(this::server);
+    }
+
+    private void client(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) return;
+        var mc = Minecraft.getInstance();
+        if (done) {
+            done = false;
+            mc.level.disconnect();
+            mc.clearLevel();
+            mc.stop();
+            return;
+        }
+        if (viewing) {
+            photograph(mc);
+            return;
+        }
+        if (started || mc.getOverlay() != null || mc.screen == null || mc.level != null) return;
+        root = mc.gameDirectory.toPath();
+        if (!Files.isRegularFile(root.resolve("woodland-save.marker"))) return;
+        started = true;
+        try {
+            if (Files.isRegularFile(root.resolve("views.json"))) {
+                try (var reader = Files.newBufferedReader(root.resolve("views.json"))) {
+                    views = new GsonBuilder().create().fromJson(reader, View[].class);
+                }
+                Files.createDirectory(root.resolve("screenshots"));
+            }
+            if (!INSPECT) plan();
+            else viewing = true;
+            if (Files.isRegularFile(root.resolve("groundcover.json"))) try (var reader = Files.newBufferedReader(root.resolve("groundcover.json"))) {
+                plants = new GsonBuilder().create().fromJson(reader, Plant[].class);
+            }
+            if (REOPEN) {
+                if (!Files.isRegularFile(root.resolve("saves/" + WORLD + "/level.dat"))) throw new IllegalStateException("No populated world to reopen");
+                mc.createWorldOpenFlows().loadLevel(mc.screen, WORLD);
+                return;
+            }
+            if (Files.exists(root.resolve("saves/" + WORLD))) throw new IllegalStateException("World already exists");
+            var rules = new GameRules();
+            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+            rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+            rules.getRule(GameRules.RULE_RANDOMTICKING).set(0, null);
+            mc.createWorldOpenFlows().createFreshLevel(WORLD, new LevelSettings("自然林湖园区 · 机器展示", GameType.CREATIVE,
+                    false, Difficulty.PEACEFUL, true, rules, WorldDataConfiguration.DEFAULT), new WorldOptions(4122026L, false, false),
+                    registry -> registry.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT)
+                            .value().createWorldDimensions().replaceOverworldGenerator(registry,
+                                    new PlotChunkGenerator(registry.registryOrThrow(Registries.BIOME).getHolderOrThrow(Biomes.PLAINS), SETTINGS)));
+        } catch (Exception failure) { failure.printStackTrace(); mc.stop(); }
+    }
+
+    private void photograph(Minecraft mc) {
+        if (mc.level == null || mc.player == null || mc.screen != null || mc.getSingleplayerServer() == null) return;
+        if (viewIndex == views.length) {
+            if (INSPECT) try {
+                Files.writeString(root.resolve("woodland-save.json"), "{\"status\":\"PASS\"}");
+            } catch (Exception error) { throw new IllegalStateException(error); }
+            if (INSPECT) { viewing = false; done = true; }
+            else if (viewTicks++ == 0) mc.getSingleplayerServer().execute(() -> {
+                var player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                player.setGameMode(GameType.CREATIVE);
+                player.teleportTo(player.serverLevel(), 0.5, SETTINGS.surfaceY() + 1.0, 6.5, 180, 0);
+                done = true;
+            });
+            return;
+        }
+        var view = views[viewIndex];
+        if (++viewTicks == 1) {
+            mc.options.hideGui = true;
+            var server = mc.getSingleplayerServer();
+            if (mc.options.renderDistance().get() != VIEW_DISTANCE) mc.options.renderDistance().set(VIEW_DISTANCE);
+            mc.options.broadcastOptions();
+            server.execute(() -> {
+                server.getPlayerList().setViewDistance(VIEW_DISTANCE);
+                var player = server.getPlayerList().getPlayers().getFirst();
+                player.serverLevel().setDayTime(3400);
+                player.setGameMode(GameType.SPECTATOR);
+                player.teleportTo(player.serverLevel(), view.x, view.y, view.z,
+                        (float) Math.toDegrees(Math.atan2(view.x - view.targetX, view.targetZ - view.z)),
+                        (float) Math.toDegrees(Math.atan2(view.y - view.targetY, Math.hypot(view.targetX - view.x, view.targetZ - view.z))));
+            });
+            return;
+        }
+        if (viewTicks < 180 || Math.abs(mc.player.getX() - view.x) > 1 || Math.abs(mc.player.getZ() - view.z) > 1
+                || !mc.level.hasChunk((int) Math.floor(view.targetX) >> 4, (int) Math.floor(view.targetZ) >> 4)) return;
+        renderedTicks = mc.levelRenderer.hasRenderedAllChunks() && mc.levelRenderer.countRenderedChunks() > 16 ? renderedTicks + 1 : 0;
+        if (renderedTicks < 6) return;
+        try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
+            image.writeToFile(root.resolve("screenshots/" + view.name + ".png"));
+        } catch (Exception error) { throw new IllegalStateException(error); }
+        viewIndex++;
+        viewTicks = renderedTicks = 0;
+    }
+
+    private void plan() throws Exception {
+        var campus = FileCampus.of(PRESET);
+        var explicitModuleHosts = new HashSet<String>();
+        for (var marker : campus.markers()) {
+            if (!marker.host().isEmpty()) explicitModuleHosts.add(marker.host());
+        }
+        try (var reader = Files.newBufferedReader(root.resolve("campus-machines.json"))) {
+            var modules = new HashMap<String, com.google.gson.JsonArray>();
+            for (var reservation : JsonParser.parseReader(reader).getAsJsonObject().getAsJsonArray("reservations")) {
+                var r = reservation.getAsJsonObject();
+                if (r.has("modules")) modules.put(r.get("id").getAsString(), r.getAsJsonArray("modules"));
+            }
+            for (var marker : campus.markers()) {
+                var p = marker.plot();
+                var at = new BlockPos(p.controllerX(), SETTINGS.surfaceY() + p.controllerY(), p.controllerZ());
+                var front = Direction.byName(marker.frontFacing());
+                var up = Direction.byName(marker.upwardsFacing());
+                sites.add(new Site(p.id(), at, front, up, !marker.host().isEmpty()));
+                if (marker.host().isEmpty() && modules.containsKey(p.id())
+                        && !explicitModuleHosts.contains(p.id() + "#" + (p.slotIndex() + 1))
+                        && !p.id().endsWith(":light_hunter_space_station") && !p.id().endsWith(":suprachronal_assembly_line")) {
+                    if (front != Direction.NORTH || up != Direction.UP) throw new IllegalStateException(p.id());
+                    for (var entry : modules.get(p.id())) {
+                        var m = entry.getAsJsonObject(); var xyz = m.getAsJsonArray("controller");
+                        sites.add(new Site(m.get("id").getAsString(), at.offset(xyz.get(0).getAsInt(), xyz.get(1).getAsInt(), xyz.get(2).getAsInt()),
+                                Direction.byName(m.get("front").getAsString()), Direction.byName(m.get("up").getAsString()), true));
+                    }
+                }
+            }
+        }
+        if (sites.stream().filter(s -> !s.module).count() != campus.plots().size()) throw new IllegalStateException("Missing fixed positions");
+        if (sites.stream().map(Site::at).distinct().count() != sites.size()) throw new IllegalStateException("Duplicate controller positions");
+    }
+
+    private void server(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || done || viewing || !started || sites.isEmpty() || !event.getServer().isSingleplayer()) return;
+        var server = event.getServer();
+        if (server.getPlayerList().getPlayers().isEmpty()) return;
+        var level = server.overworld();
+        if (!planted) {
+            planted = true;
+            for (Plant plant : plants) {
+                var pos = new BlockPos(plant.x, plant.y, plant.z);
+                if (level.isEmptyBlock(pos) && level.getBlockState(pos.below()).is(Blocks.GRASS_BLOCK))
+                    level.setBlock(pos, net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(new ResourceLocation(plant.id)).defaultBlockState(),
+                            Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        }
+        if (index >= sites.size()) {
+            try {
+                if (server.getWorldData() instanceof net.minecraft.world.level.storage.PrimaryLevelData data) data.withConfirmedWarning(true);
+                server.saveEverything(false, true, true);
+                Files.writeString(root.resolve("woodland-save.json"), new GsonBuilder().setPrettyPrinting().create().toJson(
+                        Map.of("status", results.stream().allMatch(Result::formed) ? "PASS" : "PARTIAL", "sites", results)));
+            } catch (Exception failure) { failure.printStackTrace(); }
+            if (views.length == 0) done = true;
+            else viewing = true;
+            return;
+        }
+        var site = sites.get(index);
+        try {
+            if (current == null) {
+                boolean rebuild = PRIORITIZE_HOSTS && CONFLICTED_HOSTS.contains(site.id);
+                current = REOPEN && !rebuild ? load(level, site) : build(level, site);
+                delay = 0;
+                repairAttempted = false;
+            }
+            if (++delay <= 2) return;
+            if (!current.isFormed() || current.getMultiblockState().hasError()) {
+                var lock = current.getPatternLock();
+                lock.lock();
+                try {
+                    ((StructureSearchFormationInvoker) current).enhancedcore$updateStructure(level, false, "formation");
+                } finally { lock.unlock(); }
+            }
+            if (REPAIR && !repairAttempted && delay >= 5) {
+                repairAttempted = true;
+                if (site.id.endsWith(":distillation_tower") || site.id.endsWith(":evaporation_plant")
+                        || site.id.endsWith(":large_distillery") || site.id.endsWith(":dimension_focus_infinity_crafting_array")) {
+                    repair(level, site, current);
+                    return;
+                }
+            }
+            if (current.isFormed() && !current.getMultiblockState().hasError()
+                    && (!REOPEN || current.checkPatternWithLock())) {
+                var tier = current instanceof IStructureTierMachine m ? m.getStructureTierTrait() : null;
+                record(level, site, true, tier == null ? "native" : "native tier=" + tier.getStructureTier() + "/" + tier.getUnlockedTier());
+            } else if (delay >= 18) {
+                var state = current.getMultiblockState();
+                if (delay < 100 && (state.error == null || state.error == MultiblockState.UNINIT_ERROR || state.error == MultiblockState.UNLOAD_ERROR)) return;
+                if (state.error == null || state.error == MultiblockState.UNINIT_ERROR || state.error == MultiblockState.UNLOAD_ERROR) {
+                    var probe = new MultiblockState(level, site.at);
+                    var matched = current.getPattern().checkPatternAt(probe, site.at, current.getFrontFacing(), current.getUpwardsFacing(), false, false);
+                    record(level, site, false, "native async not formed; isolated match=" + matched + " " + describe(probe));
+                } else {
+                    record(level, site, false, describe(state));
+                }
+            }
+        } catch (Exception failure) {
+            failure.printStackTrace();
+            record(level, site, false, failure.toString());
+        }
+    }
+
+    private static String describe(MultiblockState state) {
+        var error = state.error;
+        if (error == null) return "no pattern error";
+        if (error == MultiblockState.UNLOAD_ERROR || error == MultiblockState.UNINIT_ERROR) return error == MultiblockState.UNLOAD_ERROR ? "unloaded" : "uninitialized";
+        var pos = error.getPos();
+        return error.getClass().getSimpleName() + " " + error.getErrorInfo().getString() + " at " + pos
+                + " block=" + state.world.getBlockState(pos) + " candidates=" + error.getCandidates().stream()
+                .map(group -> group.stream().limit(5).map(Object::toString).toList().toString()).limit(4).toList();
+    }
+
+    private static void repair(ServerLevel level, Site site, MultiblockControllerMachine machine) {
+        var probe = new MultiblockState(level, site.at);
+        boolean module = site.id.endsWith(":dimension_focus_infinity_crafting_array");
+        for (int i = 0; i < 32; i++) {
+            if (machine.getPattern().checkPatternAt(probe, site.at, machine.getFrontFacing(), machine.getUpwardsFacing(), false, false)) return;
+            var error = probe.error;
+            if (error == null || error == MultiblockState.UNLOAD_ERROR || error == MultiblockState.UNINIT_ERROR) return;
+            var pos = error.getPos();
+            System.out.println("WOODLAND DETAIL " + site.at + " " + describe(probe));
+            // Limit corrections to missing fluid outputs. Module mismatches are diagnosed without touching adjacent shells.
+            if (module || !(error instanceof SinglePredicateError) || pos.equals(site.at) || level.getBlockState(pos).hasBlockEntity()) return;
+            var hatch = error.getCandidates().stream().flatMap(List::stream).map(stack -> stack.getItem())
+                    .filter(BlockItem.class::isInstance).map(BlockItem.class::cast).map(BlockItem::getBlock)
+                    .filter(block -> block instanceof IMachineBlock mb && mb.getDefinition().getId().getPath().equals("lv_output_hatch"))
+                    .findFirst().orElse(null);
+            if (hatch == null) return;
+            var state = hatch.defaultBlockState();
+            if (state.getBlock().getStateDefinition().getProperty("facing") instanceof DirectionProperty facing) {
+                var outside = Arrays.stream(new Direction[]{Direction.NORTH, Direction.WEST, Direction.EAST, Direction.SOUTH})
+                        .filter(dir -> level.isEmptyBlock(pos.relative(dir))).findFirst().orElse(Direction.NORTH);
+                state = state.setValue(facing, outside);
+            }
+            level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+    }
+
+    private void record(ServerLevel level, Site site, boolean formed, String detail) {
+        var result = new Result(site.id, site.at.toShortString(), site.module, formed, detail);
+        results.add(result);
+        System.out.println("WOODLAND " + (++index) + "/" + sites.size() + " " + result);
+        for (long packed : tickets) level.setChunkForced(ChunkPos.getX(packed), ChunkPos.getZ(packed), false);
+        tickets.clear();
+        current = null;
+    }
+
+    // Translate the native north/up preview into the reserved orientation, including vertical modules.
+    private static BlockPos rotate(BlockPos vector, Direction front, Direction up) {
+        var back = front.getOpposite().getNormal(); var top = up.getNormal();
+        var right = top.cross(back);
+        return new BlockPos(right.multiply(vector.getX()).offset(top.multiply(vector.getY())).offset(back.multiply(vector.getZ())));
+    }
+    private static Direction rotate(Direction facing, Direction front, Direction up) {
+        var vec = facing.getNormal(); var rotated = rotate(new BlockPos(vec), front, up);
+        return Direction.fromDelta(rotated.getX(), rotated.getY(), rotated.getZ());
+    }
+
+    private void loadBounds(ServerLevel level, BlockPos a, BlockPos b) {
+        for (int cx = Math.min(a.getX(), b.getX()) >> 4; cx <= Math.max(a.getX(), b.getX()) >> 4; cx++)
+            for (int cz = Math.min(a.getZ(), b.getZ()) >> 4; cz <= Math.max(a.getZ(), b.getZ()) >> 4; cz++) {
+                tickets.add(ChunkPos.asLong(cx, cz));
+                level.setChunkForced(cx, cz, true);
+            }
+    }
+
+    private MultiblockControllerMachine load(ServerLevel level, Site site) {
+        level.getChunkAt(site.at);
+        if (!(MetaMachine.getMachine(level, site.at) instanceof MultiblockControllerMachine machine)
+                || !machine.getDefinition().getId().toString().equals(site.id)) throw new IllegalStateException("Saved controller missing or wrong kind");
+        var pattern = machine instanceof IStructureTierMachine tiered ? tiered.getStructureTierTrait().getLayout().getPattern()
+                : machine.getPattern();
+        var access = (BlockPatternAccessor) pattern;
+        var grid = access.gtlEnhancedcore$getBlockMatches();
+        var center = access.enhanced$getCenterOffset();
+        var front = machine.getFrontFacing(); var up = machine.getUpwardsFacing();
+        var anchor = access.enhanced$chamberOffset(center[0], center[1], center[4], front, up, machine.isFlipped());
+        var near = access.enhanced$chamberOffset(0, 0, 0, front, up, machine.isFlipped());
+        var far = access.enhanced$chamberOffset(grid[0][0].length - 1, grid[0].length - 1,
+                Arrays.stream(pattern.aisleRepetitions).mapToInt(r -> r[1]).sum() - 1, front, up, machine.isFlipped());
+        var a = site.at.offset(near.subtract(anchor)); var b = site.at.offset(far.subtract(anchor));
+        loadBounds(level, a, b);
+        return machine;
+    }
+
+    private static boolean isOtherController(ServerLevel level, Site site, BlockPos at) {
+        return PRIORITIZE_HOSTS && !at.equals(site.at) && level.getBlockState(at).getBlock() instanceof IMachineBlock other
+                && other.getDefinition() instanceof MultiblockMachineDefinition;
+    }
+
+    private MultiblockControllerMachine build(ServerLevel level, Site site) {
+        var definition = (MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation(site.id));
+        if (definition == null) throw new IllegalStateException("Unregistered machine");
+        var pattern = definition.getPatternFactory().get();
+        var initial = definition.defaultBlockState();
+        var facingProperty = (DirectionProperty) initial.getBlock().getStateDefinition().getProperty("facing");
+        Direction front = site.id.endsWith(":taixu_turbid_array") && site.front.getAxis().isHorizontal()
+                ? Direction.DOWN : site.front;
+        if (facingProperty != null && !facingProperty.getPossibleValues().contains(front)) front = initial.getValue(facingProperty);
+        Direction up = site.up.getAxis() == front.getAxis() ? Direction.NORTH : site.up;
+        Direction machineUp = up == Direction.UP ? Direction.NORTH : up;
+        var repetitions = Arrays.stream(pattern.aisleRepetitions).mapToInt(r -> r[0]).toArray();
+        var preview = pattern.getPreview(repetitions);
+        BlockPos anchor = null;
+        lookup: for (int x = 0; x < preview.length; x++) for (int y = 0; y < preview[x].length; y++)
+            for (int z = 0; z < preview[x][y].length; z++) {
+                var info = preview[x][y][z];
+                if (info != null && info.getBlockState().is(definition.getBlock())) { anchor = new BlockPos(x, y, z); break lookup; }
+            }
+        if (anchor == null) throw new IllegalStateException("Native preview has no controller");
+        var access = (BlockPatternAccessor) pattern;
+        var grid = access.gtlEnhancedcore$getBlockMatches();
+        var far = access.enhanced$chamberOffset(grid[0][0].length - 1, grid[0].length - 1,
+                Arrays.stream(repetitions).sum() - 1, Direction.NORTH, Direction.UP, false);
+        var min = new BlockPos(Math.min(far.getX(), 0), Math.min(far.getY(), 0), Math.min(far.getZ(), 0));
+        var a = rotate(anchor.multiply(-1), front, up).offset(site.at);
+        var b = rotate(new BlockPos(preview.length - 1, preview[0].length - 1, preview[0][0].length - 1).subtract(anchor),
+                front, up).offset(site.at);
+        if (Math.min(a.getY(), b.getY()) < level.getMinBuildHeight() || Math.max(a.getY(), b.getY()) >= level.getMaxBuildHeight())
+            throw new IllegalStateException("Native structure exceeds build height: " + a + " through " + b);
+        loadBounds(level, a, b);
+        // Generated markers own pending block-entity NBT; resolve and remove it while the marker block still exists.
+        level.getBlockEntity(site.at);
+        level.setBlock(site.at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.removeBlockEntity(site.at);
+        // Only empty cells required by the pattern are cleared; unrestricted cells keep park scenery.
+        for (int z = 0, depth = 0; z < grid.length; z++) for (int repeat = 0; repeat < repetitions[z]; repeat++, depth++)
+            for (int y = 0; y < grid[z].length; y++) for (int x = 0; x < grid[z][y].length; x++) if (grid[z][y][x].isAir()) {
+                var p = access.enhanced$chamberOffset(x, y, depth, Direction.NORTH, Direction.UP, false).subtract(min).subtract(anchor);
+                var at = site.at.offset(rotate(p, front, up));
+                if (!level.isEmptyBlock(at) && !isOtherController(level, site, at))
+                    level.setBlock(at, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        for (int x = 0; x < preview.length; x++) for (int y = 0; y < preview[x].length; y++)
+            for (int z = 0; z < preview[x][y].length; z++) {
+                BlockInfo info = preview[x][y][z];
+                if (info == null || info.getBlockState().isAir()) continue;
+                var p = new BlockPos(x, y, z);
+                var at = site.at.offset(rotate(p.subtract(anchor), front, up));
+                if (isOtherController(level, site, at)) continue;
+                var state = info.getBlockState();
+                if (up == Direction.UP && front.getAxis().isHorizontal()) state = state.rotate(switch (front) {
+                    case EAST -> Rotation.CLOCKWISE_90;
+                    case SOUTH -> Rotation.CLOCKWISE_180;
+                    case WEST -> Rotation.COUNTERCLOCKWISE_90;
+                    default -> Rotation.NONE;
+                });
+                if (p.equals(anchor)) {
+                    if (facingProperty != null) state = state.setValue(facingProperty, front);
+                    if (state.hasProperty(IMachineBlock.UPWARDS_FACING_PROPERTY))
+                        state = state.setValue(IMachineBlock.UPWARDS_FACING_PROPERTY, machineUp);
+                } else if (state.hasBlockEntity() && info.getBlockEntity(p) instanceof IMachineBlockEntity template
+                        && state.getBlock().getStateDefinition().getProperty("facing") instanceof DirectionProperty partFacing) {
+                    var facing = rotate(template.getMetaMachine().getFrontFacing(), front, up);
+                    if (partFacing.getPossibleValues().contains(facing)) state = state.setValue(partFacing, facing);
+                }
+                level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        var machine = (MultiblockControllerMachine) MetaMachine.getMachine(level, site.at);
+        if (machine instanceof IStructureTierMachine tiered) {
+            var tier = tiered.getStructureTierTrait();
+            var player = level.getServer().getPlayerList().getPlayers().getFirst();
+            while (tier.getUnlockedTier() < tier.getLayout().getMaxTier()) {
+                int previous = tier.getUnlockedTier();
+                tier.unlock(player);
+                if (tier.getUnlockedTier() == previous) break;
+            }
+        }
+        return machine;
+    }
+}

@@ -47,9 +47,10 @@ public final class TooltipPolicy {
             Map.entry("quantum_mass_array", isolatedPage("quantum_mass_array")),
             Map.entry("fusion_assembler", isolatedPage("fusion_assembler")),
             Map.entry("universal_joint_factory", page(
-                    List.of("universal_joint_factory.summary", "universal_joint_factory.hatches", "universal_joint_factory.service",
-                            "universal_joint_factory.parallel", "universal_joint_factory.no_parallel_hatch"),
-                    List.of("universal_joint_factory.expansion", "universal_joint_factory.intro"))),
+                    List.of("iv_cross_recipe_toggle", "universal_joint_factory.summary", "iv_only_super_buffer",
+                            "universal_joint_factory.parallel", "universal_joint_factory.no_parallel_hatch",
+                            "iv_shared_catalysts", "iv_cancel", "iv_admission", "iv_break"),
+                    List.of("iv_result", "universal_joint_factory.intro"))),
             Map.entry("processing_plus", plusPage("processing_plus")),
             Map.entry("assembling_plus", plusPage("assembling_plus")),
             Map.entry("separating_plus", plusPage("separating_plus")),
@@ -66,7 +67,7 @@ public final class TooltipPolicy {
             Map.entry("harmony_add", page(
                     List.of("harmony_add.cross_recipe", "harmony_add.threads"), List.of())),
             // 星阵不足64个时仅额外增加10,000线程，装满后解锁无限容量。
-            Map.entry("stellar_vortex", page(List.of("stellar_vortex.flavor", "stellar_vortex.intro", "stellar_vortex.power",
+            Map.entry("stellar_vortex", page(List.of("stellar_vortex.flavor", "stellar_vortex.intro", "stellar_vortex.hatches", "stellar_vortex.power",
                     "stellar_vortex.circuit", "stellar_vortex.buff", "stellar_vortex.pair"), List.of())),
             Map.entry("galaxy_source", page(List.of("galaxy_source.intro", "galaxy_source.pair", "galaxy_source.targets"), List.of())),
             Map.entry("galaxy_target", page(List.of("galaxy_target.intro", "galaxy_target.buff", "galaxy_target.pair", "galaxy_target.loss", "galaxy_target.reset"), List.of())),
@@ -83,14 +84,24 @@ public final class TooltipPolicy {
                     List.of("infinity_singularity.flavor", "infinity_singularity.intro", "infinity_singularity.power",
                             "infinity_singularity.duration", "supports_laser_hatch"),
                     List.of())),
+            Map.entry("neutron_array_hatch", page(
+                    List.of("neutron_array_hatch.intro", "neutron_array_hatch.upgrade"), List.of())),
             Map.entry("neutron_control_factory", page(
                     List.of("neutron_control_factory.flavor", "neutron_control_factory.intro",
                             "neutron_control_factory.convert", "neutron_control_factory.muffler",
                             "neutron_control_factory.parallel"), List.of())),
+            Map.entry("world_fragment_collector", page(
+                    List.of("world_fragment_collection.merge", "world_fragment_collection.yield",
+                            "world_fragment_collection.expanding_output"), List.of())),
+            Map.entry("large_world_fragment_collector", page(
+                    List.of("world_fragment_collection.merge", "world_fragment_collection.yield",
+                            "world_fragment_collection.hatch_capacity"), List.of())),
             Map.entry("star_core_stripper", page(
                     List.of("star_core_stripper.flavor", "star_core_stripper.cross_recipe",
                             "star_core_stripper.intro", "star_core_stripper.capacity",
-                            "star_core_stripper.power_hatches", "star_core_stripper.processing"), List.of())),
+                            "star_core_stripper.power_hatches", "star_core_stripper.processing",
+                            "world_fragment_collection.merge", "world_fragment_collection.yield",
+                            "world_fragment_collection.hatch_capacity"), List.of())),
             Map.entry("high_flux_breeder_reactor", page(
                     List.of("high_flux_breeder_reactor.flavor", "high_flux_breeder_reactor.cross_recipe",
                             "high_flux_breeder_reactor.threads",

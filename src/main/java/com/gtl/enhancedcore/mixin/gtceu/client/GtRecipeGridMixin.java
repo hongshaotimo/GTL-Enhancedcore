@@ -9,8 +9,11 @@ import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.ui.GTRecipeTypeUI;
 import com.gregtechceu.gtceu.integration.GTRecipeWidget;
 import com.gtl.enhancedcore.client.gui.GtRecipeGrid;
+import com.gtl.enhancedcore.common.gui.GuiStyle;
+import com.gtl.enhancedcore.common.recipe.WorldFragmentRecipes;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
@@ -26,18 +29,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** The retained Eye of Harmony recipe display is the only compact-template opt-in. */
+/** Keep expanded GT recipe slots for the recipe types with large outputs. */
 @Mixin(value = GTRecipeWidget.class, remap = false)
 public abstract class GtRecipeGridMixin {
     @Shadow @Final private GTRecipe recipe;
     @Shadow @Final @Mutable private int xOffset;
     @Shadow private int yOffset;
+    @Shadow @Final private List<LabelWidget> recipeParaTexts;
     @Unique private GtRecipeGrid enhancedcore$grid;
 
     @WrapOperation(method = "setRecipeWidget", at = @At(value = "INVOKE", target = "Lcom/gregtechceu/gtceu/api/recipe/ui/GTRecipeTypeUI;createUITemplate(Ljava/util/function/DoubleSupplier;Lcom/google/common/collect/Table;Lnet/minecraft/nbt/CompoundTag;Ljava/util/List;)Lcom/lowdragmc/lowdraglib/gui/widget/WidgetGroup;"), remap = false, require = 1)
     private WidgetGroup enhancedcore$compactLargeTemplate(GTRecipeTypeUI typeUI, DoubleSupplier progress,
             Table<IO, RecipeCapability<?>, Object> storages, CompoundTag data, List<RecipeCondition> conditions,
             Operation<WidgetGroup> original) {
+        if (WorldFragmentRecipes.isFragmentType(recipe.recipeType)) {
+            return enhancedcore$grid = new GtRecipeGrid(recipe, typeUI, progress);
+        }
         WidgetGroup template = original.call(typeUI, progress, storages, data, conditions);
         if (recipe.recipeType == org.gtlcore.gtlcore.common.data.GTLRecipeTypes.COSMOS_SIMULATION_RECIPES
                 && !typeUI.hasCustomUI() && (template.getSizeHeight() > 260 || GtRecipeGrid.hasOverflow(recipe))) {
@@ -54,6 +61,7 @@ public abstract class GtRecipeGridMixin {
         self.setSelfPositionX(0); xOffset = 0;
         int bottom = enhancedcore$grid.getSizeHeight();
         int width = enhancedcore$grid.getSizeWidth();
+        boolean fragments = WorldFragmentRecipes.isFragmentType(recipe.recipeType);
         int oldMarkerY = recipe.recipeType.getRecipeUI().getJEISize().height - 32;
         for (Widget child : self.widgets) {
             if (child == enhancedcore$grid) continue;
@@ -68,12 +76,16 @@ public abstract class GtRecipeGridMixin {
         int paraLines = recipe.data.contains("hide_duration") ? 0 : 1;
         if (RecipeHelper.getInputEUt(recipe) > 0 || RecipeHelper.getOutputEUt(recipe) > 0) paraLines += 2;
         bottom = Math.max(bottom, yOffset + paraLines * GTRecipeWidget.LINE_HEIGHT);
-        // Reserve a separate footer for the native overclock tier and developer ID button.
-        self.setSize(width, bottom + 38);
+        // Keep the full grid, footer and native side buttons visible in short JEI windows.
+        self.setSize(width, bottom + (fragments ? 1 : 38));
     }
 
     @Inject(method = "<init>", at = @At("RETURN"), remap = false, require = 1)
     private void enhancedcore$restoreCombinedSlotInfo(GTRecipe recipe, CallbackInfo ci) {
-        if (enhancedcore$grid != null) enhancedcore$grid.rebind();
+        if (enhancedcore$grid == null) return;
+        enhancedcore$grid.rebind();
+        if (WorldFragmentRecipes.isFragmentType(recipe.recipeType)) {
+            for (var label : recipeParaTexts) label.setTextColor(GuiStyle.LIGHT_TEXT).setDropShadow(false);
+        }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "vertex": "gtl_enhancedcore:builder_blocks", "fragment": "gtl_enhancedcore:builder_blocks",
+  "attributes": ["Position", "Color", "UV0"],
+  "samplers": [{"name":"Atlas"}, {"name":"LightMap"}],
+  "uniforms": [
+    {"name":"ViewProjection","type":"matrix4x4","count":16,"values":[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
+    {"name":"AlphaCut","type":"float","count":1,"values":[0.1]}
+  ]
+}

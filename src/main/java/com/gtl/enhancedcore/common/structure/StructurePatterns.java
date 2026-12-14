@@ -14,6 +14,7 @@ public final class StructurePatterns {
 
     public static FactoryBlockPattern start(String resource) {
         FactoryBlockPattern builder = FactoryBlockPattern.start();
+        ((ResourcePatternBuilder) (Object) builder).enhanced$shareResourceRows();
         data(resource).forEachAisle(builder::aisle);
         // Removed interior cells accept existing blocks as well as air; built structures remain valid.
         builder.where(' ', com.gregtechceu.gtceu.api.pattern.Predicates.any());

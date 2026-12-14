@@ -32,8 +32,9 @@ public final class IvPresentation {
         var rows = data.getList("orders",Tag.TAG_COMPOUND);
         for (int i=0;i<rows.size();i++) {
             var row=rows.getCompound(i); String type=row.getString("type").replace(':','.');
-            text.add(Component.translatable("gtl_enhancedcore.gui.iv_order",row.getInt("slot"),Component.translatable(type).withStyle(ChatFormatting.AQUA),
-                    value(row.getLong("delivered"),ChatFormatting.GREEN),value(row.getLong("total"),ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY));
+            var order = Component.translatable("gtl_enhancedcore.gui.iv_order",row.getInt("slot"),Component.translatable(type).withStyle(ChatFormatting.AQUA),
+                    value(row.getLong("delivered"),ChatFormatting.GREEN),value(row.getLong("total"),ChatFormatting.WHITE)).withStyle(ChatFormatting.GRAY);
+            text.add(row.contains("unit") ? Component.translatable("gtl_enhancedcore.gui.iv_exotic_order", row.getInt("unit"), order) : order);
             if (row.getLong("completed") != row.getLong("delivered"))
                 text.add(Component.translatable("gtl_enhancedcore.gui.iv_processed", value(row.getLong("completed"), ChatFormatting.AQUA),
                         value(row.getLong("total"), ChatFormatting.WHITE), value(row.getLong("delivered"), ChatFormatting.GREEN),

@@ -1,0 +1,36 @@
+{
+  "draconic_collapse_core": {
+    "namespace": "gtladditions",
+    "originalSize": [23, 23, 5],
+    "sourceSize": [67, 81, 67],
+    "size": [67, 81, 67],
+    "sourceController": [33, 40, 0],
+    "sourceNormal": [0, 0, -1],
+    "controllerPosition": [33, 40, 66],
+    "bindings": {
+      " ": {"mode": "any"},
+      "A": {"mode": "literal", "block": "gtlcore:dragon_strength_tritanium_casing", "properties": {}},
+      "B": {"mode": "literal", "block": "gtlcore:hyper_mechanical_casing", "properties": {}},
+      "C": {"mode": "original", "sample": [4, 11, 11]},
+      "D": {"mode": "casing", "sample": [0, 9, 9], "block": "gtlcore:fusion_casing_mk5"},
+      "E": {"mode": "literal", "block": "gtceu:red_lamp", "properties": {"bloom": "false", "inverted": "true", "lit": "true", "powered": "false"}},
+      "V": {"mode": "air"},
+      "X": {
+        "mode": "hatch",
+        "sample": [4, 10, 10],
+        "block": "gtlcore:fusion_casing_mk5",
+        "fallback": "gtlcore:fusion_casing_mk5",
+        "additionalSources": [
+          {"sample": [0, 10, 10], "block": "gtlcore:fusion_casing_mk5"},
+          {"sample": [0, 11, 11], "block": "gtlcore:fusion_casing_mk5"}
+        ]
+      }
+    },
+    "counts": {" ": 353118, "A": 4472, "B": 2722, "C": 1, "D": 59, "E": 16, "V": 3209, "X": 12},
+    "hatches": ["X"],
+    "controller": "C",
+    "diamondOreMarkers": 12,
+    "hatchFallback": "gtlcore:fusion_casing_mk5",
+    "sourceSchematic": "SchemTool/input/draconic_collapse_core.schem"
+  }
+}

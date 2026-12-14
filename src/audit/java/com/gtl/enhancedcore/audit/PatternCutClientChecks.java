@@ -186,11 +186,11 @@ public final class PatternCutClientChecks {
                     search.setValue("4, 96, 0"); require(((List<?>) field("filtered").get(mc.screen)).size() == 1, "Source coordinates distinguish duplicate Alpha records");
                     search.setValue(""); opened = true;
                     capture(mc, "records-960x600-gui2", 480, 300);
-                    clickButton(mc, "smartMode"); next(9);
+                    next(9);
                 }
                 case 9 -> {
-                    if (!PatternCutClient.view().smart() || frames < 15) return;
-                    require(true, "Smart mode GUI click is confirmed by server snapshot");
+                    if (frames < 15) return;
+                    require(PatternCutClient.view().smart(), "First selector opens in Smart mode without a mode click");
                     resize(mc, 1280, 720, 3); next(10);
                 }
                 case 10 -> {

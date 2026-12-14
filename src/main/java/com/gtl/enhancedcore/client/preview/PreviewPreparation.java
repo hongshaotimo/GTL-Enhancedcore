@@ -4,6 +4,7 @@ import appeng.api.stacks.AEItemKey;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.lowdragmc.lowdraglib.gui.util.ClickData;
@@ -20,8 +21,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import org.gtlcore.gtlcore.api.gui.PatternPreviewWidget;
 import org.gtlcore.gtlcore.api.machine.multiblock.IModularMachineHost;
+import org.gtlcore.gtlcore.utils.datastructure.ModuleRenderInfo;
 
 /** Render-thread preparation. No real-world machine or game callback moves to a worker thread. */
 public final class PreviewPreparation {
@@ -222,7 +225,11 @@ public final class PreviewPreparation {
         final Map<Object, Object> parts = new Object2ObjectOpenHashMap<>();
         final Set<BlockPos> modulePositions = new ObjectOpenHashSet<>();
         final Map<BlockPos, AEItemKey> materialKeys = new LinkedHashMap<>();
-        List<IMultiController> modules = List.of();
+        final List<IMultiController> modules = new ArrayList<>();
+        Iterator<ModuleRenderInfo> moduleLayouts;
+        BlockPos hostPosition;
+        Direction hostFront = Direction.NORTH;
+        Direction hostUp = Direction.UP;
         IMultiController controller;
         BlockPos controllerInShape;
         Iterator<Map.Entry<BlockPos, BlockInfo>> entries;
@@ -302,11 +309,7 @@ public final class PreviewPreparation {
                     phase = Phase.MODULES;
                 }
                 case MODULES -> {
-                    if (controller instanceof IModularMachineHost<?> host) {
-                        // Native module creation preserves transforms, virtual BE setup and formation timing.
-                        modules = access.enhanced$initializeModules(host, region.offset(controllerInShape),
-                                blockMap, hostBlocks, moduleBlocks);
-                    }
+                    if (controller instanceof IModularMachineHost<?> host && !stepModules(host, deadline)) return false;
                     phase = Phase.MERGE_MODULES;
                 }
                 case MERGE_MODULES -> {
@@ -339,6 +342,39 @@ public final class PreviewPreparation {
                 }
             }
             return false;
+        }
+
+        private boolean stepModules(IModularMachineHost<?> host, long deadline) {
+            if (moduleLayouts == null) {
+                var layouts = host.getModulesForRendering();
+                if (layouts.isEmpty()) return true;
+                hostPosition = region.offset(controllerInShape);
+                if (world.getBlockEntity(hostPosition) instanceof IMachineBlockEntity holder
+                        && holder.getMetaMachine() instanceof MultiblockControllerMachine machine) {
+                    hostFront = machine.getFrontFacing();
+                    hostUp = machine.getUpwardsFacing();
+                }
+                moduleLayouts = layouts.iterator();
+            }
+            // Each native module still builds and forms atomically; yield only between modules.
+            while (moduleLayouts.hasNext()) {
+                if (System.nanoTime() >= deadline) return false;
+                ModuleRenderInfo layout = moduleLayouts.next();
+                try {
+                    var definition = layout.moduleDefinition();
+                    var shapes = definition.getMatchingShapes();
+                    if (shapes.isEmpty()) continue;
+                    var module = access.enhanced$initializeModule(definition, shapes.get(0),
+                            hostPosition.offset(layout.calculateModuleOffset(hostFront, hostUp)),
+                            layout.calculateModuleFront(hostFront, hostUp), layout.calculateModuleUp(hostFront, hostUp),
+                            blockMap, hostBlocks, moduleBlocks);
+                    if (module != null) modules.add(module);
+                } catch (Exception failure) {
+                    com.gregtechceu.gtceu.GTCEu.LOGGER.warn("Failed to render module in pattern preview", failure);
+                }
+            }
+            moduleLayouts = null;
+            return true;
         }
 
         void cancel() {

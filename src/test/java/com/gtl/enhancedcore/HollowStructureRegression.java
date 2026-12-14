@@ -50,6 +50,10 @@ final class HollowStructureRegression {
             }
         }
         check(variants > 0, "variants exist");
+        check(HollowStructureResources.resolve(ROOT + "legacy/compact_high_power.pattern.gz", true)
+                .equals(ROOT + "legacy/compact_high_power.pattern.gz"), "inactive legacy geometry retained");
+        check(HollowStructureResources.resolve(ROOT + "causality_terminal.pattern.gz", true)
+                .equals(ROOT + "causality_terminal.pattern.gz"), "CT-1 always uses the authored pattern");
         return variants;
     }
 
