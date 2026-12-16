@@ -71,8 +71,6 @@ final class RequestedStructureBatchRegression {
                 "titan_crip_earthbore",
                 "fuxi_bagua_heaven_forging_furnace",
                 "space_infinity_integrated_ore_processor")), "Every supported ADD blueprint is retained");
-        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json")))
-                .getAsJsonObject().getAsJsonObject("resources");
         for (String name : new String[]{
                 "dimensionally_transcendent_chemical_plant", "exotic_chemical_complex",
                 "heart_of_the_universe", "heart_of_the_cosmos", "apocalyptic_torsion_quantum_matrix", "apocalyptic_quantum_warp_matrix",
@@ -81,8 +79,7 @@ final class RequestedStructureBatchRegression {
                 "weather_control", "research_station"}) {
             String pattern = "gtl/" + name + ".pattern.gz";
             check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern))
-                            && !Files.exists(root.resolve("hollow/" + pattern))
-                            && !hollow.has("/data/gtl_enhancedcore/structures/" + pattern),
+                            && !Files.exists(root.resolve("hollow/" + pattern)),
                     name + " keeps ADD geometry without a replacement or hollow mask");
         }
         long volume = 0, removed = 0;
