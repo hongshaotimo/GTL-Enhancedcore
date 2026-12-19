@@ -50,6 +50,7 @@ public final class ImpulseRuntimeChecks {
     private static final String WORLD = "impulse-runtime";
     private final List<Press> presses = new ArrayList<>();
     private volatile boolean complete, failed;
+    private final ModelReadiness model = new ModelReadiness("infinity_singularity_compressor");
     private int stage;
     private Path directory;
     private CompletableFuture<Void> build;
@@ -70,7 +71,6 @@ public final class ImpulseRuntimeChecks {
                 require(directory.startsWith(Path.of("C:/IDEA/GTL-Enhancedcore/_work/impulse2-20261213"))
                         && Files.isRegularFile(directory.resolve("impulse.marker")), "Isolated instance only");
                 require(!Files.exists(directory.resolve("saves").resolve(WORLD)), "Fresh world required");
-                require(ImpulseShell.clientReady(), "Model did not load");
                 require(mc.options.getSoundSourceVolume(net.minecraft.sounds.SoundSource.MASTER) == 0, "Muted client required");
                 stage = 1;
                 mc.createWorldOpenFlows().createFreshLevel(WORLD, new LevelSettings(WORLD, GameType.CREATIVE, false,
@@ -81,6 +81,9 @@ public final class ImpulseRuntimeChecks {
             }
             if (mc.player == null || mc.getOverlay() != null) return;
             if (stage == 1) {
+                model.prefetch(GTLEnhancedcoreMachines.getInfinitySingularityCompressor().getId());
+                if (!model.uploaded()) return;
+                require(ImpulseShell.clientReady(), "Model did not load");
                 stage = 2;
                 mc.options.hideGui = true;
                 var id = mc.player.getUUID();
@@ -90,6 +93,7 @@ public final class ImpulseRuntimeChecks {
             }
             if (!build.isDone()) return;
             build.join();
+            if (!model.submitted()) return;
             var level = mc.level;
             if (MetaMachine.getMachine(level, ITEM) instanceof InfinitySingularityCompressorMachine m
                     && m.isFormed() && DraconicVolumes.of(level).presses().length > 0) {

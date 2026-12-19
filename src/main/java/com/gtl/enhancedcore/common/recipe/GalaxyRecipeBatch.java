@@ -38,7 +38,8 @@ public final class GalaxyRecipeBatch {
     }
     private GalaxyRecipeBatch() {}
     public static boolean applicable(RecipeLogic logic) {
-        return !(logic instanceof MultipleRecipesLogic) && !(logic instanceof MutableRecipesLogic<?>)
+        return !com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addConcurrent(logic)
+                && !(logic instanceof MultipleRecipesLogic) && !(logic instanceof MutableRecipesLogic<?>)
                 && !(logic instanceof com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic)
                 && logic.getMachine() instanceof WorkableElectricMultiblockMachine m && GalaxyLinks.active(m);
     }

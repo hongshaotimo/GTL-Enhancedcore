@@ -1,0 +1,330 @@
+{
+  "schema": "EIC-V1",
+  "machine": "gtceu:electric_implosion_compressor",
+  "model_path": "gtl_enhancedcore:models/formed/electric_implosion_compressor_eicv1.bin.gz",
+  "shader_path": "gtl_enhancedcore:electric_implosion_compressor_eicv1",
+  "texture_path": "gtl_enhancedcore:textures/formed/electric_implosion_compressor_eicv1.png",
+  "mesh_sha256": "b960e4ea799d4046891bd115dc2449e74df5e3bbad5b264ac7d34cea1d37479d",
+  "meshes": [
+    {
+      "group": "mounts_and_guides",
+      "vertices": 11056,
+      "triangles": 6320,
+      "limits": [
+        [
+          -3.36,
+          0.5,
+          0.7699999999999998
+        ],
+        [
+          3.3599999999999994,
+          2.809,
+          4.39
+        ]
+      ]
+    },
+    {
+      "group": "left_die",
+      "vertices": 1762,
+      "triangles": 1008,
+      "limits": [
+        [
+          -1.4809999999999999,
+          1.7149999999999999,
+          2.6939999999999995
+        ],
+        [
+          -0.5874999999999995,
+          2.705,
+          3.8259999999999996
+        ]
+      ]
+    },
+    {
+      "group": "right_die",
+      "vertices": 1762,
+      "triangles": 1008,
+      "limits": [
+        [
+          0.5874999999999995,
+          1.7149999999999999,
+          2.6939999999999995
+        ],
+        [
+          1.4809999999999999,
+          2.705,
+          3.8259999999999996
+        ]
+      ]
+    },
+    {
+      "group": "material_charge",
+      "vertices": 1026,
+      "triangles": 576,
+      "limits": [
+        [
+          -0.2764999999999995,
+          -0.22999999999999998,
+          -0.2709999999999999
+        ],
+        [
+          0.2764999999999995,
+          0.22999999999999998,
+          0.2709999999999999
+        ]
+      ]
+    },
+    {
+      "group": "field_facets",
+      "vertices": 1652,
+      "triangles": 836,
+      "limits": [
+        [
+          -0.1088711861180034,
+          1.5363405741470748,
+          2.6730428429705477
+        ],
+        [
+          0.1088711861180034,
+          2.8741864329099354,
+          3.8469571570294523
+        ]
+      ]
+    }
+  ],
+  "count_parts": 97,
+  "mount_connections": [
+    [
+      "左压砧/A01 原生 P 安装缘",
+      [
+        3,
+        3,
+        3
+      ],
+      "X=4"
+    ],
+    [
+      "右压砧/A01 原生 P 安装缘",
+      [
+        7,
+        3,
+        3
+      ],
+      "X=7"
+    ],
+    [
+      "阴极导轨台/C01 底座 -1/1",
+      [
+        4,
+        2,
+        2
+      ],
+      "Y=3"
+    ],
+    [
+      "阴极导轨台/C01 底座 -1/2",
+      [
+        4,
+        2,
+        3
+      ],
+      "Y=3"
+    ],
+    [
+      "阴极导轨台/C01 底座 -1/3",
+      [
+        4,
+        2,
+        4
+      ],
+      "Y=3"
+    ],
+    [
+      "阴极导轨台/C01 底座 +1/1",
+      [
+        6,
+        2,
+        2
+      ],
+      "Y=3"
+    ],
+    [
+      "阴极导轨台/C01 底座 +1/2",
+      [
+        6,
+        2,
+        3
+      ],
+      "Y=3"
+    ],
+    [
+      "阴极导轨台/C01 底座 +1/3",
+      [
+        6,
+        2,
+        4
+      ],
+      "Y=3"
+    ],
+    [
+      "换向台 -1/座脚",
+      [
+        2,
+        1,
+        1
+      ],
+      "Y=2"
+    ],
+    [
+      "换向台 +1/座脚",
+      [
+        8,
+        1,
+        1
+      ],
+      "Y=2"
+    ]
+  ],
+  "palette": [
+    [
+      "586977",
+      0.7,
+      0.47,
+      0.0
+    ],
+    [
+      "303a42",
+      0.66,
+      0.56,
+      0.0
+    ],
+    [
+      "8d9cac",
+      0.87,
+      0.37,
+      0.0
+    ],
+    [
+      "715945",
+      0.72,
+      0.49,
+      0.0
+    ],
+    [
+      "4c586d",
+      0.7,
+      0.5,
+      0.0
+    ],
+    [
+      "8b8690",
+      0.17,
+      0.64,
+      0.0
+    ],
+    [
+      "45666d",
+      0.47,
+      0.43,
+      0.057
+    ],
+    [
+      "795643",
+      0.4,
+      0.44,
+      0.035
+    ],
+    [
+      "5b526b",
+      0.58,
+      0.47,
+      0.0
+    ],
+    [
+      "262e38",
+      0.59,
+      0.64,
+      0.0
+    ],
+    [
+      "374454",
+      0.72,
+      0.54,
+      0.0
+    ],
+    [
+      "6c7689",
+      0.74,
+      0.48,
+      0.0
+    ],
+    [
+      "a0abb9",
+      0.84,
+      0.38,
+      0.0
+    ],
+    [
+      "1e3033",
+      0.72,
+      0.57,
+      0.0
+    ],
+    [
+      "547b77",
+      0.69,
+      0.4,
+      0.025
+    ],
+    [
+      "878fab",
+      0.59,
+      0.38,
+      0.0
+    ]
+  ],
+  "anchor_authoring_block": [
+    5,
+    1,
+    0
+  ],
+  "pattern_controller_zyx": [
+    7,
+    1,
+    5
+  ],
+  "author_NORTH_unflipped": "X=-LEFT,Y=UP,Z=-FRONT for every actual signed frame; no arbitrary flip.",
+  "charge_position": [
+    5.5,
+    3.71,
+    3.76
+  ],
+  "phase_marks": {
+    "park": 0.0,
+    "load": 0.211,
+    "inward": 0.465,
+    "press": 0.585,
+    "release": 0.752,
+    "outfeed": 0.911,
+    "return": 1.0
+  },
+  "clock": {
+    "period_ticks": 74,
+    "samples": 145,
+    "max_pose": 0.462,
+    "visibility": {
+      "3": [
+        0.075,
+        0.963
+      ],
+      "4": [
+        0.498,
+        0.736
+      ]
+    },
+    "source": "Only successful, actually paid real productive work on GT recipe engine. Finishes one short runout after a real event. Rewind on invalid owner, disabled, unload, unformed, lost clearance.",
+    "inactive_pose": "Group 0 + slides at rest; opaque recipe object and field skipped; native controller keeps its own pause/working textures.",
+    "usable_layer_order": "Native solids -> 0,1,2,3 -> 4 depth tested alpha -> native transparent preview. The Minecraft transparent house-order is a real integration acceptance item. No emitted world lights and no render topology hiding blocks.",
+    "short_recipe": "one 74-tick whole visual pulse from stopped; second cycle only after another actual committed paid tick close enough to its boundary; no reset at recipe progress=0."
+  }
+}

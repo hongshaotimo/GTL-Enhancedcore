@@ -1,9 +1,5 @@
 package com.gtl.enhancedcore.client.renderer;
 
-import com.mojang.blaze3d.vertex.BufferBuilder;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.VertexBuffer;
-import com.mojang.blaze3d.vertex.VertexFormat;
 import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix3f;
@@ -11,20 +7,16 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL31;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.FloatBuffer;
 import java.util.zip.GZIPInputStream;
 
-/** Render-thread-only, shared between all controllers. CAL1 is packed by tools/import_create_aggregation.py. */
+/** CAL1 geometry is converted on the decoder, then shared by all controllers. CAL1 is packed by tools/import_create_aggregation.py. */
 final class AggregationModel {
-    static final AggregationModel INSTANCE = new AggregationModel();
     private static final int BATCH = 32;
     private final Mesh[] meshes;
     private final Node[] nodes;
@@ -40,52 +32,31 @@ final class AggregationModel {
 
     /** Each mesh collects visible instances across all looms, with bounded scratch storage. */
     private static final class Mesh {
-        final VertexBuffer buffer = new VertexBuffer(VertexBuffer.Usage.STATIC);
-        final Vector3f min = new Vector3f(Float.POSITIVE_INFINITY), max = new Vector3f(Float.NEGATIVE_INFINITY);
+        final ShmMesh geometry;
         final FloatBuffer parts = BufferUtils.createFloatBuffer(BATCH * 16);
         final FloatBuffer normals = BufferUtils.createFloatBuffer(BATCH * 9);
-        final int vertices;
 
-        Mesh(int vertices) { this.vertices = vertices; }
+        Mesh(ShmMesh geometry) { this.geometry = geometry; }
 
         void flush(int transformLocation, int normalLocation) {
             int count = parts.position() / 16;
             if (count == 0) return;
             GL20.glUniformMatrix4fv(transformLocation, false, parts.flip());
             GL20.glUniformMatrix3fv(normalLocation, false, normals.flip());
-            buffer.bind();
-            GL31.glDrawArraysInstanced(GL11.GL_TRIANGLES, 0, vertices, count);
+            geometry.draw(count);
             parts.clear();
             normals.clear();
         }
     }
 
-    private AggregationModel() {
+    AggregationModel(MachineUpload<?> assets) throws IOException {
         String path = "/assets/gtl_enhancedcore/models/formed/create_aggregation.cal.gz";
         try (var stream = AggregationModel.class.getResourceAsStream(path);
-             var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
+             var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream, 32768)))) {
             if (in.readInt() != 0x43414c31) throw new IOException("Invalid CAL1 model");
             meshes = new Mesh[in.readUnsignedShort()];
             nodes = new Node[in.readUnsignedShort()];
-            var buffer = new BufferBuilder(128 * 1024);
-            for (int i = 0; i < meshes.length; i++) {
-                buffer.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL);
-                var mesh = meshes[i] = new Mesh(in.readInt());
-                for (int n = mesh.vertices; n > 0; n--) {
-                    float x = in.readFloat(), y = in.readFloat(), z = in.readFloat();
-                    translation.set(x, y, z);
-                    mesh.min.min(translation);
-                    mesh.max.max(translation);
-                    float u = in.readFloat(), v = in.readFloat();
-                    float nx = in.readByte()/127F, ny = in.readByte()/127F, nz = in.readByte()/127F;
-                    buffer.vertex(x, y, z).uv(u, v)
-                            .color(in.readUnsignedByte(), in.readUnsignedByte(), in.readUnsignedByte(), in.readUnsignedByte())
-                            .normal(nx, ny, nz).endVertex();
-                }
-                mesh.buffer.bind();
-                mesh.buffer.upload(buffer.end());
-            }
-            VertexBuffer.unbind();
+            for (int i = 0; i < meshes.length; i++) meshes[i] = new Mesh(ShmMesh.readTriangles(in, assets));
             for (int i = 0; i < nodes.length; i++) {
                 int parent = in.readShort(), mesh = in.readShort(), fx = in.readUnsignedByte();
                 float[] p = track(in, 3), q = track(in, 4), s = track(in, 3);
@@ -93,7 +64,7 @@ final class AggregationModel {
                 nodes[i] = new Node(parent, mesh, fx, p, q, s, moving, new Matrix4f(), new Matrix3f(), new Vector3f(), new Vector3f());
                 if (!moving) transform(nodes[i], 0, 0);
             }
-        } catch (IOException e) { throw new UncheckedIOException(e); }
+        }
     }
 
     private static float[] track(DataInputStream in, int width) throws IOException {
@@ -126,7 +97,7 @@ final class AggregationModel {
         }
         node.world.normal(node.normal);
         var mesh = meshes[node.mesh];
-        node.world.transformAab(mesh.min, mesh.max, node.min, node.max);
+        node.world.transformAab(mesh.geometry.min(), mesh.geometry.max(), node.min, node.max);
     }
 
     void begin(Matrix4f view, Matrix4f projection, int transforms, int normals) {
@@ -163,6 +134,5 @@ final class AggregationModel {
 
     void flush() {
         for (var mesh : meshes) mesh.flush(transforms, normals);
-        VertexBuffer.unbind();
     }
 }

@@ -1,0 +1,28 @@
+{
+  "target": "gtceu:assembly_line",
+  "rule_file": "gtl_enhancedcore:structures/assembly_line/assembly_line_alk1.pattern.gz",
+  "shader": "gtl_enhancedcore:assembly_line_alk1",
+  "by_original_ulv_input_count": {
+    "4": "gtl_enhancedcore:models/formed/assembly_line_alk1_i04",
+    "5": "gtl_enhancedcore:models/formed/assembly_line_alk1_i05",
+    "6": "gtl_enhancedcore:models/formed/assembly_line_alk1_i06",
+    "7": "gtl_enhancedcore:models/formed/assembly_line_alk1_i07",
+    "8": "gtl_enhancedcore:models/formed/assembly_line_alk1_i08",
+    "9": "gtl_enhancedcore:models/formed/assembly_line_alk1_i09",
+    "10": "gtl_enhancedcore:models/formed/assembly_line_alk1_i10",
+    "11": "gtl_enhancedcore:models/formed/assembly_line_alk1_i11",
+    "12": "gtl_enhancedcore:models/formed/assembly_line_alk1_i12",
+    "13": "gtl_enhancedcore:models/formed/assembly_line_alk1_i13",
+    "14": "gtl_enhancedcore:models/formed/assembly_line_alk1_i14",
+    "15": "gtl_enhancedcore:models/formed/assembly_line_alk1_i15",
+    "16": "gtl_enhancedcore:models/formed/assembly_line_alk1_i16"
+  },
+  "clock": {
+    "period_ticks": 100,
+    "fps": 24,
+    "stop_catchup": 4,
+    "entry": "rising edge OR server pulse not recipe progress",
+    "disable": "hold frame zero, skip mode 1, emission 0",
+    "clear": "invalidate on unform, unload, swap, failed upload or length change"
+  }
+}

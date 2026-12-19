@@ -95,7 +95,10 @@ final class HollowStructureRegression {
                     check(retained[ruleEntry.getKey().charAt(0)] >= rule.get("minimumRetained").getAsInt(),
                             resource + " minimum/context representative preserved: " + ruleEntry.getKey());
             }
-            check(count == spec.get("removed").getAsInt() && count > 0, resource + " reviewed deletion total");
+            var binding = specs.get(resource);
+            boolean preserve = binding.has("preserveSource") && binding.get("preserveSource").getAsBoolean();
+            check(count == spec.get("removed").getAsInt() && (preserve ? count == 0 && java.util.Arrays.equals(source, optimized) : count > 0),
+                    resource + " exact reviewed geometry policy");
             total += count;
         }
         check(total > 0, "interior blocks actually removed from runtime geometry");
@@ -104,7 +107,7 @@ final class HollowStructureRegression {
         check(HollowStructureResources.resolve(ROOT + "causality_terminal.pattern.gz", true)
                 .equals(ROOT + "causality_terminal.pattern.gz"), "CT-1 always uses the authored pattern");
         String loader = Files.readString(Path.of("src/main/java/com/gtl/enhancedcore/common/structure/StructurePatterns.java"));
-        check(loader.contains("HollowStructureResources.resolve(path)") && loader.contains("builder.where(' '"),
+        check(loader.contains("HollowStructureResources.resolve(resource)") && loader.contains("builder.where(' '"),
                 "runtime uses reviewed optimized geometry and old-block-compatible wildcard");
         System.out.println("Hollow structures: " + total + " hidden blocks removed from runtime layouts");
         return checks;

@@ -45,13 +45,14 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     private final WidgetGroup presets = new WidgetGroup(0, 0, WIDTH, HEIGHT);
     private final WidgetGroup savePreset = new WidgetGroup(0, 0, WIDTH, 158);
     private final WidgetGroup inventory = new WidgetGroup(0, 0, WIDTH, HEIGHT);
-    private final DraggableScrollableWidgetGroup grid = new DraggableScrollableWidgetGroup(10, 64, 290, 128)
+    private final List<FooterButton> bottomActions = new ArrayList<>(6);
+    private final DraggableScrollableWidgetGroup grid = new ScrollViewport(10, 64, 290, 128)
             .setYScrollBarWidth(4).setYBarStyle(new ColorRectTexture(0xff9495a3), GuiTextures.VANILLA_BUTTON)
             .setUseScissor(true).setDraggable(false);
-    private final DraggableScrollableWidgetGroup presetList = new DraggableScrollableWidgetGroup(10, 62, 126, 142)
+    private final DraggableScrollableWidgetGroup presetList = new ScrollViewport(10, 62, 126, 142)
             .setYScrollBarWidth(4).setYBarStyle(new ColorRectTexture(0xff9495a3), GuiTextures.VANILLA_BUTTON)
             .setUseScissor(true).setDraggable(false);
-    private final DraggableScrollableWidgetGroup presetGrid = new DraggableScrollableWidgetGroup(146, 134, 154, 52)
+    private final DraggableScrollableWidgetGroup presetGrid = new ScrollViewport(146, 134, 154, 52)
             .setYScrollBarWidth(4).setYBarStyle(new ColorRectTexture(0xff9495a3), GuiTextures.VANILLA_BUTTON)
             .setUseScissor(true).setDraggable(false);
     private final Map<String, Integer> typeCounts = new HashMap<>();
@@ -75,6 +76,24 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     private PatternGeneratorPresetFiles.Preset chosenPreset;
     private String inspectedMachine = "", inspectedMode = "";
     private int inspectedAvailable, inspectedMissing, presetRequest;
+
+    // WidgetGroup's default union of child hitboxes includes the offscreen portion of
+    // partially clipped rows. Keep scroll, clicks, tooltips and JEI inside the actual scissor.
+    private static final class ScrollViewport extends DraggableScrollableWidgetGroup {
+        ScrollViewport(int x, int y, int width, int height) {
+            super(x, y, width, height);
+        }
+
+        @Override public boolean isMouseOverElement(double mouseX, double mouseY) {
+            var pos = getPosition();
+            var size = getSize();
+            return Widget.isMouseOver(pos.x, pos.y, size.width, size.height, mouseX, mouseY);
+        }
+
+        @Override public Widget getHoverElement(double mouseX, double mouseY) {
+            return isMouseOverElement(mouseX, mouseY) ? super.getHoverElement(mouseX, mouseY) : null;
+        }
+    }
 
     private record Preview(String id, int circuit, long eut, String tier,
                            List<GenericStack> inputs, List<GenericStack> outputs, boolean checked) {}
@@ -118,8 +137,9 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         circuitButton.setId("pattern_generator.circuit"); configuration.add(circuitButton); main.addWidget(circuitButton);
         var filterButton = button(10, 92, 140, 18, () -> settings.filterCount() == 0 ? tr("filters_optional") : tr("filters_active", settings.filterCount()), () -> show(filters));
         filterButton.setId("pattern_generator.filters"); main.addWidget(filterButton);
-        previewButton = button(160, 92, 140, 18, () -> tr("open_preview", count), () -> { flushWhite(); show(previews); });
-        previewButton.setHoverTooltips(List.of(Component.translatable(PREFIX + "main_hint")));
+        previewButton = button(160, 92, 140, 18,
+                () -> hasQueue() ? tr("open_queue", pendingCount + queuedTransfers) : tr("open_preview", count),
+                () -> { flushWhite(); show(previews); });
         previewButton.setId("pattern_generator.open_preview"); main.addWidget(previewButton);
         main.addWidget(button(10, 115, 140, 18, () -> tr("presets"), this::openPresets).setId("pattern_generator.presets"));
         main.addWidget(button(160, 115, 140, 18, () -> tr("save_preset"), () -> { flushWhite(); presetMessage = ""; show(savePreset); }).setId("pattern_generator.save_preset"));
@@ -145,11 +165,13 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         previews.addWidget(text(216, 45, 84, 16, () -> tr("page_capacity", PatternGeneratorLayout.capacity(settings.previewColumns))));
         grid.setClientSideWidget(); grid.setBackground(GuiTextures.BACKGROUND_INVERSE); previews.addWidget(grid);
         previews.addWidget(text(10, 196, 224, 14, () -> feedback.getString().isEmpty() ? tr("selected_total", selected, count) : feedback.getString()));
-        cancelButton = button(240, 196, 60, 14, () -> tr("cancel_pending"), () -> send(CANCEL, b -> {})); previews.addWidget(cancelButton);
-        generationButton = button(10, 214, 140, 18, this::generationLabel,
+        cancelButton = button(240, 196, 60, 14, () -> tr("cancel_pending"), () -> send(CANCEL, b -> {}));
+        cancelButton.setId("pattern_generator.cancel_pending"); previews.addWidget(cancelButton);
+        generationButton = footerButton(10, 140, this::generationLabel, this::compactGenerationLabel,
                 () -> { if (!flushWhite()) send(GENERATE, b -> b.writeVarInt(revision)); });
         generationButton.setId("pattern_generator.generate"); previews.addWidget(generationButton);
-        fillButton = button(160, 214, 140, 18, this::fillLabel, this::requestFill);
+        fillButton = footerButton(160, 140, this::fillLabel,
+                () -> tr(queuedTransfers > 0 ? "fill_resume_compact" : "fill_compact", fillCount()), this::requestFill);
         fillButton.setHoverTooltips(List.of(Component.translatable(PREFIX + "fill_hint"))); previews.addWidget(fillButton);
         previews.addWidget(columns);
         // Keep navigation above the scroll viewport in LDLib's reverse-order input dispatch.
@@ -170,8 +192,8 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         presets.addWidget(text(146, 121, 154, 11, () -> chosenPreset == null ? "" : tr("preset_available", inspectedAvailable, inspectedMissing)));
         presetGrid.setClientSideWidget(); presets.addWidget(presetGrid);
         presets.addWidget(text(146, 190, 154, 15, () -> presetMessage));
-        presets.addWidget(button(10, 214, 126, 18, () -> tr("refresh_presets"), this::openPresets));
-        applyPresetButton = button(146, 214, 154, 18, () -> tr("apply_preview"), () -> submitPreset(APPLY_PRESET));
+        presets.addWidget(footerButton(10, 126, () -> tr("refresh_presets"), null, this::openPresets));
+        applyPresetButton = footerButton(146, 154, () -> tr("apply_preview"), null, () -> submitPreset(APPLY_PRESET));
         applyPresetButton.setId("pattern_generator.apply_preset"); presets.addWidget(applyPresetButton);
 
         savePreset.addWidget(label(10, 28, "save_preset"));
@@ -193,12 +215,15 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         // Page popups can extend over inventory slots, so pages also need input priority.
         bindInventory(); addWidget(inventory);
         for (WidgetGroup view : List.of(main, filters, circuits, previews, presets, savePreset)) addWidget(view);
-        show(main); updateControls();
+        show(main); updateQueueHelp(); updateControls();
+    }
+
+    private int fillCount() {
+        return availablePatterns + (queuedTransfers > 0 ? queuedTransfers : selected);
     }
 
     private String fillLabel() {
-        return tr(queuedTransfers > 0 ? "fill_resume" : "fill_target",
-                availablePatterns + (queuedTransfers > 0 ? queuedTransfers : selected));
+        return tr(queuedTransfers > 0 ? "fill_resume" : "fill_target", fillCount());
     }
 
     private void requestFill() {
@@ -255,9 +280,10 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         }
         filters.addWidget(center(10, 181, 290, 12, () -> tr("multi_filter_rule")));
         filters.addWidget(center(10, 196, 290, 12, () -> tr("filter_hint")));
-        var clear = button(10, 214, 140, 18, () -> tr("clear_filters"), this::clearFilters);
+        var clear = footerButton(10, 140, () -> tr("clear_filters"), null, this::clearFilters);
         configuration.add(clear); filters.addWidget(clear);
-        filters.addWidget(button(160, 214, 140, 18, () -> tr("view_matches", count), () -> { flushWhite(); show(previews); }));
+        filters.addWidget(footerButton(160, 140, () -> tr("view_matches", count), () -> tr("view_matches_compact", count),
+                () -> { flushWhite(); show(previews); }));
         // Popups are last so covered slots and buttons cannot steal their input.
         for (var tags : tagSelectors) filters.addWidget(tags);
     }
@@ -320,6 +346,79 @@ public final class PatternGeneratorWidget extends WidgetGroup {
                 click -> { if (click.isRemote) clicked.run(); });
         button.setClientSideWidget(); return button;
     }
+    private FooterButton footerButton(int x, int width, Supplier<String> title, Supplier<String> compact, Runnable clicked) {
+        var button = new FooterButton(x, width, title, compact, clicked);
+        bottomActions.add(button);
+        return button;
+    }
+
+    @Override public void onScreenSizeUpdate(int width, int height) {
+        super.onScreenSizeUpdate(width, height);
+        if (gui == null || !holder.isRemote()) return;
+        for (var action : bottomActions)
+            action.fit(getPositionX(), getPositionY(), width, height);
+    }
+
+    /** Only the bottom six actions need to leave room for the screen-corner overlay buttons. */
+    private static final class FooterButton extends ButtonWidget {
+        private final int originalX, originalWidth;
+        private final Supplier<String> title, compactTitle;
+        private final TextTexture caption;
+
+        FooterButton(int x, int width, Supplier<String> title, Supplier<String> compactTitle, Runnable clicked) {
+            super(x, PatternGeneratorLayout.FOOTER_Y, width, PatternGeneratorLayout.FOOTER_HEIGHT,
+                    click -> { if (click.isRemote) clicked.run(); });
+            this.originalX = x;
+            this.originalWidth = width;
+            this.title = title;
+            this.compactTitle = compactTitle;
+            caption = new TextTexture(() -> captionText().replace("%", "%%")).setWidth(width - 6)
+                    .setType(TextTexture.TextType.HIDE).setColor(0xff303030).setDropShadow(false);
+            setBackground(new GuiTextureGroup(GuiTextures.VANILLA_BUTTON, caption));
+            setClientSideWidget();
+        }
+
+        private void fit(int left, int top, int width, int height) {
+            var bounds = PatternGeneratorLayout.footer(originalX, originalWidth, left, top, width, height);
+            setSelfPositionX(bounds.x());
+            if (getSizeWidth() != bounds.width()) {
+                setSizeWidth(bounds.width());
+                caption.setWidth(bounds.width() - 6);
+                caption.updateText(captionText().replace("%", "%%"));
+            }
+        }
+
+        private boolean needsShortLabel(String full) {
+            return getSizeWidth() < originalWidth && Client.textWidth(full) > getSizeWidth() - 6;
+        }
+
+        private String captionText() {
+            String full = title.get();
+            return compactTitle != null && needsShortLabel(full) ? compactTitle.get() : full;
+        }
+
+        @Override protected void drawTooltipTexts(int x, int y) {
+            if (getSizeWidth() < originalWidth && isMouseOverElement(x, y)
+                    && gui != null && gui.getModularUIGui() != null && gui.mainGroup.getHoverElement(x, y) == this) {
+                String full = title.get();
+                if (needsShortLabel(full)) {
+                    var lines = new ArrayList<Component>(tooltipTexts.size() + 1);
+                    lines.add(Component.literal(full));
+                    lines.addAll(tooltipTexts);
+                    gui.getModularUIGui().setHoverTooltip(lines, ItemStack.EMPTY, null, null);
+                    return;
+                }
+            }
+            super.drawTooltipTexts(x, y);
+        }
+
+        private static final class Client {
+            static int textWidth(String text) {
+                return net.minecraft.client.Minecraft.getInstance().font.width(text);
+            }
+        }
+    }
+
     private SelectorWidget selector(int x, int y, int width, Supplier<List<String>> candidates, Supplier<String> current, Consumer<String> changed) {
         var selector = new SelectorWidget(x, y, width, 18, List.of(), 6).setButtonBackground(GuiTextures.VANILLA_BUTTON)
                 .setBackground(GuiTextures.BACKGROUND).setFontColor(0xff303030).setCandidatesSupplier(candidates)
@@ -340,6 +439,13 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         return tr(settings.machine.isEmpty() ? "type_wait_machine" : "type_unavailable");
     }
     private String circuitLabel() { return settings.circuit < 0 ? tr("circuit_any") : settings.circuit == 0 ? tr("circuit_none") : tr("circuit_value", settings.circuit); }
+    private String compactGenerationLabel() {
+        if (running) return tr("generating_compact", pendingCount);
+        if (pendingCount > 0) return tr("resume_compact", pendingCount);
+        if (!ready || whiteDirty) return tr("filtering_compact");
+        return tr("generate_compact", selected);
+    }
+
     private String generationLabel() {
         if (running) return tr("generating", generated, pendingCount);
         if (pendingCount > 0) return tr("resume", pendingCount);
@@ -347,22 +453,35 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         return tr("generate_selected", selected);
     }
 
+    private boolean hasQueue() {
+        return pendingCount > 0 || queuedTransfers > 0;
+    }
+
+    // A removed machine or recipe type must not strand a saved queue behind a disabled preview.
+    private boolean orphanedQueue() {
+        return hasQueue() && types.isEmpty();
+    }
+
+    private void updateQueueHelp() {
+        previewButton.setHoverTooltips(List.of(Component.translatable(PREFIX + (orphanedQueue() ? "recipes_changed" : "main_hint"))));
+        generationButton.setHoverTooltips(List.of(Component.translatable(PREFIX + "generate_hint")));
+    }
+
     private void updateControls() {
-        boolean editable = pendingCount == 0 && queuedTransfers == 0;
+        boolean editable = !hasQueue();
         machineSlot.setActive(editable);
         for (Widget widget : configuration) widget.setActive(editable);
         typeSelector.setActive(editable && !types.isEmpty());
-        generationButton.setActive(!running && queuedTransfers == 0 && ready && !whiteDirty && (selected > 0 || pendingCount > 0));
+        generationButton.setActive(!types.isEmpty() && !running && queuedTransfers == 0 && ready && !whiteDirty && (selected > 0 || pendingCount > 0));
         selectAllButton.setActive(editable && ready && count > 0);
         previousButton.setActive(ready && page > 0);
         nextButton.setActive(ready && page + 1 < PatternGeneratorLayout.pages(count, settings.previewColumns));
-        cancelButton.setVisible(pendingCount > 0 || queuedTransfers > 0); cancelButton.setActive(pendingCount > 0 || queuedTransfers > 0);
-        boolean canFill = !running && pendingCount == 0 && ready && !whiteDirty && (availablePatterns > 0 || selected > 0 || queuedTransfers > 0);
+        cancelButton.setVisible(!editable); cancelButton.setActive(!editable);
+        boolean canFill = !orphanedQueue() && !running && pendingCount == 0 && ready && !whiteDirty && (availablePatterns > 0 || selected > 0 || queuedTransfers > 0);
         fillButton.setActive(canFill); mainFillButton.setActive(canFill);
-        previewButton.setActive(!types.isEmpty());
+        previewButton.setActive(!types.isEmpty() || !editable);
         applyPresetButton.setActive(editable && chosenPreset != null && inspectedAvailable > 0);
         savePresetButton.setActive(editable && ready && !whiteDirty && !presetName.isBlank() && selected > 0 && !saveRequested);
-        generationButton.setHoverTooltips(List.of(Component.translatable(PREFIX + "generate_hint")));
     }
 
     private List<Component> previewDetails(Preview value) {
@@ -387,7 +506,8 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             var cell = recipeCell(value, x, y, cellWidth - 2, true);
             cell.setId("pattern_generator.recipe." + i); grid.addWidget(cell);
         }
-        if (previewPage.isEmpty()) grid.addWidget(center(8, 40, 270, 34, () -> tr(!ready ? "filtering" : "no_matches")));
+        if (previewPage.isEmpty()) grid.addWidget(center(8, 40, 270, 34,
+                () -> tr(orphanedQueue() ? "type_unavailable" : !ready ? "filtering" : "no_matches")));
         int contentHeight = 1 + Math.min(PatternGeneratorLayout.ROWS, previewPage.size()) * 18;
         grid.setScrollYOffset(Math.min(scroll, Math.max(0, contentHeight - grid.getSize().height)));
     }
@@ -412,12 +532,12 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             nameTexture = new TextTexture((value.outputs().isEmpty() ? "" : value.outputs().getFirst().what().getDisplayName().getString()).replace("%", "%%"))
                     .setWidth(Math.max(1, width - 30)).setType(TextTexture.TextType.LEFT_HIDE).setColor(0xff303030).setDropShadow(false);
             checkTexture = new TextTexture("✓").setColor(0xff265226).setDropShadow(false);
-            setOnPressCallback(click -> { if (click.isRemote && selectable && pendingCount == 0 && ready)
+            setOnPressCallback(click -> { if (click.isRemote && selectable && !hasQueue() && ready)
                 send(SELECT, b -> { b.writeVarInt(revision); b.writeUtf(value.id(), 256); }); });
         }
-        @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
-            if (!grid.isMouseOverElement(mouseX, mouseY) || !isMouseOverElement(mouseX, mouseY)) return false;
-            return super.mouseClicked(mouseX, mouseY, button);
+        @Override public boolean isMouseOverElement(double mouseX, double mouseY) {
+            return super.isMouseOverElement(mouseX, mouseY)
+                    && getParent() instanceof ScrollViewport viewport && viewport.isMouseOverElement(mouseX, mouseY);
         }
         @Override public void drawInBackground(net.minecraft.client.gui.GuiGraphics graphics, int mx, int my, float partial) {
             super.drawInBackground(graphics, mx, my, partial);
@@ -665,6 +785,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         previewPage = List.copyOf(values);
         if (!ready && !whiteDirty) { whiteDirty = true; editAt = System.currentTimeMillis() - 250; }
         if (holder.isRemote()) rebuildGrid();
+        updateQueueHelp();
         updateControls();
     }
 
@@ -712,6 +833,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             settings.previewColumns = PatternGeneratorLayout.columns(buffer.readVarInt());
             page = 0; refreshPreview(); save(); push(); return;
         }
+        if ((id == GENERATE || id == FILL) && orphanedQueue()) { push(); return; }
         if (id == FILL) {
             int expected = buffer.readVarInt();
             if (running || pendingCount > 0 || expected != revision || !ready || !(holder.getPlayer() instanceof ServerPlayer player)) { push(); return; }

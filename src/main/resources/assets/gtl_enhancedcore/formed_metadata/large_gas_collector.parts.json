@@ -1,0 +1,1118 @@
+[
+ {
+  "name": "Auxiliary.shellSeat",
+  "mesh": 0,
+  "triangle_start": 0,
+  "triangle_count": 576
+ },
+ {
+  "name": "Auxiliary.bell",
+  "mesh": 0,
+  "triangle_start": 576,
+  "triangle_count": 1248
+ },
+ {
+  "name": "Auxiliary.stud.00",
+  "mesh": 0,
+  "triangle_start": 1824,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.01",
+  "mesh": 0,
+  "triangle_start": 1872,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.02",
+  "mesh": 0,
+  "triangle_start": 1920,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.03",
+  "mesh": 0,
+  "triangle_start": 1968,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.04",
+  "mesh": 0,
+  "triangle_start": 2016,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.05",
+  "mesh": 0,
+  "triangle_start": 2064,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.06",
+  "mesh": 0,
+  "triangle_start": 2112,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.07",
+  "mesh": 0,
+  "triangle_start": 2160,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.08",
+  "mesh": 0,
+  "triangle_start": 2208,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.09",
+  "mesh": 0,
+  "triangle_start": 2256,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.10",
+  "mesh": 0,
+  "triangle_start": 2304,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.stud.11",
+  "mesh": 0,
+  "triangle_start": 2352,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.hazard.0",
+  "mesh": 0,
+  "triangle_start": 2400,
+  "triangle_count": 16
+ },
+ {
+  "name": "Auxiliary.hazard.1",
+  "mesh": 0,
+  "triangle_start": 2416,
+  "triangle_count": 16
+ },
+ {
+  "name": "Auxiliary.hazard.2",
+  "mesh": 0,
+  "triangle_start": 2432,
+  "triangle_count": 16
+ },
+ {
+  "name": "Auxiliary.hazard.3",
+  "mesh": 0,
+  "triangle_start": 2448,
+  "triangle_count": 16
+ },
+ {
+  "name": "Auxiliary.mountplate.0",
+  "mesh": 0,
+  "triangle_start": 2464,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.mountfastener.0.0",
+  "mesh": 0,
+  "triangle_start": 2528,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountfastener.0.1",
+  "mesh": 0,
+  "triangle_start": 2576,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountplate.1",
+  "mesh": 0,
+  "triangle_start": 2624,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.mountfastener.1.0",
+  "mesh": 0,
+  "triangle_start": 2688,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountfastener.1.1",
+  "mesh": 0,
+  "triangle_start": 2736,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountplate.2",
+  "mesh": 0,
+  "triangle_start": 2784,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.mountfastener.2.0",
+  "mesh": 0,
+  "triangle_start": 2848,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountfastener.2.1",
+  "mesh": 0,
+  "triangle_start": 2896,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountplate.3",
+  "mesh": 0,
+  "triangle_start": 2944,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.mountfastener.3.0",
+  "mesh": 0,
+  "triangle_start": 3008,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.mountfastener.3.1",
+  "mesh": 0,
+  "triangle_start": 3056,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.bearingBase",
+  "mesh": 0,
+  "triangle_start": 3104,
+  "triangle_count": 256
+ },
+ {
+  "name": "Auxiliary.bearingHousing",
+  "mesh": 0,
+  "triangle_start": 3360,
+  "triangle_count": 336
+ },
+ {
+  "name": "Main.shellSeat",
+  "mesh": 0,
+  "triangle_start": 3696,
+  "triangle_count": 576
+ },
+ {
+  "name": "Main.bell",
+  "mesh": 0,
+  "triangle_start": 4272,
+  "triangle_count": 1248
+ },
+ {
+  "name": "Main.stud.00",
+  "mesh": 0,
+  "triangle_start": 5520,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.01",
+  "mesh": 0,
+  "triangle_start": 5568,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.02",
+  "mesh": 0,
+  "triangle_start": 5616,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.03",
+  "mesh": 0,
+  "triangle_start": 5664,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.04",
+  "mesh": 0,
+  "triangle_start": 5712,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.05",
+  "mesh": 0,
+  "triangle_start": 5760,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.06",
+  "mesh": 0,
+  "triangle_start": 5808,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.07",
+  "mesh": 0,
+  "triangle_start": 5856,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.08",
+  "mesh": 0,
+  "triangle_start": 5904,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.09",
+  "mesh": 0,
+  "triangle_start": 5952,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.10",
+  "mesh": 0,
+  "triangle_start": 6000,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.stud.11",
+  "mesh": 0,
+  "triangle_start": 6048,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.hazard.0",
+  "mesh": 0,
+  "triangle_start": 6096,
+  "triangle_count": 16
+ },
+ {
+  "name": "Main.hazard.1",
+  "mesh": 0,
+  "triangle_start": 6112,
+  "triangle_count": 16
+ },
+ {
+  "name": "Main.hazard.2",
+  "mesh": 0,
+  "triangle_start": 6128,
+  "triangle_count": 16
+ },
+ {
+  "name": "Main.hazard.3",
+  "mesh": 0,
+  "triangle_start": 6144,
+  "triangle_count": 16
+ },
+ {
+  "name": "Main.mountplate.0",
+  "mesh": 0,
+  "triangle_start": 6160,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.mountfastener.0.0",
+  "mesh": 0,
+  "triangle_start": 6224,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountfastener.0.1",
+  "mesh": 0,
+  "triangle_start": 6272,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountplate.1",
+  "mesh": 0,
+  "triangle_start": 6320,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.mountfastener.1.0",
+  "mesh": 0,
+  "triangle_start": 6384,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountfastener.1.1",
+  "mesh": 0,
+  "triangle_start": 6432,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountplate.2",
+  "mesh": 0,
+  "triangle_start": 6480,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.mountfastener.2.0",
+  "mesh": 0,
+  "triangle_start": 6544,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountfastener.2.1",
+  "mesh": 0,
+  "triangle_start": 6592,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountplate.3",
+  "mesh": 0,
+  "triangle_start": 6640,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.mountfastener.3.0",
+  "mesh": 0,
+  "triangle_start": 6704,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.mountfastener.3.1",
+  "mesh": 0,
+  "triangle_start": 6752,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.bearingBase",
+  "mesh": 0,
+  "triangle_start": 6800,
+  "triangle_count": 256
+ },
+ {
+  "name": "Main.bearingHousing",
+  "mesh": 0,
+  "triangle_start": 7056,
+  "triangle_count": 336
+ },
+ {
+  "name": "Auxiliary.rear.seat",
+  "mesh": 0,
+  "triangle_start": 7392,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.rear.ductLiner",
+  "mesh": 0,
+  "triangle_start": 7872,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.rear.ventLip",
+  "mesh": 0,
+  "triangle_start": 8352,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.rear.concealedLeftWeb",
+  "mesh": 0,
+  "triangle_start": 8832,
+  "triangle_count": 32
+ },
+ {
+  "name": "Auxiliary.rear.concealedRightWeb",
+  "mesh": 0,
+  "triangle_start": 8864,
+  "triangle_count": 32
+ },
+ {
+  "name": "Auxiliary.rear.louvre.0",
+  "mesh": 0,
+  "triangle_start": 8896,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.rear.louvre.1",
+  "mesh": 0,
+  "triangle_start": 8960,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.rear.louvre.2",
+  "mesh": 0,
+  "triangle_start": 9024,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.rear.louvre.3",
+  "mesh": 0,
+  "triangle_start": 9088,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.rear.louvre.4",
+  "mesh": 0,
+  "triangle_start": 9152,
+  "triangle_count": 64
+ },
+ {
+  "name": "Auxiliary.rear.lock.0",
+  "mesh": 0,
+  "triangle_start": 9216,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.1",
+  "mesh": 0,
+  "triangle_start": 9264,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.2",
+  "mesh": 0,
+  "triangle_start": 9312,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.3",
+  "mesh": 0,
+  "triangle_start": 9360,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.4",
+  "mesh": 0,
+  "triangle_start": 9408,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.5",
+  "mesh": 0,
+  "triangle_start": 9456,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.6",
+  "mesh": 0,
+  "triangle_start": 9504,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.rear.lock.7",
+  "mesh": 0,
+  "triangle_start": 9552,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.seat",
+  "mesh": 0,
+  "triangle_start": 9600,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.rear.ductLiner",
+  "mesh": 0,
+  "triangle_start": 10080,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.rear.ventLip",
+  "mesh": 0,
+  "triangle_start": 10560,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.rear.concealedLeftWeb",
+  "mesh": 0,
+  "triangle_start": 11040,
+  "triangle_count": 32
+ },
+ {
+  "name": "Main.rear.concealedRightWeb",
+  "mesh": 0,
+  "triangle_start": 11072,
+  "triangle_count": 32
+ },
+ {
+  "name": "Main.rear.louvre.0",
+  "mesh": 0,
+  "triangle_start": 11104,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.rear.louvre.1",
+  "mesh": 0,
+  "triangle_start": 11168,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.rear.louvre.2",
+  "mesh": 0,
+  "triangle_start": 11232,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.rear.louvre.3",
+  "mesh": 0,
+  "triangle_start": 11296,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.rear.louvre.4",
+  "mesh": 0,
+  "triangle_start": 11360,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.rear.lock.0",
+  "mesh": 0,
+  "triangle_start": 11424,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.1",
+  "mesh": 0,
+  "triangle_start": 11472,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.2",
+  "mesh": 0,
+  "triangle_start": 11520,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.3",
+  "mesh": 0,
+  "triangle_start": 11568,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.4",
+  "mesh": 0,
+  "triangle_start": 11616,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.5",
+  "mesh": 0,
+  "triangle_start": 11664,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.6",
+  "mesh": 0,
+  "triangle_start": 11712,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.rear.lock.7",
+  "mesh": 0,
+  "triangle_start": 11760,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor0.shoe",
+  "mesh": 0,
+  "triangle_start": 11808,
+  "triangle_count": 224
+ },
+ {
+  "name": "Main.return.anchor0.union",
+  "mesh": 0,
+  "triangle_start": 12032,
+  "triangle_count": 288
+ },
+ {
+  "name": "Main.return.anchor0.termination",
+  "mesh": 0,
+  "triangle_start": 12320,
+  "triangle_count": 224
+ },
+ {
+  "name": "Main.return.anchor0.lock.0",
+  "mesh": 0,
+  "triangle_start": 12544,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor0.lock.1",
+  "mesh": 0,
+  "triangle_start": 12592,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor0.lock.2",
+  "mesh": 0,
+  "triangle_start": 12640,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor0.lock.3",
+  "mesh": 0,
+  "triangle_start": 12688,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor1.shoe",
+  "mesh": 0,
+  "triangle_start": 12736,
+  "triangle_count": 224
+ },
+ {
+  "name": "Main.return.anchor1.union",
+  "mesh": 0,
+  "triangle_start": 12960,
+  "triangle_count": 288
+ },
+ {
+  "name": "Main.return.anchor1.termination",
+  "mesh": 0,
+  "triangle_start": 13248,
+  "triangle_count": 224
+ },
+ {
+  "name": "Main.return.anchor1.lock.0",
+  "mesh": 0,
+  "triangle_start": 13472,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor1.lock.1",
+  "mesh": 0,
+  "triangle_start": 13520,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor1.lock.2",
+  "mesh": 0,
+  "triangle_start": 13568,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.anchor1.lock.3",
+  "mesh": 0,
+  "triangle_start": 13616,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.return.tube",
+  "mesh": 0,
+  "triangle_start": 13664,
+  "triangle_count": 1560
+ },
+ {
+  "name": "Main.return.wallBase",
+  "mesh": 0,
+  "triangle_start": 15224,
+  "triangle_count": 64
+ },
+ {
+  "name": "Main.return.seatingCollar",
+  "mesh": 0,
+  "triangle_start": 15288,
+  "triangle_count": 384
+ },
+ {
+  "name": "Main.return.pad",
+  "mesh": 0,
+  "triangle_start": 15672,
+  "triangle_count": 16
+ },
+ {
+  "name": "Roof.0.thimble",
+  "mesh": 0,
+  "triangle_start": 15688,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.0.band",
+  "mesh": 0,
+  "triangle_start": 15976,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.0.reed.0",
+  "mesh": 0,
+  "triangle_start": 16264,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.0.reed.1",
+  "mesh": 0,
+  "triangle_start": 16296,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.0.reed.2",
+  "mesh": 0,
+  "triangle_start": 16328,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.1.thimble",
+  "mesh": 0,
+  "triangle_start": 16360,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.1.band",
+  "mesh": 0,
+  "triangle_start": 16648,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.1.reed.0",
+  "mesh": 0,
+  "triangle_start": 16936,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.1.reed.1",
+  "mesh": 0,
+  "triangle_start": 16968,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.1.reed.2",
+  "mesh": 0,
+  "triangle_start": 17000,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.2.thimble",
+  "mesh": 0,
+  "triangle_start": 17032,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.2.band",
+  "mesh": 0,
+  "triangle_start": 17320,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.2.reed.0",
+  "mesh": 0,
+  "triangle_start": 17608,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.2.reed.1",
+  "mesh": 0,
+  "triangle_start": 17640,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.2.reed.2",
+  "mesh": 0,
+  "triangle_start": 17672,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.3.thimble",
+  "mesh": 0,
+  "triangle_start": 17704,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.3.band",
+  "mesh": 0,
+  "triangle_start": 17992,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.3.reed.0",
+  "mesh": 0,
+  "triangle_start": 18280,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.3.reed.1",
+  "mesh": 0,
+  "triangle_start": 18312,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.3.reed.2",
+  "mesh": 0,
+  "triangle_start": 18344,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.4.thimble",
+  "mesh": 0,
+  "triangle_start": 18376,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.4.band",
+  "mesh": 0,
+  "triangle_start": 18664,
+  "triangle_count": 288
+ },
+ {
+  "name": "Roof.4.reed.0",
+  "mesh": 0,
+  "triangle_start": 18952,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.4.reed.1",
+  "mesh": 0,
+  "triangle_start": 18984,
+  "triangle_count": 32
+ },
+ {
+  "name": "Roof.4.reed.2",
+  "mesh": 0,
+  "triangle_start": 19016,
+  "triangle_count": 32
+ },
+ {
+  "name": "Pressure.console",
+  "mesh": 0,
+  "triangle_start": 19048,
+  "triangle_count": 64
+ },
+ {
+  "name": "Pressure.insert",
+  "mesh": 0,
+  "triangle_start": 19112,
+  "triangle_count": 64
+ },
+ {
+  "name": "Pressure.indicator.0",
+  "mesh": 0,
+  "triangle_start": 19176,
+  "triangle_count": 64
+ },
+ {
+  "name": "Pressure.indicator.1",
+  "mesh": 0,
+  "triangle_start": 19240,
+  "triangle_count": 64
+ },
+ {
+  "name": "Pressure.indicator.2",
+  "mesh": 0,
+  "triangle_start": 19304,
+  "triangle_count": 64
+ },
+ {
+  "name": "Pressure.stud.0",
+  "mesh": 0,
+  "triangle_start": 19368,
+  "triangle_count": 48
+ },
+ {
+  "name": "Pressure.stud.1",
+  "mesh": 0,
+  "triangle_start": 19416,
+  "triangle_count": 48
+ },
+ {
+  "name": "Pressure.stud.2",
+  "mesh": 0,
+  "triangle_start": 19464,
+  "triangle_count": 48
+ },
+ {
+  "name": "Pressure.stud.3",
+  "mesh": 0,
+  "triangle_start": 19512,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.spindle",
+  "mesh": 1,
+  "triangle_start": 0,
+  "triangle_count": 96
+ },
+ {
+  "name": "Auxiliary.hub",
+  "mesh": 1,
+  "triangle_start": 96,
+  "triangle_count": 256
+ },
+ {
+  "name": "Auxiliary.nose",
+  "mesh": 1,
+  "triangle_start": 352,
+  "triangle_count": 256
+ },
+ {
+  "name": "Auxiliary.hubEmblem",
+  "mesh": 1,
+  "triangle_start": 608,
+  "triangle_count": 192
+ },
+ {
+  "name": "Auxiliary.vane.00",
+  "mesh": 1,
+  "triangle_start": 800,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.01",
+  "mesh": 1,
+  "triangle_start": 848,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.02",
+  "mesh": 1,
+  "triangle_start": 896,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.03",
+  "mesh": 1,
+  "triangle_start": 944,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.04",
+  "mesh": 1,
+  "triangle_start": 992,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.05",
+  "mesh": 1,
+  "triangle_start": 1040,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.vane.06",
+  "mesh": 1,
+  "triangle_start": 1088,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.spindle",
+  "mesh": 2,
+  "triangle_start": 0,
+  "triangle_count": 96
+ },
+ {
+  "name": "Main.hub",
+  "mesh": 2,
+  "triangle_start": 96,
+  "triangle_count": 256
+ },
+ {
+  "name": "Main.nose",
+  "mesh": 2,
+  "triangle_start": 352,
+  "triangle_count": 256
+ },
+ {
+  "name": "Main.hubEmblem",
+  "mesh": 2,
+  "triangle_start": 608,
+  "triangle_count": 192
+ },
+ {
+  "name": "Main.vane.00",
+  "mesh": 2,
+  "triangle_start": 800,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.01",
+  "mesh": 2,
+  "triangle_start": 848,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.02",
+  "mesh": 2,
+  "triangle_start": 896,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.03",
+  "mesh": 2,
+  "triangle_start": 944,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.04",
+  "mesh": 2,
+  "triangle_start": 992,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.05",
+  "mesh": 2,
+  "triangle_start": 1040,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.06",
+  "mesh": 2,
+  "triangle_start": 1088,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.07",
+  "mesh": 2,
+  "triangle_start": 1136,
+  "triangle_count": 48
+ },
+ {
+  "name": "Main.vane.08",
+  "mesh": 2,
+  "triangle_start": 1184,
+  "triangle_count": 48
+ },
+ {
+  "name": "Auxiliary.draft.00",
+  "mesh": 3,
+  "triangle_start": 0,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.draft.01",
+  "mesh": 3,
+  "triangle_start": 480,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.draft.02",
+  "mesh": 3,
+  "triangle_start": 960,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.draft.03",
+  "mesh": 3,
+  "triangle_start": 1440,
+  "triangle_count": 480
+ },
+ {
+  "name": "Auxiliary.draft.04",
+  "mesh": 3,
+  "triangle_start": 1920,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.draft.00",
+  "mesh": 3,
+  "triangle_start": 2400,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.draft.01",
+  "mesh": 3,
+  "triangle_start": 2880,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.draft.02",
+  "mesh": 3,
+  "triangle_start": 3360,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.draft.03",
+  "mesh": 3,
+  "triangle_start": 3840,
+  "triangle_count": 480
+ },
+ {
+  "name": "Main.draft.04",
+  "mesh": 3,
+  "triangle_start": 4320,
+  "triangle_count": 480
+ }
+]

@@ -19,6 +19,7 @@ import com.gregtechceu.gtceu.common.data.GTRecipeModifiers;
 import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gtladd.gtladditions.api.machine.GTLAddPartAbility;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.client.renderer.machine.LargeFurnaceDoorRenderer;
 import java.util.function.Function;
 import com.gtl.enhancedcore.common.data.machines.multiblock.LargeFurnaceStructure.LargeFurnaceStructure;
 import com.gtl.enhancedcore.common.data.machines.multiblock.GTLStructures;
@@ -73,8 +74,8 @@ public final class ProcessingMachineRegistration {
                         "tooltip.gtl_enhancedcore.large_furnace.base_parallel", new Object[]{LargeFurnaceMachine.getBaseParallel()},
                         "tooltip.gtl_enhancedcore.large_furnace.base_threads", new Object[]{LargeFurnaceMachine.getBaseThreads()}),
                         GTRecipeTypes.FURNACE_RECIPES))
-                .workableCasingRenderer(GTCEu.id("block/casings/solid/machine_casing_solid_steel"),
-                        GTCEu.id("block/multiblock/electric_blast_furnace"))
+                .renderer(() -> new LargeFurnaceDoorRenderer())
+                .hasTESR(true)
                 .register();
     }
 

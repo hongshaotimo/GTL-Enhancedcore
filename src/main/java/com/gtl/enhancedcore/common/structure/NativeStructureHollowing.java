@@ -36,12 +36,17 @@ public final class NativeStructureHollowing {
         if (width == 0 || height == 0 || totalLong > MAX_CELLS) return original;
         int total = (int) totalLong;
 
+        var groups = ((org.gtlcore.gtlcore.api.pattern.BlockPatternAccessor) original).gtlcore$groups();
+        if (groups != null && groups.isGrouped()) return original; // group order is not independent aisle expansion
+        for (int[] range : original.aisleRepetitions) if (range[0] == 0) return original;
+        var classified = new java.util.IdentityHashMap<TraceabilityPredicate, Boolean>();
         boolean[] opaque = new boolean[total];
         for (int z = 0; z < depth; z++) {
             if (source[z].length != height) return original;
             for (int y = 0; y < height; y++) {
                 if (source[z][y].length != width) return original;
-                for (int x = 0; x < width; x++) opaque[index(x, y, z, width, height)] = isFixedOpaque(source[z][y][x]);
+                for (int x = 0; x < width; x++) opaque[index(x, y, z, width, height)] =
+                        classified.computeIfAbsent(source[z][y][x], NativeStructureHollowing::isFixedOpaque);
             }
         }
 
@@ -53,17 +58,15 @@ public final class NativeStructureHollowing {
             return original;
         }
 
-        TraceabilityPredicate[][][] optimized = source.clone();
-        for (int z = 0; z < depth; z++) {
-            optimized[z] = source[z].clone();
-            for (int y = 0; y < height; y++) optimized[z][y] = source[z][y].clone();
-        }
+        var optimized = source.clone();
         for (int z = 0; z < depth; z++) for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
-            if (remove[index(x, y, z, width, height)]) optimized[z][y][x] = Predicates.any();
+            if (!remove[index(x, y, z, width, height)]) continue;
+            if (optimized[z] == source[z]) optimized[z] = source[z].clone();
+            if (optimized[z][y] == source[z][y]) optimized[z][y] = source[z][y].clone();
+            optimized[z][y][x] = Predicates.any();
         }
         REMOVED.put(id, removed);
-        return new BlockPattern(optimized, original.structureDir, original.aisleRepetitions,
-                ((BlockPatternAccessor) original).enhanced$getCenterOffset().clone());
+        return ResourcePatternRows.rebuild(original, optimized);
     }
 
     public static Map<ResourceLocation, Integer> removedCellsByMachine() {

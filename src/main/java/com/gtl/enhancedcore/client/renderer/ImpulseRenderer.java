@@ -1,5 +1,8 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.ShellImage.Kind;
+
+import com.gtl.enhancedcore.client.renderer.MachineTexture.Spec;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.InfinitySingularityCompressorMachine;
 import com.gtl.enhancedcore.common.structure.ImpulseShell;
@@ -29,61 +32,63 @@ public final class ImpulseRenderer {
     private static ImpulseModel model;
     private static int parts;
 
+    public static final MachineResidency.Asset<ImpulseModel> RESIDENT = new MachineResidency.Asset<>(
+            ImpulseModel::new, next -> {
+                model = next;
+                ImpulseShell.setClientReady(next != null);
+            }, 1, Spec.atlas(ATLAS));
+
     private ImpulseRenderer() {}
 
     @SubscribeEvent
     public static void register(RegisterShadersEvent event) {
+        shader = null;
+        var provider = event.getResourceProvider();
         try {
-            var provider = event.getResourceProvider();
-            provider.getResourceOrThrow(ATLAS);
-            event.registerShader(new ShaderInstance(provider, GTLEnhancedcore.id(NAME), DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), loaded -> {
-                ImpulseShell.setClientReady(false);
-                if (model != null) model.close();
-                model = null;
-                shader = loaded;
+            event.registerShader(new ShaderInstance(provider, GTLEnhancedcore.id(NAME),
+                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL), loaded -> {
                 parts = GL20.glGetUniformLocation(loaded.getId(), "Parts[0]");
-                try {
-                    if (parts < 0 || loaded.getUniform("PressFrame") == null || loaded.getUniform("GlowPass") == null)
-                        throw new IOException("Impulse-2 shader uniforms missing");
-                    model = new ImpulseModel(provider);
-                    ImpulseShell.setClientReady(true);
-                } catch (IOException | RuntimeException failure) {
-                    GTLEnhancedcore.LOGGER.error("Could not load Impulse-2 model", failure);
+                if (parts < 0 || loaded.getUniform("PressFrame") == null || loaded.getUniform("GlowPass") == null) {
+                    GTLEnhancedcore.LOGGER.error("Missing Impulse shader uniforms");
+                    return;
                 }
+                shader = loaded;
+                RESIDENT.enableForMask();
             });
-        } catch (IOException | RuntimeException failure) {
-            ImpulseShell.setClientReady(false);
-            if (model != null) model.close();
-            model = null;
-            shader = null;
-            GTLEnhancedcore.LOGGER.error("Could not load Impulse-2 shader or atlas", failure);
+        } catch (IOException | RuntimeException e) {
+            GTLEnhancedcore.LOGGER.error("Could not load Impulse shader", e);
         }
     }
 
     static void renderWorld(GiantMachinePass pass, RenderLevelStageEvent event, Matrix4f view,
                             ImpulseShell[] shells, float exposure) {
-        if (model == null) return;
+        if (shader == null || model == null) return;
         var eye = event.getCamera().getPosition();
         var projection = event.getProjectionMatrix();
         for (var shell : shells) {
             var layout = shell.layout();
             if (layout == null || !GiantMachinePass.visible(event, shell.machine, layout.bounds())) continue;
-            var center = layout.placement().center();
-            FRAME.set(view).translate((float) (center.x - eye.x), (float) (center.y - eye.y), (float) (center.z - eye.z))
-                    .mul(layout.glbBasis());
+            GiantMachinePass.worldFrame(FRAME, view, eye, layout.placement().origin(), layout.glbBasis());
             var gameTime = shell.machine.getLevel().getGameTime();
             long start = shell.machine.pressStart();
             boolean active = start != InfinitySingularityCompressorMachine.IDLE;
-            pass.bind(shader, ATLAS, projection, exposure);
+            pass.bind(shader, RESIDENT.texture(0), projection, exposure);
             draw(FRAME, layout.glbBasis(), projection, gameTime, active ? Math.max(0, gameTime - start) : 0,
                     event.getPartialTick(), active);
+        }
+        for (var image : ShellClient.images(Kind.PRESS)) {
+            if (!image.visible(event)) continue;
+            long now = image.time();
+            pass.bind(shader, RESIDENT.texture(0), projection, exposure);
+            draw(image.frame(view, eye), image.basis, projection, now,
+                    image.running() ? Math.max(0, now - image.motion.phase()) : 0, event.getPartialTick(), image.running());
         }
     }
 
     public static void preview(Matrix4f view, Matrix4f basis, Matrix4f projection, float partial) {
-        if (model == null) return;
+        if (shader == null || RESIDENT.model() == null) return;
         try (var pass = new GiantMachinePass()) {
-            pass.bind(shader, ATLAS, projection, 1);
+            pass.bind(shader, RESIDENT.texture(0), projection, 1);
             draw(view, basis, projection, System.nanoTime() / 50_000_000L, 0, partial, false);
         }
     }

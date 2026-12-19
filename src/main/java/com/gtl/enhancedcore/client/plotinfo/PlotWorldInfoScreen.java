@@ -88,6 +88,8 @@ public final class PlotWorldInfoScreen extends Screen {
     }
 
     private Component styleName() {
+        if (settings.isCampus()) return Component.translatable(
+                com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry.get(settings.campusPresetId()).nameKey());
         return Component.translatable("screen.gtl_enhancedcore.plot_info.style." +
                 settings.roadStyle().name().toLowerCase(Locale.ROOT));
     }

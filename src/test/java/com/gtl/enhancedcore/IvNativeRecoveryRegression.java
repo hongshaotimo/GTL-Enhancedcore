@@ -2,6 +2,7 @@ package com.gtl.enhancedcore;
 
 import com.gtl.enhancedcore.common.recipe.iv.IvNativeRecoveryState;
 import com.gtl.enhancedcore.common.recipe.iv.IvComputationProgress;
+import com.gtl.enhancedcore.common.recipe.iv.IvOrderSelector;
 import com.gtl.enhancedcore.common.recipe.iv.IvWorkBudget;
 import com.gtl.enhancedcore.common.util.FairRecipeSelector;
 import java.util.ArrayList;
@@ -21,6 +22,8 @@ public final class IvNativeRecoveryRegression {
         powerGate();
         paymentBoundaries();
         computationProgress();
+        upstreamTickCopy();
+        uuidScheduling();
         outputFairness();
         deterministicRecovery();
         randomizedRecovery();
@@ -172,10 +175,88 @@ public final class IvNativeRecoveryRegression {
                 "output reconnection delivers once without a second input commit");
     }
 
-    private static void outputFairness() {
-        var selector = new FairRecipeSelector<Delivery>();
+    /** The fast path mirrors the zero-argument GTCEu copy ABI, not copy(modifier, boolean). */
+    private static void upstreamTickCopy() {
+        String owner = "com/gregtechceu/gtceu/api/recipe/GTRecipe";
+        var original = method(owner, "copy", "()L" + owner + ";");
+        var tick = method("com/gtl/enhancedcore/common/recipe/iv/IvNativeRecipeContext", "tickRecipe",
+                "(L" + owner + ";)L" + owner + ";");
+        var expected = new ArrayList<String>();
+        var actual = new ArrayList<String>();
+        for (var body : List.of(original, tick)) {
+            var fields = body == original ? expected : actual;
+            int copies = 0;
+            for (var op : body.instructions) {
+                if (op instanceof org.objectweb.asm.tree.FieldInsnNode f && f.owner.equals(owner)
+                        && f.getOpcode() == org.objectweb.asm.Opcodes.GETFIELD) {
+                    if (!f.name.equals("inputs") && !f.name.equals("outputs")) fields.add(f.name);
+                }
+                if (op instanceof org.objectweb.asm.tree.MethodInsnNode call && call.owner.equals(owner)) {
+                    if (call.name.equals("copyContents")) copies++;
+                    if (call.name.equals("<init>")) {
+                        fields.add(call.desc);
+                        break;
+                    }
+                }
+            }
+            check(copies == (body == original ? 4 : 2), "Tick projection copies only tick IO before native construction");
+        }
+        check(expected.size() == 14 && expected.equals(actual),
+                "Native metadata and constructor signature match GTCEu copy() after omitting settled IO");
+    }
+
+    private static org.objectweb.asm.tree.MethodNode method(String owner, String name, String desc) {
+        try (var in = IvNativeRecoveryRegression.class.getResourceAsStream("/" + owner + ".class")) {
+            var node = new org.objectweb.asm.tree.ClassNode();
+            new org.objectweb.asm.ClassReader(in).accept(node, org.objectweb.asm.ClassReader.SKIP_DEBUG);
+            return node.methods.stream().filter(m -> m.name.equals(name) && m.desc.equals(desc)).findFirst().orElseThrow();
+        } catch (java.io.IOException failure) {
+            throw new AssertionError("Cannot inspect " + owner, failure);
+        }
+    }
+
+    /** Compare exact live identities, not only the set of IDs or the number of grants. */
+    private static void uuidScheduling() {
+        var baseline = new FairRecipeSelector<Delivery>();
+        var actual = new IvOrderSelector<Delivery>();
         var pending = new ArrayList<Delivery>();
-        for (int index = 0; index < 4096; index++) pending.add(new Delivery(new UUID(0, index).toString()));
+        var random = new Random(0x74707309L);
+        long[] boundary = {Long.MIN_VALUE, -1, 0, 1, Long.MAX_VALUE};
+        for (long hi : boundary) for (long lo : boundary) {
+            pending.add(new Delivery(new UUID(hi, lo)));
+            pending.add(new Delivery(new UUID(hi, lo)));
+        }
+        pending.add(pending.get(0));
+        for (int tick = 0; tick < 600; tick++) {
+            int count = switch (tick % 10) {
+                case 0 -> Integer.MAX_VALUE;
+                case 1 -> 0;
+                case 2 -> -1;
+                default -> random.nextInt(1, 45);
+            };
+            var source = tick % 17 == 4 ? List.<Delivery>of() : pending;
+            var expected = baseline.select(source, count, delivery -> delivery.id.toString());
+            var selected = actual.select(source, count, delivery -> delivery.id);
+            check(selected.size() == expected.size(), "UUID scheduling preserves selection cardinality");
+            var want = expected.iterator();
+            for (var entry : selected) check(entry == want.next(), "UUID scheduling preserves exact order and live objects");
+            switch (tick % 10) {
+                case 0 -> pending.replaceAll(entry -> new Delivery(UUID.fromString(entry.id.toString())));
+                case 1 -> java.util.Collections.shuffle(pending, random);
+                case 2 -> pending.set(random.nextInt(pending.size()), new Delivery(new UUID(random.nextLong(), random.nextLong())));
+                case 3 -> pending.add(new Delivery(new UUID(random.nextLong(), random.nextLong())));
+                case 5 -> pending.remove(random.nextInt(pending.size()));
+                case 6 -> java.util.Collections.reverse(pending);
+                case 8 -> pending.set(0, new Delivery(pending.get(1).id));
+                default -> { /* unchanged permutation, new cursor */ }
+            }
+        }
+    }
+
+    private static void outputFairness() {
+        var selector = new IvOrderSelector<Delivery>();
+        var pending = new ArrayList<Delivery>();
+        for (int index = 0; index < 4096; index++) pending.add(new Delivery(new UUID(0, index)));
         int sweep = (pending.size() + IvWorkBudget.DELIVERY_JOBS_PER_TICK - 1) / IvWorkBudget.DELIVERY_JOBS_PER_TICK;
         for (int tick = 0; tick < sweep; tick++) {
             var selected = IvWorkBudget.deliveries(pending, selector, delivery -> delivery.id);
@@ -255,9 +336,9 @@ public final class IvNativeRecoveryRegression {
                             BigInteger energyLeft, BigInteger paid, boolean completed) {}
 
     private static final class Delivery {
-        private final String id;
+        private final UUID id;
         private int pending = 4, visits;
-        private Delivery(String id) { this.id = id; }
+        private Delivery(UUID id) { this.id = id; }
     }
 
     private static final class Batch {

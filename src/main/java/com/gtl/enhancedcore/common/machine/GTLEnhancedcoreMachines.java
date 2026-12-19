@@ -51,6 +51,8 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MultiblockMachineDefinition mineralLiberationFlotationComplex;
     private static volatile MultiblockMachineDefinition voidConstrainedMiningField;
     private static volatile MultiblockMachineDefinition dragonFieldProliferationCore;
+    private static volatile MultiblockMachineDefinition fusionReactorSeries;
+    private static volatile MultiblockMachineDefinition compressedFusionReactorSeries;
     private static volatile MultiblockMachineDefinition stellarConfinementFusionReactor;
     private static volatile MachineDefinition[] crystalResonators;
     private static volatile MachineDefinition[] wirelessChargers;
@@ -60,6 +62,7 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MultiblockMachineDefinition separatingPlus;
     private static volatile MultiblockMachineDefinition mixingPlus;
     private static volatile MultiblockMachineDefinition integratedUniversalFactory;
+    private static volatile MultiblockMachineDefinition nanoForgeSeries;
     private static volatile boolean initialized;
 
     private GTLEnhancedcoreMachines() {
@@ -100,6 +103,8 @@ public final class GTLEnhancedcoreMachines {
         mineralLiberationFlotationComplex = MineralLiberationFlotationRegistration.register();
         voidConstrainedMiningField = SpecialMachineRegistration.registerVoidConstrainedMiningField();
         dragonFieldProliferationCore = SpecialMachineRegistration.registerDragonFieldProliferationCore();
+        fusionReactorSeries = FusionSeriesRegistration.register();
+        compressedFusionReactorSeries = CompressedFusionSeriesRegistration.register();
         stellarConfinementFusionReactor = SpecialMachineRegistration.registerStellarConfinementFusionReactor();
         crystalResonators = WirelessMachineRegistration.registerCrystalResonators();
         wirelessChargers = WirelessMachineRegistration.registerWirelessChargers();
@@ -113,6 +118,7 @@ public final class GTLEnhancedcoreMachines {
         mixingPlus = PlusFactoryRegistration.registerPlusFactory("mixing_plus", "通用混合厂-plus", "mixing_plus",
                 PlusFactoryRegistration.mixingPlusRecipeTypes(), "gtceu:steel_pipe_casing");
         integratedUniversalFactory = IntegratedFactoryRegistration.register();
+        nanoForgeSeries = NanoForgeSeriesRegistration.register();
         initialized = true;
         var definitions = all();
         long multiblocks = definitions.stream().filter(MultiblockMachineDefinition.class::isInstance).count();
@@ -120,7 +126,7 @@ public final class GTLEnhancedcoreMachines {
         long chargers = java.util.Arrays.stream(wirelessChargers).filter(java.util.Objects::nonNull).count();
         GTLEnhancedcore.LOGGER.info(
                 "GTL-Enhancedcore machines registered: {} single-block/part + {} multiblock + {} crystal resonators + {} wireless chargers",
-                definitions.size() - multiblocks - resonators, multiblocks - chargers, resonators, chargers);
+                definitions.size() - multiblocks - resonators - chargers, multiblocks, resonators, chargers);
     }
 
     // ==================== 访问器（外部唯一入口） ====================
@@ -230,6 +236,14 @@ public final class GTLEnhancedcoreMachines {
         return dragonFieldProliferationCore;
     }
 
+    public static MultiblockMachineDefinition getFusionReactorSeries() {
+        return fusionReactorSeries;
+    }
+
+    public static MultiblockMachineDefinition getCompressedFusionReactorSeries() {
+        return compressedFusionReactorSeries;
+    }
+
     public static MultiblockMachineDefinition getStellarConfinementFusionReactor() {
         return stellarConfinementFusionReactor;
     }
@@ -259,6 +273,8 @@ public final class GTLEnhancedcoreMachines {
     }
 
 
+    public static MultiblockMachineDefinition getNanoForgeSeries() { return nanoForgeSeries; }
+
     /** Stable registration order shared by creative tabs and diagnostics. */
     public static List<MachineDefinition> all() {
         if (!initialized) return List.of();
@@ -271,8 +287,10 @@ public final class GTLEnhancedcoreMachines {
                 neutronControlFactory, neutronArrayHatch, starCoreStripper, highFluxBreederReactor, hydrothermalLeachingComplex,
                 extremeReactor, platinumRefiningMatrix, lanthanideRefiningHub, mineralLiberationFlotationComplex,
                 voidConstrainedMiningField, dragonFieldProliferationCore,
+                fusionReactorSeries,
+                compressedFusionReactorSeries,
                 stellarConfinementFusionReactor,
-                basicOrePlant, processingPlus, assemblingPlus, separatingPlus, mixingPlus, integratedUniversalFactory));
+                basicOrePlant, processingPlus, assemblingPlus, separatingPlus, mixingPlus, integratedUniversalFactory, nanoForgeSeries));
         for (MachineDefinition definition : crystalResonators) if (definition != null) result.add(definition);
         for (MachineDefinition definition : wirelessChargers) if (definition != null) result.add(definition);
         return List.copyOf(result);

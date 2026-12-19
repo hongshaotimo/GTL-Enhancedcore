@@ -13,6 +13,8 @@ public abstract class HiddenAuditWindowMixin {
     private void audit$hide(CallbackInfo ci) {
         if (Boolean.getBoolean("gtl.enhancedcore.previewAudit") || Boolean.getBoolean("gtl.enhancedcore.stellarAudit")
                 || Boolean.getBoolean("gtl.enhancedcore.lampAudit")
+                || Boolean.getBoolean("gtl.enhancedcore.lucidJeiAudit")
+                || Boolean.getBoolean("gtl.enhancedcore.fullscreenAudit")
                 || Boolean.getBoolean("gtl.enhancedcore.coilDebugAudit")
                 || Boolean.getBoolean("gtl.enhancedcore.functionalTipsAudit")
                 || Boolean.getBoolean("gtl.enhancedcore.patternGeneratorAudit")

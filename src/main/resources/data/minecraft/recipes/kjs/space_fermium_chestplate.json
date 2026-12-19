@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "result": {
+    "item": "kubejs:space_fermium_chestplate",
+    "count": 1
+  },
+  "template": {
+    "item": "gtceu:quarktech_chestplate"
+  },
+  "base": {
+    "item": "kubejs:fermium_chestplate"
+  },
+  "addition": {
+    "item": "gtceu:luv_fluid_regulator"
+  }
+}

@@ -69,8 +69,37 @@ public final class PatternGeneratorRegression {
         check(MvCircuitAssemblerRecipe.useMvCircuits(unrelated) == unrelated, "Pattern generator acquisition is unaffected");
         unrelated.getAsJsonObject("result").addProperty("item", "gtceu:hv_circuit_assembler");
         check(MvCircuitAssemblerRecipe.useMvCircuits(unrelated) == unrelated, "Other assembler tiers are unaffected");
+        footerBounds();
         layoutAndPresets();
         return checks;
+    }
+
+    private static void footerBounds() {
+        int[][] actions = {{10, 140}, {160, 140}, {10, 126}, {146, 154}};
+        int[][] atFloor = {{44, 106}, {160, 128}, {44, 92}, {146, 142}};
+        for (int i = 0; i < actions.length; i++) {
+            int x = actions[i][0], width = actions[i][1];
+            var floor = PatternGeneratorLayout.footer(x, width, 5, 0, 320, 240);
+            check(floor.x() == atFloor[i][0] && floor.width() == atFloor[i][1],
+                    "320x240 footer fits the complete JEI corner hitboxes "+i);
+            check(floor.x() >= x && floor.x()+floor.width() <= x+width,
+                    "Footer only insets, never invades the neighboring action "+i);
+            check(PatternGeneratorLayout.footer(x, width, 58, 0, 427, 240).equals(new PatternGeneratorLayout.Footer(x, width)),
+                    "Short but wide 427x240 keeps original button bounds "+i);
+            check(PatternGeneratorLayout.footer(x, width, 5, 30, 320, 300).equals(new PatternGeneratorLayout.Footer(x, width)),
+                    "Narrow but tall 320x300 keeps original button bounds "+i);
+            for (int screenWidth : new int[]{320, 321, 342, 343, 387, 388, 427, 480}) {
+                for (int screenHeight : new int[]{240, 241, 276, 277, 278, 300}) {
+                    int l = (screenWidth - 310) / 2, t = (screenHeight - 240) / 2;
+                    var b = PatternGeneratorLayout.footer(x, width, l, t, screenWidth, screenHeight);
+                    boolean near = t + 232 > screenHeight - 27;
+                    check(l + b.x() == (near ? Math.max(l + x, 49) : l + x)
+                                    && l + b.x() + b.width() == (near ? Math.min(l + x + width, screenWidth - 27) : l + x + width)
+                                    && b.width() >= 92,
+                            "Only clip an occupied corner; odd logical dimensions use the real GT center");
+                }
+            }
+        }
     }
 
     private static void layoutAndPresets() {

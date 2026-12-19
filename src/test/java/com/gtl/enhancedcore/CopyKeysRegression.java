@@ -1,8 +1,11 @@
 package com.gtl.enhancedcore;
 
+import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.client.config.CopyKeysConfig;
+import com.gtl.enhancedcore.common.config.OptionalUiMixinPolicy;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
@@ -106,8 +109,9 @@ public final class CopyKeysRegression {
         check(mixin.contains("input.isSimulate()"), "Simulated input does not trigger a copy");
         check(!mixin.contains("@Overwrite"), "The mixin injects instead of overwriting upstream behaviour");
         String plugin = source("common/performance/PerformanceMixinPlugin.java");
-        check(plugin.contains("JEI_RECIPE_COPY") && plugin.contains("shouldApplyMixin"),
-                "The mixin is skipped when JEI is absent");
+        check(plugin.contains("if (!OptionalUiMixinPolicy.shouldApply(targetClassName, mixinClassName, PerformanceMixinPlugin::hasClass)) return false;"),
+                "The plugin enforces the optional dependency policy without loading target classes");
+        optionalUiGates(mixins);
         // 中英两侧的按键与消息键必须齐全。
         for (String lang : new String[]{"zh_cn", "en_us"}) {
             String json = Files.readString(Path.of(
@@ -121,6 +125,42 @@ public final class CopyKeysRegression {
         String zh = Files.readString(Path.of("src/main/resources/assets/gtl_enhancedcore/lang/zh_cn.json"));
         var pattern = Pattern.compile("\"gtl_enhancedcore\\.copy\\.(item|fluid|recipe)\": \"[^\"]*%s[^\"]*\"");
         check(pattern.matcher(zh).results().count() >= 3, "The copy feedback messages keep their placeholders");
+    }
+
+    private static void optionalUiGates(String mixins) {
+        String prefix = "com.gtl.enhancedcore.mixin.";
+        String jei = "mezz.jei.gui.recipes.RecipeLayoutWithButtons";
+        String jade = "snownee.jade.api.BlockAccessor";
+        String panel = "dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel";
+        String target = "example.PresentTarget";
+        var config = JsonParser.parseString(mixins).getAsJsonObject();
+        boolean testedCopy = false, testedProvider = false;
+        for (String side : new String[]{"mixins", "client"}) {
+            for (var value : config.getAsJsonArray(side)) {
+                String suffix = value.getAsString();
+                String name = prefix + suffix;
+                if (!suffix.startsWith("jei.") && !suffix.startsWith("jade.")) continue;
+                String required = suffix.startsWith("jei.") ? jei : jade;
+                String unrelated = required.equals(jei) ? jade : jei;
+                check(!OptionalUiMixinPolicy.shouldApply(target, name, Set.of(target, unrelated)::contains),
+                        suffix + " must not apply when only its integration target is installed");
+                check(!OptionalUiMixinPolicy.shouldApply(target, name, Set.of(required)::contains),
+                        suffix + " must not apply when its specific target is missing");
+                check(OptionalUiMixinPolicy.shouldApply(target, name, Set.of(target, required)::contains),
+                        suffix + " remains active with both target and dependency");
+                testedCopy |= suffix.equals("jei.JeiRecipeCopyMixin") && side.equals("client");
+                testedProvider |= suffix.equals("jade.HarmonyAddParallelProviderMixin") && side.equals("mixins");
+            }
+        }
+        check(testedCopy && testedProvider, "Both client JEI and common Jade providers were actually tested");
+        String quest = prefix + "ftblibrary.client.QuestModalPanelsAccessor";
+        check(!OptionalUiMixinPolicy.shouldApply(target, quest, Set.of(target, jei)::contains)
+                        && !OptionalUiMixinPolicy.shouldApply(target, quest, Set.of(target, panel)::contains)
+                        && !OptionalUiMixinPolicy.shouldApply(target, quest, Set.of(jei, panel)::contains)
+                        && OptionalUiMixinPolicy.shouldApply(target, quest, Set.of(target, jei, panel)::contains),
+                "The quest panel bridge requires FTB, its target, and JEI");
+        check(OptionalUiMixinPolicy.shouldApply(target, prefix + "gtceu.AeBridge", ignored -> false),
+                "An absent optional UI must not disable unrelated mixins");
     }
 
     private static String source(String relative) throws Exception {

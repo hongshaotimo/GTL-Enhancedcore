@@ -10,7 +10,6 @@ public final class CelestialEffectSizing {
     public static final float HEART_RADIUS = 32F;
     public static final float HEART_FADE_RADIUS = 1.25F;
     public static final double HEART_CULL_RADIUS = 44D;
-    public static final int VIEW_DISTANCE = 512;
 
     private CelestialEffectSizing() {}
 }

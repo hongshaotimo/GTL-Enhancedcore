@@ -1,17 +1,17 @@
 {
-  "sourceSize": [
-    167,
-    95,
-    167
-  ],
   "size": [
-    167,
-    95,
-    167
+    213,
+    103,
+    125
+  ],
+  "sourceSize": [
+    213,
+    103,
+    125
   ],
   "sourceController": [
-    83,
-    47,
+    106,
+    10,
     0
   ],
   "sourceNormal": [
@@ -20,13 +20,13 @@
     -1
   ],
   "controllerPosition": [
-    83,
-    47,
-    166
+    106,
+    10,
+    124
   ],
   "bindings": {
-    " ": {
-      "mode": "any"
+    ".": {
+      "mode": "air"
     },
     "C": {
       "mode": "controller"
@@ -35,77 +35,97 @@
       "mode": "hatch",
       "fallback": "gtlcore:iridium_casing"
     },
-    "G": {
-      "mode": "literal",
-      "block": "gtceu:computer_heat_vent",
-      "properties": {}
-    },
-    "I": {
-      "mode": "literal",
-      "block": "gtceu:fusion_glass",
-      "properties": {}
-    },
-    "K": {
-      "mode": "literal",
-      "block": "gtceu:orange_lamp",
-      "properties": {
-        "bloom": "false",
-        "inverted": "true",
-        "lit": "true",
-        "powered": "false"
-      }
-    },
-    "E": {
-      "mode": "literal",
-      "block": "gtceu:superconducting_coil",
-      "properties": {
-        "active": "false"
-      }
-    },
     "A": {
-      "mode": "literal",
-      "block": "gtceu:white_lamp",
-      "properties": {
-        "bloom": "false",
-        "inverted": "true",
-        "lit": "true",
-        "powered": "false"
-      }
-    },
-    "B": {
-      "mode": "literal",
-      "block": "gtlcore:dimensionally_transcendent_casing",
-      "properties": {}
-    },
-    "F": {
-      "mode": "literal",
-      "block": "gtlcore:enhance_hyper_mechanical_casing",
-      "properties": {}
-    },
-    "D": {
       "mode": "literal",
       "block": "gtlcore:iridium_casing",
       "properties": {}
     },
-    "J": {
+    "N": {
       "mode": "literal",
-      "block": "kubejs:containment_field_generator",
+      "block": "gtceu:robust_machine_casing",
+      "properties": {}
+    },
+    "S": {
+      "mode": "literal",
+      "block": "gtceu:clean_machine_casing",
+      "properties": {}
+    },
+    "D": {
+      "mode": "literal",
+      "block": "gtceu:inert_machine_casing",
+      "properties": {}
+    },
+    "H": {
+      "mode": "literal",
+      "block": "kubejs:iron_pillar",
+      "properties": {}
+    },
+    "L": {
+      "mode": "literal",
+      "block": "kubejs:glowing_iron_pillar",
+      "properties": {}
+    },
+    "M": {
+      "mode": "literal",
+      "block": "kubejs:marked_iron_pillar",
+      "properties": {}
+    },
+    "W": {
+      "mode": "literal",
+      "block": "gtceu:white_metal_sheet",
+      "properties": {}
+    },
+    "O": {
+      "mode": "literal",
+      "block": "gtceu:orange_metal_sheet",
+      "properties": {}
+    },
+    "T": {
+      "mode": "literal",
+      "block": "gtceu:cyan_metal_sheet",
+      "properties": {}
+    },
+    "B": {
+      "mode": "literal",
+      "block": "gtlcore:fusion_casing_mk5",
       "properties": {}
     }
   },
   "counts": {
-    " ": 2506528,
-    "A": 828,
-    "B": 59212,
+    ".": 2580078,
     "C": 1,
-    "D": 26432,
-    "E": 18146,
-    "F": 16286,
-    "G": 4010,
-    "I": 14634,
-    "J": 1056,
-    "K": 2282,
-    "X": 40
+    "X": 40,
+    "A": 55,
+    "N": 42562,
+    "S": 12906,
+    "D": 28990,
+    "H": 36980,
+    "L": 3752,
+    "M": 100,
+    "W": 11078,
+    "O": 8052,
+    "T": 17733,
+    "B": 48
+  },
+  "sourceCounts": {
+    ".": 2580078,
+    "C": 1,
+    "X": 40,
+    "A": 55,
+    "N": 42562,
+    "S": 12906,
+    "D": 28990,
+    "H": 36980,
+    "L": 3752,
+    "M": 100,
+    "W": 11078,
+    "O": 8052,
+    "T": 17733,
+    "B": 48
+  },
+  "hiddenRemoval": {
+    "removed": 0,
+    "removedBySymbol": {}
   },
   "controller": "C",
   "hatches": [
@@ -113,43 +133,10 @@
   ],
   "diamondOreMarkers": 40,
   "hatchFallback": "gtlcore:iridium_casing",
-  "sourceSha256": "20f798d8148563560ac88f335ec0e9916606ee0078d271216f5fc9b6a7ebe2bc",
-  "sha256": "119a313b65e7c30132f2e76e1fcb5397a8768d5150ad4f2fa85886473cd08264",
-  "sourceRevision": "user-request-20261102",
-  "sourceSchematic": "SchemTool/input/stellar_confinement_fusion_reactor.schem",
-  "sourceCounts": {
-    " ": 2504144,
-    "A": 828,
-    "B": 60736,
-    "C": 1,
-    "D": 26752,
-    "E": 18146,
-    "F": 16650,
-    "G": 4186,
-    "I": 14634,
-    "J": 1056,
-    "K": 2282,
-    "X": 40
-  },
-  "rawPatternSha256": "bde78e6d8954ad554b25565fd799a9b39cf680499b773d40b5acdd7f1736b767",
-  "hiddenRemoval": {
-    "algorithm": "exterior-26-once; opaque-model-and-texture-evidence; removed-to-any",
-    "removed": 2384,
-    "removedBySymbol": {
-      "B": 1524,
-      "D": 320,
-      "F": 364,
-      "G": 176
-    },
-    "opaqueSymbols": "GBFDJ",
-    "protectedModes": [
-      "controller",
-      "hatch",
-      "original",
-      "casing",
-      "heating_coils",
-      "distorter_coils"
-    ],
-    "protectedLiteralCoilsAndStates": true
-  }
+  "sourceSha256": "da1cb1fee6b2f09c7bd2e3d1d7de8f2b78da71eae7a2230d18a3d37540810bfb",
+  "sha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
+  "gzipSha256": "54f98866af30b02b8c61e9707f66608d2098a2c37ef9227864c4f63e8dbfbf14",
+  "rawPatternSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
+  "sourceRevision": "SF-5",
+  "sourceSchematic": "C:/IDEA/机器结构/stellar_confinement_fusion_reactor/blueprint/stellar_confinement_fusion_reactor.schem"
 }

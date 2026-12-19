@@ -21963,31 +21963,31 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "unconstrained space",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:483",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/StructurePatterns.java#start",
           "javaPredicate": "Predicates.any()",
           "limits": [],
           "opaqueOccluder": false
         },
+        ".": {
+          "mode": "air",
+          "block": null,
+          "protected": true,
+          "minimumRetained": 0,
+          "removableHidden": false,
+          "opaqueOccluder": false,
+          "protection": "explicit air",
+          "javaPredicate": "Predicates.air()",
+          "limits": [],
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#dragonFieldProliferationCore"
+        },
         "A": {
           "mode": "fixed",
-          "block": "gtceu:uhv_machine_casing",
+          "block": "gtlcore:dragon_strength_tritanium_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:470",
-          "javaPredicate": "block(\"gtceu:uhv_machine_casing\")",
-          "limits": []
-        },
-        "B": {
-          "mode": "fixed",
-          "block": "gtlcore:fusion_casing_mk5",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:471",
-          "javaPredicate": "block(\"gtlcore:fusion_casing_mk5\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "C": {
@@ -21997,7 +21997,7 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "controller identity and anchor",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:458",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#dragonFieldProliferationCore",
           "javaPredicate": "controller(def)",
           "limits": [],
           "opaqueOccluder": false,
@@ -22005,134 +22005,73 @@
         },
         "D": {
           "mode": "fixed",
-          "block": "gtceu:fusion_casing_mk3",
+          "block": "gtceu:inert_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:472",
-          "javaPredicate": "block(\"gtceu:fusion_casing_mk3\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "E": {
+        "H": {
           "mode": "fixed",
-          "block": "gtceu:uev_machine_casing",
+          "block": "kubejs:iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:473",
-          "javaPredicate": "block(\"gtceu:uev_machine_casing\")",
-          "limits": []
-        },
-        "F": {
-          "mode": "fixed",
-          "block": "gtlcore:iridium_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:474",
-          "javaPredicate": "block(\"gtlcore:iridium_casing\")",
-          "limits": []
-        },
-        "G": {
-          "mode": "fixed",
-          "block": "gtceu:fusion_coil",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:475",
-          "javaPredicate": "block(\"gtceu:fusion_coil\")",
-          "limits": []
-        },
-        "I": {
-          "mode": "fixed",
-          "block": "gtceu:cyan_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:476",
-          "javaPredicate": "block(\"gtceu:cyan_lamp\")",
-          "limits": []
-        },
-        "J": {
-          "mode": "fixed",
-          "block": "gtceu:fusion_casing_mk2",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:477",
-          "javaPredicate": "block(\"gtceu:fusion_casing_mk2\")",
-          "limits": []
-        },
-        "K": {
-          "mode": "fixed",
-          "block": "gtceu:purple_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:478",
-          "javaPredicate": "block(\"gtceu:purple_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
         "L": {
           "mode": "fixed",
-          "block": "gtceu:fusion_glass",
+          "block": "kubejs:glowing_iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:479",
-          "javaPredicate": "block(\"gtceu:fusion_glass\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
-        "N": {
+        "M": {
           "mode": "fixed",
-          "block": "gtceu:black_metal_sheet",
+          "block": "kubejs:marked_iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:480",
-          "javaPredicate": "block(\"gtceu:black_metal_sheet\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
-        "O": {
+        "R": {
           "mode": "fixed",
-          "block": "gtceu:purple_metal_sheet",
+          "block": "gtlcore:extreme_strength_tritanium_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:481",
-          "javaPredicate": "block(\"gtceu:purple_metal_sheet\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "P": {
+        "W": {
           "mode": "fixed",
-          "block": "gtceu:white_lamp",
+          "block": "gtceu:clean_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:482",
-          "javaPredicate": "block(\"gtceu:white_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "X": {
           "mode": "hatch",
-          "block": "gtceu:uhv_machine_casing",
+          "block": "gtlcore:dragon_strength_tritanium_casing",
           "protected": true,
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "ability candidates and global quotas",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:459",
-          "javaPredicate": "block(\"gtceu:uhv_machine_casing\")\n                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(2))\n                        .or(Predicates.abilities(PartAbility.INPUT_LASER).setPreviewCount(1).setMaxGlobalLimited(2))\n                        .or(Predicates.abilities(PartAbility.MAINTENANCE).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.PARALLEL_HATCH).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1))\n                        // 2026-09-25 用户要求：为龙式场约束增殖核心补上 Ω-天球分歧引擎（THREAD_MODIFIER）仓室位。\n                        // 与大型熔炉同款写法（ProcessingMachineRegistration 第 59 行）；上限 1 个，与包内 23 处用法一致。\n                        .or(Predicates.abilities(GTLAddPartAbility.INSTANCE.getTHREAD_MODIFIER()).setPreviewCount(1).setMaxGlobalLimited(1))",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#dragonFieldProliferationCore",
+          "javaPredicate": "block(\"gtlcore:dragon_strength_tritanium_casing\")\n                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(2))\n                        .or(Predicates.abilities(PartAbility.INPUT_LASER).setPreviewCount(1).setMaxGlobalLimited(2))\n                        .or(Predicates.abilities(PartAbility.MAINTENANCE).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.PARALLEL_HATCH).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1))\n                        // 2026-09-25 用户要求：为龙式场约束增殖核心补上 Ω-天球分歧引擎（THREAD_MODIFIER）仓室位。\n                        // 与大型熔炉同款写法（ProcessingMachineRegistration 第 59 行）；上限 1 个，与包内 23 处用法一致。\n                        .or(Predicates.abilities(GTLAddPartAbility.INSTANCE.getTHREAD_MODIFIER()).setPreviewCount(1).setMaxGlobalLimited(1))",
           "limits": [
             {
               "kind": "setMinGlobalLimited",
@@ -22163,7 +22102,8 @@
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
         }
       },
-      "policy": "Fixed hidden blocks eligible; preserve controller/ability slots; retain context representatives."
+      "policy": "Authored visible structure; no secondary deletion.",
+      "preserveSource": true
     },
     "extreme_reactor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/extreme_reactor.pattern.gz",
@@ -22857,17 +22797,16 @@
     "integrated_universal_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/integrated_universal_factory.pattern.gz",
       "symbols": {
-        " ": {
-          "mode": "any",
+        ".": {
+          "mode": "air",
           "block": null,
-          "protected": false,
+          "protected": true,
           "minimumRetained": 0,
           "removableHidden": false,
-          "protection": "unconstrained space",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:38",
-          "javaPredicate": "Predicates.any()",
-          "limits": [],
-          "opaqueOccluder": false
+          "opaqueOccluder": false,
+          "protection": "explicit air",
+          "javaPredicate": "Predicates.air()",
+          "limits": []
         },
         "A": {
           "mode": "fixed",
@@ -22875,20 +22814,8 @@
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:30",
-          "javaPredicate": "requiredBlock(\"gtlcore:multi_functional_casing\")",
-          "limits": []
-        },
-        "B": {
-          "mode": "fixed",
-          "block": "gtceu:mv_machine_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:31",
-          "javaPredicate": "requiredBlock(\"gtceu:mv_machine_casing\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "C": {
@@ -22898,7 +22825,7 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "controller identity and anchor",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:27",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:24",
           "javaPredicate": "Predicates.controller(Predicates.blocks(definition.get()))",
           "limits": [],
           "opaqueOccluder": false,
@@ -22910,65 +22837,20 @@
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:32",
-          "javaPredicate": "requiredBlock(\"gtceu:solid_machine_casing\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "E": {
+        "M": {
           "mode": "fixed",
-          "block": "gtceu:steel_gearbox",
+          "block": "gtceu:polished_marble",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:33",
-          "javaPredicate": "requiredBlock(\"gtceu:steel_gearbox\")",
-          "limits": []
-        },
-        "F": {
-          "mode": "fixed",
-          "block": "gtceu:steel_pipe_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:34",
-          "javaPredicate": "requiredBlock(\"gtceu:steel_pipe_casing\")",
-          "limits": []
-        },
-        "G": {
-          "mode": "fixed",
-          "block": "gtceu:cupronickel_coil_block",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:35",
-          "javaPredicate": "requiredBlock(\"gtceu:cupronickel_coil_block\")",
-          "limits": []
-        },
-        "I": {
-          "mode": "fixed",
-          "block": "ae2:quartz_glass",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:36",
-          "javaPredicate": "requiredBlock(\"ae2:quartz_glass\")",
-          "limits": []
-        },
-        "J": {
-          "mode": "fixed",
-          "block": "gtceu:white_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:37",
-          "javaPredicate": "lamps()",
-          "limits": []
+          "opaqueOccluder": true,
+          "protection": "authored casing",
+          "limits": [],
+          "javaPredicate": "requiredBlock(\"gtceu:polished_marble\")"
         },
         "Q": {
           "mode": "hatch",
@@ -22977,11 +22859,22 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "ability candidates and global quotas",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:29",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:26",
           "javaPredicate": "hatches",
           "limits": [],
           "opaqueOccluder": false,
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
+        },
+        "R": {
+          "mode": "fixed",
+          "block": "gtceu:polished_red_granite",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored casing",
+          "limits": [],
+          "javaPredicate": "requiredBlock(\"gtceu:polished_red_granite\")"
         },
         "X": {
           "mode": "hatch",
@@ -22990,14 +22883,15 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "ability candidates and global quotas",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:28",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/IntegratedFactoryStructure.java:25",
           "javaPredicate": "hatches",
           "limits": [],
           "opaqueOccluder": false,
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
         }
       },
-      "policy": "Fixed hidden blocks eligible; preserve controller/ability slots; retain context representatives."
+      "policy": "Authored visible structure; no secondary deletion.",
+      "preserveSource": true
     },
     "ivsijiantao.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/ivsijiantao.pattern.gz",
@@ -24045,10 +23939,22 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "unconstrained space",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:298",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/structure/StructurePatterns.java#start",
           "javaPredicate": "Predicates.any()",
           "limits": [],
           "opaqueOccluder": false
+        },
+        ".": {
+          "mode": "air",
+          "block": null,
+          "protected": true,
+          "minimumRetained": 0,
+          "removableHidden": false,
+          "opaqueOccluder": false,
+          "protection": "explicit air",
+          "javaPredicate": "Predicates.air()",
+          "limits": [],
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#starCoreStripper"
         },
         "A": {
           "mode": "fixed",
@@ -24056,20 +23962,8 @@
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:288",
-          "javaPredicate": "block(\"gtlcore:iridium_casing\")",
-          "limits": []
-        },
-        "B": {
-          "mode": "fixed",
-          "block": "gtceu:fusion_casing_mk3",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:289",
-          "javaPredicate": "block(\"gtceu:fusion_casing_mk3\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "C": {
@@ -24079,7 +23973,7 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "controller identity and anchor",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:278",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#starCoreStripper",
           "javaPredicate": "controller(def)",
           "limits": [],
           "opaqueOccluder": false,
@@ -24087,90 +23981,62 @@
         },
         "D": {
           "mode": "fixed",
-          "block": "gtceu:fusion_coil",
+          "block": "gtceu:inert_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:290",
-          "javaPredicate": "block(\"gtceu:fusion_coil\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "E": {
+        "H": {
           "mode": "fixed",
-          "block": "gtlcore:naquadah_alloy_casing",
+          "block": "kubejs:iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:291",
-          "javaPredicate": "block(\"gtlcore:naquadah_alloy_casing\")",
-          "limits": []
-        },
-        "F": {
-          "mode": "fixed",
-          "block": "gtceu:tungstensteel_pipe_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:292",
-          "javaPredicate": "block(\"gtceu:tungstensteel_pipe_casing\")",
-          "limits": []
-        },
-        "G": {
-          "mode": "fixed",
-          "block": "gtceu:fusion_glass",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:293",
-          "javaPredicate": "block(\"gtceu:fusion_glass\")",
-          "limits": []
-        },
-        "I": {
-          "mode": "fixed",
-          "block": "gtceu:white_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:294",
-          "javaPredicate": "block(\"gtceu:white_lamp\")",
-          "limits": []
-        },
-        "J": {
-          "mode": "fixed",
-          "block": "gtceu:cyan_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:295",
-          "javaPredicate": "block(\"gtceu:cyan_lamp\")",
-          "limits": []
-        },
-        "K": {
-          "mode": "fixed",
-          "block": "gtceu:orange_lamp",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:296",
-          "javaPredicate": "block(\"gtceu:orange_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
         "L": {
           "mode": "fixed",
-          "block": "gtceu:yellow_lamp",
+          "block": "kubejs:glowing_iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:297",
-          "javaPredicate": "block(\"gtceu:yellow_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
+          "limits": []
+        },
+        "M": {
+          "mode": "fixed",
+          "block": "kubejs:marked_iron_pillar",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
+          "limits": []
+        },
+        "T": {
+          "mode": "fixed",
+          "block": "gtceu:watertight_casing",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored casing",
+          "limits": []
+        },
+        "W": {
+          "mode": "fixed",
+          "block": "gtceu:clean_machine_casing",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "X": {
@@ -24180,7 +24046,7 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "ability candidates and global quotas",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:279",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#starCoreStripper",
           "javaPredicate": "block(\"gtlcore:iridium_casing\")\n                        .or(Predicates.abilities(PartAbility.MAINTENANCE).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setPreviewCount(2).setMaxGlobalLimited(2))\n                        .or(Predicates.abilities(PartAbility.INPUT_LASER).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.PARALLEL_HATCH).setPreviewCount(1).setMaxGlobalLimited(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1).setMaxGlobalLimited(4))\n                        .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1).setMaxGlobalLimited(4))\n                        .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1).setMaxGlobalLimited(4))\n                        .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1).setMaxGlobalLimited(4))",
           "limits": [
             {
@@ -24220,7 +24086,8 @@
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
         }
       },
-      "policy": "Fixed hidden blocks eligible; preserve controller/ability slots; retain context representatives."
+      "policy": "Authored visible structure; no secondary deletion.",
+      "preserveSource": true
     },
     "steam_platform.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/steam_platform.pattern.gz",
@@ -24342,38 +24209,36 @@
     "stellarconfinementfusionreactorstructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/stellarconfinementfusionreactorstructure.pattern.gz",
       "symbols": {
-        " ": {
-          "mode": "any",
+        ".": {
+          "mode": "air",
           "block": null,
-          "protected": false,
+          "protected": true,
           "minimumRetained": 0,
           "removableHidden": false,
-          "protection": "unconstrained space",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:570",
-          "javaPredicate": "Predicates.any()",
+          "opaqueOccluder": false,
+          "protection": "explicit air",
+          "javaPredicate": "Predicates.air()",
           "limits": [],
-          "opaqueOccluder": false
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#stellarConfinementFusionReactor"
         },
         "A": {
           "mode": "fixed",
-          "block": "gtceu:white_lamp",
+          "block": "gtlcore:iridium_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:569",
-          "javaPredicate": "block(\"gtceu:white_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "B": {
           "mode": "fixed",
-          "block": "gtceu:uiv_machine_casing",
+          "block": "gtlcore:fusion_casing_mk5",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:559",
-          "javaPredicate": "block(\"gtceu:uiv_machine_casing\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "C": {
@@ -24383,7 +24248,7 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "controller identity and anchor",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:551",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#stellarConfinementFusionReactor",
           "javaPredicate": "controller(def)",
           "limits": [],
           "opaqueOccluder": false,
@@ -24391,123 +24256,92 @@
         },
         "D": {
           "mode": "fixed",
-          "block": "gtceu:high_power_casing",
+          "block": "gtceu:inert_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:558",
-          "javaPredicate": "block(\"gtceu:high_power_casing\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "E": {
+        "H": {
           "mode": "fixed",
-          "block": "gtlcore:fusion_casing_mk5",
+          "block": "kubejs:iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:562",
-          "javaPredicate": "block(\"gtlcore:fusion_casing_mk5\")",
-          "limits": []
-        },
-        "F": {
-          "mode": "fixed",
-          "block": "gtlcore:fusion_coil_mk2",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:563",
-          "javaPredicate": "block(\"gtlcore:fusion_coil_mk2\")",
-          "limits": []
-        },
-        "G": {
-          "mode": "fixed",
-          "block": "gtlcore:iridium_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:557",
-          "javaPredicate": "block(\"gtlcore:iridium_casing\")",
-          "limits": []
-        },
-        "I": {
-          "mode": "fixed",
-          "block": "gtceu:superconducting_coil",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:561",
-          "javaPredicate": "block(\"gtceu:superconducting_coil\")",
-          "limits": []
-        },
-        "J": {
-          "mode": "fixed",
-          "block": "kubejs:laser_cooling_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:567",
-          "javaPredicate": "block(\"kubejs:laser_cooling_casing\")",
-          "limits": []
-        },
-        "K": {
-          "mode": "fixed",
-          "block": "gtceu:computer_heat_vent",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:565",
-          "javaPredicate": "block(\"gtceu:computer_heat_vent\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
         "L": {
           "mode": "fixed",
-          "block": "gtceu:fusion_glass",
+          "block": "kubejs:glowing_iron_pillar",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:560",
-          "javaPredicate": "block(\"gtceu:fusion_glass\")",
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
+          "limits": []
+        },
+        "M": {
+          "mode": "fixed",
+          "block": "kubejs:marked_iron_pillar",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored pillar",
           "limits": []
         },
         "N": {
           "mode": "fixed",
-          "block": "kubejs:neutronium_pipe_casing",
+          "block": "gtceu:robust_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:564",
-          "javaPredicate": "block(\"kubejs:neutronium_pipe_casing\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "O": {
           "mode": "fixed",
-          "block": "kubejs:containment_field_generator",
+          "block": "gtceu:orange_metal_sheet",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:568",
-          "javaPredicate": "block(\"kubejs:containment_field_generator\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
-        "P": {
+        "S": {
           "mode": "fixed",
-          "block": "gtceu:orange_lamp",
+          "block": "gtceu:clean_machine_casing",
           "protected": false,
           "minimumRetained": 0,
           "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:566",
-          "javaPredicate": "block(\"gtceu:orange_lamp\")",
+          "opaqueOccluder": true,
+          "protection": "authored casing",
+          "limits": []
+        },
+        "T": {
+          "mode": "fixed",
+          "block": "gtceu:cyan_metal_sheet",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored casing",
+          "limits": []
+        },
+        "W": {
+          "mode": "fixed",
+          "block": "gtceu:white_metal_sheet",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": true,
+          "opaqueOccluder": true,
+          "protection": "authored casing",
           "limits": []
         },
         "X": {
@@ -24517,14 +24351,15 @@
           "minimumRetained": 0,
           "removableHidden": false,
           "protection": "ability candidates and global quotas",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java:552",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/GTLStructures.java#stellarConfinementFusionReactor",
           "javaPredicate": "block(\"gtlcore:iridium_casing\")\n                        .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))\n                        .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1))",
           "limits": [],
           "opaqueOccluder": false,
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
         }
       },
-      "policy": "Fixed hidden blocks eligible; preserve controller/ability slots; retain context representatives."
+      "policy": "Authored visible structure; no secondary deletion.",
+      "preserveSource": true
     },
     "superconducting_fusion_assembler.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/superconducting_fusion_assembler.pattern.gz",
@@ -24823,28 +24658,14 @@
     "weather_anchor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/weather_anchor.pattern.gz",
       "symbols": {
-        " ": {
-          "mode": "any",
+        ".": {
+          "mode": "air",
           "block": null,
-          "protected": false,
+          "protected": true,
           "minimumRetained": 0,
           "removableHidden": false,
-          "protection": "unconstrained space",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:26",
-          "javaPredicate": "Predicates.any()",
-          "limits": [],
-          "opaqueOccluder": false
-        },
-        "B": {
-          "mode": "fixed",
-          "block": "gtceu:laminated_glass",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:19",
-          "javaPredicate": "requiredBlock(\"gtceu:laminated_glass\")",
-          "limits": []
+          "protection": "WA-1 open field checks real air",
+          "javaPredicate": "Predicates.air()"
         },
         "C": {
           "mode": "controller",
@@ -24859,48 +24680,15 @@
           "opaqueOccluder": false,
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
         },
-        "D": {
-          "mode": "fixed",
-          "block": "gtceu:computer_casing",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:20",
-          "javaPredicate": "requiredBlock(\"gtceu:computer_casing\")",
-          "limits": []
-        },
         "H": {
           "mode": "fixed",
           "block": "gtceu:high_power_casing",
           "protected": false,
           "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
+          "removableHidden": false,
+          "protection": "WA-1 retains all delivered solids",
           "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:18",
           "javaPredicate": "requiredBlock(\"gtceu:high_power_casing\")",
-          "limits": []
-        },
-        "J": {
-          "mode": "fixed",
-          "block": "gtceu:hssg_coil_block",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:21",
-          "javaPredicate": "requiredBlock(\"gtceu:hssg_coil_block\")",
-          "limits": []
-        },
-        "L": {
-          "mode": "fixed",
-          "block": "minecraft:sea_lantern",
-          "protected": false,
-          "minimumRetained": 0,
-          "removableHidden": true,
-          "protection": "pure block identity; no count/context side effect",
-          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:22",
-          "javaPredicate": "requiredBlock(\"minecraft:sea_lantern\")",
           "limits": []
         },
         "X": {
@@ -24924,9 +24712,21 @@
           ],
           "opaqueOccluder": false,
           "opacityReason": "functional candidate set or machine block; conservatively never masks neighbors"
+        },
+        "R": {
+          "mode": "fixed",
+          "block": "gtceu:robust_machine_casing",
+          "protected": false,
+          "minimumRetained": 0,
+          "removableHidden": false,
+          "protection": "WA-1 retains all delivered solids",
+          "evidence": "src/main/java/com/gtl/enhancedcore/common/data/machines/multiblock/FieldMachineStructures.java:19",
+          "javaPredicate": "requiredBlock(\"gtceu:robust_machine_casing\")",
+          "limits": []
         }
       },
-      "policy": "Fixed hidden blocks eligible; preserve controller/ability slots; retain context representatives."
+      "policy": "WA-1: exactly preserve all supplied cells and keep the identical hollow resource.",
+      "preserveSource": true
     },
     "zzkzgc.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/zzkzgc.pattern.gz",

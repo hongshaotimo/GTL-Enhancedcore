@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.client.plot;
 
+import com.gtl.enhancedcore.common.gui.GuiStyle;
+import com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry;
 import com.gtl.enhancedcore.common.world.plot.PlotPresetShare;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import java.util.function.Consumer;
@@ -24,7 +26,7 @@ public final class PlotPresetShareScreen extends Screen {
     private boolean rejectedPaste, copied;
     private MultiLineEditBox editor;
     private ShareButton apply;
-    private int left, top, panelWidth, panelHeight, contentY, inputWidth, previewX, previewWidth;
+    private int left, top, panelWidth, panelHeight, contentY, contentHeight, inputWidth, previewX, previewWidth;
 
     public PlotPresetShareScreen(Screen parent, PlotSettings current, Consumer<PlotSettings> imported) {
         super(tr("title"));
@@ -32,18 +34,21 @@ public final class PlotPresetShareScreen extends Screen {
     }
     private static Component tr(String key, Object... args) { return Component.translatable(KEY + key, args); }
     @Override protected void init() {
-        panelWidth = Math.min(780, width - 16); panelHeight = Math.min(390, height - 12);
+        panelWidth = Math.min(600, width - 16); panelHeight = Math.min(390, height - 12);
         left = (width - panelWidth) / 2; top = (height - panelHeight) / 2;
-        contentY = top + 78;
+        contentY = top + 72;
+        contentHeight = panelHeight - 139;
         inputWidth = (panelWidth - 38) * 3 / 5;
         previewX = left + 14 + inputWidth + 12; previewWidth = left + panelWidth - 14 - previewX;
         int toolbarWidth = Math.min(150, (panelWidth - 32) / 2);
-        button(tr("export"), left + 14, top + 43, toolbarWidth, () -> {
-            minecraft.keyboardHandler.setClipboard(PlotPresetShare.encode(current)); copied = true; status = tr("copied");
+        button(tr("export"), left + 14, top + 37, toolbarWidth, () -> {
+            minecraft.keyboardHandler.setClipboard(PlotPresetShare.encode(current)); copied = true; validate();
         });
-        button(tr("paste"), left + 20 + toolbarWidth, top + 43, toolbarWidth, this::paste);
+        button(tr("paste"), left + 20 + toolbarWidth, top + 37, toolbarWidth, this::paste);
+        // MultiLineEditBox draws its character count below the widget bounds.
+        int counterHeight = font.lineHeight + 7;
         editor = addRenderableWidget(new MultiLineEditBox(font, left + 14, contentY, inputWidth,
-                panelHeight - 142, tr("input_hint"), tr("input_label")) {
+                contentHeight - counterHeight, tr("input_hint"), tr("input_label")) {
             @Override public boolean keyPressed(int key, int scan, int modifiers) {
                 if (Screen.isPaste(key) && minecraft.keyboardHandler.getClipboard().length() > PlotPresetShare.MAX_TEXT_LENGTH) {
                     rejectPaste(); return true;
@@ -65,7 +70,9 @@ public final class PlotPresetShareScreen extends Screen {
         String pasted = minecraft.keyboardHandler.getClipboard();
         // Reject before the edit widget can truncate the incoming document.
         if (pasted.length() > PlotPresetShare.MAX_TEXT_LENGTH) { rejectPaste(); return; }
+        rejectedPaste = false; copied = false;
         editor.setValue(pasted);
+        setFocused(editor);
     }
     private void rejectPaste() {
         rejectedPaste = true; copied = false; parsed = null; status = tr("error.too_long");
@@ -78,12 +85,14 @@ public final class PlotPresetShareScreen extends Screen {
         else {
             try {
                 var settings = PlotPresetShare.decode(text);
-                if (settings.isAvailableForCreation()) { parsed = settings; status = tr("ready"); }
+                if (settings.isAvailableForCreation() && (!settings.isCampus() || CampusPresetRegistry.contains(settings.campusPresetId()))) {
+                    parsed = settings; status = tr("ready");
+                }
                 else status = Component.translatable("gtl_enhancedcore.personal_plot.retired_preset");
             }
             catch (PlotPresetShare.ShareException invalid) { status = tr("error." + invalid.errorKey()); }
         }
-        if (copied) status = tr("copied");
+        if (copied && !rejectedPaste && (text.isBlank() || parsed != null)) status = tr("copied");
         if (apply != null) apply.active = parsed != null;
     }
     @Override public void tick() { editor.tick(); }
@@ -91,32 +100,38 @@ public final class PlotPresetShareScreen extends Screen {
     @Override public void removed() { preview.close(); }
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float partial) {
         g.fillGradient(0, 0, width, height, 0xff171b20, 0xff101216);
-        g.fill(left, top, left + panelWidth, top + panelHeight, 0xff252a30);
-        g.renderOutline(left, top, panelWidth, panelHeight, 0xff535c64);
-        g.drawString(font, title, left + 14, top + 12, 0xfff1eee5, false);
-        g.drawString(font, clipped(tr("hint"), panelWidth - 28), left + 14, top + 27, 0xffa4acb3, false);
-        g.drawString(font, tr("input_label"), left + 14, contentY - 11, 0xffa4acb3, false);
-        g.drawString(font, clipped(tr(parsed == null ? "preview_current" : "preview_import"), previewWidth),
-                previewX, contentY - 11, 0xffa4acb3, false);
-        g.fill(previewX - 4, contentY, previewX + previewWidth + 4, top + panelHeight - 54, 0xff1c2126);
+        CreateWorldPlotScreen.panel(g, left, top, panelWidth, panelHeight, GuiStyle.DARK_PANEL);
+        g.drawString(font, title, left + 14, top + 9, GuiStyle.DARK_TEXT, false);
+        g.drawString(font, clipped(tr("hint"), panelWidth - 28), left + 14, top + 22, GuiStyle.DARK_SECONDARY, false);
+        g.drawString(font, tr("input_label"), left + 14, contentY - 11, GuiStyle.DARK_SECONDARY, false);
+        g.drawString(font, tr(parsed == null ? "current_short" : "import_short"), previewX, contentY - 11, GuiStyle.DARK_WARNING, false);
+        CreateWorldPlotScreen.panel(g, previewX - 4, contentY, previewWidth + 8, contentHeight, 0xff181d22);
         PlotSettings shown = parsed == null ? current : parsed;
-        int imageSize = Math.max(1, Math.min(previewWidth - 14, panelHeight - 187));
+        int imageSize = Math.min(previewWidth - 8, contentHeight - 32);
         int imageX = previewX + (previewWidth - imageSize) / 2;
-        preview.draw(g, shown, imageX, contentY + 7, imageSize, 2, false);
-        int summaryY = contentY + imageSize + 15;
-        g.drawString(font, clipped(tr("summary", shown.plotChunks(), shown.plotChunks()), previewWidth - 8),
-                previewX + 4, summaryY, 0xffe0ddd4, false);
-        if (summaryY + 24 < top + panelHeight - 54) {
-            g.drawString(font, clipped(tr("height", shown.bedrockY(), shown.surfaceY()), previewWidth - 8),
-                    previewX + 4, summaryY + 12, 0xffa4acb3, false);
+        preview.draw(g, shown, imageX, contentY + 5, imageSize, shown.isCampus() ? 1 : 2, false);
+        int summaryY = contentY + imageSize + 10;
+        Component summary = shown.isCampus() ? Component.translatable(CampusPresetRegistry.get(shown.campusPresetId()).nameKey())
+                : tr("summary", shown.plotChunks(), shown.plotChunks());
+        g.drawString(font, clipped(summary, previewWidth), previewX, summaryY, GuiStyle.DARK_TEXT, false);
+        Component levels = tr("height", shown.bedrockY(), shown.surfaceY());
+        g.drawString(font, font.width(levels) <= previewWidth ? levels : tr("levels_short", shown.bedrockY(), shown.surfaceY()),
+                previewX, summaryY + 11, GuiStyle.DARK_SECONDARY, false);
+        int statusY = contentY + contentHeight + 5;
+        int color = parsed != null ? 0xffa5c49a : !rejectedPaste && text.isBlank() ? GuiStyle.DARK_SECONDARY : GuiStyle.DARK_ERROR;
+        var statusLines = font.split(status, panelWidth - 28);
+        int lineY = statusY;
+        for (var line : statusLines) {
+            if (lineY >= statusY + 30) break;
+            g.drawString(font, line, left + 14, lineY, color, false);
+            lineY += 10;
         }
-        int statusY = top + panelHeight - 45;
-        int color = parsed != null ? 0xffa5c49a : text.isBlank() ? 0xffa4acb3 : 0xffe69b8d;
-        g.drawString(font, clipped(status, panelWidth - 28), left + 14, statusY, color, false);
         super.render(g, mouseX, mouseY, partial);
-        if (mouseY >= statusY && mouseY <= statusY + 10)
+        if (mouseY >= statusY && mouseY <= statusY + 30 && statusLines.size() > 3)
             g.renderTooltip(font, font.split(status, Math.min(280, panelWidth - 28)), mouseX, mouseY);
-        else if (mouseY >= top + 26 && mouseY <= top + 37)
+        else if (mouseX >= previewX && mouseX < previewX + previewWidth && mouseY >= summaryY && mouseY < summaryY + 22)
+            g.renderTooltip(font,font.split(summary.copy().append("\n").append(levels),200),mouseX,mouseY);
+        else if (mouseY >= top + 21 && mouseY <= top + 33 && font.width(tr("hint")) > panelWidth - 28)
             g.renderTooltip(font, font.split(tr("hint"), Math.min(280, panelWidth - 28)), mouseX, mouseY);
     }
     private String clipped(Component value, int pixels) { return font.plainSubstrByWidth(value.getString(), pixels); }
@@ -129,11 +144,12 @@ public final class PlotPresetShareScreen extends Screen {
         @Override public void onPress() { action.run(); }
         @Override protected void updateWidgetNarration(NarrationElementOutput output) { defaultButtonNarrationText(output); }
         @Override protected void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partial) {
-            g.fill(getX(), getY(), getX() + width, getY() + height,
-                    !active ? 0xff2b3035 : isHoveredOrFocused() ? 0xff50574b : 0xff363d43);
-            g.renderOutline(getX(), getY(), width, height, isHoveredOrFocused() ? 0xffc1bc9d : 0xff5b646b);
-            g.drawString(font, clipped(getMessage(), width - 8), getX() + 4, getY() + 6,
-                    active ? 0xffe9e6da : 0xff747b81, false);
+            CreateWorldPlotScreen.panel(g, getX(), getY(), width, height,
+                    !active ? 0xff272c30 : isHoveredOrFocused() ? 0xff505962 : 0xff3b434b);
+            if (isHoveredOrFocused() && active) g.renderOutline(getX(), getY(), width, height, GuiStyle.DARK_WARNING);
+            String label = clipped(getMessage(), width - 8);
+            g.drawString(font, label, getX() + (width - font.width(label)) / 2, getY() + 6,
+                    active ? GuiStyle.DARK_TEXT : 0xff858b92, false);
         }
     }
 }

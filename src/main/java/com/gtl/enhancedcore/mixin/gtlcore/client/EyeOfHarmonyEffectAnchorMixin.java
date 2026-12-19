@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.mixin.gtlcore.client;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gtl.enhancedcore.common.structure.CelestialEffectAnchors;
+import com.gtl.enhancedcore.common.structure.HarmonyShell;
 import com.gtl.enhancedcore.common.structure.CelestialEffectSizing;
 import com.gtl.enhancedcore.client.renderer.celestial.CelestialVfxDeferred;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -18,6 +19,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "org.gtlcore.gtlcore.client.renderer.machine.EyeOfHarmonyRenderer", remap = false)
 public abstract class EyeOfHarmonyEffectAnchorMixin {
+    // EH-2 is drawn once by GiantMachinePass, including when the native active gate is closed.
+    @Inject(method = "render", at = @At("HEAD"), cancellable = true, require = 1, allow = 1)
+    private void enhanced$formedEye(BlockEntity entity, float partialTick, PoseStack pose, MultiBufferSource buffers,
+                                    int light, int overlay, CallbackInfo ci) {
+        if (HarmonyShell.enabled() && entity instanceof IMachineBlockEntity holder
+                && HarmonyShell.ID.equals(holder.getMetaMachine().getDefinition().getId())) ci.cancel();
+    }
+
     @Inject(method = "renderStar", at = @At("HEAD"), cancellable = true, require = 1, allow = 1)
     private static void enhanced$celestialDetail(float time, PoseStack pose, MultiBufferSource buffers, CallbackInfo ci) {
         ci.cancel();

@@ -50,14 +50,14 @@ side = "BOTH"
 [[dependencies.gtl_enhancedcore]]
 modId = "gtlcore"
 mandatory = true
-versionRange = "[1.2.3.3-fix4,)"
+versionRange = "[1.2.3.4,)"
 ordering = "AFTER"
 side = "BOTH"
 
 [[dependencies.gtl_enhancedcore]]
 modId = "gtladditions"
 mandatory = true
-versionRange = "[3.6.3Custom,)"
+versionRange = "[3.6.10Custom,)"
 ordering = "AFTER"
 side = "BOTH"
 

@@ -1,0 +1,159 @@
+{
+  "id": "gtladditions:heliofusion_exoticizer",
+  "revision": "FA-1",
+  "frames": 288,
+  "samples": 289,
+  "ticks": 240,
+  "fps": 24,
+  "mesh_count": 5,
+  "fixed": 2,
+  "dynamic_records": 3,
+  "triangles": 8048,
+  "shader_seconds": 12,
+  "shader_ticks": 240,
+  "origin_schem": [
+    7,
+    7,
+    7
+  ],
+  "placement": [
+    0,
+    7,
+    -7
+  ],
+  "color_bytes": [
+    "emission",
+    "cavity_visibility",
+    "hearth_visibility",
+    "atlas_index_or_trace_code"
+  ],
+  "quality_0": "Physical parts only. No optical surface, emission or GPU ribbons. Poses continue to sample the same clock.",
+  "drive": "3 second stroke, active hold until the next rest, latched phase for short pulse. Independent halo clock.",
+  "layers": {
+    "0": "Opaque hardware. Parts[32] by glUniformMatrix4fv",
+    "1": "Culled optical boundary. Actual gl_FragDepth, premultiplied alpha.",
+    "2": "Ritual cube at event transform, opaque pass.",
+    "3": "Procedural strips, premultiplied additive pass, depth-test on, depth-write off."
+  },
+  "shader_inputs": [
+    "forge_of_the_antichrist",
+    "forge_of_the_antichrist_granules",
+    "forge_of_the_antichrist_current"
+  ],
+  "ribbons": {
+    "11": 24,
+    "13": 32
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "H30_Saddle",
+      "role": "structure",
+      "vertices": 1625,
+      "triangles": 928,
+      "bounds": [
+        -4.826499938964844,
+        -3.4760000705718994,
+        2.124000072479248,
+        4.826499938964844,
+        -0.9599999785423279,
+        7.473499774932861
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "name": "H31_Interferometer",
+      "role": "structure",
+      "vertices": 7883,
+      "triangles": 3536,
+      "bounds": [
+        -4.313499927520752,
+        -2.4730000495910645,
+        -3.6465001106262207,
+        4.313499927520752,
+        9.300000190734863,
+        3.6475000381469727
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "name": "H32_Prism",
+      "role": "drive",
+      "vertices": 565,
+      "triangles": 240,
+      "bounds": [
+        -1.677901268005371,
+        -2.2720000743865967,
+        -1.9724912643432617,
+        2.0739998817443848,
+        2.2780001163482666,
+        1.9724912643432617
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "name": "H33_Quadrature",
+      "role": "drive",
+      "vertices": 4207,
+      "triangles": 1920,
+      "bounds": [
+        -2.8670878410339355,
+        -0.49399998784065247,
+        -2.8670878410339355,
+        2.8670878410339355,
+        0.4880000054836273,
+        2.8670878410339355
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Y04_Impact",
+      "role": "stream",
+      "vertices": 1536,
+      "triangles": 1424,
+      "bounds": [
+        -2.119999885559082,
+        3.2960000038146973,
+        -2.119999885559082,
+        2.119999885559082,
+        10.260000228881836,
+        2.119999885559082
+      ],
+      "mode": 3,
+      "tag": 3,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

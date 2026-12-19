@@ -59,6 +59,8 @@ public final class GalaxyIndependentRecipeEngine {
     public static boolean supports(RecipeLogic logic) {
         // Subclasses may own input payment, power or completion. Only these known ordinary
         // traits share the GTCEu lifecycle; do not claim arbitrary custom recipe engines.
+        // A running ADD process queue owns its input and output lifecycle. Never admit the same work here.
+        if (IvMachineScope.addConcurrent(logic)) return false;
         Class<?> type = logic.getClass();
         if (type != RecipeLogic.class && type != RetryableRecipeLogic.class
                 && type != PlusFactoryRecipeLogic.class && !GalaxyNativeRecipePreparation.supports(logic)) return false;
@@ -128,6 +130,7 @@ public final class GalaxyIndependentRecipeEngine {
                     continue;
                 }
                 job.elapsed++;
+                com.gtl.enhancedcore.common.machine.FactoryPresentation.worked(machine);
                 advanced = true;
                 machine.markDirty();
             }

@@ -13,9 +13,7 @@ import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.IdentityHashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,20 +34,12 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
     @Shadow @Final Set<BlockPos> moduleOnlyBlocks;
     @Shadow @Final IMultiController controllerBase;
     @Unique private List<BlockPos> enhanced$chambers;
-    @Unique private Map<BlockPos, AEItemKey> enhanced$materials;
     @Unique private Map<TraceabilityPredicate, Set<AEItemKey>> enhanced$candidateCache;
     @Unique private Set<BlockPos> enhanced$replaceable;
 
     @Override public Map<BlockPos, AEItemKey> enhanced$materials() {
-        if (enhanced$materials != null) return enhanced$materials;
-        var materials = new LinkedHashMap<BlockPos, AEItemKey>();
-        var level = controllerBase.self().getLevel();
-        blockMap.forEach((pos, info) -> {
-            if (moduleOnlyBlocks.contains(pos)) return;
-            var item = PreviewMaterialRows.material(level, pos, info);
-            if (item != null) materials.put(pos, item);
-        });
-        return enhanced$materials = materials;
+        // Native gatherBlockDrops already populated this exact, host-only table before modules were added.
+        return materials;
     }
 
     @Override public Set<AEItemKey> enhanced$candidates(TraceabilityPredicate predicate) {
@@ -60,19 +50,13 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
 
     @Override public Set<BlockPos> enhanced$replaceablePositions() {
         if (enhanced$replaceable == null) {
-            enhanced$replaceable = new HashSet<>();
+            enhanced$replaceable = new it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet<>(
+                    org.gtlcore.gtlcore.client.preview.PreviewBlockPosHash.INSTANCE);
             predicateMap.forEach((pos, predicate) -> {
                 if (enhanced$candidates(predicate).size() > 1) enhanced$replaceable.add(pos);
             });
         }
         return enhanced$replaceable;
-    }
-
-    @Override public void enhanced$cacheMaterials(Map<BlockPos, AEItemKey> materials,
-            Map<TraceabilityPredicate, Set<AEItemKey>> candidates, Set<BlockPos> replaceable) {
-        enhanced$materials = materials;
-        enhanced$candidateCache = candidates;
-        enhanced$replaceable = replaceable;
     }
 
     @Override public Map<BlockPos, TraceabilityPredicate> enhanced$predicates() { return predicateMap; }
@@ -96,10 +80,8 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
         parts.clear();
         materials.clear();
         enhanced$chambers = null;
-        if (enhanced$materials != null) enhanced$materials.clear();
         if (enhanced$candidateCache != null) enhanced$candidateCache.clear();
         if (enhanced$replaceable != null) enhanced$replaceable.clear();
-        enhanced$materials = null;
         enhanced$candidateCache = null;
         enhanced$replaceable = null;
         predicateMap.clear();
@@ -108,6 +90,10 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
         // A stale JEI material handler can retain this MBPattern. Clearing its
         // entries alone leaves the large fastutil backing arrays allocated.
         if (parts instanceof ArrayList<?> list) list.trimToSize();
+        if (predicateMap instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
+        if (blockMap instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
+        if (materials instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
+        if (moduleOnlyBlocks instanceof it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet<?> set) set.trim();
         if (predicateMap instanceof Object2ObjectOpenHashMap<?, ?> map) map.trim();
         if (blockMap instanceof Object2ObjectOpenHashMap<?, ?> map) map.trim();
         if (moduleOnlyBlocks instanceof ObjectOpenHashSet<?> set) set.trim();

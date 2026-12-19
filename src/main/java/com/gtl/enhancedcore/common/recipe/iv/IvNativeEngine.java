@@ -15,7 +15,6 @@ import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.logic.*;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
-import com.gtl.enhancedcore.common.util.FairRecipeSelector;
 import com.gtl.enhancedcore.common.recipe.GridEnergyInputs;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtladd.gtladditions.api.machine.IWirelessElectricMultiblockMachine;
@@ -24,6 +23,7 @@ import com.gtladd.gtladditions.api.machine.trait.IWirelessNetworkEnergyHandler;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
 import com.lowdragmc.lowdraglib.side.fluid.FluidStack;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import java.math.*;
 import java.util.*;
 import net.minecraft.nbt.*;
@@ -46,9 +46,9 @@ public final class IvNativeEngine {
     private final IvNativeAccess access;
     private final ExoticChemicalUnitLogic chemical;
     private final IRecipeLogicMachine recipeMachine;
-    private final FairRecipeSelector<Ref> selector = new FairRecipeSelector<>();
-    private final FairRecipeSelector<Ref> runningSelector = new FairRecipeSelector<>();
-    private final FairRecipeSelector<Ref> deliverySelector = new FairRecipeSelector<>();
+    private final IvOrderSelector<Ref> selector = new IvOrderSelector<>();
+    private final IvOrderSelector<Ref> runningSelector = new IvOrderSelector<>();
+    private final IvOrderSelector<Ref> deliverySelector = new IvOrderSelector<>();
     private record Ref(MEPatternBufferPartMachine buffer, IvJob job) {}
     private long currentEUt;
     private BigInteger currentGridEUt = BigInteger.ZERO;
@@ -56,7 +56,9 @@ public final class IvNativeEngine {
     private boolean advanced;
     private boolean fault;
     private int powerRotation;
-    private final Map<UUID, Component> rejectionDetails = new HashMap<>();
+    // Rebuilt every tick, retaining the last detail for a UUID even across distinct buffers.
+    // An open table avoids a linked entry allocation for each queued order on every pass.
+    private final Object2ObjectOpenHashMap<UUID, Component> rejectionDetails = new Object2ObjectOpenHashMap<>();
     private final List<Component> machineDetails = new ArrayList<>();
     private final IvIdleOrderPolling idlePolling = new IvIdleOrderPolling();
 
@@ -69,7 +71,7 @@ public final class IvNativeEngine {
     }
     public void tick() {
         advanced = false;
-        if (machine.isRemote()) return;
+        if (machine.isRemote() || IvMachineScope.addConcurrent(logic)) return;
         if (!recipeMachine.isRecipeLogicAvailable() || !recipeMachine.hasProxies()) {
             invalidateRuntime();
             var summary = access.iv$summary();
@@ -98,6 +100,7 @@ public final class IvNativeEngine {
     public void invalidateRuntime() {
         idlePolling.reset();
         clearDiagnostics();
+        rejectionDetails.trim(16);
         ComputationNetwork.forget(machine);
     }
     /** Mode/load changes clear only polling; ordinary native execution keeps its own runtime state. */
@@ -241,7 +244,7 @@ public final class IvNativeEngine {
             return;
         }
         if (!access.iv$managed()) { access.iv$managed(true); machine.markDirty(); }
-        List<Ref> all = new ArrayList<>();
+        var all = new ArrayList<Ref>();
         List<Ref> pending = new ArrayList<>();
         int buffers = 0;
         var unitBuffers = chemical == null ? IvBuffers.collect(machine) : IvExoticChemical.buffers(chemical);
@@ -254,7 +257,9 @@ public final class IvNativeEngine {
                 machineDetails.add(Component.translatable(reason));
                 continue;
             }
-            for (var job : IvBuffers.jobs(buffer)) {
+            var jobs = IvBuffers.jobs(buffer);
+            all.ensureCapacity(all.size() + jobs.size());
+            for (var job : jobs) {
                 var ref = new Ref(buffer, job);
                 if (!job.halted && (job.active() || !job.nativeAccountingChecked)) validateOrHalt(ref);
                 if (!job.halted) {
@@ -268,7 +273,7 @@ public final class IvNativeEngine {
             message = "gtl_enhancedcore.diagnostic.iv_native_buffer";
             machineDetails.add(nativeDetail("buffer"));
         }
-        for (var ref : IvWorkBudget.deliveries(pending, deliverySelector, ref -> ref.job.id.toString())) {
+        for (var ref : IvWorkBudget.deliveries(pending, deliverySelector, ref -> ref.job.id)) {
             if (validateOrHalt(ref)) flush(ref);
         }
         all.removeIf(ref -> {
@@ -393,8 +398,8 @@ public final class IvNativeEngine {
             }
         }
         if (ready.isEmpty()) return;
-        var chosen = new ArrayList<>(selector.select(ready, slots, ref -> ref.job.id.toString()));
-        var selected = new HashSet<>(chosen);
+        var selected = selector.select(ready, slots, ref -> ref.job.id);
+        var chosen = new ArrayList<>(selected);
         int scheduledSlots = IvMachineScope.threads(machine) - slots + chosen.size();
         if (chosen.size() < ready.size()) {
             var detail = nativeDetail("threads", scheduledSlots, IvMachineScope.threads(machine));
@@ -624,7 +629,7 @@ public final class IvNativeEngine {
             IvTaskLog.event(ref.buffer, job, "NATIVE_START", "COMMITTED",
                     "parallel", parallel, "capacity", capacity, "remaining", job.remaining, "eut", eut, "duration", job.duration,
                     "wireless", job.nativeWireless, "energy", job.energyTotal.toString(),
-                    "consumed", IvTaskLog.stock(consumed), "completion", IvTaskLog.stock(produced));
+                    "consumed", IvTaskLog.stockField(consumed), "completion", IvTaskLog.stockField(produced));
         } catch (RuntimeException failure) {
             job.halted = true; job.error = "gtl_enhancedcore.diagnostic.iv_failure"; ref.buffer.markDirty();
             rejectionDetails.put(job.id, nativeDetail("fault", failure.getClass().getSimpleName()));
@@ -644,7 +649,7 @@ public final class IvNativeEngine {
         long parallelBudget = parallelBudget();
         long powerBudget = inputPower();
         var running = new ArrayList<>(runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(),
-                IvMachineScope.activeThreads(machine), ref -> ref.job.id.toString()));
+                IvMachineScope.activeThreads(machine), ref -> ref.job.id));
         if (!running.isEmpty()) Collections.rotate(running, Math.floorMod(powerRotation++, running.size()));
         boolean callbacks = false;
         for (var ref : running) {
@@ -752,7 +757,7 @@ public final class IvNativeEngine {
                     }
                 }
                 IvTaskLog.event(ref.buffer, job, "BATCH_COMPLETE", "OK",
-                        "remaining", job.remaining, "completedOperations", job.completedOperations, "pending", IvTaskLog.stock(job.pending));
+                        "remaining", job.remaining, "completedOperations", job.completedOperations, "pending", IvTaskLog.stockField(job.pending));
             }
             ref.buffer.markDirty();
         }
@@ -814,21 +819,43 @@ public final class IvNativeEngine {
     }
     private void waiting(Ref ref, String reason, Component detail) {
         if (!reason.equals(ref.job.error)) IvTaskLog.event(ref.buffer, ref.job, "WAIT", "PAUSED",
-                "reason", reason, "remaining", ref.job.remaining, "inventory", IvTaskLog.stock(ref.job.inventory));
+                "reason", reason, "remaining", ref.job.remaining, "inventory", IvTaskLog.stockField(ref.job.inventory));
         ref.job.error = reason;
         rejectionDetails.put(ref.job.id, detail);
     }
+    /** UI totals may exceed long; even halted records with invalid signed values retain their exact sum. */
+    private static final class OrderTotal {
+        private long value;
+        private BigInteger wide;
+
+        void add(long increment) {
+            if (increment == 0) return;
+            if (wide == null && increment > 0 && value <= Long.MAX_VALUE - increment) {
+                value += increment;
+            } else {
+                if (wide == null) wide = BigInteger.valueOf(value);
+                wide = wide.add(BigInteger.valueOf(increment));
+            }
+        }
+
+        String decimal() { return wide == null ? Long.toString(value) : wide.toString(); }
+    }
+
     private void publish(List<Ref> all) {
         CompoundTag summary = new CompoundTag(); ListTag rows = new ListTag();
         var reasons = new ArrayList<Component>();
         for (var reason : machineDetails) if (reasons.size() < 8 && !reasons.contains(reason)) reasons.add(reason);
-        BigInteger remaining = BigInteger.ZERO, running = BigInteger.ZERO;
+        var remaining = new OrderTotal();
+        var running = new OrderTotal();
+        String defaultKey = null;
+        Component defaultReason = null;
         int active = 0, outputWaiting = 0;
         Ref shown = null;
         Map<AEKey, Long> products = new LinkedHashMap<>();
         for (var ref : all) {
             var job = ref.job;
-            remaining = remaining.add(BigInteger.valueOf(job.remaining)); running = running.add(BigInteger.valueOf(job.parallel));
+            remaining.add(job.remaining);
+            running.add(job.parallel);
             if (job.active()) {
                 active++; if (shown == null) shown = ref;
                 job.completion.forEach((key, count) -> products.merge(key, count, (a,b) -> a > Long.MAX_VALUE-b ? Long.MAX_VALUE : a+b));
@@ -841,7 +868,14 @@ public final class IvNativeEngine {
                 if (message.isEmpty()) message = job.error;
                 if (rows.size() < 6 || reasons.size() < 8) {
                     reason = rejectionDetails.get(job.id);
-                    if (reason == null) reason = Component.translatable(job.error);
+                    if (reason == null) {
+                        // Only a local, argument-free display fallback. Custom details still win per UUID.
+                        if (!job.error.equals(defaultKey)) {
+                            defaultKey = job.error;
+                            defaultReason = Component.translatable(defaultKey);
+                        }
+                        reason = defaultReason;
+                    }
                 }
                 if (reasons.size() < 8 && !reasons.contains(reason)) reasons.add(reason);
             }
@@ -858,7 +892,7 @@ public final class IvNativeEngine {
             rows.add(row);
         }
         summary.put("orders", rows); summary.putInt("count", all.size()); summary.putInt("active", active);
-        summary.putInt("outputWaiting", outputWaiting); summary.putString("remaining", remaining.toString()); summary.putString("running", running.toString());
+        summary.putInt("outputWaiting", outputWaiting); summary.putString("remaining", remaining.decimal()); summary.putString("running", running.decimal());
         summary.putLong("parallelHatch", IvMachineScope.parallel(machine, null)); summary.putInt("threads", IvMachineScope.threads(machine));
         summary.putBoolean("unlimited", IvMachineScope.unlimitedParallel(machine));
         summary.putBoolean("unlimitedThreads", IvMachineScope.unlimitedThreads(machine));

@@ -1,0 +1,179 @@
+{
+  "schema": "Meridian-2",
+  "machine": "gtladditions:space_infinity_integrated_ore_processor",
+  "asset": "gtl_enhancedcore:space_infinity_integrated_ore_processor",
+  "units": "blocks",
+  "work_cell": [
+    137,
+    81,
+    92
+  ],
+  "work_center": [
+    137.5,
+    81.5,
+    92.5
+  ],
+  "offset_NORTH": [
+    0,
+    77,
+    92
+  ],
+  "offset_left_up_front": [
+    0,
+    77,
+    -92
+  ],
+  "glb_to_mc": [
+    -1,
+    1,
+    -1
+  ],
+  "cull_glb": [
+    [
+      -196,
+      -136,
+      -88
+    ],
+    [
+      196,
+      150,
+      98
+    ]
+  ],
+  "cull_min": [
+    -196,
+    -136,
+    -98
+  ],
+  "cull_max": [
+    196,
+    150,
+    88
+  ],
+  "cull_space": "local east/up/south relative to work center",
+  "model_format": "SHM1",
+  "shell_format": "CTV1",
+  "shell_pages": 3676,
+  "mask_format": null,
+  "static_meshes": 5,
+  "mesh_count": 73,
+  "node_count": 109,
+  "instances_by_mode_tag": [
+    0,
+    36,
+    0,
+    0,
+    60,
+    0,
+    3,
+    10
+  ],
+  "unique_triangles": 772788,
+  "expanded_triangles": 966592,
+  "batch_limit": 32,
+  "atlas_size": [
+    384,
+    256
+  ],
+  "tiles": [
+    "Pearl",
+    "Steel",
+    "Slate",
+    "Carbide",
+    "Lagoon",
+    "Ice",
+    "Brass",
+    "Edge",
+    "Ochre",
+    "Basalt",
+    "Seam",
+    "Vitreous",
+    "Cyan",
+    "Fire",
+    "Arc",
+    "Indigo"
+  ],
+  "samplers": {
+    "Sampler0": "space_infinity_integrated_ore_processor.png, texelFetch level 0, seven packed levels",
+    "Sampler1": "space_infinity_integrated_ore_processor_vein.png, RGBA8 linear data, repeat, LINEAR_MIPMAP_LINEAR / LINEAR, R tone, G veins, BA slopes"
+  },
+  "ticks_per_second": 20,
+  "base": {
+    "samples": 385,
+    "fps": 24,
+    "loop": true,
+    "period_ticks": 320,
+    "frame_interval": "[0,384)",
+    "clock": "((active ticks % 320) + partial) * 1.2. One shared progress for all threads."
+  },
+  "modes": {
+    "0": "formed; five static mesh identities followed by the moving tag 1 group",
+    "1": "working only"
+  },
+  "tag": {
+    "0": "opaque",
+    "1": "opaque, standby sample 0",
+    "2": "additive rail and siphons",
+    "3": "analytic halo"
+  },
+  "passes": [
+    {
+      "tags": [
+        0,
+        1
+      ],
+      "GlowPass": 0,
+      "depth_write": true,
+      "blend": "off"
+    },
+    {
+      "tags": [
+        2
+      ],
+      "GlowPass": 2,
+      "depth_write": false,
+      "blend": "ONE ONE"
+    },
+    {
+      "tags": [
+        3
+      ],
+      "GlowPass": 3,
+      "depth_write": false,
+      "blend": "ONE ONE"
+    }
+  ],
+  "uniforms": {
+    "OreFrame": "same float sample as transforms when active, -1 when idle",
+    "GlowPass": "float by pass",
+    "Parts": "mat4[32] via Parts[0]"
+  },
+  "depth_test": true,
+  "cull_faces": false,
+  "scale_cutoff": 0.0001,
+  "priority": [
+    "unformed: blocks only",
+    "formed idle: static and mode 0 frozen at sample 0",
+    "working: all groups"
+  ],
+  "interpolation": {
+    "translation": "linear",
+    "rotation": "shortest arc quaternion XYZW",
+    "scale": "linear"
+  },
+  "phase_offsets_frames": {
+    "hot_negative_glb_x": 0,
+    "cold_positive_glb_x": 86,
+    "apply": "already baked in shaders and motion, do not add again"
+  },
+  "landmarks_local_frames": {
+    "cut": 13,
+    "fracture": 85,
+    "flare_peak": 120,
+    "separate": 147,
+    "first_intake": 179,
+    "last_consumed": 300,
+    "replenish": 330,
+    "whole": 380
+  }
+}

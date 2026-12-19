@@ -10,9 +10,11 @@ public final class LampBuildCandidates {
     private LampBuildCandidates() {}
 
     public static List<ItemStack> expand(List<ItemStack> candidates) {
-        if (candidates == null || candidates.stream().noneMatch(LampBuildCandidates::isUnconfiguredLamp)) {
-            return candidates;
-        }
+        if (candidates == null) return null;
+        // The normal casing path is called once for every placed cell.
+        int first = 0;
+        while (first < candidates.size() && !isUnconfiguredLamp(candidates.get(first))) first++;
+        if (first == candidates.size()) return candidates;
         List<ItemStack> expanded = new ArrayList<>();
         for (ItemStack candidate : candidates) {
             expanded.add(candidate);

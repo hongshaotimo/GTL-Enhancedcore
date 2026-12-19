@@ -3,6 +3,8 @@ package com.gtl.enhancedcore.mixin.gtceu;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.common.performance.IdleRecipeSearchState;
+import com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleWirelessRecipesLogic;
+import com.gtladd.gtladditions.api.machine.wireless.GTLAddWirelessWorkableElectricMultipleRecipesMachine;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -63,7 +65,17 @@ public abstract class IdleRecipeSearchMixin {
             "Lcom/gregtechceu/gtceu/api/machine/feature/IRecipeLogicMachine;keepSubscribing()Z", ordinal = 1),
             require = 1, allow = 1)
     private boolean enhancedcore$keepDeferredRetrySubscribed(boolean keepSubscribing) {
-        return keepSubscribing || enhancedcore$skippedIdleSearch;
+        if (keepSubscribing || enhancedcore$skippedIdleSearch) return true;
+        // A self-bound ADD grid can change from zero to positive without touching any local
+        // input or hatch. GTCEu would drop its final subscription after that failed search.
+        // Keep the existing 20-tick negative-search bound: no extra search, energy debit or
+        // wakeup for a suspended controller, a paid run, or a healthy but empty input bus.
+        var logic = (RecipeLogic) (Object) this;
+        if (!(logic instanceof GTLAddMultipleWirelessRecipesLogic)
+                || !(logic.getMachine() instanceof GTLAddWirelessWorkableElectricMultipleRecipesMachine machine)
+                || !machine.isFormed() || machine.getUuid() == null) return false;
+        var grid = machine.getWirelessNetworkEnergyHandler();
+        return grid != null && grid == machine.getSelfWirelessNetworkTrait() && !grid.isOnline();
     }
 
     @Inject(method = {"markLastRecipeDirty", "resetRecipeLogic", "onMachineLoad", "loadCustomPersistedData", "setWorkingEnabled"},

@@ -169,9 +169,11 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
         // The preview material strip is input-only. Preserve each distinct stack
         // (including machine NBT) as a separate JEI ingredient slot.
         Map<String, List<ItemStack>> byItem = new LinkedHashMap<>();
-        Set<BlockInfo> seen = Collections.newSetFromMap(new IdentityHashMap<>());
+        // Membership only; traversal, not the set, defines JEI input order. No boxed value per key.
+        Set<BlockInfo> seen = new it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet<>();
         try {
-            for (MultiblockShapeInfo shape : definition.getMatchingShapes()) {
+            var shapes = definition.getMatchingShapes();
+            for (MultiblockShapeInfo shape : shapes) {
                 if (shape == null) continue;
                 BlockInfo[][][] blocks = shape.getBlocks();
                 for (BlockInfo[][] aisle : blocks) {
@@ -202,14 +204,13 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
                     }
                 }
             }
+            PreviewGeometry.index(definition, shapes);
         } catch (RuntimeException error) {
             com.gtl.enhancedcore.GTLEnhancedcore.LOGGER.warn(
                     "Cannot index multiblock preview materials for {}", definition.getId(), error);
-        } finally {
-            // Indexing only retains the small ingredient list. Raw shape arrays
-            // are rebuilt when a real layout needs them, without preview BEs.
-            org.gtlcore.gtlcore.client.preview.PreviewShapeCache.clear();
         }
+        // Read-only indexing must not invalidate every scene and mesh. Leave shapes in Core's
+        // bounded cache; its setter hooks and logout handle actual geometry changes.
         for (List<ItemStack> stacks : byItem.values()) {
             for (ItemStack stack : stacks) {
                 builder.addSlot(mezz.jei.api.recipe.RecipeIngredientRole.INPUT).addItemStack(stack);

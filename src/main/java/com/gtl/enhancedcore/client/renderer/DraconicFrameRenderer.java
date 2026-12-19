@@ -4,7 +4,6 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexBuffer;
@@ -123,7 +122,7 @@ public final class DraconicFrameRenderer {
                 if (stream == null) throw new IOException("Missing " + path);
                 try (var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
                     if (in.readInt() != 0x44434d31) throw new IOException("Invalid draconic mesh");
-                    var buffer = new BufferBuilder(128 * 1024);
+                    var buffer = MachineEffectGeometry.vertices();
                     for (int g = 0; g < parts.length; g++) {
                         buffer.begin(VertexFormat.Mode.TRIANGLES, FORMAT);
                         int count = in.readInt();

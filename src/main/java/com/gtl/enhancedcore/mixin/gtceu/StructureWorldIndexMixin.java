@@ -77,16 +77,25 @@ public abstract class StructureWorldIndexMixin implements StructureWorldAccess {
             for (var existing : controllers) if (existing == controller) { present = true; break; }
             if (!present) {
                 controllers.add(controller);
-                // New upstream controllers also use this lifecycle for explicit formation requests.
-                serverLevel.getServer().execute(() -> {
-                    if (controllers.contains(controller) && !controller.self().isInValid()) {
-                        PatternRetryIndex.get(serverLevel).watch(controller);
-                    }
-                });
+                enhancedcore$syncRetryIndex(controller, true);
             }
             createExecutorService();
         }
         ci.cancel();
+    }
+
+    // GTLCore treats an active retry listener as proof the controller is scheduled. Nested
+    // server.execute calls can be deferred beyond the next block change, losing a repair.
+    @Unique private void enhancedcore$syncRetryIndex(IMultiController controller, boolean present) {
+        var server = serverLevel.getServer();
+        if (!server.isSameThread()) {
+            // A queued change can outlive removal or re-addition. Re-read current membership.
+            server.execute(() -> enhancedcore$syncRetryIndex(controller, controllers.contains(controller)));
+            return;
+        }
+        var index = PatternRetryIndex.get(serverLevel);
+        if (present && !controller.self().isInValid()) index.watch(controller);
+        else index.remove(controller);
     }
 
     @Inject(method = "removeAsyncLogic", at = @At("HEAD"), cancellable = true, require = 1)
@@ -94,10 +103,8 @@ public abstract class StructureWorldIndexMixin implements StructureWorldAccess {
         synchronized (controllers) {
             controllers.removeIf(existing -> existing == controller);
             if (controllers.isEmpty()) releaseExecutorService();
+            enhancedcore$syncRetryIndex(controller, false);
         }
-        serverLevel.getServer().execute(() -> {
-            if (!controllers.contains(controller)) PatternRetryIndex.get(serverLevel).remove(controller);
-        });
         if (controller instanceof StructureSearchAccess access) {
             access.enhancedcore$searchBackoff().wake();
             enhancedcore$watches.remove(access.enhancedcore$searchBackoff());

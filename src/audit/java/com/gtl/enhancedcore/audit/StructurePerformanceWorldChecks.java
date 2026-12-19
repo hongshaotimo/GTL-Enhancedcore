@@ -12,6 +12,9 @@ import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.server.TickTask;
+import org.gtlcore.gtlcore.api.pattern.PatternRetryController;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -23,13 +26,15 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class StructurePerformanceWorldChecks {
     private final ServerLevel level;
     private final List<String> checks;
-    private final BlockPos origin = new BlockPos(64, 100, 64);
+    // Span a chunk boundary inside both the simulation radius and the view radius at distance four.
+    private final BlockPos origin = new BlockPos(16, 100, 16);
     private final Map<BlockPos, BlockState> layout = new LinkedHashMap<>();
     private MultiblockControllerMachine machine;
     private StructureSearchBackoff budget;
     private BlockPos shell;
     private BlockState shellState;
-    private int stage;
+    private int stage, repairs;
+    private final CompletableFuture<Void> nestedRepair = new CompletableFuture<>();
     private long deadline;
     private boolean closed;
 
@@ -68,7 +73,16 @@ public final class StructurePerformanceWorldChecks {
     public boolean tick() throws Exception {
         if (closed) return true;
         if (!level.getServer().isSameThread()) throw new IllegalStateException("server thread required");
-        if (level.getGameTime() > deadline) throw new AssertionError("structure lifecycle timed out at stage " + stage);
+        if (!level.isLoaded(origin) || MetaMachine.getMachine(level, origin) != machine)
+            throw new AssertionError("fixture unloaded or replaced at " + origin + " during stage " + stage);
+        if (level.getGameTime() > deadline) {
+            var field = MultiblockWorldSavedData.class.getDeclaredField("controllers");
+            field.setAccessible(true);
+            var controllers = (java.util.Collection<?>) field.get(MultiblockWorldSavedData.getOrCreate(level));
+            throw new AssertionError("structure lifecycle timed out at stage " + stage + ", repairs=" + repairs
+                    + ", registered=" + controllers.contains(machine) + ", failures=" + budget.failures()
+                    + ", needsFormation=" + budget.requiresFormation() + ", error=" + machine.getMultiblockState().hasError());
+        }
         switch (stage) {
             case 0 -> {
                 if (budget.failures() == 0) return false;
@@ -80,14 +94,48 @@ public final class StructurePerformanceWorldChecks {
             case 1 -> {
                 if (!machine.isFormed()) return false;
                 check(!machine.getMultiblockState().hasError(), "structure_async_success_confirms_on_server_and_forms");
-                level.removeBlock(shell, false);
-                check(!machine.isFormed(), "structure_shell_break_immediately_invalidates");
-                level.setBlockAndUpdate(shell, shellState);
+                // A server task can commit formation and receive another block event before
+                // the event loop drains any work submitted with execute() from inside that task.
+                var saved = MultiblockWorldSavedData.getOrCreate(level);
+                saved.addAsyncLogic(machine);
+                var server = level.getServer();
+                server.tell(new TickTask(server.getTickCount(), () -> {
+                    try {
+                        var retry = ((PatternRetryController) machine).gtlcore$getPatternRetryState();
+                        check(retry.isActive(), "structure_has_retry_listener_before_commit");
+                        saved.removeAsyncLogic(machine);
+                        boolean detached = !retry.isActive();
+                        level.removeBlock(shell, false);
+                        // Level may defer the notification when already inside a TickTask. Deliver it
+                        // at this exact boundary to reproduce a notification preceding index cleanup.
+                        if (machine.isFormed()) ((PatternRetryController) machine).gtlcore$onStructureBlockChanged(false);
+                        check(!machine.isFormed(), "structure_shell_break_immediately_invalidates");
+                        var field = MultiblockWorldSavedData.class.getDeclaredField("controllers");
+                        field.setAccessible(true);
+                        boolean registered = ((java.util.Collection<?>) field.get(saved)).contains(machine);
+                        if (!detached || !registered || !retry.isActive()) throw new AssertionError(
+                                "same-task repair: detached=" + detached + ", registered=" + registered
+                                        + ", retryActive=" + retry.isActive());
+                        checks.add("structure_same_task_removal_and_break_reregisters");
+                        level.setBlockAndUpdate(shell, shellState);
+                        nestedRepair.complete(null);
+                    } catch (Throwable failure) { nestedRepair.completeExceptionally(failure); }
+                }));
                 stage++;
             }
             case 2 -> {
+                if (!nestedRepair.isDone()) return false;
+                nestedRepair.join();
                 if (!machine.isFormed()) return false;
-                check(!machine.getMultiblockState().hasError(), "structure_repair_reforms_after_real_event");
+                if (machine.getMultiblockState().hasError()) throw new AssertionError("repair failed at " + repairs);
+                if (++repairs < 6) {
+                    level.removeBlock(shell, false);
+                    if (machine.isFormed()) throw new AssertionError("still formed on break " + repairs);
+                    level.setBlockAndUpdate(shell, shellState);
+                    return false;
+                }
+                checks.add("structure_repair_reforms_after_real_event");
+                checks.add("structure_six_consecutive_break_repair_cycles");
                 machine.onPartUnload();
                 check(machine.getMultiblockState().hasError(), "structure_part_unload_immediately_marks_unavailable");
                 stage++;
@@ -122,6 +170,26 @@ public final class StructurePerformanceWorldChecks {
             default -> throw new AssertionError(stage);
         }
         return false;
+    }
+
+    /** Duplicate the verified fixture in the disposable world, leaving one shell out of alternating builds. */
+    public int loadGrid() {
+        if (!closed || !level.getServer().isSameThread()) throw new IllegalStateException("after lifecycle on server only");
+        var definition = GTRegistries.MACHINES.get(new ResourceLocation("gtceu", "coke_oven"));
+        int controllers = 0;
+        for (int i = 0; i < 12; i++) for (int k = 0; k < 8; k++) {
+            var at = new BlockPos(-22 + 4 * i, 96, -4 + 4 * k);
+            var shift = at.subtract(origin);
+            for (var cell : layout.entrySet()) {
+                if ((i + k) % 2 != 0 && cell.getKey().equals(shell)) continue;
+                if (!cell.getValue().isAir()) level.setBlockAndUpdate(cell.getKey().offset(shift), cell.getValue());
+            }
+            level.setBlockAndUpdate(at, definition.defaultBlockState());
+            var controller = (MultiblockControllerMachine) MetaMachine.getMachine(level, at);
+            controller.setFrontFacing(Direction.NORTH);
+            controllers++;
+        }
+        return controllers;
     }
 
     public void close() {

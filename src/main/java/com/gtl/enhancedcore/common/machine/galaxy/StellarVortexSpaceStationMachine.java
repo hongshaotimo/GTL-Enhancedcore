@@ -5,8 +5,10 @@ import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockDisplayText;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import org.gtlcore.gtlcore.api.machine.multiblock.NoEnergyMultiblockMachine;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
@@ -14,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.gtlcore.gtlcore.utils.MachineIO;
 
@@ -97,7 +100,8 @@ public class StellarVortexSpaceStationMachine extends NoEnergyMultiblockMachine 
         });
     }
     public long getFieldStart() { return fieldStart; }
-    @Override public int getAstralArrayCount() { return astralArrayCount; }
+    @Override public long getAstralArrayCount() { return astralArrayCount; }
+    public int installedArrays() { return astralArrayCount; }
     @Override public int increaseAstralArrayCount(int amount) {
         if (amount <= 0 || astralArrayCount >= GalaxyLinks.REQUIRED_ARRAYS) return 0;
         int accepted = Math.min(amount, GalaxyLinks.REQUIRED_ARRAYS - astralArrayCount);
@@ -137,5 +141,10 @@ public class StellarVortexSpaceStationMachine extends NoEnergyMultiblockMachine 
         @Override public void findAndHandleRecipe() { }
         @Override public void onRecipeFinish() { }
         @Override public boolean isActive() { return ((StellarVortexSpaceStationMachine)getMachine()).isFieldActive(); }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

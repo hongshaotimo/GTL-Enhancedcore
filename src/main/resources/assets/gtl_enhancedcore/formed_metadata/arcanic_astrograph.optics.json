@@ -1,0 +1,254 @@
+{
+  "P0_Planet": {
+    "tag": 4,
+    "layer": "solid",
+    "vertices": 8385,
+    "triangles": 16384,
+    "proxy": "Optic_jovian"
+  },
+  "P0_Ring": {
+    "tag": 9,
+    "layer": "alpha",
+    "vertices": 1284,
+    "triangles": 1280,
+    "proxy": "Optic_ribbon"
+  },
+  "P1_Planet": {
+    "tag": 5,
+    "layer": "solid",
+    "vertices": 8385,
+    "triangles": 16384,
+    "proxy": "Optic_jovian"
+  },
+  "P1_Ring": {
+    "tag": 9,
+    "layer": "alpha",
+    "vertices": 642,
+    "triangles": 640,
+    "proxy": "Optic_ribbon"
+  },
+  "P2_Planet": {
+    "tag": 6,
+    "layer": "solid",
+    "vertices": 8385,
+    "triangles": 16384,
+    "proxy": "Optic_jovian"
+  },
+  "P3_Planet": {
+    "tag": 7,
+    "layer": "solid",
+    "vertices": 8385,
+    "triangles": 16384,
+    "proxy": "Optic_jovian"
+  },
+  "P4_Planet": {
+    "tag": 8,
+    "layer": "solid",
+    "vertices": 8385,
+    "triangles": 16384,
+    "proxy": "Optic_jovian"
+  },
+  "K0_Parallax": {
+    "tag": 0,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_primum"
+  },
+  "K1_Parallax": {
+    "tag": 10,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_primum"
+  },
+  "K2_Parallax": {
+    "tag": 20,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_primum"
+  },
+  "L0_Parallax": {
+    "tag": 1,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_secundum"
+  },
+  "L1_Parallax": {
+    "tag": 11,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_secundum"
+  },
+  "L2_Parallax": {
+    "tag": 21,
+    "layer": "add",
+    "vertices": 6762,
+    "triangles": 13120,
+    "proxy": "Optic_secundum"
+  },
+  "H0_Plate": {
+    "tag": 30,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "R0_ArrayStreams": {
+    "tag": 40,
+    "layer": "add",
+    "vertices": 3088,
+    "triangles": 3072,
+    "proxy": "Optic_ribbon"
+  },
+  "H1_Plate": {
+    "tag": 31,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "R1_Inverted": {
+    "tag": 41,
+    "layer": "add",
+    "vertices": 1544,
+    "triangles": 1536,
+    "proxy": "Optic_ribbon"
+  },
+  "H2_Plate": {
+    "tag": 32,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "H3_Plate": {
+    "tag": 33,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "H4_Plate": {
+    "tag": 34,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "H5_Plate": {
+    "tag": 35,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "H6_Plate": {
+    "tag": 36,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "H7_Plate": {
+    "tag": 37,
+    "layer": "alpha",
+    "vertices": 625,
+    "triangles": 1152,
+    "proxy": "Optic_card"
+  },
+  "R2_Flux": {
+    "tag": 42,
+    "layer": "add",
+    "vertices": 4176,
+    "triangles": 4152,
+    "proxy": "Optic_ribbon"
+  },
+  "R3_Pressure": {
+    "tag": 43,
+    "layer": "add",
+    "vertices": 348,
+    "triangles": 346,
+    "proxy": "Optic_ribbon"
+  },
+  "R4_Orbit_0": {
+    "tag": 44,
+    "layer": "add",
+    "vertices": 962,
+    "triangles": 960,
+    "proxy": "Optic_ribbon"
+  },
+  "R4_Orbit_1": {
+    "tag": 45,
+    "layer": "add",
+    "vertices": 962,
+    "triangles": 960,
+    "proxy": "Optic_ribbon"
+  },
+  "R4_Orbit_2": {
+    "tag": 46,
+    "layer": "add",
+    "vertices": 962,
+    "triangles": 960,
+    "proxy": "Optic_ribbon"
+  },
+  "R4_Orbit_3": {
+    "tag": 47,
+    "layer": "add",
+    "vertices": 962,
+    "triangles": 960,
+    "proxy": "Optic_ribbon"
+  },
+  "R4_Orbit_4": {
+    "tag": 48,
+    "layer": "add",
+    "vertices": 962,
+    "triangles": 960,
+    "proxy": "Optic_ribbon"
+  },
+  "R5_Ecliptic": {
+    "tag": 49,
+    "layer": "add",
+    "vertices": 960,
+    "triangles": 480,
+    "proxy": "Optic_ribbon"
+  },
+  "R6_Halo": {
+    "tag": 50,
+    "layer": "add",
+    "vertices": 161,
+    "triangles": 160,
+    "proxy": "Optic_beacon"
+  },
+  "R7_Satellite": {
+    "tag": 51,
+    "layer": "add",
+    "vertices": 161,
+    "triangles": 160,
+    "proxy": "Optic_beacon"
+  },
+  "R8_Jet": {
+    "tag": 52,
+    "layer": "add",
+    "vertices": 300,
+    "triangles": 298,
+    "proxy": "Optic_ribbon"
+  },
+  "R9_Stars_0": {
+    "tag": 53,
+    "layer": "add",
+    "vertices": 48000,
+    "triangles": 24000,
+    "proxy": "Optic_beacon"
+  },
+  "R9_Stars_1": {
+    "tag": 54,
+    "layer": "add",
+    "vertices": 4800,
+    "triangles": 2400,
+    "proxy": "Optic_beacon"
+  }
+}

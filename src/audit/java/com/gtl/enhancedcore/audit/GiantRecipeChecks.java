@@ -8,15 +8,16 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
-import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.common.data.GTMachines;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.ParallelHatchPartMachine;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.GTLEnhancedcoreMachines;
 import com.gtl.enhancedcore.common.machine.StellarConfinementFusionReactorMachine;
+import com.gtl.enhancedcore.common.performance.structure.StructureSearchAccess;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtl.enhancedcore.common.recipe.SingleRecipeParallel;
 import com.gtl.enhancedcore.integration.jade.SingleRecipeParallelProvider;
+import com.gtladd.gtladditions.api.recipe.WirelessGTRecipe;
 import com.gtladd.gtladditions.common.machine.multiblock.part.ThreadPartMachine;
 import com.lowdragmc.lowdraglib.side.fluid.FluidStack;
 import com.mojang.authlib.GameProfile;
@@ -41,13 +42,17 @@ import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.gtlcore.gtlcore.api.machine.trait.IBatchMachine;
 import org.gtlcore.gtlcore.api.machine.trait.IRecipeCapabilityMachine;
-import org.gtlcore.gtlcore.api.recipe.IGTRecipe;
 import snownee.jade.impl.BlockAccessorImpl;
 
 /** Test-only: unmodified production geometry, real hatches, native modifiers and server recipe ticks. */
 public final class GiantRecipeChecks {
     private static Fixture fixture;
-    private static int ticks, checks, caseTicks, lifecycleTicks;
+    private static final int LEGACY_STRUCTURE_TICKS = 100;
+    private static final int MAX_STRUCTURE_TICKS = 600;
+    private static final long MAX_STRUCTURE_MS = 30_000;
+    private static int structureTicks, checks, caseTicks, lifecycleStage;
+    private static long structureStarted;
+    private static BigInteger expectedResumeBalance;
     private static boolean restart, initialized, prepared, displayChecked;
     private static Fixture running;
     private static int scenario;
@@ -59,11 +64,12 @@ public final class GiantRecipeChecks {
     private static final BigInteger OTHER_SUPPLY = BigInteger.valueOf(123456789L);
     private static final long CYCLE_INPUT = 71;
     private static long highestParallel;
-    private static int restartStage, pendingTicks, pendingPhase, outageTicks, outageProgress;
+    private static int restartStage, pendingTicks, pendingPhase, outageTicks, outageProgress, recoveryTicks;
     private static int fusionBatchStartTick, fusionFinishedBatches;
     private static long observedFusionOutput;
     private static GTRecipe observedFusionRecipe;
-    private static long fusionBatchEUt, fusionBatchParallel;
+    private static BigInteger fusionBatchEUt;
+    private static long fusionBatchParallel;
     private static BigInteger fusionBatchWealth;
     private record Fixture(StellarConfinementFusionReactorMachine machine, NotifiableFluidTank input,
                            NotifiableFluidTank output, BlockPos port) {}
@@ -125,28 +131,74 @@ public final class GiantRecipeChecks {
         check(FUSION_OWNER.equals(controller.getUuid()), "Fusion wireless owner was not bound/persisted");
         // Parts are collected after the native asynchronous structure check.
         fixture = new Fixture(controller, null, null, firstPort);
+        beginStructureProbe();
         log("placed " + definition.getId() + " size=" + shape.length + "x" + shape[0].length
                 + "x" + shape[0][0].length + " solids=" + solids + " restart=" + saved);
     }
 
+    private static void beginStructureProbe() {
+        structureTicks = 0;
+        structureStarted = System.nanoTime();
+    }
+
+    private static void replacePort(Block next) {
+        var level = fixture.machine().getLevel();
+        var pos = fixture.port();
+        var search = ((StructureSearchAccess) fixture.machine()).enhancedcore$searchBackoff();
+        int previous = search.failures();
+        check(level.setBlock(pos, next.defaultBlockState(), 3) && level.getBlockState(pos).getBlock() == next,
+                "Fixture did not install " + next + " at " + pos);
+        // An observed 0 -> positive transition, never just a stale count from the prior port.
+        // The existing block-change observer wakes the search and retires its old token.
+        int reset = search.failures();
+        check(reset == 0, "No failure-counter reset after installing " + next + ": " + previous + " -> " + reset);
+        log("structure_port stage=" + lifecycleStage + " previousFailures=" + previous + " failures=" + reset
+                + " block=" + ForgeRegistries.BLOCKS.getKey(next));
+        beginStructureProbe();
+    }
+
+    // The async matcher clears error before the server commits the structure. Conversely, a
+    // saved isFormed flag alone does not prove that live IO has been rebound after loading.
+    // Poll only: no synchronous match, formation callback, wake, lock or recipe subscription.
+    private static boolean awaitStructure(String phase, int expectedParts) {
+        var machine = fixture.machine();
+        var search = ((StructureSearchAccess) machine).enhancedcore$searchBackoff();
+        int age = ++structureTicks;
+        long ms = (System.nanoTime() - structureStarted) / 1_000_000;
+        boolean formed = machine.isFormed();
+        boolean needsCommit = search.requiresFormation();
+        int failures = search.failures();
+        int parts = formed ? machine.getParts().size() : 0;
+        // Give invalid ports the entire former observation window. A new failed native search
+        // after the change is required; an already unformed machine is not evidence of rejection.
+        boolean reject = expectedParts < 0;
+        boolean ready = reject ? !formed && failures > 0 && age >= LEGACY_STRUCTURE_TICKS
+                : formed && !needsCommit && parts == expectedParts;
+        boolean expired = age > MAX_STRUCTURE_TICKS || ms >= MAX_STRUCTURE_MS
+                || (age == MAX_STRUCTURE_TICKS && !ready);
+        boolean acceptedInvalid = reject && formed && !needsCommit && age >= LEGACY_STRUCTURE_TICKS;
+        if (!ready && age != LEGACY_STRUCTURE_TICKS && !expired && !acceptedInvalid) return false;
+        var error = machine.getMultiblockState().error;
+        String detail = "phase=" + phase + " ticks=" + age + " ms=" + ms + " formed=" + formed
+                + " requiresFormation=" + needsCommit + " failures=" + failures + " parts=" + parts
+                + " expectedParts=" + expectedParts + " controller=" + machine.getPos()
+                + " port=" + fixture.port() + " state=" + machine.getLevel().getBlockState(fixture.port())
+                + " error=" + (error == null ? "null" : error.getClass().getSimpleName());
+        if (age == LEGACY_STRUCTURE_TICKS && !ready) log("structure_100t_missed " + detail);
+        check(!acceptedInvalid, "Wireless fusion accepted a forbidden hatch: " + detail);
+        check(!expired, "Native structure observation timed out: " + detail);
+        if (!ready) return false;
+        check(!machine.isInValid() && MetaMachine.getMachine(machine.getLevel(), machine.getPos()) == machine,
+                "Stale controller: " + detail);
+        log("native_structure_" + (reject ? "rejected " : "ready ") + detail);
+        return true;
+    }
+
     public static boolean step(MinecraftServer server) throws Exception {
-        ticks++;
         if (!initialized) {
-            if (ticks < 100) return false;
+            if (!awaitStructure(restart ? "reload" : "initial", 4)) return false;
             var machine = fixture.machine();
-            check(machine.isFormed(), "Full giant did not form: " + machine.getDefinition().getId()
-                    + " error=" + machine.getMultiblockState().error);
-            NotifiableFluidTank input = null, output = null;
-            for (var part : machine.getParts()) {
-                check(!(part instanceof ParallelHatchPartMachine) && !(part instanceof ThreadPartMachine),
-                        "Wireless fusion formed with a parallel/thread hatch");
-                for (var trait : part.getRecipeHandlers()) if (trait instanceof NotifiableFluidTank tank) {
-                    if (tank.getHandlerIO() == IO.IN) input = tank;
-                    if (tank.getHandlerIO() == IO.OUT) output = tank;
-                }
-            }
-            check(input != null && output != null, "Missing IO hatches: input=" + input + " output=" + output);
-            fixture = new Fixture(machine, input, output, fixture.port());
+            fixture = collectHatches(fixture);
             if (restart) checkSavedBatch(fixture);
             else directChecks(fixture);
             check(machine.getParts().stream().noneMatch(
@@ -158,55 +210,59 @@ public final class GiantRecipeChecks {
         }
         if (restart && restartStage < 2) return resumePending(server);
         if (scenario >= 3) {
-            lifecycleTicks++;
-            var f = fixture;
-            if (lifecycleTicks == 1) {
-                f.machine().setWorkingEnabled(false);
-                f.machine().getLevel().setBlock(f.port(), block("gtlcore:iridium_casing").defaultBlockState(), 3);
+            var reactor = fixture.machine();
+            switch (lifecycleStage) {
+                case 0 -> {
+                    reactor.setWorkingEnabled(false);
+                    replacePort(block("gtlcore:iridium_casing"));
+                }
+                case 1 -> {
+                    if (!awaitStructure("optional_removed", 3)) return false;
+                    check(reactor.getAdditionalThread() == 0, "Wireless fusion retained external threads");
+                    check(reactor.getMaxParallel() == Integer.MAX_VALUE, "Wireless fusion lost the unbounded parallel cap");
+                    check(reactor.getRecipeLogic().getMultipleThreads() == Integer.MAX_VALUE,
+                            "Wireless fusion lost its infinite cross-recipe threads");
+                    check(reactor.getLimitedDuration() == 20, "Wireless fusion lost the fixed 20-tick batch");
+                    check(reactor.getWirelessNetworkEnergyHandler() != null, "Wireless fusion lost its grid energy handler");
+                    replacePort(block("gtceu:max_parallel_hatch"));
+                }
+                case 2 -> {
+                    if (!awaitStructure("parallel", -1)) return false;
+                    replacePort((Block) GTMachines.AUTO_MAINTENANCE_HATCH.get());
+                }
+                case 3 -> {
+                    if (!awaitStructure("maintenance", -1)) return false;
+                    replacePort(block("gtladditions:thread_modifier_hatch"));
+                }
+                case 4 -> {
+                    if (!awaitStructure("omega", -1)) return false;
+                    replacePort((Block) GTMachines.ENERGY_INPUT_HATCH[GTValues.UV].get());
+                }
+                case 5 -> {
+                    if (!awaitStructure("wired", -1)) return false;
+                    replacePort(PartAbility.INPUT_LASER.getAllBlocks().stream().findFirst().orElseThrow());
+                }
+                case 6 -> {
+                    if (!awaitStructure("laser", -1)) return false;
+                    replacePort((Block) GTMachines.FLUID_IMPORT_HATCH[GTValues.UV].get());
+                    log("fusion_io_only_hatches_rejected=OK");
+                }
+                case 7 -> {
+                    if (!awaitStructure("restored", 4)) return false;
+                    check(reactor.getMaxParallel() == Integer.MAX_VALUE,
+                            "Wireless fusion lost the unbounded parallel cap after reformation");
+                    check(SingleRecipeParallel.current(reactor) == 0, "Idle machine reports an active batch");
+                    fixture = collectHatches(fixture); // The original input block entity was replaced.
+                }
+                default -> {
+                    check(reactor.isFormed(), "Restored hatch lost formation");
+                    if (!restart) return savePending(server);
+                }
             }
-            if (lifecycleTicks == 100) {
-                check(f.machine().isFormed(), "Optional hatch removal broke formation");
-                var reactor = f.machine();
-                check(reactor.getAdditionalThread() == 0, "Wireless fusion retained external threads");
-                check(reactor.getMaxParallel() == Integer.MAX_VALUE, "Wireless fusion lost the unbounded parallel cap");
-                check(reactor.getRecipeLogic().getMultipleThreads() == Integer.MAX_VALUE,
-                        "Wireless fusion lost its infinite cross-recipe threads");
-                check(reactor.getLimitedDuration() == 20, "Wireless fusion lost the fixed 20-tick batch");
-                check(reactor.getWirelessNetworkEnergyHandler() != null, "Wireless fusion lost its grid energy handler");
-                reactor.getLevel().setBlock(f.port(), block("gtceu:max_parallel_hatch").defaultBlockState(), 3);
+            if (lifecycleStage < 8) {
+                lifecycleStage++;
+                return false;
             }
-            // Only material IO hatches are valid. Probe other hatch types in the same port.
-            if (lifecycleTicks == 200) {
-                check(!f.machine().isFormed(), "Wireless fusion accepted a parallel hatch");
-                f.machine().getLevel().setBlock(f.port(),
-                        ((Block) GTMachines.AUTO_MAINTENANCE_HATCH.get()).defaultBlockState(), 3);
-            }
-            if (lifecycleTicks == 300) {
-                check(!f.machine().isFormed(), "Wireless fusion accepted a maintenance hatch");
-                f.machine().getLevel().setBlock(f.port(), block("gtladditions:thread_modifier_hatch").defaultBlockState(), 3);
-            }
-            if (lifecycleTicks == 400) {
-                check(!f.machine().isFormed(), "Wireless fusion accepted an omega thread hatch");
-                f.machine().getLevel().setBlock(f.port(),
-                        ((Block) GTMachines.ENERGY_INPUT_HATCH[GTValues.UV].get()).defaultBlockState(), 3);
-            }
-            if (lifecycleTicks == 500) {
-                check(!f.machine().isFormed(), "Wireless fusion accepted a wired energy hatch");
-                var laser = PartAbility.INPUT_LASER.getAllBlocks().stream().findFirst().orElseThrow();
-                f.machine().getLevel().setBlock(f.port(), laser.defaultBlockState(), 3);
-            }
-            if (lifecycleTicks == 600) {
-                check(!f.machine().isFormed(), "Wireless fusion accepted a laser target hatch");
-                f.machine().getLevel().setBlock(f.port(),
-                        ((Block) GTMachines.FLUID_IMPORT_HATCH[GTValues.UV].get()).defaultBlockState(), 3);
-                log("fusion_io_only_hatches_rejected=OK");
-            }
-            if (lifecycleTicks < 700) return false;
-            check(f.machine().isFormed(), "Restored hatch did not form");
-            check(f.machine().getMaxParallel() == Integer.MAX_VALUE,
-                    "Wireless fusion lost the unbounded parallel cap after reformation");
-            check(SingleRecipeParallel.current(f.machine()) == 0, "Idle machine reports an active batch");
-            if (!restart) return savePending(server);
             check(WirelessEnergyManager.getUserEU(OTHER_OWNER).equals(OTHER_SUPPLY), "Fusion charged another player's grid");
             log("COMPLETE checks=" + checks + " full_giants=1 native_cycles=3 restart=" + restart
                     + " wireless_owner_and_paid_inflight_restart=OK");
@@ -233,24 +289,26 @@ public final class GiantRecipeChecks {
             seedNetwork();
             log("power restored");
         }
+        // A power-only transition must wake the original order. No UI toggle, input rewrite,
+        // direct findAndHandleRecipe or subscription kick is allowed to rescue this test.
+        if (mode == 2 && caseTicks >= 100) {
+            check(running.input().getFluidInTank(0).getAmount() != CYCLE_INPUT,
+                    "Idle wireless machine did not discover restored power within 75 ticks");
+        }
         if (mode != 1 || caseTicks >= 25) observeFusionBatch(running);
-        if ((mode != 1 || caseTicks >= 25) && (mode != 2 || caseTicks >= 25)
+        if ((mode != 1 || caseTicks >= 25) && mode != 2
                 && running.machine().getRecipeLogic().isIdle()
                 && running.input().getFluidInTank(0).getAmount() > 0) {
             startCycle(running);
         }
         if (!running.machine().getRecipeLogic().isIdle()) {
-            long count = SingleRecipeParallel.current(running.machine());
-            var active = running.machine().getRecipeLogic().getLastRecipe();
-            long activeBound = CYCLE_INPUT;
-            check(count > 0 && count <= activeBound, "Active count exceeds material supply: " + count
-                    + " id=" + active.id + " EU=" + RecipeHelper.getInputEUt(active) + " duration=" + active.duration
-                    + " data=" + active.data + " batch=" + IGTRecipe.of(active).getBatchSize()
-                    + " bound=" + activeBound);
+            // A merged WirelessGTRecipe does not encode its component recipe parallel count.
+            long count = CYCLE_INPUT - running.input().getFluidInTank(0).getAmount();
+            check(count > 0 && count <= CYCLE_INPUT, "Active count exceeds material supply: " + count);
             highestParallel = Math.max(highestParallel, count);
             check(running.machine().getRecipeLogic().getDuration() == 20, "Fusion not fixed20");
             if (!displayChecked) {
-                displayChecks(running, count);
+                displayChecks(running);
                 displayChecked = true;
             }
         }
@@ -260,6 +318,7 @@ public final class GiantRecipeChecks {
             check(running.output().getFluidInTank(0).getFluid() == Fluids.LAVA, "Wrong output fluid");
             running.machine().setWorkingEnabled(false);
             check(fusionFinishedBatches == 1, "Material-bound fusion must deliver exactly one batch");
+            if (mode == 2) log("idle_grid_restore_auto_retry=PASS full_delivery_after_ticks=" + (caseTicks - 25));
             check(highestParallel == CYCLE_INPUT, "Fusion did not apply the full material-bound batch: " + highestParallel);
             check(WirelessEnergyManager.getUserEU(FUSION_OWNER).compareTo(NETWORK_SUPPLY) < 0,
                     "Fusion processed without charging its owner's grid");
@@ -277,6 +336,21 @@ public final class GiantRecipeChecks {
         return false;
     }
 
+    private static Fixture collectHatches(Fixture old) {
+        var machine = old.machine();
+        NotifiableFluidTank input = null, output = null;
+        for (var part : machine.getParts()) {
+            check(!(part instanceof ParallelHatchPartMachine) && !(part instanceof ThreadPartMachine),
+                    "Wireless fusion formed with a parallel/thread hatch");
+            for (var trait : part.getRecipeHandlers()) if (trait instanceof NotifiableFluidTank tank) {
+                if (tank.getHandlerIO() == IO.IN) input = tank;
+                if (tank.getHandlerIO() == IO.OUT) output = tank;
+            }
+        }
+        check(input != null && output != null, "Missing IO hatches: input=" + input + " output=" + output);
+        return new Fixture(machine, input, output, old.port());
+    }
+
     private static boolean savePending(MinecraftServer server) throws Exception {
         var f = fixture;
         pendingTicks++;
@@ -285,15 +359,24 @@ public final class GiantRecipeChecks {
             return false;
         }
         var logic = f.machine().getRecipeLogic();
-        if (logic.isIdle()) startCycle(f);
+        if (pendingPhase == 0 && logic.isIdle()) startCycle(f);
+        if (pendingPhase == 2) {
+            check(++recoveryTicks <= 75, "Paid batch failed to advance three ticks within 75 ticks after grid restore");
+        }
+        if (pendingPhase != 0) {
+            check(logic.getLastRecipe() != null && logic.getProgress() >= outageProgress,
+                    "Paid batch lost its recipe or progress during grid recovery");
+        }
         if (logic.getLastRecipe() == null || logic.getProgress() < 5) {
             check(pendingTicks < 100, "Could not create a paid in-flight fusion save");
             return false;
         }
-        check(logic.getDuration() == 20 && SingleRecipeParallel.current(f.machine()) == CYCLE_INPUT,
+        check(logic.getDuration() == 20 && f.input().getFluidInTank(0).isEmpty(),
                 "Saved in-flight fusion is not one material-bound batch at 20 tick");
         if (pendingPhase == 0) {
             outageProgress = logic.getProgress();
+            check(NETWORK_SUPPLY.subtract(fixtureDebit(outageProgress)).equals(WirelessEnergyManager.getUserEU(FUSION_OWNER)),
+                    "Wrong owner charge before in-flight power cut");
             WirelessEnergyManager.setUserEU(FUSION_OWNER, BigInteger.ZERO);
             pendingPhase = 1;
             return false;
@@ -309,7 +392,12 @@ public final class GiantRecipeChecks {
             log("paid_inflight_grid_outage_and_progress_preservation=OK progress=" + outageProgress);
             return false;
         }
-        if (logic.getProgress() < outageProgress + 3) return false;
+        int resumed = logic.getProgress() - outageProgress;
+        check(NETWORK_SUPPLY.subtract(fixtureDebit(resumed)).equals(WirelessEnergyManager.getUserEU(FUSION_OWNER)),
+                "Restored grid debit disagrees with paid progress");
+        if (resumed < 3) return false;
+        log("paid_inflight_grid_resume=OK elapsed=" + recoveryTicks + " paid_ticks=" + resumed
+                + " paid=" + fixtureDebit(resumed));
         check(f.input().getFluidInTank(0).isEmpty() && f.output().getFluidInTank(0).isEmpty(),
                 "Saved in-flight fusion payment/output incorrect");
         f.machine().setWorkingEnabled(false);
@@ -333,14 +421,19 @@ public final class GiantRecipeChecks {
         if (restartStage == 0) {
             f.machine().setWorkingEnabled(true);
             restartStage = 1;
-            log("paid_inflight_restored progress=" + logic.getProgress() + " parallel=" + SingleRecipeParallel.current(f.machine()));
+            log("paid_inflight_restored progress=" + logic.getProgress());
         }
-        if (logic.isIdle() && f.input().getFluidInTank(0).getAmount() > 0) startCycle(f);
-        if (f.output().getFluidInTank(0).getAmount() == 497) {
-            check(f.input().getFluidInTank(0).isEmpty(), "Restarted paid fusion batch repeated input payment");
+        check(f.input().getFluidInTank(0).isEmpty(), "Restarted paid fusion batch refunded inputs");
+        var delivered = f.output().getFluidInTank(0);
+        if (!delivered.isEmpty()) {
+            check(delivered.getFluid() == Fluids.LAVA && delivered.getAmount() == CYCLE_INPUT * 7,
+                    "Restarted paid fusion batch did not deliver exactly one batch of lava");
+            var balance = WirelessEnergyManager.getUserEU(FUSION_OWNER);
+            check(expectedResumeBalance.equals(balance), "Unexpected remaining payment after reload: expected="
+                    + expectedResumeBalance + " actual=" + balance);
             f.machine().setWorkingEnabled(false);
             check(WirelessEnergyManager.getUserEU(OTHER_OWNER).equals(OTHER_SUPPLY), "Restarted fusion used another grid");
-            log("paid_inflight_restart_delivery=OK output=497 no_double_input=true");
+            log("paid_inflight_restart_delivery=OK output=497 no_double_input=true balance=" + balance);
             directChecks(f);
             restartStage = 2;
             return false;
@@ -359,11 +452,14 @@ public final class GiantRecipeChecks {
         check(!logic.isWorkingEnabled() && logic.getLastRecipe() != null, "Paused paid fusion batch lost on restart");
         check(logic.getProgress() == saved.getInt("progress") && logic.getDuration() == 20,
                 "Paid fusion progress/duration changed on restart");
-        check(SingleRecipeParallel.current(f.machine()) == CYCLE_INPUT, "Saved paid fusion parallel count changed");
         check(f.input().getFluidInTank(0).isEmpty() && f.output().getFluidInTank(0).isEmpty(),
                 "Restart refunded inputs or duplicated pending fusion output");
-        check(WirelessEnergyManager.getUserEU(FUSION_OWNER).equals(new BigInteger(saved.getString("balance"))),
+        var savedBalance = new BigInteger(saved.getString("balance"));
+        check(WirelessEnergyManager.getUserEU(FUSION_OWNER).equals(savedBalance),
                 "Paid fusion grid balance changed while paused/restarting");
+        int remaining = logic.getDuration() - logic.getProgress();
+        check(remaining > 0 && remaining < 20, "Missing in-flight progress at reload");
+        expectedResumeBalance = savedBalance.subtract(fixtureDebit(remaining));
         check(WirelessEnergyManager.getUserEU(OTHER_OWNER).equals(OTHER_SUPPLY), "Other grid balance changed on restart");
     }
 
@@ -384,7 +480,27 @@ public final class GiantRecipeChecks {
     private static void fusionWirelessChecks(Fixture f) {
         var machine = f.machine();
         check(FUSION_OWNER.equals(machine.getUuid()), "Wireless fusion owner binding was lost");
-        check(machine.getMaxVoltage() == 0L, "Wireless fusion must not depend on wired energy voltage");
+        // 3.6.10+ advertises VEX[tier] for a bound wireless owner, even on an empty grid.
+        // Measure the actual wired containers rather than mistaking that value for hatch voltage.
+        var wired = machine.getEnergyContainer();
+        check(wired.getInputVoltage() == 0L && wired.getHighestInputVoltage() == 0L
+                        && wired.getOutputVoltage() == 0L && wired.getInputAmperage() == 0L
+                        && wired.getOutputAmperage() == 0L && wired.getNumHighestInputContainers() == 0
+                        && wired.getEnergyCapacity() == 0L && wired.getEnergyStored() == 0L,
+                "Wireless fusion must not depend on wired energy voltage");
+        var balance = WirelessEnergyManager.getUserEU(FUSION_OWNER);
+        check(balance.equals(restart ? expectedResumeBalance : BigInteger.ZERO),
+                "Unexpected balance when checking wireless tier: " + balance);
+        // 0 EU and this fixture's just-under-10^18 EU map to 0 and 28 respectively.
+        int virtualTier = restart ? 28 : 0;
+        long advertised = restart ? 576460752303423488L : 8L;
+        check(machine.getTier() == virtualTier && GTValues.VEX[virtualTier] == advertised
+                        && machine.getMaxVoltage() == advertised,
+                "Unexpected wireless tier/voltage: tier=" + machine.getTier()
+                        + " voltage=" + machine.getMaxVoltage() + " grid=" + balance);
+        log("wireless_voltage tier=" + machine.getTier() + " advertised=" + machine.getMaxVoltage()
+                + " wiredIn=" + wired.getInputVoltage() + " wiredOut=" + wired.getOutputVoltage()
+                + " wiredCapacity=" + wired.getEnergyCapacity() + " grid=" + balance);
         check(machine.getMaxParallel() == Integer.MAX_VALUE, "Wireless fusion parallel cap is not unbounded");
         check(machine.getRecipeLogic().getMultipleThreads() == Integer.MAX_VALUE,
                 "Wireless fusion thread cap is not unbounded: " + machine.getRecipeLogic().getMultipleThreads());
@@ -408,11 +524,13 @@ public final class GiantRecipeChecks {
                 + " grid=" + handler.getMaxAvailableEnergy());
     }
 
-    private static void displayChecks(Fixture f, long expectedCount) {
+    private static void displayChecks(Fixture f) {
         var machine = f.machine();
         var lines = new ArrayList<Component>();
         machine.addDisplayText(lines);
-        check(SingleRecipeParallel.current(machine) == expectedCount, "GUI count wrong");
+        check(lines.stream().anyMatch(line -> line.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translated
+                && translated.getKey().equals("tooltip.gtl_enhancedcore.stellar_confinement_fusion_reactor.parallel")),
+                "GUI is missing the wireless fusion parallel/threads line");
         var world = (ServerLevel) machine.getLevel();
         var player = FakePlayerFactory.get(world, new GameProfile(UUID.randomUUID(), "giant_audit"));
         var pos = machine.getPos();
@@ -451,16 +569,36 @@ public final class GiantRecipeChecks {
         boolean started = startCycle(f);
         log("cycle setup " + f.machine().getDefinition().getId() + " mode=" + mode + " started=" + started);
     }
+    private static long fixtureEUt(long parallel) {
+        // Isolated KJS duration 20 becomes 4 at GTLCore's global durationMultiplier=0.2.
+        // ADD sums input EU/t * parallel * source ticks, then integer-divides by the
+        // fixed 20-tick batch. No SF-specific EU reduction, no per-parallel rounding.
+        return 32768L * parallel * 4 / 20;
+    }
+
+    private static BigInteger fixtureDebit(int paidTicks) {
+        return BigInteger.valueOf(fixtureEUt(CYCLE_INPUT)).multiply(BigInteger.valueOf(paidTicks));
+    }
+
     private static void beginFusionBatch(Fixture f) throws Exception {
         var logic = f.machine().getRecipeLogic();
         observedFusionRecipe = logic.getLastRecipe();
         fusionBatchStartTick = caseTicks;
         check(logic.getDuration() == 20, "Fusion batch does not use the fixed 20-tick duration: " + logic.getDuration());
-        fusionBatchParallel = SingleRecipeParallel.current(f.machine());
-        check(fusionBatchParallel > 0, "Fusion batch has no material-bound parallel count");
-        // 无线机器没有内部缓存，支付账本只有所属电网余额；合成配方 32768 EU/t × 并行。
-        fusionBatchEUt = 32768L * fusionBatchParallel;
+        fusionBatchParallel = CYCLE_INPUT - f.input().getFluidInTank(0).getAmount();
+        check(fusionBatchParallel > 0, "Fusion batch has no consumed input");
+        check(observedFusionRecipe instanceof WirelessGTRecipe,
+                "Expected native merged wireless recipe, got " + observedFusionRecipe.id);
+        fusionBatchEUt = ((WirelessGTRecipe) observedFusionRecipe).getWirelessEuTickInputs().abs();
+        check(fusionBatchEUt.signum() > 0, "Merged recipe does not charge EU");
+        if (Boolean.getBoolean("gtl.orbital.fusionProduction")) {
+            long expectedEUt = fixtureEUt(fusionBatchParallel);
+            check(fusionBatchEUt.equals(BigInteger.valueOf(expectedEUt)),
+                    "Unexpected fixture EU/t: " + fusionBatchEUt + " expected=" + expectedEUt);
+        }
         fusionBatchWealth = WirelessEnergyManager.getUserEU(FUSION_OWNER);
+        if (scenario % 3 == 2) log("idle_grid_native_start after_ticks=" + (caseTicks - 25)
+                + " input_remaining=" + f.input().getFluidInTank(0).getAmount());
     }
     private static void observeFusionBatch(Fixture f) throws Exception {
         var logic = f.machine().getRecipeLogic();
@@ -473,13 +611,14 @@ public final class GiantRecipeChecks {
         if (output > observedFusionOutput) {
             check(observedFusionRecipe != null, "Fusion delivered without a recorded paid batch");
             BigInteger paid = fusionBatchWealth.subtract(WirelessEnergyManager.getUserEU(FUSION_OWNER));
-            BigInteger required = BigInteger.valueOf(fusionBatchEUt).multiply(BigInteger.valueOf(20));
+            BigInteger required = fusionBatchEUt.multiply(BigInteger.valueOf(20));
             check(paid.equals(required),
                     "Fusion wireless payment differed from 20 x EUt: paid=" + paid + " required=" + required);
             check(output - observedFusionOutput == fusionBatchParallel * 7,
                     "Fusion batch output did not match its material-bound parallel: " + fusionBatchParallel);
             log("BATCH index=" + fusionFinishedBatches + " mode=" + (scenario % 3)
-                    + " case_ticks=" + (caseTicks - fusionBatchStartTick) + " parallel=" + fusionBatchParallel
+                    + " case_ticks=" + (caseTicks - fusionBatchStartTick) + " recipe=" + observedFusionRecipe.id
+                    + " parallel=" + fusionBatchParallel
                     + " EUt=" + fusionBatchEUt + " paid=" + paid + " output=" + (output - observedFusionOutput));
             fusionFinishedBatches++;
             observedFusionOutput = output;

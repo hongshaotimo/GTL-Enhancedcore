@@ -28,7 +28,7 @@ public final class PreviewClientChecks {
             "gtl_enhancedcore:infinity_singularity_compressor", "gtceu:gravitation_shockburst",
             "gtceu:qft", "gtl_enhancedcore:causality_terminal",
             "gtladditions:nexus_satellite_factory_mk1", "gtceu:luv_compressed_fusion_reactor", "gtceu:coke_oven",
-            "gtladditions:light_hunter_space_station"
+            AddHubFixture.ID
     };
     private static boolean connecting;
     private static int settle;
@@ -90,7 +90,7 @@ public final class PreviewClientChecks {
         var wrapper = manager.createRecipeLookup(MultiblockInfoCategory.RECIPE_TYPE).get()
                 .filter(recipe -> recipe.definition == definition).findFirst().orElseThrow();
         var widget = (PatternPreviewWidget) ((ModularWrapper<?>) wrapper).getWidget();
-        if (id.equals("gtladditions:light_hunter_space_station") && index % 2 == 1) {
+        if (id.equals(AddHubFixture.ID) && index % 2 == 1) {
             var toggle = PatternPreviewWidget.class.getDeclaredMethod("toggleModules");
             toggle.setAccessible(true);
             toggle.invoke(widget);
@@ -133,7 +133,7 @@ public final class PreviewClientChecks {
         log("READY id=" + IDS[index / 2] + " pass=" + index % 2 + " elapsed_ms=" + (now - start) / 1_000_000.0
                 + " frames=" + frames + " max_frame_ms=" + maxFrame / 1_000_000.0);
         stats("before_close");
-        if (index % 2 == 0 || IDS[index / 2].equals("gtladditions:light_hunter_space_station")) {
+        if (index % 2 == 0 || IDS[index / 2].equals(AddHubFixture.ID)) {
             try {
                 if (PreviewScopeChecks.rendered(scene, IDS[index / 2])) PreviewPickingChecks.check(scene);
             } catch (Exception error) {

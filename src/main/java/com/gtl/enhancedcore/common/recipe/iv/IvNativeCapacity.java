@@ -21,6 +21,7 @@ public final class IvNativeCapacity {
     /** The native modifier still clips this declaration against real order stock and power. */
     public static int modifierParallel(WorkableMultiblockMachine machine) {
         if (!com.gtl.enhancedcore.common.config.MachineOverrideConfig.current().enhanceOriginalMachines()) return -1;
+        if (machine instanceof com.gtl.enhancedcore.common.machine.FusionSeriesMachine series) return series.parallelLimit();
         var id = machine.getDefinition().getId();
         return com.gtl.enhancedcore.common.recipe.ModifierParallelCapacity.limit(id.getNamespace(), id.getPath());
     }

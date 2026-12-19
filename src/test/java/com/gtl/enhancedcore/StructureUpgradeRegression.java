@@ -16,14 +16,14 @@ final class StructureUpgradeRegression {
     static int run() throws Exception {
         runGroup("upgrades.json", "gtl-structure-upgrades", Set.of("mega_fluid_heater", "advanced_sps_crafting",
                 "dimensionally_transcendent_mixer", "star_ultimate_material_forge_factory", "qft", "nano_core",
-                "advanced_neutron_activator"));
+                "advanced_neutron_activator", "antientropy_condensation_center"));
         runGroup("upgrades_20260927.json", "gtl-structure-upgrades-20260927",
                 Set.of("advanced_integrated_ore_processor", "atomic_energy_excitation_plant",
                         "component_assembly_line", "mage_assembler", "super_blast_smelter", "superconducting_electromagnetism"));
         runGroup("super_particle_collider.json", "gtl-structure-upgrades-20261013",
                 Set.of("super_particle_collider"), Path.of("SchemTool/input"));
         runGroup("upgrades_20261013.json", "gtl-structure-upgrades-20261013-batch",
-                Set.of("wood_distillation", "pcb_factory", "a_mass_fabricator"),
+                Set.of("wood_distillation", "pcb_factory", "a_mass_fabricator", "skeleton_shift_rift_engine"),
                 Path.of("SchemTool/input"));
         // 2026-10-14 用户要求：gravitation_shockburst 还原上游原结构（保留 IV 隔离等其它改动）。
         // 结构替换移除后，它由 NativeIsolationPatterns 的派生判定接管（上游几何 + 隔离材料仓）。
@@ -49,7 +49,7 @@ final class StructureUpgradeRegression {
         var fixtures = Path.of("src/test/resources", fixtureDirectory);
         var manifest = JsonParser.parseString(Files.readString(root.resolve(file))).getAsJsonObject();
         var original = JsonParser.parseString(Files.readString(fixtures.resolve("original-bindings.json"))).getAsJsonObject();
-        check(manifest.keySet().equals(names), "exact structure import scope");
+        check(manifest.keySet().equals(names), file + " exact structure import scope");
         for (var entry : manifest.entrySet()) {
             String name = entry.getKey();
             var spec = entry.getValue().getAsJsonObject();
@@ -84,6 +84,8 @@ final class StructureUpgradeRegression {
             check(aisles[0] == d, name + " depth");
             check(HexFormat.of().formatHex(hash.digest()).equals(spec.get("sha256").getAsString()), name + " payload hash");
             check(counts['@'] == 1 && counts['#'] == (name.equals("advanced_sps_crafting") ? 68
+                    : name.equals("antientropy_condensation_center") ? 30
+                    : name.equals("skeleton_shift_rift_engine") ? 80
                     : name.equals("dimensionally_transcendent_chemical_plant") ? 58
                     : name.equals("super_particle_collider") ? 174
                     : 24),

@@ -1,6 +1,8 @@
 package com.gtl.enhancedcore.mixin.gtceu;
 
+import com.gtl.enhancedcore.common.performance.TerminalBuildTasks;
 import com.gtl.enhancedcore.common.performance.structure.StructureSearchScheduler;
+import com.gtl.enhancedcore.common.util.BlockReplacementTransaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
@@ -18,7 +20,13 @@ public abstract class StructureSearchWakeMixin {
     private void enhancedcore$wakeUnfinishedStructure(BlockPos pos, LevelChunk chunk, BlockState oldState,
             BlockState state, int flags, int recursionLeft, CallbackInfo ci) {
         if ((Object) this instanceof ServerLevel level && oldState != state) {
+            if (TerminalBuildTasks.tracking()) {
+                BlockReplacementTransaction.terminalBlockChanged(level, pos);
+                TerminalBuildTasks.changed(level, pos, state);
+            }
             StructureSearchScheduler.watches(level).blockChanged(pos.getX(), pos.getY(), pos.getZ());
+            if (level.getServer().isSameThread())
+                com.gtl.enhancedcore.common.structure.DraconicVolumes.of(level).visualPartChanged(pos, oldState, state);
         }
     }
 }

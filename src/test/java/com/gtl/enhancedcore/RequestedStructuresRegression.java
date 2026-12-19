@@ -9,6 +9,11 @@ import java.util.Map;
 final class RequestedStructuresRegression {
     private static int checks;
     static int run() throws Exception {
+        int result = runReviewed();
+        return result + RequestedStructureBatchRegression.run();
+    }
+    static int runReviewed() throws Exception {
+        checks = 0;
         Path javaRoot = Path.of("src/main/java/com/gtl/enhancedcore");
         String definitions = Files.readString(javaRoot.resolve("common/registration/SpecialMachineRegistration.java"));
         String dragon = method(definitions, "registerDragonFieldProliferationCore");
@@ -41,7 +46,12 @@ final class RequestedStructuresRegression {
             int[] expected = target.getValue();
             for (int i=0;i<3;i++) check(spec.getAsJsonArray("size").get(i).getAsInt() == expected[i], name + " reviewed dimension");
             check(spec.get("diamondOreMarkers").getAsInt() == expected[3], name + " reviewed marker count");
-            check(spec.get("sourceRevision").getAsString().equals("user-request-20261027"), name + " current source revision");
+            boolean isDragon = name.equals("dragon_field_proliferation_core");
+            check(spec.get("sourceRevision").getAsString().equals(isDragon ? "DF-3" : "user-request-20261027"), name + " current source revision");
+            if (isDragon) {
+                check(spec.get("sourceSha256").getAsString().equals("34665a41a7f7686fdf3ff4be82992d7c633798a2530a3b9837e6435e5a88fe03"), "dragon DF-3 reviewed schematic");
+                check(spec.get("hatchFallback").getAsString().equals("gtlcore:dragon_strength_tritanium_casing"), "dragon DF-3 hatch fallback");
+            }
             var digest = java.security.MessageDigest.getInstance("SHA-256");
             check(java.util.HexFormat.of().formatHex(digest.digest(Files.readAllBytes(Path.of(spec.get("sourceSchematic").getAsString()))))
                     .equals(spec.get("sourceSha256").getAsString()), name + " exact source schematic");
@@ -55,7 +65,6 @@ final class RequestedStructuresRegression {
             check(counts.keySet().equals(spec.getAsJsonObject("bindings").keySet()), name + " complete used palette");
             for (var count : counts.entrySet()) check(spec.getAsJsonObject("counts").get(count.getKey()).getAsInt()==count.getValue(), name + " exact palette counts");
         }
-        checks += RequestedStructureBatchRegression.run();
         return checks;
     }
     private static String method(String source, String name) {

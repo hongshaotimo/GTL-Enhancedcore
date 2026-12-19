@@ -1,0 +1,121 @@
+{
+  "electric_implosion_compressor": {
+    "namespace": "gtceu",
+    "originalSize": [
+      5,
+      8,
+      5
+    ],
+    "size": [
+      11,
+      8,
+      8
+    ],
+    "sourceSize": [
+      11,
+      8,
+      8
+    ],
+    "controllerPosition": [
+      5,
+      1,
+      7
+    ],
+    "sourceController": [
+      5,
+      1,
+      0
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "sourceSchematic": "SchemTool/input/electric_implosion_compressor.schem",
+    "revision": "EIC-V1",
+    "hatches": [
+      "X",
+      "M"
+    ],
+    "diamondOreMarkers": 49,
+    "sha256": "8c3bdb073bd941dd389d7b57662d7cf24b0de836460355fd2ef5940254baaf91",
+    "counts": {
+      "T": 222,
+      "F": 24,
+      "P": 24,
+      "G": 24,
+      "X": 48,
+      "S": 1,
+      "M": 1,
+      "A": 6
+    },
+    "hatchFallback": "gtceu:robust_machine_casing",
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "S": {
+        "mode": "original",
+        "sample": [
+          4,
+          0,
+          2
+        ]
+      },
+      "X": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtceu:robust_machine_casing",
+        "note": "Reuse exact shared native quota & ability predicate, not an empty \"hatch\" re-creation."
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:robust_machine_casing",
+        "properties": {}
+      },
+      "A": {
+        "mode": "air"
+      },
+      "P": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          1
+        ],
+        "block": "gtceu:tungstensteel_pipe_casing"
+      },
+      "G": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          2
+        ],
+        "block": "gtceu:fusion_glass"
+      },
+      "F": {
+        "mode": "original",
+        "sample": [
+          0,
+          1,
+          0
+        ],
+        "block": "gtceu:tungsten_steel_frame"
+      },
+      "M": {
+        "mode": "original",
+        "sample": [
+          2,
+          7,
+          2
+        ],
+        "block": "gtceu:luv_muffler_hatch"
+      }
+    }
+  }
+}

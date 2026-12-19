@@ -41,7 +41,7 @@ public final class FullscreenPreviewClientChecks {
             "gtl_enhancedcore:stellar_confinement_fusion_reactor",
             "gtl_enhancedcore:infinity_singularity_compressor",
             "gtl_enhancedcore:dragon_field_proliferation_core",
-            "gtladditions:light_hunter_space_station",
+            AddHubFixture.ID,
             "gtceu:coke_oven", "gtceu:electric_blast_furnace"
     };
     private static final boolean PALETTE_AUDIT = System.getProperty("gtl.enhancedcore.fullscreenMachines") != null;

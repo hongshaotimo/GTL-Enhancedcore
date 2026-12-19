@@ -40,15 +40,9 @@ public final class CampusPresetRegistry {
     private static final class Holder { private static final Registry REGISTRY = load(); }
     private CampusPresetRegistry() {}
 
-    /** All published identities, including retired presets needed by existing worlds. */
     public static List<Definition> definitions() { return Holder.REGISTRY.definitions; }
-    /** Creation ordering excludes retired identities while lookup and world loading retain them. */
-    public static List<Definition> creationDefinitions() {
-        return definitions().stream().filter(definition -> isAvailableForCreation(definition.id())).toList();
-    }
-    public static boolean isAvailableForCreation(String id) {
-        return contains(id) && !Set.of("pink_dream_home_v1", "natural_woodland_v1", "natural_woodland_v2", "natural_woodland_v3", "natural_woodland_v4", "natural_woodland_v5", "natural_woodland_v6", "natural_woodland_v7", "natural_woodland_v8", "woodland_lakes_v2", "woodland_lakes_v2_rebuilt").contains(id);
-    }
+    public static List<Definition> creationDefinitions() { return definitions(); }
+    public static boolean isAvailableForCreation(String id) { return contains(id); }
     public static boolean contains(String id) { return Holder.REGISTRY.byId.containsKey(id); }
     public static Definition get(String id) {
         Definition definition = Holder.REGISTRY.byId.get(id);
@@ -83,7 +77,7 @@ public final class CampusPresetRegistry {
             String id = string(row, "id"), name = string(row, "nameKey"), description = string(row, "descriptionKey");
             String engine = string(row, "engine");
             if (id.length() > MAX_ID_LENGTH || !id.matches("[a-z0-9][a-z0-9_./-]*")
-                    || id.contains("..") || !engine.matches("[a-z0-9_]+"))
+                    || id.contains("..") || !engine.equals("woodland_sites"))
                 throw new IllegalArgumentException("Invalid campus preset ID or engine: " + id);
             if (!name.matches("[a-z0-9_.]+") || !description.matches("[a-z0-9_.]+")
                     || !translationKeys.add(name) || !translationKeys.add(description))

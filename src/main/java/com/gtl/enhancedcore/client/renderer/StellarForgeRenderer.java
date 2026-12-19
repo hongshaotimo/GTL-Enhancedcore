@@ -45,8 +45,7 @@ public final class StellarForgeRenderer extends RenderType {
     public static boolean ready() { return star != null && flow != null; }
     public static void render(Matrix4f fieldView,double seconds,double distance) {
         if (!ready() || Math.abs(fieldView.determinant()) < 1e-7F) return;
-        float phase = StellarForgeCycle.phase(seconds), opacity = StellarForgeCycle.visibility(distance);
-        if (opacity <= 0) return;
+        float phase = StellarForgeCycle.phase(seconds), opacity = 1f; // ADD has already culled the actual field sphere.
         var inverse = new Matrix4f(fieldView).invert();
         var eye = inverse.transformPosition(new Vector3f());
         ShaderInstance previous = RenderSystem.getShader();

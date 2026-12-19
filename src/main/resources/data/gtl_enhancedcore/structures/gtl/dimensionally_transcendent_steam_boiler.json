@@ -1,0 +1,94 @@
+{
+  "dimensionally_transcendent_steam_boiler": {
+    "namespace": "gtceu",
+    "originalSize": [
+      33,
+      24,
+      33
+    ],
+    "sourceSize": [
+      85,
+      64,
+      69
+    ],
+    "size": [
+      85,
+      64,
+      69
+    ],
+    "sourceController": [
+      42,
+      1,
+      0
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      42,
+      1,
+      68
+    ],
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "A": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          1
+        ],
+        "block": "gtceu:robust_machine_casing"
+      },
+      "B": {
+        "mode": "original",
+        "sample": [
+          1,
+          0,
+          1
+        ],
+        "block": "gtceu:heatproof_machine_casing"
+      },
+      "D": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          1
+        ],
+        "block": "gtceu:molybdenum_disilicide_coil_block"
+      },
+      "E": {
+        "mode": "original",
+        "sample": [
+          2,
+          0,
+          15
+        ],
+        "block": "gtceu:tungstensteel_pipe_casing"
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          3,
+          0,
+          16
+        ],
+        "block": "gtceu:robust_machine_casing",
+        "fallback": "gtceu:robust_machine_casing"
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          16,
+          2,
+          16
+        ]
+      }
+    }
+  }
+}

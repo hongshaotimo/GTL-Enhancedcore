@@ -5,10 +5,13 @@ import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtl.enhancedcore.common.recipe.PlusFactoryRecipeLogic;
 import com.gtladd.gtladditions.api.machine.gui.MultiblockDisplayText;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import java.util.List;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
 /** MV 通用工厂 Plus 系列；每台机器只处理自己的配方类型。 */
 public final class PlusFactoryMachine extends WorkableElectricMultiblockMachine {
@@ -49,5 +52,10 @@ public final class PlusFactoryMachine extends WorkableElectricMultiblockMachine 
     public void addDisplayText(List<Component> text) {
         super.addDisplayText(text);
         if (isFormed()) MultiblockDisplayText.builder(text, true).addParallelsLine(getMaxParallel());
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

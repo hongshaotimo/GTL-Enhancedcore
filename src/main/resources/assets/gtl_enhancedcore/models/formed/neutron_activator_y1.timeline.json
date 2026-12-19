@@ -1,0 +1,164 @@
+{
+  "schema": "NVA-Y1.1",
+  "asset": "gtl_enhancedcore:models/formed/neutron_activator_y1.bin.gz",
+  "sha256": "2e24f050904820bb8b33d4640aee064d8f9a786c34e32acb91657c98e5396638",
+  "mesh_count": 6,
+  "static_meshes": 1,
+  "node_count": 5,
+  "unique_triangles": 17360,
+  "unique_vertices": 31708,
+  "nodes": [
+    "Foot",
+    "Crown",
+    "Guides",
+    "Stylus",
+    "Counterweight",
+    "Field"
+  ],
+  "base": {
+    "samples": 101,
+    "period_ticks": 100,
+    "H": 4
+  },
+  "anchor": [
+    4.5,
+    1.5,
+    0.5
+  ],
+  "axes": [
+    "RIGHT",
+    "UP",
+    "BACK"
+  ],
+  "up_repeat": {
+    "layer": 3,
+    "min": 4,
+    "max": 200
+  },
+  "transform": "ModelView * Frame(RIGHT,UP,BACK; controller center) * translate(0,dy,0) * scale(1,sy,1)",
+  "dy": [
+    "0",
+    "H-4",
+    "1.9*(1-sy)",
+    "-.52+v*(H-2.96)",
+    "-.52+(1-v)*(H-2.96)",
+    "2.018*(1-sy)"
+  ],
+  "sy": [
+    "1",
+    "1",
+    "(H-.8)/3.2",
+    "1",
+    "1",
+    "(H-1.036)/2.964"
+  ],
+  "work_only": [
+    5
+  ],
+  "v": ".5-.5*cos(2*pi*phase)",
+  "duration": "max(100, ceil(12*(H-2.96)))",
+  "finish": {
+    "graphite": [
+      "263644",
+      0.74,
+      0.36,
+      0.0
+    ],
+    "rim": [
+      "99adbb",
+      0.85,
+      0.268,
+      0.0
+    ],
+    "mirror": [
+      "d6e1e6",
+      0.91,
+      0.214,
+      0.0
+    ],
+    "blued": [
+      "3f6478",
+      0.78,
+      0.31,
+      0.0
+    ],
+    "brass": [
+      "e49b50",
+      0.82,
+      0.295,
+      0.0
+    ],
+    "orange": [
+      "c26130",
+      0.71,
+      0.39,
+      0.0
+    ],
+    "black": [
+      "18232c",
+      0.34,
+      0.53,
+      0.0
+    ],
+    "ivory": [
+      "c1c8d4",
+      0.59,
+      0.365,
+      0.0
+    ],
+    "slate": [
+      "536576",
+      0.77,
+      0.312,
+      0.0
+    ],
+    "meter": [
+      "3ed6df",
+      0.41,
+      0.276,
+      1.26
+    ],
+    "pulse": [
+      "41e8fc",
+      0.28,
+      0.225,
+      2.55
+    ],
+    "lamp": [
+      "ff9b3f",
+      0.31,
+      0.266,
+      2.05
+    ],
+    "core": [
+      "a8f8f4",
+      0.21,
+      0.23,
+      3.32
+    ],
+    "etched": [
+      "8e593c",
+      0.8,
+      0.38,
+      0.0
+    ],
+    "filament": [
+      "42c2e4",
+      0.08,
+      0.34,
+      3.15
+    ],
+    "ticks": [
+      "1289b8",
+      0.13,
+      0.31,
+      3.75
+    ],
+    "stripe": [
+      "cf8e45",
+      0.21,
+      0.28,
+      2.5
+    ]
+  }
+}

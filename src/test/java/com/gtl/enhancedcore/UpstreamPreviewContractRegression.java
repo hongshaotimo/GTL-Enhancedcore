@@ -17,7 +17,6 @@ import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.InsnNode;
-import org.objectweb.asm.tree.VarInsnNode;
 import com.gtl.enhancedcore.common.integration.MultiblockPreviewLaziness;
 
 /** Preview ownership, packaging, and real GTCEu state cleanup; GUI injection needs the runtime audit. */
@@ -37,7 +36,6 @@ public final class UpstreamPreviewContractRegression {
         localOwnership();
         nativePreviewVariants();
         upstreamPackaging();
-        lazyPostApply();
         previewStateCleanup();
         return assertions;
     }
@@ -45,9 +43,11 @@ public final class UpstreamPreviewContractRegression {
     private static void nativePreviewVariants() throws Exception {
         String source = Files.readString(MAIN.resolve("mixin/gtceu/GtlMegastructurePatternMixin.java"));
         String preview = source.substring(source.indexOf("private Supplier<List<MultiblockShapeInfo>>"));
-        check(preview.contains("replace && GtlMegastructurePatterns.targets(definition.getId())"),
-                "Only blueprint replacements regenerate previews, preserving native tier/length variants");
-        check(preview.contains("return original;"), "Unchanged geometry retains its native shape supplier");
+        check(preview.contains("boolean baseElevator = enhance && id.getNamespace().equals(\"gtceu\") && SpaceElevatorMaintenance.matches(id);")
+                        && preview.contains("if (!(replace && (CreateAggregation.ID.equals(id) || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;"),
+                "Only replaced blueprints and the enhanced base elevator rebuild previews, preserving native ADD variants");
+        check(preview.contains("NativeStructureHollowing.minimumRepetitions(pattern.aisleRepetitions)")
+                        && preview.contains("pattern.getPreview(repetitions)"), "Rebuilt previews use the minimum legal repetitions");
     }
 
     private static void previewStateCleanup() throws Exception {
@@ -89,22 +89,44 @@ public final class UpstreamPreviewContractRegression {
     private static void localOwnership() throws Exception {
         try (var files = Files.list(MAIN.resolve("client/preview"))) {
             var names = files.filter(Files::isRegularFile).map(path -> path.getFileName().toString()).toList();
-            check(Set.copyOf(names).equals(Set.of("PreviewEffectAnchors.java",
-                            "LazyMultiblockPreviewWidget.java", "PreviewPatternMemory.java", "ChamberPreviewOverlay.java",
+            check(Set.copyOf(names).equals(Set.of("LazyMultiblockPreviewWidget.java", "PreviewPatternMemory.java", "ChamberPreviewOverlay.java",
                             "PreviewPageAccess.java", "PreviewPreparation.java", "PreviewMaterialAccess.java", "PreviewMaterialRows.java",
-                            "PreviewStyle.java")),
-                    "Local preview helpers provide effect anchors, lazy lifecycle and requested chamber positions");
+                            "PreviewStyle.java", "EmptyPreviewCells.java", "FormedMachinePreview.java",
+                            "PreviewGeometry.java", "PreviewSliceMatcher.java")),
+                    "Local preview helpers provide lazy lifecycle and requested chamber positions");
         }
         var local = JsonParser.parseString(Files.readString(RESOURCES.resolve("gtl_enhancedcore.mixins.json"))).getAsJsonObject();
         var registered = entries(local);
+        var client = local.getAsJsonArray("client").asList().stream().map(value -> value.getAsString()).toList();
+        for (String name : List.of("PreviewGeometryCacheMixin", "PreviewGeometryReloadMixin", "PreviewSliceInvoker")) {
+            check(client.contains("gtlcore.client." + name), "Preview geometry hooks stay client-only: " + name);
+        }
+        var cache = Files.readString(MAIN.resolve("mixin/gtlcore/client/PreviewGeometryCacheMixin.java"));
+        var reload = Files.readString(MAIN.resolve("mixin/gtlcore/client/PreviewGeometryReloadMixin.java"));
+        check(cache.contains("PreviewGeometry.invalidate(definition);") && cache.contains("PreviewGeometry.invalidate(null);")
+                        && reload.contains("beginReload") && reload.contains("PreviewGeometry.invalidate(null);"),
+                "Shape invalidation, cache clears and resource reloads release indexed geometry");
+        var preparation = Files.readString(MAIN.resolve("client/preview/PreviewPreparation.java"));
+        check(preparation.contains("!matcher.advance(deadline)") && preparation.contains("matcher.matched()")
+                        && preparation.contains("access.enhanced$formPreview("),
+                "Incomplete slices yield; unsuccessful matches retain the complete upstream fallback");
+        assertions += com.gtl.enhancedcore.client.preview.PreviewGeometryLifecycleRegression.run();
         check(registered.size() == local.getAsJsonArray("mixins").size() + local.getAsJsonArray("client").size(),
                 "Local Mixin registration contains no duplicates");
-        check(registered.contains("ldlib.client.PreviewEffectAnchorsMixin"), "The custom effect anchor hooks remain registered");
-        check(Files.isRegularFile(MAIN.resolve("mixin/ldlib/client/PreviewEffectAnchorsMixin.java")),
-                "The retained effect anchor registration has a source implementation");
-        check(Files.readString(MAIN.resolve("client/renderer/machine/NeutronStarInfinityRenderer.java"))
-                        .contains("PreviewEffectAnchors.positions(world)"),
-                "The custom machine renderer retains its preview effect anchor integration");
+        check(!registered.contains("ldlib.client.PreviewEffectAnchorsMixin")
+                        && !registered.contains("gtladditions.client.FixedModuleRenderLayoutMixin"),
+                "No per-block marker scan or per-machine layout cache");
+        check(registered.contains("gtceu.FactoryBlockPatternStorageMixin")
+                        && registered.contains("gtceu.DraconicVolumeLifecycleMixin"),
+                "Shared factory and controller hooks must be installed");
+        var models = Files.readString(MAIN.resolve("client/preview/FormedMachinePreview.java"));
+        check(registered.contains("gtlcore.client.FormedPreviewSceneMixin") && registered.contains("ldlib.client.FormedPreviewModelMixin")
+                        && Files.readString(MAIN.resolve("mixin/gtlcore/client/FormedPreviewSceneMixin.java")).contains("FormedMachinePreview.configure(")
+                        && Files.readString(MAIN.resolve("mixin/ldlib/client/FormedPreviewModelMixin.java")).contains("enhanced$formedModel.run()"),
+                "The native preview scene installs and draws the formed model");
+        check(models.contains("GTLEnhancedcore.id(\"infinity_singularity_compressor\")")
+                        && models.contains("ImpulseShell.placement(machine)") && models.contains("ImpulseRenderer.preview(f, b, proj, 0)"),
+                "The compressor preview anchors its idle model at the shared shell placement");
         for (String removed : List.of(
                 "ae2.client.PreviewMaterialHighlightMixin", "gtlcore.client.PreviewMaterialSlotMixin",
                 "jei.client.PreviewHeaderBoundsMixin", "gtceu.client.PreviewShapesMixin",
@@ -127,7 +149,8 @@ public final class UpstreamPreviewContractRegression {
         check(!Files.exists(MAIN.resolve("integration/terminal/StableBlockCandidates.java")),
                 "The duplicated local terminal candidate registry is removed");
         for (String source : List.of("integration/terminal/LampPlacement.java",
-                "common/structure/IntegratedFactoryStructure.java", "common/structure/GtlMegastructurePatterns.java")) {
+                "common/structure/ReviewedStructurePalette.java", "common/structure/StellarVortexStructure.java",
+                "common/structure/HydrothermalLeachingComplexStructure.java", "common/structure/GtlMegastructurePatterns.java")) {
             String text = Files.readString(MAIN.resolve(source));
             check(text.contains("org.gtlcore.gtlcore.integration.terminal.StableBlockCandidates")
                             && !text.contains("com.gtl.enhancedcore.integration.terminal.StableBlockCandidates"),
@@ -148,15 +171,19 @@ public final class UpstreamPreviewContractRegression {
         }
     }
 
-    private static void upstreamPackaging() throws Exception {
+    static Path implementationJar(String prefix) throws Exception {
         var dependencies = JsonParser.parseString(Files.readString(Path.of("gradle/local-dependencies.json"))).getAsJsonObject();
-        var cores = new java.util.ArrayList<String>();
+        var matches = new java.util.ArrayList<String>();
         for (var entry : dependencies.getAsJsonArray("implementation")) {
             String name = entry.getAsString();
-            if (name.startsWith("gtlcore-")) cores.add(name);
+            if (name.startsWith(prefix)) matches.add(name);
         }
-        check(cores.size() == 1, "Exactly one GTLCore implementation dependency owns the shared preview");
-        try (var jar = new ZipFile(Path.of("libs", cores.getFirst()).toFile())) {
+        if (matches.size() != 1) throw new AssertionError("Expected one implementation for " + prefix + ": " + matches);
+        return Path.of("libs", matches.getFirst());
+    }
+
+    private static void upstreamPackaging() throws Exception {
+        try (var jar = new ZipFile(implementationJar("gtlcore-").toFile())) {
             var config = JsonParser.parseString(new String(jar.getInputStream(
                     jar.getEntry("gtlcore.mixin.json")).readAllBytes(), StandardCharsets.UTF_8)).getAsJsonObject();
             var registered = entries(config);
@@ -178,6 +205,7 @@ public final class UpstreamPreviewContractRegression {
                         "Upstream owns the required preview component: " + type);
             }
             checkGtlCoreFactoryStub(jar);
+            lazyPostApply(jar);
             checkReference(jar, "api/gui/PatternPreviewWidget", "client/preview/PreviewControls");
             checkReference(jar, "api/gui/PatternPreviewWidget", "client/preview/PreviewScenes");
             checkReference(jar, "client/preview/FullscreenPreviewScreen", "client/preview/PreviewNavigation");
@@ -192,7 +220,7 @@ public final class UpstreamPreviewContractRegression {
     }
 
     /** GTCEu's wrapper constructor still invokes its old factory before GTLCore's
-     * ModifyArg hook. The fix4 mixin deliberately turns that call into null, so
+     * ModifyArg hook. The GTLCore mixin deliberately turns that call into null, so
      * this contract prevents a dependency upgrade from reintroducing eager work. */
     private static void checkGtlCoreFactoryStub(ZipFile jar) throws Exception {
         var entry = jar.getEntry("org/gtlcore/gtlcore/mixin/gtm/gui/PatternPreviewWidgetMixin.class");
@@ -208,10 +236,10 @@ public final class UpstreamPreviewContractRegression {
         for (var instruction : guards.getFirst().instructions)
             if (instruction.getOpcode() >= 0) instructions.add(instruction.getOpcode());
         check(instructions.equals(List.of(Opcodes.ACONST_NULL, Opcodes.ARETURN)),
-                "GTLCore fix4 preview factory guard returns null without constructing GT previews");
+                "GTLCore preview factory guard returns null without constructing GT previews");
     }
 
-    private static void lazyPostApply() {
+    private static void lazyPostApply(ZipFile jar) throws Exception {
         String marker = MultiblockPreviewLaziness.MARKER_MIXIN;
         String wrapper = "com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoWrapper";
         String definition = "Lcom/gregtechceu/gtceu/api/machine/MultiblockMachineDefinition;";
@@ -219,11 +247,26 @@ public final class UpstreamPreviewContractRegression {
         var method = mergedMethod("handler$gtlcore$MultiblockInfoWrapper", "(Lcom/lowdragmc/lowdraglib/gui/widget/Widget;"
                 + definition + ")Lcom/lowdragmc/lowdraglib/gui/widget/Widget;",
                 "org.gtlcore.gtlcore.mixin.gtm.MultiblockInfoWrapperMixin");
-        method.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        var call = new MethodInsnNode(Opcodes.INVOKESTATIC, "org/gtlcore/gtlcore/api/gui/PatternPreviewWidget",
-                "getPatternWidget", "(" + definition + ")Lorg/gtlcore/gtlcore/api/gui/PatternPreviewWidget;", false);
-        method.instructions.add(call);
-        method.instructions.add(new InsnNode(Opcodes.ARETURN));
+        var entry = jar.getEntry("org/gtlcore/gtlcore/mixin/gtm/MultiblockInfoWrapperMixin.class");
+        check(entry != null, "GTLCore packages the JEI wrapper hook");
+        var upstream = new ClassNode();
+        try (var input = jar.getInputStream(entry)) {
+            new ClassReader(input).accept(upstream, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+        }
+        var hooks = upstream.methods.stream().filter(m -> m.name.equals("MultiblockInfoWrapper")
+                && m.desc.equals(method.desc) && (m.access & Opcodes.ACC_STATIC) != 0).toList();
+        check(hooks.size() == 1, "GTLCore has exactly one matching static JEI wrapper hook");
+        method.instructions.add(hooks.getFirst().instructions);
+        var factories = new java.util.ArrayList<MethodInsnNode>();
+        for (var instruction : method.instructions) {
+            if (instruction instanceof MethodInsnNode invoke && invoke.getOpcode() == Opcodes.INVOKESTATIC
+                    && invoke.owner.equals("org/gtlcore/gtlcore/api/gui/PatternPreviewWidget")
+                    && invoke.name.equals("forJei")) factories.add(invoke);
+        }
+        check(factories.size() == 1 && factories.getFirst().desc.equals("(" + definition
+                        + ")Lorg/gtlcore/gtlcore/api/gui/PatternPreviewWidget;"),
+                "The upstream wrapper calls the typed JEI factory exactly once");
+        var call = factories.getFirst();
         node.methods.add(method);
         MultiblockPreviewLaziness.postApply(wrapper, node, "some.other.Mixin");
         check(call.owner.startsWith("org/gtlcore/"), "Only the dedicated marker can change preview factories");
@@ -235,7 +278,11 @@ public final class UpstreamPreviewContractRegression {
         expectRejected(() -> MultiblockPreviewLaziness.postApply(wrapper, missing, marker),
                 "A missing GTLCore merged factory fails instead of silently loading eager previews");
         var wrongOwner = new ClassNode();
-        wrongOwner.methods.add(mergedMethod("handler$gtlcore$MultiblockInfoWrapper", method.desc, "some.other.Mixin"));
+        var unrelated = mergedMethod(method.name, method.desc, "some.other.Mixin");
+        unrelated.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC,
+                "org/gtlcore/gtlcore/api/gui/PatternPreviewWidget", "forJei",
+                "(" + definition + ")Lorg/gtlcore/gtlcore/api/gui/PatternPreviewWidget;", false));
+        wrongOwner.methods.add(unrelated);
         expectRejected(() -> MultiblockPreviewLaziness.postApply(wrapper, wrongOwner, marker),
                 "A method name without GTLCore provenance cannot be changed");
 

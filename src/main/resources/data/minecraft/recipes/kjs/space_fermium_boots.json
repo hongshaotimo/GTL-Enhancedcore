@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "result": {
+    "item": "kubejs:space_fermium_boots",
+    "count": 1
+  },
+  "template": {
+    "item": "gtceu:quarktech_boots"
+  },
+  "base": {
+    "item": "kubejs:fermium_boots"
+  },
+  "addition": {
+    "item": "gtceu:luv_fluid_regulator"
+  }
+}

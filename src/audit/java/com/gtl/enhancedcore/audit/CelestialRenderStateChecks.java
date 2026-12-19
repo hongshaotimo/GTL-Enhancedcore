@@ -8,9 +8,9 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gtl.enhancedcore.client.renderer.celestial.CelestialVfxRenderer;
+import com.gtl.enhancedcore.client.renderer.HarmonyRenderer;
 import com.gtl.enhancedcore.common.structure.CelestialEffectAnchors;
-import com.gtl.enhancedcore.common.structure.CelestialEffectSizing;
+import com.gtl.enhancedcore.common.structure.HarmonyShell;
 import com.lowdragmc.lowdraglib.utils.DummyWorld;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -68,7 +68,7 @@ public final class CelestialRenderStateChecks {
             if (phase == 0) {
                 if (!dir.startsWith(ROOT) || !Files.isRegularFile(dir.resolve("celestial-state.marker"))
                         || mc.level != null || mc.getSingleplayerServer() != null) throw new AssertionError("Isolation boundary");
-                report.put("scope", "Native ADD Astrograph preview BER, direct Core Eye effect, GL snapshots and successor GPU draws. Title-screen Oculus toggles use no world shader pipeline.");
+                report.put("scope", "Native ADD Astrograph preview BER, EH-2 formed model, GL snapshots and successor GPU draws. Title-screen Oculus toggles use no world shader pipeline.");
                 if (GL.getCapabilities().OpenGL43) {
                     debugCallback = GLDebugMessageCallback.create((source, type, id, severity, length, message, user) -> {
                         if (type == GL43.GL_DEBUG_TYPE_ERROR) {
@@ -195,18 +195,15 @@ public final class CelestialRenderStateChecks {
             RenderSystem.activeTexture(GL13.GL_TEXTURE1);
             var before = snapshot(); row.put("before", before);
             var center = eye ? CelestialEffectAnchors.eye(machine) : new Vec3(.5, .5, -15.5);
-            var camera = center.add(day ? new Vec3(68, 37, 58) : new Vec3(12, 8, 12));
+            var camera = center.add(day ? (eye ? new Vec3(190, 105, 170) : new Vec3(68, 37, 58)) : new Vec3(12, 8, 12));
             var view = new Matrix4f().lookAt(camera.toVector3f(), center.toVector3f(), new Vector3f(0, 1, 0));
             var pose = new PoseStack(); pose.last().pose().set(view); pose.last().normal().set(view).invert().transpose();
             var buffers = mc.renderBuffers().bufferSource();
             if (eye) {
-                row.put("drawPath", "Direct Core Eye effect fixture");
-                if (active) {
-                    pose.translate(center.x, center.y, center.z);
-                    float scale = CelestialEffectSizing.EYE_SCALE;
-                    pose.scale(scale, scale, scale);
-                    CelestialVfxRenderer.eye(world.getGameTime() + .25F, pose, buffers);
-                }
+                row.put("drawPath", "EH-2 formed model");
+                var basis = HarmonyShell.placement(machine).basis().scale(-1, 1, -1);
+                var frameView = new Matrix4f(view).translate(center.toVector3f()).mul(basis);
+                HarmonyRenderer.draw(frameView, basis, RenderSystem.getProjectionMatrix(), day ? 1f : .13f, world.getGameTime(), .25F, active ? 1f : 0f, 2);
             } else {
                 row.put("drawPath", "Native ADD Astrograph preview BER");
                 var renderer = mc.getBlockEntityRenderDispatcher().getRenderer(entity);

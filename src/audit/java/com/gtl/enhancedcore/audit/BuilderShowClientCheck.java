@@ -176,6 +176,7 @@ public final class BuilderShowClientCheck {
                         if (ticks % 20 == 0 && !(mc.screen instanceof BuilderScreen)) open(mc);
                         return;
                     }
+                    checkListHitboxes();
                     click(mc, 45, 203); go(4);
                 }
                 case 4 -> {
@@ -764,6 +765,55 @@ public final class BuilderShowClientCheck {
         } else player.teleportTo(level, .5, -60, 2.5, 0, 0);
         player.setGameMode(GameType.SURVIVAL);
         ready = true;
+    }
+
+    /** Pure coordinate checks; the subsequent scan / row selection still use the actual root screen. */
+    private static void checkListHitboxes() throws ReflectiveOperationException {
+        var row = BuilderScreen.class.getDeclaredMethod("rowAt", int.class, int.class, boolean.class, int.class);
+        var step = BuilderScreen.class.getDeclaredMethod("pageStep", int.class, int.class, int.class, int.class);
+        row.setAccessible(true);
+        step.setAccessible(true);
+        for (int[] fixture : new int[][]{{960, 600, 2}, {1280, 720, 3}, {320, 240, 1}}) {
+            int width = Math.ceilDiv(fixture[0], fixture[2]), height = Math.ceilDiv(fixture[1], fixture[2]);
+            int left = (width - 300) / 2, top = (height - 224) / 2;
+            check(left >= 0 && top >= 0 && left + 300 <= width && top + 224 <= height, "Builder scaled frame");
+            for (boolean network : new boolean[]{false, true}) {
+                int first = network ? 48 : 101, pitch = network ? 28 : 17;
+                for (int count : new int[]{0, 1, 5}) {
+                    for (int y = first - 1; y <= first + 5 * pitch; y++) {
+                        int logicalY = pixelToLocal(y, top, fixture[1], height);
+                        for (int x : new int[]{11, 12, 287, 288}) {
+                            int logicalX = pixelToLocal(x, left, fixture[0], width);
+                            int expected = -1;
+                            for (int i = 0; i < count; i++) {
+                                int start = first + i * pitch;
+                                if (x >= 12 && x < 288 && y >= start && y < start + pitch - 1) expected = i;
+                            }
+                            int actual = (int) row.invoke(null, logicalX, logicalY, network, count);
+                            check(actual == expected, "Builder row/gutter mismatch: network=" + network + " x=" + x + " y=" + y);
+                        }
+                    }
+                }
+            }
+            for (int page = 0; page < 3; page++) {
+                for (int x : new int[]{197, 198, 215, 216, 271, 272, 289, 290}) {
+                    for (int y : new int[]{194, 195, 212, 213}) {
+                        int expected = y < 195 || y >= 213 ? 0
+                                : x >= 198 && x < 216 && page > 0 ? -1
+                                : x >= 272 && x < 290 && page < 2 ? 1 : 0;
+                        int actual = (int) step.invoke(null, pixelToLocal(x, left, fixture[0], width),
+                                pixelToLocal(y, top, fixture[1], height), page, 3);
+                        check(actual == expected, "Builder page bounds: page=" + page + " x=" + x + " y=" + y);
+                    }
+                }
+            }
+        }
+        System.out.println("BUILDER_LIST_HITBOXES_OK simulated_scales=3 target_and_network=true");
+    }
+
+    private static int pixelToLocal(int local, int origin, int physical, int logical) {
+        int pixel = (int) Math.floor((origin + local + .5) * physical / logical);
+        return (int) Math.floor(pixel * (double) logical / physical - origin);
     }
 
     private static BuilderWire.View view(Minecraft mc) throws Exception {

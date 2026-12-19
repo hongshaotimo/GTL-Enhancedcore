@@ -174,6 +174,19 @@ public final class TooltipPolicy {
             Map.entry("optional_maintenance", page(
                     List.of("gtl_enhancedcore.tooltip.optional_maintenance"), List.of())),
             Map.entry("forbidden_maintenance", page(List.of("no_maintenance_hatch"), List.of())),
+            Map.entry("nano_forge_series", page(
+                    List.of("nano_forge_series.t1", "nano_forge_series.t2", "nano_forge_series.t3",
+                            "nano_forge_series.t4", "nano_forge_series.upgrade", "series_upgrade_mode"),
+                    List.of("nano_forge_series.acquire", "nano_forge_series.parallel"))),
+            Map.entry("fusion_reactor_series", page(
+                    List.of("fusion_series.t1", "fusion_series.t2", "fusion_series.t3", "fusion_series.t4",
+                            "fusion_series.t5", "fusion_series.parallel", "fusion_series.process", "series_upgrade_mode"),
+                    List.of("fusion_series.ports", "fusion_series.energy"))),
+            Map.entry("compressed_fusion_reactor_series", page(
+                    List.of("compressed_fusion_series.t1", "compressed_fusion_series.t2",
+                            "compressed_fusion_series.t3", "compressed_fusion_series.t4", "compressed_fusion_series.t5",
+                            "compressed_fusion_series.parallel", "compressed_fusion_series.process", "series_upgrade_mode"),
+                    List.of("compressed_fusion_series.ports", "compressed_fusion_series.energy"))),
             Map.entry("fusion_reactor", page(List.of("fusion_reactor.max_parallel"), List.of())),
             Map.entry("fission_reactor", page(List.of("fission_reactor.simple"), List.of())),
             Map.entry("star_ultimate_material_forge", page(

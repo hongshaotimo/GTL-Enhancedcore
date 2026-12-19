@@ -1,0 +1,169 @@
+{
+  "id": "gtl_enhancedcore:chemical_plant",
+  "machineId": "gtceu:chemical_plant",
+  "revision": "CPL-1",
+  "samples": 193,
+  "ticks": 160,
+  "fps": 24,
+  "frames": 192,
+  "mesh_count": 17,
+  "fixed": 13,
+  "dynamic_records": 4,
+  "triangles": 16328,
+  "vertices": 33864,
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "bridge4",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 6768,
+      "triangles": 3360,
+      "parts": 9
+    },
+    {
+      "mesh": 1,
+      "name": "bridge6",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 6768,
+      "triangles": 3360,
+      "parts": 9
+    },
+    {
+      "mesh": 2,
+      "name": "tall_valve",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1848,
+      "triangles": 840,
+      "parts": 22
+    },
+    {
+      "mesh": 3,
+      "name": "low_valve",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1848,
+      "triangles": 840,
+      "parts": 22
+    },
+    {
+      "mesh": 4,
+      "name": "coil_rack_trim",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1408,
+      "triangles": 640,
+      "parts": 16
+    },
+    {
+      "mesh": 5,
+      "name": "rear_clean1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1232,
+      "triangles": 560,
+      "parts": 14
+    },
+    {
+      "mesh": 6,
+      "name": "rear_clean-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1232,
+      "triangles": 560,
+      "parts": 14
+    },
+    {
+      "mesh": 7,
+      "name": "pier1_4",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 8,
+      "name": "pier1_5",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 9,
+      "name": "pier1_6",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 10,
+      "name": "pier-1_6",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 11,
+      "name": "pier-1_7",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 12,
+      "name": "pier-1_8",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 572,
+      "triangles": 260,
+      "parts": 7
+    },
+    {
+      "mesh": 13,
+      "name": "bridge4.inner_sleeve",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 4080,
+      "triangles": 2040,
+      "parts": 1
+    },
+    {
+      "mesh": 14,
+      "name": "bridge6.inner_sleeve",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 4080,
+      "triangles": 2040,
+      "parts": 1
+    },
+    {
+      "mesh": 15,
+      "name": "tall_valve.travel",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 584,
+      "triangles": 264,
+      "parts": 8
+    },
+    {
+      "mesh": 16,
+      "name": "low_valve.travel",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 584,
+      "triangles": 264,
+      "parts": 8
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.ShellImage.Kind;
+
+import com.gtl.enhancedcore.client.renderer.MachineTexture.Spec;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.CausalityTerminalMachine;
 import com.gtl.enhancedcore.common.structure.CausalityShell;
@@ -22,6 +25,10 @@ public final class CausalityRenderer {
     private static ShaderInstance shader;
     private static int parts;
 
+    private static CausalityModel model;
+    public static final MachineResidency.Asset<CausalityModel> RESIDENT = new MachineResidency.Asset<>(
+            CausalityModel::new, next -> model = next, 1, Spec.atlas(ATLAS));
+
     private CausalityRenderer() {}
 
     @Mod.EventBusSubscriber(modid=GTLEnhancedcore.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
@@ -32,43 +39,51 @@ public final class CausalityRenderer {
                     DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),loaded -> {
                 shader=loaded;
                 parts=GL20.glGetUniformLocation(loaded.getId(),"Parts[0]");
+                RESIDENT.enable();
             });
         }
     }
 
     static void renderWorld(GiantMachinePass pass,RenderLevelStageEvent event,Matrix4f view,CausalityShell[] shells,float exposure) {
-        if (shader==null) return;
+        if (shader == null || CausalityRenderer.model == null) return;
         var eye=event.getCamera().getPosition();
         var projection=event.getProjectionMatrix();
         for (var shell:shells) {
             if (!GiantMachinePass.visible(event,shell.machine,shell.bounds)) continue;
-            var center=shell.placement().center();
-            FRAME.set(view).translate((float)(center.x-eye.x),(float)(center.y-eye.y),(float)(center.z-eye.z)).mul(shell.glbBasis);
-            pass.bind(shader,ATLAS,projection,exposure);
+            GiantMachinePass.worldFrame(FRAME, view, eye, shell.placement().origin(), shell.glbBasis);
+            pass.bind(shader,RESIDENT.texture(0),projection,exposure);
             draw(FRAME,shell.glbBasis,projection,shell.machine,event.getPartialTick());
+        }
+        for (var image : ShellClient.images(Kind.TERMINAL)) {
+            if (!image.visible(event)) continue;
+            pass.bind(shader, RESIDENT.texture(0), projection, exposure);
+            var frame = image.frame(view, eye);
+            bindFrame(frame, image.basis);
+            model.draw(frame, projection, parts, image.time(), event.getPartialTick(),
+                    image.motion.phase(), (byte)image.motion.count(), image.motion.event());
         }
     }
 
     public static void drawOffscreen(Matrix4f frame,Matrix4f basis,Matrix4f projection,CausalityTerminalMachine machine,float partial) {
-        if (shader==null) return;
+        if (shader == null || RESIDENT.model() == null) return;
         try (var pass=new GiantMachinePass()) {
-            pass.bind(shader,ATLAS,projection,1);
+            pass.bind(shader,RESIDENT.texture(0),projection,1);
             draw(frame,basis,projection,machine,partial);
         }
     }
 
     public static void preview(Matrix4f frame, Matrix4f basis, Matrix4f projection) {
-        if (shader == null) return;
+        if (shader == null || RESIDENT.model() == null) return;
         try (var pass = new GiantMachinePass()) {
-            pass.bind(shader, ATLAS, projection, 1);
+            pass.bind(shader, RESIDENT.texture(0), projection, 1);
             bindFrame(frame, basis);
-            CausalityModel.INSTANCE.draw(frame, projection, parts, 0, 0, -1, (byte) 0, 0);
+            model.draw(frame, projection, parts, 0, 0, -1, (byte) 0, 0);
         }
     }
 
     private static void draw(Matrix4f frame,Matrix4f basis,Matrix4f projection,CausalityTerminalMachine machine,float partial) {
         bindFrame(frame, basis);
-        CausalityModel.INSTANCE.draw(frame,projection,parts,machine.getLevel().getGameTime(),partial,
+        model.draw(frame,projection,parts,machine.getLevel().getGameTime(),partial,
                 machine.getActiveStart(),machine.getVerdictKind(),machine.getVerdictTick());
     }
 

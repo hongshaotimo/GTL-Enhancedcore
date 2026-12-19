@@ -8,6 +8,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.zip.ZipFile;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.tree.*;
 
 /** Pins the real ADD supplier, furnace checks and recipe-chain ABI required by IV integration. */
@@ -23,10 +24,11 @@ final class FuxiIsolationUpstreamRegression {
                 .findFirst().orElseThrow();
         try (ZipFile jar = new ZipFile(Path.of("libs", name).toFile())) {
             var machines = read(jar, ADD + "common/machine/multiblock/MultiBlockMachine");
-            var supplier = method(machines, "_init_$lambda$41");
+            var registration = method(machines, "<clinit>");
+            var supplier = fuxiLambda(machines, registration, "multiblock");
             check(calls(supplier, ADD + "api/machine/multiblock/GTLAddCoilWorkableElectricParallelHatchMultipleRecipesMachine", "<init>"),
                     "Fuxi retains the upstream ADD coil/parallel-hatch machine supplier");
-            var pattern = method(machines, "_init_$lambda$42");
+            var pattern = fuxiLambda(machines, registration, "pattern");
             check(calls(pattern, "com/gregtechceu/gtceu/api/pattern/Predicates", "heatingCoils"),
                     "upstream furnace shape validates uniform registered heating coils");
             Set<String> abilities = fields(pattern, "com/gregtechceu/gtceu/api/machine/multiblock/PartAbility");
@@ -36,7 +38,6 @@ final class FuxiIsolationUpstreamRegression {
             check(calls(pattern, ADD + "api/machine/GTLAddPartAbility", "getTHREAD_MODIFIER"),
                     "upstream furnace already permits the Omega modifier");
 
-            var registration = method(machines, "<clinit>");
             boolean inFuxi = false;
             Set<String> types = new HashSet<>();
             boolean hatchModifier = false;
@@ -66,6 +67,27 @@ final class FuxiIsolationUpstreamRegression {
                     "IV invoker matches the current ADD protected callback signature");
         }
         return assertions;
+    }
+
+    // Kotlin lambda ordinals move when other machines are added. Resolve the actual builder argument.
+    private static MethodNode fuxiLambda(ClassNode machines, MethodNode registration, String builderCall) {
+        boolean inFuxi = false;
+        for (var insn : registration.instructions) {
+            if (insn instanceof LdcInsnNode constant && "fuxi_bagua_heaven_forging_furnace".equals(constant.cst)) inFuxi = true;
+            if (!inFuxi) continue;
+            if (insn instanceof FieldInsnNode field && field.name.equals("FUXI_BAGUA_HEAVEN_FORGING_FURNACE")) break;
+            if (!(insn instanceof MethodInsnNode call) || !call.name.equals(builderCall)) continue;
+            var arg = call.getPrevious();
+            while (arg != null && arg.getOpcode() < 0) arg = arg.getPrevious();
+            if (arg instanceof InvokeDynamicInsnNode lambda && lambda.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory")
+                    && lambda.bsmArgs.length > 1 && lambda.bsmArgs[1] instanceof Handle target
+                    && target.getOwner().equals(machines.name)) {
+                return machines.methods.stream().filter(m -> m.name.equals(target.getName()) && m.desc.equals(target.getDesc()))
+                        .findFirst().orElseThrow(() -> new AssertionError("Missing Fuxi implementation " + target));
+            }
+            break;
+        }
+        throw new AssertionError("Missing Fuxi lambda for " + builderCall);
     }
 
     private static ClassNode read(ZipFile jar, String name) throws IOException {

@@ -1,0 +1,168 @@
+{
+  "mega_blast_furnace": {
+    "namespace": "gtceu",
+    "revision": "MBF-1",
+    "originalSize": [
+      13,
+      17,
+      13
+    ],
+    "sourceSize": [
+      43,
+      34,
+      39
+    ],
+    "sourceController": [
+      21,
+      2,
+      1
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      21,
+      2,
+      37
+    ],
+    "sourceSchematic": "SchemTool/input/mega_blast_furnace.schem",
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "A": {
+        "mode": "air"
+      },
+      "S": {
+        "mode": "original",
+        "sample": [
+          12,
+          1,
+          6
+        ]
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          2
+        ],
+        "block": "gtceu:high_temperature_smelting_casing",
+        "fallback": "gtceu:high_temperature_smelting_casing"
+      },
+      "H": {
+        "mode": "casing",
+        "sample": [
+          2,
+          4,
+          5
+        ],
+        "block": "gtceu:high_temperature_smelting_casing"
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          4,
+          6,
+          4
+        ]
+      },
+      "M": {
+        "mode": "original",
+        "sample": [
+          6,
+          16,
+          6
+        ]
+      },
+      "T": {
+        "mode": "original",
+        "sample": [
+          2,
+          16,
+          3
+        ]
+      },
+      "B": {
+        "mode": "original",
+        "sample": [
+          4,
+          2,
+          4
+        ]
+      },
+      "P": {
+        "mode": "original",
+        "sample": [
+          3,
+          2,
+          6
+        ]
+      },
+      "I": {
+        "mode": "original",
+        "sample": [
+          4,
+          3,
+          5
+        ]
+      },
+      "V": {
+        "mode": "original",
+        "sample": [
+          2,
+          1,
+          4
+        ]
+      },
+      "F": {
+        "mode": "original",
+        "sample": [
+          1,
+          2,
+          3
+        ]
+      },
+      "Q": {
+        "mode": "literal",
+        "block": "gtceu:high_temperature_smelting_casing",
+        "properties": {}
+      },
+      "G": {
+        "mode": "literal",
+        "block": "gtceu:laminated_glass",
+        "properties": {}
+      },
+      "L": {
+        "mode": "literal",
+        "block": "gtceu:assembly_line_grating",
+        "properties": {}
+      }
+    },
+    "counts": {
+      " ": 48865,
+      "T": 4194,
+      "Q": 2471,
+      "X": 293,
+      "B": 84,
+      "P": 143,
+      "A": 502,
+      "H": 96,
+      "G": 96,
+      "V": 32,
+      "I": 20,
+      "C": 96,
+      "F": 104,
+      "L": 20,
+      "M": 1,
+      "S": 1
+    },
+    "diamondOreMarkers": 294,
+    "schematicSha256": "f72b3def3f2f79e6e46ec824b4378c8dbbda1bc91fcc2c4831a609eb51927b8e",
+    "runtimeSha256": "f826643ca06563c4aea867fe70c41e9edfe25a8de8835e388f1a4c022647ae22",
+    "rawSha256": "8804d3657feaff944eb7dcc5ef200e310256f7896b04cdf5e1cb478b67721f21"
+  }
+}

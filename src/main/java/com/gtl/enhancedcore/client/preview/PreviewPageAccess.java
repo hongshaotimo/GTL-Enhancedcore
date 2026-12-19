@@ -24,7 +24,7 @@ public interface PreviewPageAccess {
     void enhanced$formPreview(Collection<BlockPos> positions, IMultiController controller);
     void enhanced$gatherDrop(Map<?, ?> parts, Map<?, ?> materials, Map.Entry<BlockPos, BlockInfo> entry);
     IMultiController enhanced$initializeModule(MultiblockMachineDefinition definition, MultiblockShapeInfo shape,
-            BlockPos position, Direction front, Direction up, Map<BlockPos, BlockInfo> blocks,
+            BlockPos position, Direction front, Direction up, boolean flipped, Map<BlockPos, BlockInfo> blocks,
             Map<BlockPos, BlockInfo> hostBlocks, Set<BlockPos> moduleBlocks);
     void enhanced$mergeModulePredicates(IMultiController controller, Map<?, ?> predicates);
     Object enhanced$finishPattern(Map<?, ?> blocks, Set<?> moduleBlocks, IMultiController controller,

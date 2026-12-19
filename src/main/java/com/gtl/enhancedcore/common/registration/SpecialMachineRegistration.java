@@ -260,7 +260,7 @@ public final class SpecialMachineRegistration {
 
     // ==================== 龙式场约束增殖核心（UEV） ====================
     /**
-     * 龙式场约束增殖核心：UEV 阶段多方块，GT_Multiblock_UEV_DragonClaw.schem 专用结构（75×73×78）。
+     * 龙式场约束增殖核心：UEV 阶段多方块，DF-3「烬翼」结构（252×108×120）。
      * <p>
      * 配方类型：唯一自建类型 {@code gtl_enhancedcore:exotic_proliferation}「异种物质增殖」，
      * 由 {@code ExoticProliferationRecipeLoader} 输出唯一配方
@@ -270,16 +270,16 @@ public final class SpecialMachineRegistration {
      * （材质路径 {@code gtlcore:block/casings/extreme_strength_tritanium_casing}）；
      * 正面复用本模组气象锚点同款 overlay {@code block/multiblock/weather_anchor}。
      * <p>
-     * 控制器位于主方块周围的整面 UHV 仓室面板正中（用户指定该面全部改为仓室位）。
+     * 控制器位于 5×5 面板正中，其余 24 格可放仓室或回填龙之力量三钛外壳。
      * 该面板不在包围盒边界上——GTCEu 允许控制器在结构内部（BlockPattern 以控制器为锚点），
      * SchemTool 生成器已相应放宽。
      * <p>
-     * 仓室（用户指定）：物品输入/输出仓、维护仓、并行控制仓、能源仓、激光靶仓。
+     * 仓室：物品输入/输出、流体输入、维护、并行控制、能源、激光输入和 Ω 线程仓。
      * 并行必须挂 {@link GTRecipeModifiers#PARALLEL_HATCH} 才会生效。
      */
     public static MultiblockMachineDefinition registerDragonFieldProliferationCore() {
         return GTLEnhancedcore.REGISTRATE
-                .multiblock("dragon_field_proliferation_core", holder -> new WorkableElectricMultiblockMachine(holder))
+                .multiblock("dragon_field_proliferation_core", DragonFieldProliferationCoreMachine::new)
                 .langValue("龙式场约束增殖核心")
                 .rotationState(RotationState.NON_Y_AXIS)
                 .appearanceBlock(() -> requiredBlockBlock("gtlcore:dragon_strength_tritanium_casing"))

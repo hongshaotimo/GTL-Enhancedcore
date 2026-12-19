@@ -19,6 +19,5 @@ public final class StellarForgeCycle {
     public static float wave(float phase, float delay) {
         return smooth(6.18F+delay,6.30F+delay,phase) * (1-smooth(6.53F+delay,6.83F+delay,phase));
     }
-    public static float visibility(double distance) { return 1-smooth(280,320,(float)distance); }
     public static int stride(double distance) { return distance < 100 ? 1 : distance < 190 ? 2 : 4; }
 }

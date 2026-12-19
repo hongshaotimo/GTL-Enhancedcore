@@ -1,4 +1,5 @@
 #version 150
+#moj_import <gtl_enhancedcore:machine_finish.glsl>
 in vec3 Position;
 in vec2 UV0;
 in vec4 Color;
@@ -7,6 +8,7 @@ uniform mat4 ModelViewMat;
 uniform mat4 ProjMat;
 uniform mat3 NormalToWorld;
 uniform mat4 Parts[32];
+out vec3 observer;
 out vec2 uv;
 out vec3 normal;
 flat out vec4 material;
@@ -15,5 +17,6 @@ void main() {
     uv = UV0;
     material = Color;
     normal = normalize(NormalToWorld * transpose(inverse(mat3(part))) * Normal);
+    observer = NormalToWorld * machineObserver(ModelViewMat, ProjMat, (part * vec4(Position, 1.0)).xyz);
     gl_Position = ProjMat * ModelViewMat * part * vec4(Position, 1.0);
 }

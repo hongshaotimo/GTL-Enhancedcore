@@ -1,0 +1,212 @@
+{
+  "schema": "ABS-M1",
+  "machine": "gtceu:alloy_blast_smelter",
+  "format": "SHM1",
+  "anchor_xyz": [
+    5.5,
+    1.5,
+    0.5
+  ],
+  "ticks_per_second": 20,
+  "base": {
+    "fps": 24,
+    "period_ticks": 80,
+    "samples": 97
+  },
+  "fixed_meshes": 1,
+  "meshes": [
+    {
+      "group": "fixed",
+      "vertices": 22158,
+      "triangles": 12880,
+      "bounds": [
+        [
+          -5.405,
+          0.5,
+          0.05500000000000005
+        ],
+        [
+          5.404999999999999,
+          4.391,
+          5.709
+        ]
+      ]
+    },
+    {
+      "group": "stopper",
+      "vertices": 1296,
+      "triangles": 736,
+      "bounds": [
+        [
+          -0.28300000000000036,
+          1.3449999999999993,
+          0.7370000000000001
+        ],
+        [
+          0.28300000000000036,
+          2.266,
+          1.303
+        ]
+      ]
+    },
+    {
+      "group": "needle",
+      "vertices": 114,
+      "triangles": 64,
+      "bounds": [
+        [
+          -0.017999999999999794,
+          0.0730000000000004,
+          -0.0129999999999999
+        ],
+        [
+          0.017999999999999794,
+          0.3650000000000002,
+          0.013000000000000123
+        ]
+      ]
+    },
+    {
+      "group": "flows",
+      "vertices": 5380,
+      "triangles": 2432,
+      "bounds": [
+        [
+          -3.127217227955708,
+          0.7579999999999987,
+          0.29400000000000004
+        ],
+        [
+          3.127217227955706,
+          2.107,
+          2.365000000000001
+        ]
+      ]
+    }
+  ],
+  "nodes": [
+    "ram",
+    "needle",
+    "mode1 hot metal"
+  ],
+  "mesh_order": [
+    "opaque fixed",
+    "opaque ram",
+    "opaque needle",
+    "opaque hot river; active only"
+  ],
+  "rest": {
+    "ram_y": 0.092,
+    "needle_Z_rad": 0.8552113334772214
+  },
+  "pose": {
+    "sample": "(gameTime + partialTick) % 80 * 1.2; lerp T,S and slerp R",
+    "ramp": "blend from rest to live pose by load (0..1), independent of recipe duration",
+    "hold_ticks": 12,
+    "rise_ticks": 6,
+    "fall_ticks": 9,
+    "stream_visible": "formed && effect_enabled && load > 0.18",
+    "clear": "reset on unform, hide, world swap, release or unload"
+  },
+  "vertex_rgba8": "R=material index 0..15, G=metallicity, B=roughness, A=hot-pass flag. A is not opacity.",
+  "materials": [
+    [
+      "Tin | polished lip",
+      "dde1df",
+      0.91,
+      0.225
+    ],
+    [
+      "Cast iron | brushed",
+      "86939c",
+      0.86,
+      0.335
+    ],
+    [
+      "Crucible | blackened",
+      "373d45",
+      0.57,
+      0.54
+    ],
+    [
+      "Peened copper",
+      "c77c4d",
+      0.87,
+      0.295
+    ],
+    [
+      "Graphite heart",
+      "525663",
+      0.79,
+      0.38
+    ],
+    [
+      "Bronze | brass",
+      "d6a052",
+      0.84,
+      0.27
+    ],
+    [
+      "Furnace-red lacquer",
+      "963f2b",
+      0.5,
+      0.39
+    ],
+    [
+      "Sintered refractory",
+      "59473c",
+      0.22,
+      0.69
+    ],
+    [
+      "Scale inlay",
+      "f2dba7",
+      0.34,
+      0.41
+    ],
+    [
+      "Firing indicator",
+      "e55223",
+      0.57,
+      0.26
+    ],
+    [
+      "Black dial",
+      "171d23",
+      0.39,
+      0.37
+    ],
+    [
+      "Left pour",
+      "ff9e2b",
+      0.31,
+      0.26
+    ],
+    [
+      "Right pour",
+      "ffd86e",
+      0.32,
+      0.22
+    ],
+    [
+      "Alloy bath",
+      "ffb638",
+      0.29,
+      0.23
+    ],
+    [
+      "Nickel | dark",
+      "586671",
+      0.9,
+      0.295
+    ],
+    [
+      "Heat collar",
+      "ea9540",
+      0.76,
+      0.295
+    ]
+  ],
+  "sha256": "4f748334f23a2b242fae48669f17cd6c206a5a321510dd4e8298f9b05fa0b57a",
+  "coordinate": "absolute xyz minus controller center, +X player-right, +Y up, +Z in; only needle vertices use pivot-local coordinates"
+}

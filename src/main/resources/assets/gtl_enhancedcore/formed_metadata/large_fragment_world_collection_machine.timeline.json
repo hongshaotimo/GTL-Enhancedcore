@@ -1,0 +1,98 @@
+{
+  "id": "gtl_enhancedcore:large_fragment_world_collection_machine",
+  "machineId": "gtceu:large_fragment_world_collection_machine",
+  "revision": "WFC-1",
+  "format": "SHM1",
+  "samples": 193,
+  "fps": 24,
+  "ticks": 160,
+  "primitive": "triangles",
+  "fixed": 1,
+  "dynamic_records": 2,
+  "mesh_count": 3,
+  "triangles": 5484,
+  "nodes": [
+    {
+      "name": "static fitted metal",
+      "mesh": 0,
+      "mode": 0,
+      "tag": 0,
+      "vertices": 7692,
+      "triangles": 4464,
+      "parts": 166,
+      "bbox_model": [
+        [
+          -2.5,
+          1.5,
+          -5.5
+        ],
+        [
+          2.5,
+          12.15999984741211,
+          -2.118000030517578
+        ]
+      ]
+    },
+    {
+      "name": "joined moving sampler",
+      "mesh": 1,
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1368,
+      "triangles": 804,
+      "parts": 27,
+      "bbox_model": [
+        [
+          -2.1740000247955322,
+          3.6480000019073486,
+          -2.6059999465942383
+        ],
+        [
+          2.1740000247955322,
+          4.190000057220459,
+          -2.1029999256134033
+        ]
+      ]
+    },
+    {
+      "name": "active slit and near field lenses",
+      "mesh": 2,
+      "mode": 1,
+      "tag": 0,
+      "vertices": 360,
+      "triangles": 216,
+      "parts": 6,
+      "bbox_model": [
+        [
+          -1.5410000085830688,
+          3.63100004196167,
+          -2.4719998836517334
+        ],
+        [
+          1.5410000085830688,
+          3.8389999866485596,
+          -2.127000093460083
+        ]
+      ]
+    }
+  ],
+  "basis": "D=diag(-1,1,-1) from north world offsets; draw P*D exactly once",
+  "anchor": [
+    6.5,
+    1.5,
+    0.5
+  ],
+  "cold_sample": 0,
+  "sha256_binary_gzip": "df7096e8964be6baca1b5c5e49702150cd3db3035ccdafd2ec2b78af77f74b67",
+  "clocks": {
+    "period_ticks": 160,
+    "read_only": true,
+    "quality_zero": "geometry mode=0, fragment State=-1"
+  },
+  "inventory": [
+    3,
+    1,
+    2,
+    5484
+  ]
+}

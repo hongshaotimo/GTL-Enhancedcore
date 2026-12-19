@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "result": {
+    "item": "kubejs:space_fermium_helmet",
+    "count": 1
+  },
+  "template": {
+    "item": "gtceu:quarktech_helmet"
+  },
+  "base": {
+    "item": "kubejs:fermium_helmet"
+  },
+  "addition": {
+    "item": "gtceu:luv_fluid_regulator"
+  }
+}

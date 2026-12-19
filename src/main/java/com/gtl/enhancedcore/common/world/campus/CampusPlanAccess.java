@@ -1,11 +1,6 @@
 package com.gtl.enhancedcore.common.world.campus;
 
-import com.gtl.enhancedcore.common.world.plot.CompactPlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.DensePlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.FactoryCampus;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
-import com.gtl.enhancedcore.common.world.plot.LegacyPlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.ParkPlannedCampus;
 import com.gtl.enhancedcore.common.world.plot.PlannedCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import java.util.ArrayList;
@@ -44,19 +39,13 @@ public final class CampusPlanAccess {
 
     public static synchronized Plan of(PlotSettings settings) {
         if (!settings.isCampus()) throw new IllegalArgumentException("Not a campus preset");
-        return PLANS.computeIfAbsent(settings.campusKey(), key -> {
-            if (settings.roadStyle() != PlotSettings.RoadStyle.CAMPUS_FILE) return build(settings.roadStyle());
-            var campus=FileCampus.of(settings.campusPresetId());
-            return filePlan(campus);
-        });
+        return PLANS.computeIfAbsent(settings.campusKey(), key -> filePlan(FileCampus.of(settings.campusPresetId())));
     }
     /** One cached identity per explicit preset; never translated or rebuilt for travel requests. */
     public static synchronized String layoutIdentity(PlotSettings settings) {
         Plan plan = of(settings);
-        return IDENTITIES.computeIfAbsent(settings.campusKey(), key -> settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE
-                ? "campus-file-v1:" + settings.campusPresetId() + ":" + FileCampus.of(settings.campusPresetId()).resourceIdentity()
-                    + ":" + fingerprint(settings.roadStyle(),plan)
-                : fingerprint(settings.roadStyle(), plan));
+        return IDENTITIES.computeIfAbsent(settings.campusKey(), key -> "campus-file-v1:" + settings.campusPresetId() + ":" + FileCampus.of(settings.campusPresetId()).resourceIdentity()
+                    + ":" + fingerprint(settings.roadStyle(), plan));
     }
     /** Stable binary geometry contract, also used by the frozen-preset regression fixtures. */
     public static String fingerprint(PlotSettings.RoadStyle style, Plan plan) {
@@ -91,50 +80,6 @@ public final class CampusPlanAccess {
         out.writeInt(plot.controllerX()); out.writeInt(plot.controllerY()); out.writeInt(plot.controllerZ());
         out.writeUTF(plot.patternResource()); out.writeInt(plot.slotIndex()); out.writeUTF(plot.theme()); out.writeUTF(plot.displayNameKey());
     }
-    private static Plan build(PlotSettings.RoadStyle style) {
-        return switch (style) {
-            case CAMPUS -> {
-                var b = LegacyPlannedCampus.bounds(); var ae = LegacyPlannedCampus.aeCoreBounds();
-                yield plan(LegacyPlannedCampus.plots().stream().map(p -> new PlannedCampus.Plot(
-                        p.id(), p.stage(), p.x(), p.z(), p.width(), p.height(), p.depth(), p.controllerX(), p.controllerY(),
-                        p.controllerZ(), p.patternResource(), p.slotIndex(), p.theme())).toList(),
-                        LegacyPlannedCampus.workshops().stream().map(w -> new PlannedCampus.Workshop(w.stage(), w.x(), w.z(), w.width(), w.depth())).toList(),
-                        new PlannedCampus.Bounds(b.minX(), b.minZ(), b.maxX(), b.maxZ()),
-                        new PlannedCampus.Bounds(ae.minX(), ae.minZ(), ae.maxX(), ae.maxZ()), id -> -1);
-            }
-            case CAMPUS_PARK -> {
-                var b = ParkPlannedCampus.bounds(); var ae = ParkPlannedCampus.aeCoreBounds();
-                yield plan(ParkPlannedCampus.plots().stream().map(p -> new PlannedCampus.Plot(
-                        p.id(), p.stage(), p.x(), p.z(), p.width(), p.height(), p.depth(), p.controllerX(), p.controllerY(),
-                        p.controllerZ(), p.patternResource(), p.slotIndex(), p.theme())).toList(),
-                        ParkPlannedCampus.workshops().stream().map(w -> new PlannedCampus.Workshop(w.stage(), w.x(), w.z(), w.width(), w.depth())).toList(),
-                        new PlannedCampus.Bounds(b.minX(), b.minZ(), b.maxX(), b.maxZ()),
-                        new PlannedCampus.Bounds(ae.minX(), ae.minZ(), ae.maxX(), ae.maxZ()), ParkPlannedCampus::planningTier);
-            }
-            case CAMPUS_COMPACT -> {
-                var b = CompactPlannedCampus.bounds(); var ae = CompactPlannedCampus.aeCoreBounds();
-                yield plan(CompactPlannedCampus.plots().stream().map(p -> new PlannedCampus.Plot(
-                        p.id(), p.stage(), p.x(), p.z(), p.width(), p.height(), p.depth(), p.controllerX(), p.controllerY(),
-                        p.controllerZ(), p.patternResource(), p.slotIndex(), p.theme())).toList(),
-                        CompactPlannedCampus.workshops().stream().map(w -> new PlannedCampus.Workshop(w.stage(), w.x(), w.z(), w.width(), w.depth())).toList(),
-                        new PlannedCampus.Bounds(b.minX(), b.minZ(), b.maxX(), b.maxZ()),
-                        new PlannedCampus.Bounds(ae.minX(), ae.minZ(), ae.maxX(), ae.maxZ()), CompactPlannedCampus::planningTier);
-            }
-            case CAMPUS_DENSE -> {
-                var b = DensePlannedCampus.bounds(); var ae = DensePlannedCampus.aeCoreBounds();
-                yield plan(DensePlannedCampus.plots().stream().map(p -> new PlannedCampus.Plot(
-                        p.id(), p.stage(), p.x(), p.z(), p.width(), p.height(), p.depth(), p.controllerX(), p.controllerY(),
-                        p.controllerZ(), p.patternResource(), p.slotIndex(), p.theme())).toList(),
-                        DensePlannedCampus.workshops().stream().map(w -> new PlannedCampus.Workshop(w.stage(), w.x(), w.z(), w.width(), w.depth())).toList(),
-                        new PlannedCampus.Bounds(b.minX(), b.minZ(), b.maxX(), b.maxZ()),
-                        new PlannedCampus.Bounds(ae.minX(), ae.minZ(), ae.maxX(), ae.maxZ()), DensePlannedCampus::planningTier);
-            }
-            case CAMPUS_WOODLAND -> plan(PlannedCampus.plots(), PlannedCampus.workshops(), PlannedCampus.bounds(),
-                    PlannedCampus.aeCoreBounds(), PlannedCampus::planningTier);
-            case CAMPUS_FACTORY -> filePlan(FileCampus.of("quartz_works"));
-            default -> throw new IllegalArgumentException("Not a campus preset");
-        };
-    }
     private static Plan filePlan(FileCampus campus) {
         Plan base = plan(campus.plots(), campus.workshops(), campus.bounds(), campus.aeCoreBounds(), campus::planningTier);
         List<Target> targets = new ArrayList<>(base.targets());
@@ -143,13 +88,7 @@ public final class CampusPlanAccess {
                 var forecourt = campus.forecourt(target.plot());
                 if (forecourt != null) targets.set(target.index(), new Target(target.index(), target.kind(), target.bounds(),
                         target.plot(), target.stage(), target.ordinal(), forecourt.x(), forecourt.z()));
-                continue;
             }
-            if (target.kind() != Kind.WORKSHOP || campus.usesOriginalWoodland()) continue;
-            var bounds = target.bounds();
-            var hall = campus.hallAt((bounds.minX() + bounds.maxX()) / 2, (bounds.minZ() + bounds.maxZ()) / 2);
-            targets.set(target.index(), new Target(target.index(), target.kind(), target.bounds(), null,
-                    target.stage(), target.ordinal(), (int) Math.floor(hall.arrivalX()), (int) Math.floor(hall.arrivalZ())));
         }
         return new Plan(base.plots(), base.workshops(), base.bounds(), base.aeBounds(), base.tiers(), List.copyOf(targets));
     }

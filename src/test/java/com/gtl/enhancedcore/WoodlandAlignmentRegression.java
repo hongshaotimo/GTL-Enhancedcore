@@ -5,215 +5,283 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry;
-import com.gtl.enhancedcore.common.world.plot.CampusScene;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
+import com.gtl.enhancedcore.common.world.plot.PlannedCampus.Plot;
+import com.gtl.enhancedcore.common.world.plot.PlotPreviewRaster;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
+import java.util.ArrayDeque;
+import java.util.BitSet;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.Set;
 import javax.imageio.ImageIO;
 
-/** Production terrain sampling only: no client, chunks or world is created. */
+/** Exercise the terrain, markers and travel plan used by the generator without a client or a game save. */
 final class WoodlandAlignmentRegression {
-    private WoodlandAlignmentRegression() {}
+    private static final String ID = "natural_woodland_v10";
+    private final FileCampus campus = FileCampus.of(ID);
+    private final PlotSettings settings = PlotSettings.fileCampus(ID).withMachineFrames(false);
+    private final PlotSettings framed = settings.withMachineFrames(true);
+    private final CampusPlanAccess.Plan plan = CampusPlanAccess.of(settings);
+    private final int width = plan.bounds().width();
+    private int markers, floors, lanes, floating, modules;
 
     static Map<String, Object> run(Path output) throws Exception {
-        var campus = FileCampus.of("natural_woodland_v9");
-        var old = FileCampus.of("natural_woodland_v8");
-        if (campus.plots().size() != old.plots().size()+1
-                || !campus.plots().subList(0, old.plots().size()).equals(old.plots())
-                || campus.markers().size() != old.markers().size()+1
-                || !campus.markers().subList(0, old.markers().size()).equals(old.markers()))
-            throw new AssertionError("Garden repair moved an existing machine or module");
-        if (CampusPresetRegistry.isAvailableForCreation("natural_woodland_v8")
-                || !CampusPresetRegistry.isAvailableForCreation("natural_woodland_v9"))
-            throw new AssertionError("Creation must select the new identity without replacing existing worlds");
-        var settings = PlotSettings.fileCampus("natural_woodland_v9").withMachineFrames(false);
-        var definition = CampusPresetRegistry.get("natural_woodland_v9");
-        JsonObject layout = read(definition.layoutResource()), architecture = read(definition.architectureResource());
-        var oldPlots = read(old.definition().layoutResource()).getAsJsonArray("plots");
-        for (int i = 0; i < oldPlots.size(); i++) {
-            var before = oldPlots.get(i).getAsJsonObject().deepCopy();
-            var after = layout.getAsJsonArray("plots").get(i).getAsJsonObject().deepCopy();
-            before.remove("forecourt"); after.remove("forecourt");
-            if (!before.equals(after)) throw new AssertionError("Changed an existing machine's authored geometry");
+        return new WoodlandAlignmentRegression().check(output.toAbsolutePath().getParent());
+    }
+
+    private Map<String, Object> check(Path output) throws Exception {
+        var definition = CampusPresetRegistry.get(ID);
+        if (!CampusPresetRegistry.isAvailableForCreation(ID) || !campus.fitsHeight(framed)
+                || width != 4352 || plan.bounds().depth() != width || campus.maxHeight() != 332
+                || campus.plots().size() != 219 || plan.workshops().size() != 4 || campus.sharedMachineCount() != 41)
+            throw new AssertionError("Woodland dimensions, machine count or creation settings changed");
+        var layout = read(definition.layoutResource()).getAsJsonArray("plots");
+        var catalog = read(definition.catalogResource()).getAsJsonArray("reservations");
+        int models = 0;
+        var tiers = new LinkedHashMap<String, Integer>();
+        for (var entry : catalog) {
+            var row = entry.getAsJsonObject();
+            if (row.has("model")) models++;
+            if (row.has("tiers")) tiers.put(row.get("id").getAsString(), row.getAsJsonObject("tiers").size() - 1);
         }
-        var forge = campus.plots().getLast();
-        if (!forge.id().equals("gtceu:dimensionally_transcendent_dirt_forge")
-                || forge.width() != 33 || forge.height() != 24 || forge.depth() != 33
-                || forge.controllerX() != 332 || forge.controllerY() != 3 || forge.controllerZ() != 64)
-            throw new AssertionError("Dirt forge lost its dedicated complete machine envelope");
-        var plan = CampusPlanAccess.of(settings);
-        var framedSettings = settings.withMachineFrames(true);
-        int entrances = 0, lanes = 0;
-        for (var element : layout.getAsJsonArray("plots")) {
-            var plot = element.getAsJsonObject();
-            var size = plot.getAsJsonArray("size");
-            var court = plot.getAsJsonArray("courtBounds");
-            String face = plot.get("frontFacing").getAsString();
-            if (face.equals("down")) face = plot.get("upwardsFacing").getAsString();
-            boolean vertical = face.equals("north") || face.equals("south");
-            int px = plot.get("x").getAsInt(), pz = plot.get("z").getAsInt();
-            int width = size.get(0).getAsInt(), depth = size.get(2).getAsInt();
-            int dimension = vertical ? width : depth;
-            int centre2 = 2*(vertical ? px : pz)+dimension-1;
-            int span = dimension % 2 == 0 ? Math.max(width, depth) >= 70 ? 6 : 4
-                    : Math.max(width, depth) >= 70 ? 7 : 5;
-            int crossLow = (centre2-span+1)/2, crossHigh = crossLow+span-1;
-            int from = switch (face) {
-                case "north" -> court.get(1).getAsInt();
-                case "south" -> pz+depth;
-                case "west" -> court.get(0).getAsInt();
-                default -> px+width;
-            };
-            int to = switch (face) {
-                case "north" -> pz-1;
-                case "south" -> court.get(3).getAsInt();
-                case "west" -> px-1;
-                default -> court.get(2).getAsInt();
-            };
-            for (int along = from; along <= to; along++) for (int cross = crossLow; cross <= crossHigh; cross++)
-                clearLane(campus, settings, vertical ? cross : along, vertical ? along : cross, plot.get("id").getAsString());
-            boolean joined = false;
-            int fx = plot.getAsJsonArray("forecourt").get(0).getAsInt();
-            int fz = plot.getAsJsonArray("forecourt").get(1).getAsInt();
-            var target = plan.targets().get(entrances);
-            var controller = plot.getAsJsonArray("controller");
-            String site = plot.get("id").getAsString() + " #" + (plot.get("slotIndex").getAsInt() + 1);
-            if (target.kind() != CampusPlanAccess.Kind.MACHINE || target.plot() != campus.plots().get(entrances)
-                    || !target.plot().id().equals(plot.get("id").getAsString())
-                    || target.ordinal() != plot.get("slotIndex").getAsInt() + 1
-                    || target.plot().controllerX() != controller.get(0).getAsInt()
-                    || target.plot().controllerY() != controller.get(1).getAsInt()
-                    || target.plot().controllerZ() != controller.get(2).getAsInt()
-                    || target.arrivalX() != fx || target.arrivalZ() != fz)
-                throw new AssertionError(site + " does not use its authored controller and forecourt");
-            if (!plan.bounds().contains(fx, fz) || plan.plots().stream().anyMatch(p -> p.contains(fx, fz)))
-                throw new AssertionError(site + " has a forecourt outside the campus or inside a machine reservation");
-            clearLane(campus, framedSettings, fx, fz, site + " forecourt");
-            for (var roadElement : architecture.getAsJsonArray("addWalks")) {
-                var road = roadElement.getAsJsonObject();
-                if (road.get("halfWidth").getAsInt() > 4 || road.get("vertical").getAsBoolean() != vertical) continue;
-                int axis = road.get("axis").getAsInt();
-                boolean centred = road.has("centered") && road.get("centered").getAsBoolean();
-                int along = vertical ? fz : fx;
-                if (2*axis-(centred ? 0 : 1) == centre2
-                        && road.get("start").getAsInt() <= along && along <= road.get("end").getAsInt()) joined = true;
+        if (models < 44 || !tiers.equals(Map.of("gtladditions:heart_of_the_cosmos", 3,
+                "gtladditions:exotic_chemical_complex", 3, "gtl_enhancedcore:nano_forge_series", 4,
+                "gtl_enhancedcore:fusion_reactor_series", 5, "gtl_enhancedcore:compressed_fusion_reactor_series", 5)))
+            throw new AssertionError("Model or upgrade envelopes missing " + tiers);
+        var stages = new LinkedHashMap<String, Integer>();
+        for (int i = 0; i < layout.size(); i++) {
+            var plot = campus.plots().get(i);
+            var site = layout.get(i).getAsJsonObject();
+            stages.merge(plot.stage(), 1, Integer::sum);
+            entrance(plot, site, plan.targets().get(i));
+            int lift = site.get("elevation").getAsInt();
+            if (lift > 0) floating++;
+            marker(plot, lift, site, "");
+            if (site.has("controllerMarkers")) for (var record : site.getAsJsonArray("controllerMarkers")) {
+                marker(plot, lift, record.getAsJsonObject(), plot.id() + "#" + (plot.slotIndex() + 1));
+                modules++;
             }
-            if (!joined) throw new AssertionError("Off-centre or disconnected approach: " + plot.get("id"));
-            entrances++;
+            reservation(plot, lift);
         }
-        if (entrances != plan.plots().size())
-            throw new AssertionError("Authored entrances do not cover the teleport plan's machine plots");
-        JsonObject fixtures = architecture.deepCopy();
-        fixtures.getAsJsonObject("scene").remove("shapes");
-        var uncut = new CampusScene(fixtures);
-        Set<Long> publicCells = new HashSet<>();
-        for (var element : architecture.getAsJsonArray("addWalks")) {
-            var road = element.getAsJsonObject();
-            int half = road.get("halfWidth").getAsInt();
-            if (half > 4) continue;
-            int axis = road.get("axis").getAsInt();
-            boolean vertical = road.get("vertical").getAsBoolean();
-            int low = axis-half+(road.get("centered").getAsBoolean() ? 1 : 0);
-            for (int along = road.get("start").getAsInt(); along <= road.get("end").getAsInt(); along++)
-                for (int cross = low; cross < axis+half; cross++) {
-                    int x = vertical ? cross : along, z = vertical ? along : cross;
-                    if (!publicCells.add((long)x << 32 ^ z & 0xffffffffL)) continue;
-                    clearLane(campus, settings, x, z, "public approach");
-                    if (campus.plotAt(x, z) != null) throw new AssertionError("Public path crosses a machine at "+x+","+z);
-                    for (int y = 1; y <= 4; y++) {
-                        String block = uncut.blockAt(x, y, z);
-                        if (block != null && !block.equals("minecraft:air"))
-                            throw new AssertionError("Path cuts an authored fixture at "+x+","+y+","+z+": "+block);
-                    }
-                }
-            lanes++;
+        if (markers != campus.markers().size() || modules != 136 || floating != 13
+                || !stages.equals(Map.of("early", 69, "mid", 60, "late", 90)))
+            throw new AssertionError("Incomplete machine plan " + stages + " markers=" + markers);
+        var positions = new HashSet<String>();
+        for (var marker : campus.markers()) {
+            var p = marker.plot();
+            if (!positions.add(p.controllerX() + "," + p.controllerY() + "," + p.controllerZ()))
+                throw new AssertionError("Overlapping marker " + p.id());
         }
-        checkGardens(campus, settings);
-        Path images = output.resolveSibling("woodland-alignment");
-        Files.createDirectories(images);
-        render(campus, settings, layout, images.resolve("collider-centred.png"), 386, 12, 230);
-        render(campus, settings, layout, images.resolve("compact-entrances.png"), 80, -325, 130);
-        render(campus, settings, layout, images.resolve("assembly-entrance.png"), -310, 170, 145);
-        render(campus, settings, layout, images.resolve("shared-gardens-east.png"), 84, -88, 160);
-        render(campus, settings, layout, images.resolve("shared-gardens-west.png"), -244, -88, 160);
-        render(campus, settings, layout, images.resolve("dirt-forge-court.png"), 280, 20, 110);
+        double gap100 = gap(100), gap200 = gap(200);
+        if (gap100 < 160 || gap200 < 310) throw new AssertionError("Large machines are too close");
         var report = new LinkedHashMap<String, Object>();
-        report.put("status", "PASS");
-        report.put("entrances", entrances);
-        report.put("approachSegments", lanes);
-        report.put("machinePositionsRetained", true);
-        report.put("dirtForgeController", new int[]{332, -50, 64});
-        report.put("continuousSharedPonds", true);
-        report.put("worldCreated", false);
-        report.put("views", images.toString());
+        report.put("stages", stages);
+        report.put("markers", markers);
+        report.put("moduleMarkers", modules);
+        report.put("reservedColumns", floors);
+        report.put("overWater", floating);
+        report.put("modelTypes", models);
+        report.put("maximumTiers", tiers);
+        report.put("clearApproachCells", lanes);
+        report.put("minimumGap100", gap100);
+        report.put("minimumGap200", gap200);
+        report.put("pavedCellsReachableFromHub", connected());
+        report.put("reachableTravelTargets", plan.targets().size());
+        report.put("pondCells", ponds());
+        report.put("identity", CampusPlanAccess.layoutIdentity(settings));
+        Files.createDirectories(output);
+        overview(output.resolve("woodland-overview.png"), width);
+        overview(output.resolve("woodland-heart.png"), 640);
         return report;
     }
 
-    private static void checkGardens(FileCampus campus, PlotSettings settings) {
-        for (int cx : new int[]{-164, 164}) for (int cz : new int[]{-48, 48}) {
-            Set<Long> water = new HashSet<>();
-            for (int x = cx-56; x <= cx+55; x++) for (int z = cz-28; z <= cz+27; z++) {
-                String floor = campus.surfaceBlock(settings, x, z);
-                if (!floor.startsWith("minecraft:water")) {
-                    if ("minecraft:grass_block".equals(floor)) for (int y = -3; y < 0; y++) {
-                        String below = campus.foundationBlockAt(x, y, z);
-                        if (below != null && below.startsWith("minecraft:water"))
-                            throw new AssertionError("Retired pond survives below the garden lawn");
-                    }
-                    continue;
-                }
-                water.add((long)x << 32 ^ z & 0xffffffffL);
-                String bottom = campus.foundationBlockAt(x, -3, z);
-                if (!campus.foundationBlockAt(x, -1, z).startsWith("minecraft:water")
-                        || !campus.foundationBlockAt(x, -2, z).startsWith("minecraft:water")
-                        || !("minecraft:clay".equals(bottom) || "minecraft:sea_lantern".equals(bottom)
-                             || bottom != null && bottom.startsWith("minecraft:ochre_froglight")))
-                    throw new AssertionError("Pond has an incomplete bottom at "+x+","+z);
-                for (int[] delta : new int[][]{{-1,0},{1,0},{0,-1},{0,1}}) {
-                    String neighbour = campus.surfaceBlock(settings, x+delta[0], z+delta[1]);
-                    if (!neighbour.startsWith("minecraft:water") && !neighbour.equals("minecraft:white_concrete"))
-                        throw new AssertionError("Pond has a broken shore at "+x+","+z+": "+neighbour);
-                }
-            }
-            if (water.isEmpty()) throw new AssertionError("Shared garden lost its pond");
-            Set<Long> visited = new HashSet<>();
-            var queue = new java.util.ArrayDeque<Long>();
-            queue.add(water.iterator().next());
-            while (!queue.isEmpty()) {
-                long cell = queue.remove();
-                if (!water.contains(cell) || !visited.add(cell)) continue;
-                int x = (int)(cell >> 32), z = (int)cell;
-                queue.add((long)(x-1) << 32 ^ z & 0xffffffffL);
-                queue.add((long)(x+1) << 32 ^ z & 0xffffffffL);
-                queue.add((long)x << 32 ^ (z-1) & 0xffffffffL);
-                queue.add((long)x << 32 ^ (z+1) & 0xffffffffL);
-            }
-            if (visited.size() != water.size()) throw new AssertionError("Shared pond is split into disconnected fragments");
+    private void entrance(Plot plot, JsonObject site, CampusPlanAccess.Target target) {
+        JsonArray arrival = site.getAsJsonArray("forecourt"), court = site.getAsJsonArray("courtBounds");
+        int x = target.arrivalX(), z = target.arrivalZ();
+        if (target.kind() != CampusPlanAccess.Kind.MACHINE || target.plot() != plot
+                || target.ordinal() != site.get("slotIndex").getAsInt() + 1
+                || !plot.id().equals(site.get("id").getAsString()) || x != at(arrival, 0) || z != at(arrival, 1)
+                || !plan.bounds().contains(x, z) || campus.plotAt(x, z) != null)
+            throw new AssertionError(plot.id() + " lost its assigned entrance or controller");
+        String face = site.get("frontFacing").getAsString();
+        if ("down".equals(face)) face = site.get("upwardsFacing").getAsString();
+        boolean alongZ = face.equals("north") || face.equals("south");
+        int center2 = alongZ ? plot.x() + plot.maxX() : plot.z() + plot.maxZ();
+        if (Math.abs(2 * (alongZ ? x : z) - center2) > 1) throw new AssertionError("Off-centre entrance " + plot.id());
+        int start = switch (face) {
+            case "north" -> at(court, 1);
+            case "south" -> plot.maxZ() + 2;
+            case "west" -> at(court, 0);
+            case "east" -> plot.maxX() + 2;
+            default -> throw new AssertionError("Invalid entrance direction " + face);
+        };
+        int end = switch (face) {
+            case "north" -> plot.z() - 2;
+            case "south" -> at(court, 3);
+            case "west" -> plot.x() - 2;
+            default -> at(court, 2);
+        };
+        if (start > (alongZ ? z : x) || end < (alongZ ? z : x))
+            throw new AssertionError(plot.id() + " arrival is outside its entrance");
+        int low = Math.floorDiv(center2, 2) - 1, high = Math.floorDiv(center2 + 1, 2) + 1;
+        for (int along = start; along <= end; along++) for (int cross = low; cross <= high; cross++)
+            lane(alongZ ? cross : along, alongZ ? along : cross, plot.id());
+    }
+
+    private void marker(Plot owner, int lift, JsonObject entry, String host) {
+        var marker = campus.markers().get(markers++);
+        var plot = marker.plot();
+        var xyz = entry.getAsJsonArray("controller");
+        if (!marker.host().equals(host) || !marker.frontFacing().equals(entry.get("frontFacing").getAsString())
+                || !marker.upwardsFacing().equals(entry.get("upwardsFacing").getAsString())
+                || !plot.id().equals(entry.get("id").getAsString()) || plot.controllerX() != at(xyz, 0)
+                || plot.controllerY() != at(xyz, 1) || plot.controllerZ() != at(xyz, 2)
+                || !owner.contains(plot.controllerX(), plot.controllerZ())
+                || plot.controllerY() <= lift || plot.controllerY() > lift + owner.height())
+            throw new AssertionError("Controller does not fit its host " + plot);
+        if (!host.isEmpty()) {
+            var box = entry.getAsJsonArray("bounds");
+            if (!owner.contains(at(box, 0), at(box, 2)) || !owner.contains(at(box, 3), at(box, 5))
+                    || at(box, 1) <= lift || at(box, 4) > lift + owner.height())
+                throw new AssertionError("Module outside its host " + plot);
         }
     }
 
-    private static void clearLane(FileCampus campus, PlotSettings settings, int x, int z, String site) {
-        String floor = campus.surfaceBlock(settings, x, z);
-        if (floor == null || floor.equals("minecraft:grass_block") || floor.startsWith("minecraft:water")
-                || floor.equals("minecraft:air"))
-            throw new AssertionError(site+" has unpaved approach at "+x+","+z+": "+floor);
-        for (int y = 1; y <= 4; y++) {
-            String block = campus.blockAboveAt(settings, x, y, z);
-            if (block != null && !block.equals("minecraft:air"))
-                throw new AssertionError(site+" has blocked approach at "+x+","+y+","+z+": "+block);
+    private void reservation(Plot plot, int lift) {
+        for (int x = plot.x(); x <= plot.maxX(); x++) for (int z = plot.z(); z <= plot.maxZ(); z++) {
+            String floor = campus.surfaceBlock(settings, x, z);
+            if (lift > 0 ? !floor.startsWith("minecraft:water") : !paved(floor))
+                throw new AssertionError(plot.id() + " inconsistent floor " + x + "," + z + " " + floor);
+            int top = campus.maxDecorationYAt(framed, x, z);
+            for (int y = 1; y <= top; y++) {
+                var block = campus.blockAboveAt(framed, x, y, z);
+                if (air(block)) continue;
+                if (x == plot.controllerX() && y == plot.controllerY() && z == plot.controllerZ()
+                        && block.equals("minecraft:sea_lantern")) continue;
+                throw new AssertionError(plot.id() + " intrusion " + x + "," + y + "," + z + " " + block);
+            }
+            floors++;
+        }
+        for (int x : new int[]{plot.x() - 1, plot.maxX() + 1}) for (int z : new int[]{plot.z() - 1, plot.maxZ() + 1}) {
+            int top = lift + plot.height() + 1;
+            if (campus.maxDecorationYAt(framed, x, z) != top || settings.surfaceY() + top > 319
+                    || air(campus.blockAboveAt(framed, x, top, z)) || air(campus.blockAboveAt(framed, x, lift + 1, z))
+                    || !air(campus.blockAboveAt(settings, x, top, z)))
+                throw new AssertionError("Frame does not follow " + plot.id() + " at " + x + "," + z);
         }
     }
+
+    private double gap(int threshold) {
+        double min = Double.POSITIVE_INFINITY;
+        var large = campus.plots().stream()
+                .filter(p -> Math.max(p.width(), Math.max(p.height(), p.depth())) >= threshold).toList();
+        for (int i = 0; i < large.size(); i++) for (int j = 0; j < i; j++) {
+            var a = large.get(i);
+            var b = large.get(j);
+            int dx = Math.max(0, Math.max(a.x() - b.maxX(), b.x() - a.maxX()) - 1);
+            int dz = Math.max(0, Math.max(a.z() - b.maxZ(), b.z() - a.maxZ()) - 1);
+            min = Math.min(min, Math.hypot(dx, dz));
+        }
+        return min;
+    }
+
+    private int cell(int x, int z) {
+        return (z - plan.bounds().minZ()) * width + x - plan.bounds().minX();
+    }
+
+    /** Four-way walking from the central promenade, with built machines, lamp posts and water excluded. */
+    private int connected() {
+        var visited = new BitSet(width * width);
+        var connected = new BitSet(width * width);
+        var queue = new ArrayDeque<Integer>();
+        for (var p : campus.plots()) for (int z = p.z(); z <= p.maxZ(); z++)
+            visited.set(cell(p.x(), z), cell(p.maxX(), z) + 1);
+        visited.set(cell(0, 0)); // central device
+        queue.add(cell(0, 3));
+        while (!queue.isEmpty()) {
+            int i = queue.removeFirst();
+            if (visited.get(i)) continue;
+            visited.set(i);
+            int x = i % width + plan.bounds().minX(), z = i / width + plan.bounds().minZ();
+            if (!paved(campus.surfaceBlock(settings, x, z)) || !air(campus.blockAboveAt(framed, x, 1, z))
+                    || !air(campus.blockAboveAt(framed, x, 2, z))) continue;
+            connected.set(i);
+            if (x > plan.bounds().minX()) queue.add(i - 1);
+            if (x < plan.bounds().maxX()) queue.add(i + 1);
+            if (z > plan.bounds().minZ()) queue.add(i - width);
+            if (z < plan.bounds().maxZ()) queue.add(i + width);
+        }
+        for (var target : plan.targets()) {
+            int x = target.arrivalX(), z = target.arrivalZ();
+            for (int u = x - 1; u <= x + 1; u++) for (int v = z - 1; v <= z + 1; v++) {
+                if (u == 0 && v == 0) continue;
+                if (!connected.get(cell(u, v))) throw new AssertionError("Unreachable arrival " + u + "," + v + " " + target);
+                lane(u, v, target.stage());
+            }
+        }
+        return connected.cardinality();
+    }
+
+    private int ponds() {
+        int total = 0;
+        for (var workshop : plan.workshops()) {
+            var water = new HashSet<Integer>();
+            for (int x = workshop.x(); x < workshop.x() + workshop.width(); x++)
+                for (int z = workshop.z(); z < workshop.z() + workshop.depth(); z++) {
+                    if (!campus.surfaceBlock(settings, x, z).startsWith("minecraft:water")) continue;
+                    water.add(cell(x, z));
+                    boolean base = false;
+                    for (int y = -1; y >= -3; y--) {
+                        String below = campus.foundationBlockAt(x, y, z);
+                        if (below == null || air(below)) break;
+                        if (!below.startsWith("minecraft:water")) { base = true; break; }
+                    }
+                    if (!base) throw new AssertionError("Missing pond bed " + x + "," + z);
+                }
+            if (water.size() < 800) throw new AssertionError("Workshop lost its pond " + workshop);
+            total += water.size();
+            var queue = new ArrayDeque<Integer>();
+            queue.add(water.iterator().next());
+            while (!queue.isEmpty()) {
+                int i = queue.removeFirst();
+                if (!water.remove(i)) continue;
+                queue.add(i - 1);
+                queue.add(i + 1);
+                queue.add(i - width);
+                queue.add(i + width);
+            }
+            if (!water.isEmpty()) throw new AssertionError("Fragmented pond at " + workshop + " (" + water.size() + ")");
+        }
+        return total;
+    }
+
+    private static boolean paved(String block) {
+        return switch (block) {
+            case "minecraft:grass_block", "minecraft:moss_block", "minecraft:rooted_dirt", "minecraft:water",
+                    "minecraft:podzol", "minecraft:coarse_dirt", "minecraft:tuff", "minecraft:mossy_cobblestone",
+                    "minecraft:sandstone", "minecraft:air" -> false;
+            default -> true;
+        };
+    }
+
+    private static boolean air(String block) { return block == null || block.equals("minecraft:air"); }
+
+    private void lane(int x, int z, String id) {
+        if (!paved(campus.surfaceBlock(settings, x, z))) throw new AssertionError(id + " unpaved entrance " + x + "," + z);
+        for (int y = 1; y <= 4; y++) {
+            var block = campus.blockAboveAt(framed, x, y, z);
+            if (!air(block)) throw new AssertionError(id + " blocked entrance " + x + "," + y + "," + z + " " + block);
+        }
+        lanes++;
+    }
+
+    private static int at(JsonArray json, int i) { return json.get(i).getAsInt(); }
 
     private static JsonObject read(String path) throws Exception {
         try (var reader = new InputStreamReader(FileCampus.class.getResourceAsStream(path), StandardCharsets.UTF_8)) {
@@ -221,37 +289,11 @@ final class WoodlandAlignmentRegression {
         }
     }
 
-    private static void render(FileCampus campus, PlotSettings settings, JsonObject layout,
-                               Path output, int minX, int minZ, int side) throws Exception {
-        int scale = 4;
-        BufferedImage image = new BufferedImage(side*scale, side*scale, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = image.createGraphics();
-        for (int z = 0; z < side; z++) for (int x = 0; x < side; x++) {
-            String surface = campus.surfaceBlock(settings, minX+x, minZ+z);
-            int color = surface.contains("grass") || surface.contains("moss") ? 0x709a4b
-                    : surface.contains("water") ? 0x3278a4 : surface.contains("black_concrete") ? 0x222c35
-                    : surface.contains("deepslate") || surface.contains("blackstone") ? 0x3e424b
-                    : surface.contains("copper") ? 0x9a816a : surface.contains("spruce") ? 0x86633f : 0xacb4ba;
-            for (int y = 1; y <= 6; y++) {
-                String block = campus.blockAboveAt(settings, minX+x, y, minZ+z);
-                if (block == null || block.equals("minecraft:air")) continue;
-                color = block.contains("leaves") ? 0x436844 : block.contains("log") ? 0x745037
-                        : block.contains("lantern") || block.contains("froglight") ? 0xf2d48d : 0x686465;
-            }
-            g.setColor(new Color(color));
-            g.fillRect(x*scale, z*scale, scale, scale);
-        }
-        g.setStroke(new BasicStroke(2));
-        for (var element : layout.getAsJsonArray("plots")) {
-            var p = element.getAsJsonObject();
-            JsonArray size = p.getAsJsonArray("size");
-            int x = p.get("x").getAsInt()-minX, z = p.get("z").getAsInt()-minZ;
-            g.setColor(new Color(0xffb65f));
-            g.drawRect(x*scale, z*scale, size.get(0).getAsInt()*scale-1, size.get(2).getAsInt()*scale-1);
-        }
-        g.setColor(Color.WHITE);
-        g.drawString("Production terrain plan (orange: machine envelope)", 8, 16);
-        g.dispose();
-        ImageIO.write(image, "png", output.toFile());
+    private void overview(Path path, int span) throws Exception {
+        int size = 1024;
+        var view = new PlotPreviewRaster.CampusViewport(-span / 2., -span / 2., span, span);
+        var image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+        image.setRGB(0, 0, size, size, PlotPreviewRaster.renderCampus(settings, size, size, view, 4), 0, size);
+        ImageIO.write(image, "png", path.toFile());
     }
 }

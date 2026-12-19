@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.integration.jade;
 
+import com.gtl.enhancedcore.common.machine.FusionSeriesMachine;
 import com.gtl.enhancedcore.common.recipe.FusionParallelPolicy;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
@@ -29,6 +30,7 @@ public class FusionParallelInfoProvider implements IBlockComponentProvider, ISer
     public static final ResourceLocation UID = GTLEnhancedcore.id("fusion_parallel_info");
 
 
+    private static final String SERIES_LIMIT = "gtlEnhancedcoreSeriesLimit";
     private static final String KEY_PARALLEL = "gtlEnhancedcoreFusionParallel";
 
     private static boolean isTargetFusion(MachineDefinition def) {
@@ -50,11 +52,14 @@ public class FusionParallelInfoProvider implements IBlockComponentProvider, ISer
             return;
         }
         MetaMachine machine = machineBE.getMetaMachine();
-        if (!(machine instanceof FusionReactorMachine) || !isTargetFusion(machine.getDefinition())) {
+        if (!(machine instanceof FusionReactorMachine)
+                || (!(machine instanceof FusionSeriesMachine) && !isTargetFusion(machine.getDefinition()))) {
             return;
         }
         GTRecipe last = ((WorkableMultiblockMachine) machine).getRecipeLogic().getLastRecipe();
-        int parallels = last != null ? Math.max(1, last.parallels) : configuredParallel(machine.getDefinition());
+        int limit = machine instanceof FusionSeriesMachine series ? series.parallelLimit() : configuredParallel(machine.getDefinition());
+        if (machine instanceof FusionSeriesMachine && last == null) data.putBoolean(SERIES_LIMIT, true);
+        int parallels = last != null ? Math.max(1, last.parallels) : limit;
         data.putInt(KEY_PARALLEL, parallels);
     }
 
@@ -66,7 +71,8 @@ public class FusionParallelInfoProvider implements IBlockComponentProvider, ISer
         }
         int parallels = data.getInt(KEY_PARALLEL);
         if (parallels > 0) {
-            tooltip.add(Component.translatable("gui.gtl_enhancedcore.fusion_reactor.parallel",
+            tooltip.add(Component.translatable(data.getBoolean(SERIES_LIMIT)
+                            ? "gui.gtl_enhancedcore.fusion_series.limit" : "gui.gtl_enhancedcore.fusion_reactor.parallel",
                     Component.literal(String.valueOf(parallels)).withStyle(ChatFormatting.LIGHT_PURPLE))
                     .withStyle(ChatFormatting.GRAY));
         }

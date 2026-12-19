@@ -4,12 +4,7 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
-import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
-import com.gregtechceu.gtceu.common.block.LampBlock;
-import com.gtl.enhancedcore.integration.terminal.LampPlacement;
 import com.gtl.enhancedcore.common.recipe.iv.IvBufferRegistry;
-import org.gtlcore.gtlcore.integration.terminal.StableBlockCandidates;
-import com.lowdragmc.lowdraglib.utils.BlockInfo;
 
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.*;
 
@@ -30,22 +25,10 @@ public final class IntegratedFactoryStructure {
                 .where('X', hatches)
                 .where('Q', hatches)
                 .where('A', requiredBlock("gtlcore:multi_functional_casing"))
-                .where('B', requiredBlock("gtceu:mv_machine_casing"))
                 .where('D', requiredBlock("gtceu:solid_machine_casing"))
-                .where('E', requiredBlock("gtceu:steel_gearbox"))
-                .where('F', requiredBlock("gtceu:steel_pipe_casing"))
-                .where('G', requiredBlock("gtceu:cupronickel_coil_block"))
-                .where('I', requiredBlock("ae2:quartz_glass"))
-                .where('J', lamps())
-                .where(' ', Predicates.any())
+                .where('M', requiredBlock("gtceu:polished_marble"))
+                .where('R', requiredBlock("gtceu:polished_red_granite"))
+                .where('.', Predicates.air())
                 .build();
-    }
-
-    private static TraceabilityPredicate lamps() {
-        var block = requiredBlockBlock("gtceu:white_lamp");
-        var state = block.defaultBlockState().setValue(LampBlock.INVERTED, true)
-                .setValue(LampBlock.LIGHT, true).setValue(LampBlock.BLOOM, false);
-        return new TraceabilityPredicate(world -> world.getBlockState().is(block),
-                StableBlockCandidates.mark(() -> new BlockInfo[]{LampPlacement.info(state)}));
     }
 }

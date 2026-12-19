@@ -77,34 +77,6 @@
       "values": [
         0
       ]
-    },
-    {
-      "name": "LocalEye",
-      "type": "float",
-      "count": 3,
-      "values": [
-        0,
-        0,
-        100
-      ]
-    },
-    {
-      "name": "CoreCenter",
-      "type": "float",
-      "count": 3,
-      "values": [
-        0,
-        0,
-        0
-      ]
-    },
-    {
-      "name": "CoreRadius",
-      "type": "float",
-      "count": 1,
-      "values": [
-        2.15
-      ]
     }
   ]
 }

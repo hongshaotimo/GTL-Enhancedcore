@@ -1,0 +1,285 @@
+{
+  "id": "gtl_enhancedcore:fission_reactor",
+  "machineId": "gtceu:fission_reactor",
+  "revision": "FR-M1",
+  "samples": 193,
+  "ticks": 160,
+  "fps": 24,
+  "frames": 192,
+  "mesh_count": 30,
+  "fixed": 24,
+  "dynamic_records": 6,
+  "triangles": 25028,
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "F.reader",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 6820,
+      "triangles": 3168,
+      "parts": 50
+    },
+    {
+      "mesh": 1,
+      "name": "F.flow-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1744,
+      "triangles": 832,
+      "parts": 7
+    },
+    {
+      "mesh": 2,
+      "name": "F.lift-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1020,
+      "triangles": 460,
+      "parts": 18
+    },
+    {
+      "mesh": 3,
+      "name": "F.foot-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 528,
+      "triangles": 240,
+      "parts": 6
+    },
+    {
+      "mesh": 4,
+      "name": "F.flow1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1744,
+      "triangles": 832,
+      "parts": 7
+    },
+    {
+      "mesh": 5,
+      "name": "F.lift1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1020,
+      "triangles": 460,
+      "parts": 18
+    },
+    {
+      "mesh": 6,
+      "name": "F.foot1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 528,
+      "triangles": 240,
+      "parts": 6
+    },
+    {
+      "mesh": 7,
+      "name": "R.reader",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 6820,
+      "triangles": 3168,
+      "parts": 50
+    },
+    {
+      "mesh": 8,
+      "name": "R.flow-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1744,
+      "triangles": 832,
+      "parts": 7
+    },
+    {
+      "mesh": 9,
+      "name": "R.lift-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1020,
+      "triangles": 460,
+      "parts": 18
+    },
+    {
+      "mesh": 10,
+      "name": "R.foot-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 528,
+      "triangles": 240,
+      "parts": 6
+    },
+    {
+      "mesh": 11,
+      "name": "R.flow1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1744,
+      "triangles": 832,
+      "parts": 7
+    },
+    {
+      "mesh": 12,
+      "name": "R.lift1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1020,
+      "triangles": 460,
+      "parts": 18
+    },
+    {
+      "mesh": 13,
+      "name": "R.foot1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 528,
+      "triangles": 240,
+      "parts": 6
+    },
+    {
+      "mesh": 14,
+      "name": "wing-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1288,
+      "triangles": 568,
+      "parts": 19
+    },
+    {
+      "mesh": 15,
+      "name": "reveal-1_-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1428,
+      "triangles": 700,
+      "parts": 1
+    },
+    {
+      "mesh": 16,
+      "name": "reveal-1_1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1428,
+      "triangles": 700,
+      "parts": 1
+    },
+    {
+      "mesh": 17,
+      "name": "bridge-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 4608,
+      "triangles": 2304,
+      "parts": 1
+    },
+    {
+      "mesh": 18,
+      "name": "wing1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1288,
+      "triangles": 568,
+      "parts": 19
+    },
+    {
+      "mesh": 19,
+      "name": "reveal1_-1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1428,
+      "triangles": 700,
+      "parts": 1
+    },
+    {
+      "mesh": 20,
+      "name": "reveal1_1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1428,
+      "triangles": 700,
+      "parts": 1
+    },
+    {
+      "mesh": 21,
+      "name": "bridge1",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 4608,
+      "triangles": 2304,
+      "parts": 1
+    },
+    {
+      "mesh": 22,
+      "name": "crown1.5",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 672,
+      "triangles": 336,
+      "parts": 1
+    },
+    {
+      "mesh": 23,
+      "name": "crown4.5",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 672,
+      "triangles": 336,
+      "parts": 1
+    },
+    {
+      "mesh": 24,
+      "name": "F.pointer",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 742,
+      "triangles": 350,
+      "parts": 2
+    },
+    {
+      "mesh": 25,
+      "name": "F.flow-1.rotation",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1478,
+      "triangles": 662,
+      "parts": 5
+    },
+    {
+      "mesh": 26,
+      "name": "F.flow1.rotation",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1478,
+      "triangles": 662,
+      "parts": 5
+    },
+    {
+      "mesh": 27,
+      "name": "R.pointer",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 742,
+      "triangles": 350,
+      "parts": 2
+    },
+    {
+      "mesh": 28,
+      "name": "R.flow-1.rotation",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1478,
+      "triangles": 662,
+      "parts": 5
+    },
+    {
+      "mesh": 29,
+      "name": "R.flow1.rotation",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1478,
+      "triangles": 662,
+      "parts": 5
+    }
+  ]
+}

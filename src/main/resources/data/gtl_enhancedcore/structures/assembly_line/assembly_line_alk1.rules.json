@@ -1,0 +1,301 @@
+{
+  "machine": "gtceu:assembly_line",
+  "file": "assembly_line_alk1.pattern.gz",
+  "format": "StructureData ASCII 7x9x11",
+  "revision": "ALK1-r2-CTM",
+  "connected_primary_shell": {
+    "C": "same-state native LDLib stainless, hood and structural shoulders",
+    "H": "native CTM steel base",
+    "B": "native CTM aluminium inspection frame",
+    "R": "native CTM inspection glass"
+  },
+  "function_placement_local_XYZ": {
+    "A": [
+      null,
+      0,
+      1
+    ],
+    "T": [
+      null,
+      1,
+      1
+    ],
+    "G_fixed": [
+      null,
+      1,
+      2
+    ],
+    "X": "4..n+3; all active slices"
+  },
+  "motion_assets_revision": "geometry and transforms identical to ALK1-r1",
+  "factory_axes": [
+    "BACK",
+    "UP",
+    "RIGHT"
+  ],
+  "indexes_zero_based": true,
+  "section_repetitions": [
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      3,
+      15
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "section_roles": [
+    "inFoot",
+    "inStand",
+    "inArch",
+    "inDrive",
+    "S",
+    "I",
+    "O",
+    "outDrive",
+    "outArch",
+    "outStand",
+    "outFoot"
+  ],
+  "physical_span": "n+8 where n=middleCount+2=5..17",
+  "n_from_input_count": "I+1",
+  "S_XYZ": [
+    4,
+    1,
+    0
+  ],
+  "active_assembly_X": "4..n+3",
+  "machine_blocks": {
+    "H": "gtceu:solid_machine_casing",
+    "B": "gtceu:frostproof_machine_casing",
+    "C": "gtceu:clean_machine_casing",
+    "W": "gtceu:steel_gearbox",
+    "K": "gtceu:bronze_gearbox",
+    "R": "gtceu:laminated_glass",
+    "G": "gtceu:assembly_line_grating",
+    "T": "gtceu:assembly_line_unit",
+    "A": "gtceu:assembly_line_casing"
+  },
+  "glossary": {
+    ".": "Predicates.any(); do not occupy marked ports",
+    "*": "Predicates.air(); mechanical clearance",
+    "S": "retain original controller self",
+    "D": "retain original dataHatchPredicate(G), shared identity",
+    "Y": "retain original H or INPUT_ENERGY min=1 max=2 global; shared identity",
+    "F": "retain original F after patch including IMPORT_FLUIDS; no broadening in caps",
+    "I": "original ITEM_IMPORT_BUS[0] only",
+    "O": "original EXPORT_ITEMS only"
+  },
+  "sample_original_patched_aisle_row_column": {
+    "S": [
+      0,
+      2,
+      0
+    ],
+    "F": [
+      0,
+      0,
+      0
+    ],
+    "T": [
+      0,
+      1,
+      1
+    ],
+    "A": [
+      0,
+      2,
+      1
+    ],
+    "D": [
+      1,
+      2,
+      0
+    ],
+    "G": [
+      0,
+      2,
+      2
+    ],
+    "R": [
+      0,
+      1,
+      0
+    ],
+    "Y": [
+      0,
+      3,
+      1
+    ],
+    "I": [
+      0,
+      0,
+      1
+    ],
+    "O": [
+      2,
+      0,
+      1
+    ]
+  },
+  "note": "Do not repatch all 11 aisles, restrict patchAssemblyLinePattern to the three working sections or transplant the already patched rules.",
+  "sections": [
+    [
+      ".HH..HH",
+      ".HH..HH",
+      ".*C..C.",
+      ".*C..C.",
+      ".*C..C.",
+      ".*C..C.",
+      "..C..C.",
+      ".......",
+      "......."
+    ],
+    [
+      "HHH.HHH",
+      "HHHHHHH",
+      "CCC..CK",
+      "CR..RCC",
+      "CR..RCC",
+      "CW..WC.",
+      "CCCCCK.",
+      ".CCCCC.",
+      "......."
+    ],
+    [
+      "HH..HH.",
+      "KWHHHH.",
+      "HH..CC.",
+      "C...CK.",
+      "C...CC.",
+      "CCCCCC.",
+      "CC..CC.",
+      ".CCCC..",
+      "..CC..."
+    ],
+    [
+      "HHH.HH.",
+      "HHHHHH.",
+      "*C..BC.",
+      "*C..RW.",
+      "*C..RC.",
+      "*KCCBC.",
+      "*CCCCC.",
+      ".CCCC..",
+      "......."
+    ],
+    [
+      "FAF....",
+      "STGHI..",
+      "***HBK.",
+      "****R..",
+      "***.R..",
+      "CCY.BK*",
+      ".C...C.",
+      ".C.....",
+      "......."
+    ],
+    [
+      "FAF....",
+      "DTGHI..",
+      "***HB*.",
+      "****R..",
+      "***.R..",
+      ".CY.B*.",
+      "*C.....",
+      ".*.....",
+      "......."
+    ],
+    [
+      "FAF....",
+      "DTGHO..",
+      "***HBK*",
+      "****RC.",
+      "***.RK.",
+      "CCY.BK*",
+      ".C..CC.",
+      ".*.....",
+      "......."
+    ],
+    [
+      "HHH.HH.",
+      "HHHHHH.",
+      "*.H.BC.",
+      "*...RC.",
+      "*C..RC.",
+      "*WCCBC.",
+      "*CCCC..",
+      ".......",
+      "......."
+    ],
+    [
+      "HH..HHH",
+      "KHHHHHH",
+      "CC..CCR",
+      "CC..C.R",
+      "CWCCC.C",
+      "CC..CC.",
+      ".CCCCC.",
+      "..CC...",
+      "......."
+    ],
+    [
+      "HHH.HHH",
+      "HWHWHHH",
+      "CR...CC",
+      "CR...CC",
+      "CCCCCCC",
+      ".KCCKK.",
+      "..CCC..",
+      ".......",
+      "......."
+    ],
+    [
+      ".HH..H.",
+      ".HHHHH.",
+      ".*C..C.",
+      ".*C..C.",
+      ".*WWWC.",
+      ".*.CC..",
+      ".......",
+      ".......",
+      "......."
+    ]
+  ]
+}

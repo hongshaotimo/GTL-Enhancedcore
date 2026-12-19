@@ -1,0 +1,122 @@
+{
+  "chemical_plant": {
+    "namespace": "gtceu",
+    "originalSize": [
+      5,
+      5,
+      5
+    ],
+    "size": [
+      19,
+      14,
+      14
+    ],
+    "sourceSize": [
+      19,
+      14,
+      14
+    ],
+    "sourceController": [
+      9,
+      1,
+      2
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      9,
+      1,
+      11
+    ],
+    "bindings": {
+      "Q": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "W": {
+        "mode": "literal",
+        "block": "gtceu:watertight_casing",
+        "properties": {}
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "N": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "F": {
+        "mode": "literal",
+        "block": "gtceu:assembly_line_grating",
+        "properties": {}
+      },
+      " ": {
+        "mode": "any"
+      },
+      "J": {
+        "mode": "air"
+      },
+      "~": {
+        "mode": "original",
+        "sample": [
+          4,
+          1,
+          0
+        ]
+      },
+      "A": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtceu:inert_machine_casing",
+        "fallback": "gtceu:inert_machine_casing"
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          1
+        ]
+      },
+      "P": {
+        "mode": "original",
+        "sample": [
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    "hatchFallback": "gtceu:inert_machine_casing",
+    "controller": "~",
+    "hatches": [
+      "A"
+    ],
+    "counts": {
+      " ": 2741,
+      "D": 176,
+      "A": 73,
+      "J": 68,
+      "Q": 370,
+      "W": 190,
+      "N": 58,
+      "F": 20,
+      "P": 12,
+      "~": 1,
+      "C": 15
+    },
+    "diamondOreMarkers": 73,
+    "sourceSchematic": "SchemTool/input/chemical_plant.schem"
+  }
+}

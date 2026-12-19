@@ -1,23 +1,23 @@
 {
   "sourceSize": [
     57,
-    45,
+    47,
     71
   ],
   "size": [
     57,
-    45,
+    47,
     71
   ],
   "sourceController": [
     28,
     7,
-    69
+    1
   ],
   "sourceNormal": [
     0,
     0,
-    1
+    -1
   ],
   "controllerPosition": [
     28,
@@ -91,55 +91,36 @@
     }
   },
   "counts": {
-    " ": 157440,
-    "A": 9511,
-    "B": 439,
-    "C": 1,
-    "D": 1308,
-    "E": 1,
-    "F": 1983,
-    "G": 9953,
-    "H": 1403,
+    " ": 165991,
+    "G": 10199,
+    "D": 3762,
+    "F": 3255,
+    "H": 1960,
+    "A": 4740,
     "I": 12,
-    "X": 64
+    "E": 1,
+    "B": 224,
+    "X": 64,
+    "C": 1
   },
   "sourceCounts": {
-    " ": 157315,
-    "A": 9511,
-    "B": 439,
-    "C": 1,
-    "D": 1327,
-    "E": 1,
-    "F": 2057,
-    "G": 9985,
-    "H": 1403,
+    " ": 165991,
+    "G": 10199,
+    "D": 3762,
+    "F": 3255,
+    "H": 1960,
+    "A": 4740,
     "I": 12,
-    "X": 64
+    "E": 1,
+    "B": 224,
+    "X": 64,
+    "C": 1
   },
   "diamondOreMarkers": 64,
   "hatchFallback": "gtceu:computer_casing",
-  "sourceSha256": "cb3615f4b38b4caf822e4e44355330b9e6245ae0c8ba3fdc77c1c15aa67d18ee",
-  "sha256": "2fb2ecd89381c1949c12a7dfc224d024b248df1c76e8ddc5089265e7dc039405",
-  "rawPatternSha256": "2c302156ef151bfb4011118a4fb17d9f709fa6b6b6a8392bc0ac993463d47c73",
-  "sourceRevision": "user-request-20261102",
-  "sourceSchematic": "SchemTool/input/lanthanide_refining_hub.schem",
-  "hiddenRemoval": {
-    "algorithm": "exterior-26-once; opaque-model-and-texture-evidence; removed-to-any",
-    "removed": 125,
-    "removedBySymbol": {
-      "D": 19,
-      "F": 74,
-      "G": 32
-    },
-    "opaqueSymbols": "BDFG",
-    "protectedModes": [
-      "controller",
-      "hatch",
-      "original",
-      "casing",
-      "heating_coils",
-      "distorter_coils"
-    ],
-    "protectedLiteralCoilsAndStates": true
-  }
+  "sourceSha256": "287f467398b61af748d4eeadb11f4bca3028bb171ac30547f98162150415f3e9",
+  "sha256": "84c4e5e4968ae5fd726ee37ab9c50a16cf275d76c789bb82efd6678e32676cf8",
+  "rawPatternSha256": "6e2aaf8e70459a4326fd95aa95d2935d482317ffe0e630ae6a4af3498f1d1f8c",
+  "sourceRevision": "LH-1",
+  "sourceSchematic": "blueprint/lanthanide_refining_hub.schem"
 }

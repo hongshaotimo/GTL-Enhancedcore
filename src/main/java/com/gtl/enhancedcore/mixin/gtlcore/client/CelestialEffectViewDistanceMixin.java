@@ -1,6 +1,6 @@
 package com.gtl.enhancedcore.mixin.gtlcore.client;
 
-import com.gtl.enhancedcore.common.structure.CelestialEffectSizing;
+import com.gtl.enhancedcore.client.renderer.MachineView;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -9,6 +9,6 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class CelestialEffectViewDistanceMixin {
     @ModifyReturnValue(method = "getViewDistance", at = @At("RETURN"), require = 1, allow = 1)
     private int enhanced$blueprintViewDistance(int original) {
-        return Math.max(original, CelestialEffectSizing.VIEW_DISTANCE);
+        return Math.max(original, MachineView.controllerDistance(256));
     }
 }

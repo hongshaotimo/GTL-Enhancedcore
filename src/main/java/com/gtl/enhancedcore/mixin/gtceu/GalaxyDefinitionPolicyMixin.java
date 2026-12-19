@@ -2,8 +2,6 @@ package com.gtl.enhancedcore.mixin.gtceu;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
-import com.gtl.enhancedcore.common.config.GalaxyConnectionConfig;
-import com.gtl.enhancedcore.common.machine.galaxy.GalaxyEngineSupport;
 import com.gtl.enhancedcore.common.util.MachineTooltips;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -19,7 +17,6 @@ public abstract class GalaxyDefinitionPolicyMixin {
     private BiConsumer<ItemStack, List<Component>> galaxy$capabilities(BiConsumer<ItemStack, List<Component>> upstream) {
         var definition = (MachineDefinition)(Object)this;
         if (!(definition instanceof MultiblockMachineDefinition multiblock)) return upstream;
-        return (stack, lines) -> MachineTooltips.appendGalaxyCapability(upstream, stack, lines,
-                GalaxyConnectionConfig.allows(definition.getId()), () -> GalaxyEngineSupport.supports(multiblock));
+        return (stack, lines) -> MachineTooltips.appendDefinitionPolicy(multiblock, upstream, stack, lines);
     }
 }

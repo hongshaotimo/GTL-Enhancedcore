@@ -22,7 +22,6 @@ import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.LdcInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
-import org.objectweb.asm.tree.TypeInsnNode;
 
 /** Actual dependency meshes, whole-cube clearance and compiled injector contracts; no game bootstrap. */
 final class CelestialEffectAnchorRegression {
@@ -37,14 +36,27 @@ final class CelestialEffectAnchorRegression {
         double eyeScale = number(sizing, "EYE_SCALE"), astroScale = number(sizing, "ASTROGRAPH_SCALE");
         double heartRadius = number(sizing, "HEART_RADIUS");
         double heartFade = number(sizing, "HEART_FADE_RADIUS"), heartCull = number(sizing, "HEART_CULL_RADIUS");
-        check(eyeScale == 2.75 && astroScale == 2.75, "Approved parent coordinate scales");
-        check(heartRadius == 32 && heartFade == 1.25 && heartCull == 44 && number(sizing, "VIEW_DISTANCE") == 512,
-                "Approved Heart shader/culling and renderer distance");
+        check(eyeScale == 2.75 && astroScale == 2.75, "Legacy effect scales only");
+        check(heartRadius == 32 && heartFade == 1.25 && heartCull == 44, "Approved Heart shader/culling");
+        int nearView = com.gtl.enhancedcore.common.structure.MachineViewRange.controllerDistance(8, 384, 256);
+        int farView = com.gtl.enhancedcore.common.structure.MachineViewRange.controllerDistance(32, 384, 256);
+        check(farView > nearView && farView > 512, "Renderer admission follows the active view and overhang");
         var spec = JsonParser.parseString(Files.readString(STRUCTURES.resolve("upgrades_20261102.json"))).getAsJsonObject();
-        cavity(spec, "eye_of_harmony", new int[]{95,95,95}, new int[]{0,-55,-91}, 36);
-        cavity(spec, "arcanic_astrograph", new int[]{145,145,73}, new int[]{0,103,-75}, 12);
+        cavity(spec, "eye_of_harmony", new int[]{112,112,112}, new int[]{0,111,-112}, 35.5);
+        // AA-1 moved its working center up 90 and inward 95. Validate the actual
+        // 321 x 213 x 191 pattern, not a stale transform from the prototype.
+        var astroSpec = spec.getAsJsonObject("arcanic_astrograph");
+        check("AA-1".equals(astroSpec.get("sourceRevision").getAsString())
+                        && astroSpec.get("diamondOreMarkers").getAsInt() == 288
+                        && "[321,213,191]".equals(astroSpec.getAsJsonArray("size").toString()),
+                "AA-1 dimensions and 288 hatch positions");
+        check(cavity(spec, "arcanic_astrograph", new int[]{160,100,95}, new int[]{0,90,-95}, 56) == 56.5,
+                "AA-1 nearest occupied cube to working center");
+        var astroShell = mainClass("common/structure/AstrographShell");
+        check(number(astroShell, "HEIGHT") == 90 && number(astroShell, "DEPTH") == -95,
+                "AA-1 rotated placement agrees with the pattern");
         check(!spec.has("heart_of_the_universe"), "Heart retains its ADD geometry");
-        try (var core = new ZipFile("libs/gtlcore-1.2.3.3-fix3.jar"); var add = new ZipFile("libs/gtladditions-3.3.1Custom.jar")) {
+        try (var core = new ZipFile(UpstreamPreviewContractRegression.implementationJar("gtlcore-").toFile()); var add = new ZipFile(UpstreamPreviewContractRegression.implementationJar("gtladditions-").toFile())) {
             var eye = read(core, CORE + "client/renderer/machine/EyeOfHarmonyRenderer");
             check(calls(method(eye, "render"), "com/mojang/blaze3d/vertex/PoseStack", "m_85837_") == 1, "Eye has one parent translation");
             for (String child : Set.of("renderStar", "renderOrbitObjects", "renderOuterSpaceShell"))
@@ -52,62 +64,59 @@ final class CelestialEffectAnchorRegression {
             check(method(eye, "renderOrbitObjects").desc.equals("(FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;DDD)V"),
                     "Eye redundant child anchor uses exact float/Pose/Buffer/DDD descriptor");
             var astro = read(add, ADD + "client/render/machine/ArcanicAstrographRender");
-            check(calls(method(astro, "render"), astro.name, "getRenderPosition") == 1
-                    && method(astro, "getRenderPosition").desc.equals("(Lnet/minecraft/core/Direction;)Lnet/minecraft/world/phys/Vec3;"), "Astrograph center invocation");
+            check(calls(method(astro, "render"), astro.name, "center") == 1
+                    && calls(method(astro, "shouldRender"), astro.name, "center") == 1
+                    && method(astro, "center").desc.equals("(Lnet/minecraft/core/Direction;)Lnet/minecraft/world/phys/Vec3;"), "Astrograph center invocation");
             var trait = read(add, ADD + "common/machine/trait/AstralArrayCompressionTrait");
             check(method(trait, "getCompressionCenter").desc.equals("()Lnet/minecraft/world/phys/Vec3;"), "Independent collection center descriptor");
             check(trait.methods.stream().filter(m -> m.name.equals("getMachine") && m.desc.equals("()L" + ADD
                     + "common/machine/multiblock/controller/ArcanicAstrograph;")).count() == 1, "Collection covariant Shadow getter");
-            var heart = method(read(add, ADD + "client/render/machine/HeartOfTheUniverseRenderer"), "render");
+            var renderer = read(add, ADD + "client/render/machine/HeartOfTheUniverseRenderer");
+            var heart = method(renderer, "starOffset");
+            check(heart.desc.equals("(Lnet/minecraft/core/Direction;)Lnet/minecraft/world/phys/Vec3;")
+                    && calls(method(renderer, "render"), renderer.name, "starOffset") == 1
+                    && calls(method(renderer, "shouldRender"), renderer.name, "starOffset") == 1,
+                    "Heart rendering and culling use the same offset");
             check(calls(heart, ADD + "utils/CommonUtils", "getRotatedRenderPosition") == 1
                     && constants(heart).containsAll(Set.of(36D,-39D)), "Heart original center remains unscaled");
             var uniforms = method(read(add, ADD + "client/render/machine/heart/HeartBlackHoleRenderer$HeartVolumeUniforms"), "applyVolumePass");
             check(uniforms.desc.equals("(F)V") && constants(uniforms).containsAll(Set.of(29F,1.25F))
                     && calls(uniforms, "com/mojang/blaze3d/shaders/Uniform", "m_5985_") == 4, "Heart real scalar uniform path");
             hooks(core, add);
-            heartMaterialHook(add);
+            heartMaterials(add);
         }
         String anchors = Files.readString(Path.of("src/main/java/com/gtl/enhancedcore/common/structure/CelestialEffectAnchors.java"));
-        check(anchors.contains("fromControllerOrigin(machine, -55, -91)") && anchors.contains("fromControllerOrigin(machine, 103, -75)"), "Blueprint anchor vectors retained");
+        check(anchors.contains("fromControllerOrigin(machine, HarmonyShell.HEIGHT, HarmonyShell.DEPTH)") && anchors.contains("fromControllerOrigin(machine, -55, -91)") && anchors.contains("fromControllerOrigin(machine, AstrographShell.HEIGHT, AstrographShell.DEPTH)")
+                        && anchors.contains("fromControllerOrigin(machine, 0, -16)"),
+                "EH-2 and AA-1 blueprint anchor vectors and legacy fallbacks retained");
+        var shell = mainClass("common/structure/HarmonyShell");
+        check(number(shell, "HEIGHT") == 111 && number(shell, "DEPTH") == -112 && number(shell, "HALF_SIZE") == 112.5, "EH-2 rotated placement and bounds");
         check(anchors.contains("enhanced$chamberOffset(") && anchors.contains("machine.isFlipped()"), "Actual GTCEu front/up/flip transform retained");
         return assertions;
     }
-    private static void heartMaterialHook(ZipFile add) throws Exception {
-        String shader = "net/minecraft/client/renderer/ShaderInstance";
-        String descriptor = "(Lnet/minecraft/server/packs/resources/ResourceProvider;Lnet/minecraft/resources/ResourceLocation;"
-                + "Lcom/mojang/blaze3d/vertex/VertexFormat;)V";
-        var upstream = method(read(add, ADD + "client/render/machine/heart/HeartBlackHoleShaders"), "register");
-        var constructors = new ArrayList<MethodInsnNode>();
+    private static void heartMaterials(ZipFile add) throws Exception {
+        var shaders = read(add, ADD + "client/render/machine/heart/HeartBlackHoleShaders");
         var materials = new ArrayList<String>();
-        String lastMaterial = null;
-        int allocations = 0;
-        for (var instruction : upstream.instructions) {
-            if (instruction instanceof TypeInsnNode type && type.getOpcode() == org.objectweb.asm.Opcodes.NEW
-                    && type.desc.equals(shader)) allocations++;
-            if (instruction instanceof FieldInsnNode field && field.owner.equals(ADD + "client/render/machine/heart/HeartBlackHoleShaders")
-                    && field.desc.equals("Lnet/minecraft/resources/ResourceLocation;")) lastMaterial = field.name;
-            if (instruction instanceof MethodInsnNode call && call.owner.equals(shader) && call.name.equals("<init>")
-                    && call.desc.equals(descriptor)) { constructors.add(call); materials.add(lastMaterial); }
+        String material = null;
+        for (var instruction : method(shaders, "register").instructions) {
+            if (instruction instanceof FieldInsnNode field && field.owner.equals(shaders.name)
+                    && field.desc.equals("Lnet/minecraft/resources/ResourceLocation;")) material = field.name;
+            if (instruction instanceof LdcInsnNode literal && literal.cst instanceof String id
+                    && id.startsWith("gtladditions_heart_layer_")) material = id;
+            if (instruction instanceof MethodInsnNode call && call.owner.equals(ADD + "client/RenderUtils")
+                    && call.name.equals("registerShader")) {
+                String factory = "HAND_MASK_SHADER_ID".equals(material) ? "Lkotlin/jvm/functions/Function0;"
+                        : "Lcom/mojang/blaze3d/vertex/VertexFormat;";
+                check(call.desc.equals("(Lnet/minecraftforge/client/event/RegisterShadersEvent;"
+                        + "Lnet/minecraft/resources/ResourceLocation;" + factory + "Lkotlin/jvm/functions/Function1;)V"),
+                        "Native Heart shader registration overload for " + material);
+                materials.add(material);
+                material = null;
+            }
         }
-        check(allocations == 3 && constructors.size() == allocations
-                && materials.equals(List.of("VOLUME_SHADER_ID", "BLUR_SHADER_ID", "COMPOSITE_SHADER_ID")),
-                "Actual ADD NEW ShaderInstance ordinal zero is volume; later constructors are blur and compositor");
-        var mixin = mainClass("mixin/gtladditions/client/HeartOfTheUniverseShaderMixin");
-        int materialHooks = 0;
-        for (var handler : mixin.methods) for (var annotation : annotations(handler.visibleAnnotations,handler.invisibleAnnotations)) {
-            if (!annotation.desc.equals("Lorg/spongepowered/asm/mixin/injection/ModifyArg;")) continue;
-            materialHooks++;
-            check(Integer.valueOf(1).equals(value(annotation,"index")), "Heart replaces only the constructor ResourceLocation argument");
-            var points = nested(value(annotation,"at"));
-            check(points.size() == 1, "Heart material has one constructor selection");
-            var point = points.get(0);
-            check("INVOKE".equals(value(point,"value")) && ("L" + shader + ";<init>" + descriptor).equals(value(point,"target"))
-                    && Integer.valueOf(0).equals(value(point,"ordinal")), "Heart replaces the real NEW ShaderInstance constructor ordinal zero only");
-            check(handler.desc.equals("(Lnet/minecraft/resources/ResourceLocation;)Lnet/minecraft/resources/ResourceLocation;")
-                    && constants(handler).containsAll(Set.of("gtl_enhancedcore", "heart/celestial_black_hole")),
-                    "Heart constructor selects the self-namespaced volume material");
-        }
-        check(materialHooks == 1, "Compositor shader is retained by a single volume material override");
+        check(materials.equals(List.of("VOLUME_SHADER_ID", "DOWNSAMPLE_SHADER_ID", "BLUR_SHADER_ID",
+                "COMPOSITE_SHADER_ID", "HAND_MASK_SHADER_ID", "gtladditions_heart_layer_copy",
+                "gtladditions_heart_layer_depth", "gtladditions_heart_layer_resolve")), "Native Heart shader order");
     }
 
     private static double cavity(JsonObject manifest, String name, int[] center, int[] delta, double effectRadius) throws Exception {
@@ -131,12 +140,12 @@ final class CelestialEffectAnchorRegression {
                     // Complete unit cube clearance, with the half-block center offset canceled on both sides.
                     double dx = Math.max(Math.abs(x-center[0])-.5,0), dy = Math.max(Math.abs(y-center[1])-.5,0), dz = Math.max(Math.abs(z-center[2])-.5,0);
                     double distance2 = dx*dx + dy*dy + dz*dz; nearest2 = Math.min(nearest2,distance2);
-                    check(distance2 > 42*42, name + " fixed cube outside R42 at " + x + "," + y + "," + z);
+                    check(distance2 > effectRadius*effectRadius, name + " fixed cube outside optical sphere at " + x + "," + y + "," + z);
                 }
             }
             check(reader.readLine() == null && controllers == 1 && solids > 0, name + " full pattern and unique controller");
         }
-        check(effectRadius < 42 && effectRadius*effectRadius < nearest2, name + " opaque/compact visual envelope fits");
+        check(effectRadius*effectRadius < nearest2, name + " opaque/compact visual envelope fits");
         return Math.sqrt(nearest2);
     }
 
@@ -144,13 +153,13 @@ final class CelestialEffectAnchorRegression {
         var config = JsonParser.parseString(Files.readString(Path.of("src/main/resources/gtl_enhancedcore.mixins.json"))).getAsJsonObject();
         Set<String> common = new HashSet<>(),client = new HashSet<>();
         config.getAsJsonArray("mixins").forEach(v -> common.add(v.getAsString())); config.getAsJsonArray("client").forEach(v -> client.add(v.getAsString()));
-        var names = List.of("gtlcore.client.EyeOfHarmonyEffectAnchorMixin","gtladditions.client.ArcanicAstrographEffectAnchorMixin",
-                "gtladditions.client.HeartOfTheUniverseEffectSizeMixin","gtladditions.client.HeartOfTheUniverseEffectBoundsMixin",
-                "gtladditions.client.HeartOfTheUniverseShaderMixin",
-                "gtlcore.client.CelestialEffectViewDistanceMixin","gtladditions.ArcanicAstrographCollectionAnchorMixin");
-        for (String name : names) {
-            boolean collection = name.endsWith("CollectionAnchorMixin");
-            check(collection ? common.contains(name) && !client.contains(name) : client.contains(name) && !common.contains(name),name + " exact client/common side");
+        for (String retired : List.of("gtladditions.client.ArcanicAstrographEffectAnchorMixin",
+                "gtladditions.client.ArcanicAstrographStarAnchorMixin", "gtladditions.ArcanicAstrographCollectionAnchorMixin",
+                "gtladditions.client.HeartOfTheUniverseEffectSizeMixin", "gtladditions.client.HeartOfTheUniverseEffectBoundsMixin",
+                "gtladditions.client.HeartOfTheUniverseShaderMixin"))
+            check(!common.contains(retired) && !client.contains(retired), retired + " leaves ADD rendering and collection native");
+        for (String name : List.of("gtlcore.client.EyeOfHarmonyEffectAnchorMixin", "gtlcore.client.CelestialEffectViewDistanceMixin")) {
+            check(client.contains(name) && !common.contains(name),name + " exact client/common side");
             for (boolean structures : new boolean[]{false,true}) for (boolean enhancements : new boolean[]{false,true})
                 check(ForeignMachineMixinPolicy.shouldApply(new Settings(structures,enhancements),MAIN.replace('/','.') + "mixin." + name) == structures,name + " structure switch ownership");
             var mixin = mainClass("mixin/" + name.replace('.','/'));

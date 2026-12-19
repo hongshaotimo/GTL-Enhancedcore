@@ -11,7 +11,6 @@ import com.gtl.enhancedcore.common.recipe.RecipePowerBudget;
 import com.gtl.enhancedcore.common.recipe.GridEnergyInputs;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyPower;
-import com.gtl.enhancedcore.common.util.FairRecipeSelector;
 import com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
@@ -37,9 +36,9 @@ import org.gtlcore.gtlcore.api.recipe.RecipeExtensionCopier;
 /** Compatible with the existing GTLAdd machine getter, but never enters its global input/merge path. */
 public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private static final ManagedFieldHolder IV_FIELDS = new ManagedFieldHolder(IvRecipeLogic.class, MANAGED_FIELD_HOLDER);
-    private final FairRecipeSelector<Ref> selector = new FairRecipeSelector<>();
-    private final FairRecipeSelector<Ref> runningSelector = new FairRecipeSelector<>();
-    private final FairRecipeSelector<Ref> deliverySelector = new FairRecipeSelector<>();
+    private final IvOrderSelector<Ref> selector = new IvOrderSelector<>();
+    private final IvOrderSelector<Ref> runningSelector = new IvOrderSelector<>();
+    private final IvOrderSelector<Ref> deliverySelector = new IvOrderSelector<>();
     @DescSynced private String message = "";
     @Persisted @DescSynced private String fault = "";
     @Persisted @DescSynced private boolean ivWorkingEnabled = true;
@@ -181,7 +180,8 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (!IvBuffers.bind(buffer, machine)) { message = IvBuffers.state(buffer).message; continue; }
             for (IvJob job : IvBuffers.jobs(buffer)) all.add(new Ref(buffer, job));
         }
-        waitingReasons.keySet().retainAll(all.stream().map(ref -> ref.job.id).collect(java.util.stream.Collectors.toSet()));
+        if (!waitingReasons.isEmpty())
+            waitingReasons.keySet().retainAll(all.stream().map(ref -> ref.job.id).collect(java.util.stream.Collectors.toSet()));
         for (Ref ref : all) ref.job.validateAccounting();
         BigInteger stellarPower = GalaxyPower.availablePower(machine);
         if (stellarPower.signum() > 0) for (Ref ref : all) if (ref.job.active()) {
@@ -207,7 +207,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (ref.job.pending.isEmpty()) flush(ref);
             else pendingDeliveries.add(ref);
         }
-        for (Ref ref : IvWorkBudget.deliveries(pendingDeliveries, deliverySelector, ref -> ref.job.id.toString())) flush(ref);
+        for (Ref ref : IvWorkBudget.deliveries(pendingDeliveries, deliverySelector, ref -> ref.job.id)) flush(ref);
         for (var buffer : buffers) {
             IvBufferState state = IvBuffers.state(buffer);
             if (state != null && state.removeJobsIf(job -> {
@@ -314,7 +314,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             ready.add(ref);
         }
         if (ready.isEmpty()) return;
-        List<Ref> chosen = new ArrayList<>(selector.select(ready, slots, ref -> ref.job.id.toString()));
+        List<Ref> chosen = new ArrayList<>(selector.select(ready, slots, ref -> ref.job.id));
         long[] wants = new long[chosen.size()];
         for (int i = 0; i < chosen.size(); i++) {
             IvJob job = chosen.get(i).job;
@@ -400,7 +400,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private void advance(List<Ref> all, TieredParallelMachine machine) {
         long reservationBudget = IvMachineScope.budget(machine);
         List<Ref> running = new ArrayList<>();
-        for (Ref ref : runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(), getMultipleThreads(), ref -> ref.job.id.toString())) {
+        for (Ref ref : runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(), getMultipleThreads(), ref -> ref.job.id)) {
             if (ref.job.parallel > reservationBudget) { waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel"); continue; }
             running.add(ref); reservationBudget -= ref.job.parallel;
         }

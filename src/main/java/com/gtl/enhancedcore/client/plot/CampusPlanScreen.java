@@ -4,11 +4,7 @@ import com.gtl.enhancedcore.common.gui.GuiStyle;
 import com.gtl.enhancedcore.client.ftbchunks.CampusLiveMapBackground;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.campus.CampusTeleportNetwork;
-import com.gtl.enhancedcore.common.world.plot.CompactPlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.DensePlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.FactoryCampus;
-import com.gtl.enhancedcore.common.world.plot.LegacyPlannedCampus;
-import com.gtl.enhancedcore.common.world.plot.ParkPlannedCampus;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlannedCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import com.gtl.enhancedcore.common.world.plot.PlotPreviewRaster;
@@ -179,16 +175,7 @@ public final class CampusPlanScreen extends Screen {
     private void rebuildSearchAliases() {
         searchAliases.clear();
         Map<String, List<String>> members = new HashMap<>();
-        String catalog = switch (settings.roadStyle()) {
-            case CAMPUS -> LegacyPlannedCampus.CATALOG;
-            case CAMPUS_PARK -> ParkPlannedCampus.CATALOG;
-            case CAMPUS_COMPACT -> CompactPlannedCampus.CATALOG;
-            case CAMPUS_DENSE -> DensePlannedCampus.CATALOG;
-            case CAMPUS_WOODLAND -> PlannedCampus.CATALOG;
-            case CAMPUS_FACTORY -> FactoryCampus.CATALOG;
-            case CAMPUS_FILE -> com.gtl.enhancedcore.common.world.plot.FileCampus.of(settings.campusPresetId()).catalogResource();
-            default -> throw new IllegalArgumentException("Not a campus preset");
-        };
+        String catalog = FileCampus.of(settings.campusPresetId()).catalogResource();
         try (var reader = new InputStreamReader(CampusPlanScreen.class.getResourceAsStream(catalog), StandardCharsets.UTF_8)) {
             var root = JsonParser.parseReader(reader).getAsJsonObject();
             for (var entry : root.getAsJsonArray(root.has("reservations") ? "reservations" : "machines")) {
@@ -298,6 +285,12 @@ public final class CampusPlanScreen extends Screen {
         var plot = target.plot();
         var detail = tr("campus_machine_detail", plot.width(), plot.height(), plot.depth(), plot.controllerX(),
                 settings.surfaceY() + plot.controllerY(), plot.controllerZ()).copy();
+        for (var marker : FileCampus.of(settings.campusPresetId()).markers()) {
+            if (marker.plot() == plot) {
+                detail.append(" · ").append(CampusFacing.label(marker.frontFacing(), marker.upwardsFacing()));
+                break;
+            }
+        }
         int tier = plan.planningTier(plot);
         if (tier >= 0) detail = tr("campus_planning_tier", CampusPlanAccess.PLANNING_TIERS.get(tier)).copy().append("\n").append(detail);
         return detail.append("\n" + plot.id() + "  #" + (plot.slotIndex() + 1)).append("\n").append(tp("machine_use"));

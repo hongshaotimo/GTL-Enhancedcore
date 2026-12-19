@@ -51,6 +51,7 @@ public class GTLEnhancedcoreGTAddon implements IGTAddon {
     @Override
     public void addRecipes(Consumer<FinishedRecipe> provider) {
         com.gtl.enhancedcore.common.structure.CreateAggregation.registerPreview(provider);
+        com.gtl.enhancedcore.common.data.machine.EnhancedRecipeDelta.registerRecipes(provider);
         EquipmentRecipeLoader.registerRecipes(provider);
         InfinitySingularityRecipeLoader.registerRecipes(provider);
         PlatinumRefiningRecipeLoader.registerRecipes(provider);

@@ -22,21 +22,16 @@
     "width": 11,
     "height": 13,
     "depth": 12,
-    "sha256": "e6f60ad264661000208dd2ca8110fb5ddc192a784106bbc99b1487c38e99e8bd",
+    "sha256": "e80229995660bacfc131ff3de3008e424b060877b00df2d84295c152a4636f28",
     "characters": [
       " ",
       "A",
       "B",
-      "C",
       "D",
       "E",
-      "G",
       "H",
-      "I",
       "J",
-      "K",
-      "L",
-      "M"
+      "L"
     ]
   },
   "l_v_wireless_charger.pattern.gz": {
@@ -211,15 +206,12 @@
     "width": 23,
     "height": 29,
     "depth": 23,
-    "sha256": "b6d97648d874ab90ad0c7ca926e1bb4b9ffeb202ca817efe770b7073c7ede583",
+    "sha256": "6bfc00bcf7faec8ae7244c984de621d0aa7963677a5bd3e723115194d33578fa",
     "characters": [
-      " ",
-      "B",
+      ".",
       "C",
-      "D",
       "H",
-      "J",
-      "L",
+      "R",
       "X"
     ]
   },
@@ -250,24 +242,22 @@
     "width": 123,
     "height": 123,
     "depth": 73,
-    "sha256": "e70d785c0be35ea44af3ea27e37d2341788025515dee15942129c91f87ef57da",
+    "sha256": "ace891e7227cdcc38488037e25a8d0a3175d2054ca23bb3e9824512e0568f531",
     "characters": [
       " ",
+      ".",
       "A",
-      "B",
       "C",
       "D",
-      "E",
-      "F",
-      "G",
-      "I",
-      "J",
-      "K",
+      "H",
       "L",
+      "M",
+      "T",
+      "W",
       "X"
     ],
-    "source": "SchemTool/input/star_core_stripper.schem",
-    "source_sha256": "aeb22dbc5ffcb25986c82c4536ee336b7d303f5559fe24894b24e9ceb9d85f41",
+    "source": "C:/IDEA/机器结构/star_core_stripper/blueprint/star_core_stripper.schem",
+    "source_sha256": "95e4d89b6468b0c35b3e60f31ad99a38aed017e454277da0024b79afce3719fa",
     "controller": [
       61,
       111,
@@ -296,5 +286,35 @@
       "N",
       "X"
     ]
+  },
+  "stellarconfinementfusionreactorstructure.pattern.gz": {
+    "width": 213,
+    "height": 103,
+    "depth": 125,
+    "sha256": "3c1d6777d7d599edd1fc302db0639351957ddc184d0766bfc877bc9e3b62fd37",
+    "characters": [
+      ".",
+      "A",
+      "B",
+      "C",
+      "D",
+      "H",
+      "L",
+      "M",
+      "N",
+      "O",
+      "S",
+      "T",
+      "W",
+      "X"
+    ],
+    "source": "C:/IDEA/机器结构/stellar_confinement_fusion_reactor/blueprint/stellar_confinement_fusion_reactor.schem",
+    "source_sha256": "da1cb1fee6b2f09c7bd2e3d1d7de8f2b78da71eae7a2230d18a3d37540810bfb",
+    "controller": [
+      106,
+      10,
+      124
+    ],
+    "hatch_positions": 40
   }
 }

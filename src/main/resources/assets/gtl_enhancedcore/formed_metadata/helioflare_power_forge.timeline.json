@@ -1,0 +1,137 @@
+{
+  "id": "gtladditions:helioflare_power_forge",
+  "revision": "FA-1",
+  "frames": 288,
+  "samples": 289,
+  "ticks": 240,
+  "fps": 24,
+  "mesh_count": 4,
+  "fixed": 2,
+  "dynamic_records": 2,
+  "triangles": 10640,
+  "shader_seconds": 12,
+  "shader_ticks": 240,
+  "origin_schem": [
+    7,
+    7,
+    7
+  ],
+  "placement": [
+    0,
+    7,
+    -7
+  ],
+  "color_bytes": [
+    "emission",
+    "cavity_visibility",
+    "hearth_visibility",
+    "atlas_index_or_trace_code"
+  ],
+  "quality_0": "Physical parts only. No optical surface, emission or GPU ribbons. Poses continue to sample the same clock.",
+  "drive": "3 second stroke, active hold until the next rest, latched phase for short pulse. Independent halo clock.",
+  "layers": {
+    "0": "Opaque hardware. Parts[32] by glUniformMatrix4fv",
+    "1": "Culled optical boundary. Actual gl_FragDepth, premultiplied alpha.",
+    "2": "Ritual cube at event transform, opaque pass.",
+    "3": "Procedural strips, premultiplied additive pass, depth-test on, depth-write off."
+  },
+  "shader_inputs": [
+    "forge_of_the_antichrist",
+    "forge_of_the_antichrist_granules",
+    "forge_of_the_antichrist_current"
+  ],
+  "ribbons": {
+    "11": 24,
+    "13": 32
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "H10_Saddle",
+      "role": "structure",
+      "vertices": 1625,
+      "triangles": 928,
+      "bounds": [
+        -4.826499938964844,
+        -3.4760000705718994,
+        2.124000072479248,
+        4.826499938964844,
+        -0.9599999785423279,
+        7.473499774932861
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "name": "H11_Crucible",
+      "role": "structure",
+      "vertices": 16680,
+      "triangles": 7152,
+      "bounds": [
+        -3.657477378845215,
+        -2.4730000495910645,
+        -3.657477378845215,
+        3.657477378845215,
+        9.430000305175781,
+        3.657477378845215
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "name": "H12_Punch",
+      "role": "drive",
+      "vertices": 3078,
+      "triangles": 1376,
+      "bounds": [
+        -2.4110000133514404,
+        2.94350004196167,
+        -2.4110000133514404,
+        2.4110000133514404,
+        8.180999755859375,
+        2.4110000133514404
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        289,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "name": "Y04_Impact",
+      "role": "stream",
+      "vertices": 1296,
+      "triangles": 1184,
+      "bounds": [
+        -1.0,
+        0.0,
+        -1.0,
+        1.0,
+        10.390000343322754,
+        1.0
+      ],
+      "mode": 3,
+      "tag": 3,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

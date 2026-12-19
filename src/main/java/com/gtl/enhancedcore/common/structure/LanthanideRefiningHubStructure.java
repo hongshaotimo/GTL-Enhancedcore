@@ -6,7 +6,7 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.requiredBlock;
 
-/** The supplied 57 x 45 x 71 design; only the 64 marked cells accept hatches. */
+/** LH-1: 57 x 47 x 71; the original 64 marked cells alone still accept hatches. */
 public final class LanthanideRefiningHubStructure {
     private LanthanideRefiningHubStructure() {}
 

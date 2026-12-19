@@ -442,16 +442,16 @@ public final class PlannedCampus {
                 && Math.floorMod(x - plot.x, 16) < 10) return Math.floorMod(x - plot.x, 4) == 0 ? FLOWER : HEDGE;
         return null;
     }
-    private static String plotAbove(Plot plot, PlotSettings settings, int x, int y, int z, int elevation) {
+    static String plotAbove(Plot plot, PlotSettings settings, int x, int y, int z, int elevation) {
         if (x == plot.controllerX && z == plot.controllerZ && y == plot.controllerY) return LIGHT;
         int dy = y - elevation, top = plot.height + 1;
-        if (settings != null && settings.showMachineFrames() && dy > 0 && dy <= top) {
+        if (settings != null && settings.showMachineFrames() && dy > 0 && dy <= top && frameEdge(plot, x, z)) {
             boolean xe = x == plot.x - 1 || x == plot.maxX() + 1, ze = z == plot.z - 1 || z == plot.maxZ() + 1;
             if (xe && ze || dy == top && (xe || ze)) return dy == 1 || dy == top ? QUARTZ : PALE;
         }
         return null;
     }
-    private static int plotTop(Plot plot, PlotSettings settings, int x, int z, int elevation) {
+    static int plotTop(Plot plot, PlotSettings settings, int x, int z, int elevation) {
         return frameEdge(plot, x, z) ? settings != null && settings.showMachineFrames() ? elevation + plot.height + 1 : 0
                 : x == plot.controllerX && z == plot.controllerZ ? plot.controllerY : 0;
     }
@@ -503,7 +503,7 @@ public final class PlannedCampus {
         };
     }
     /** A site plan carried by the original roads, parks and terrain mask. */
-    static final class SiteTerrain {
+    static final class SiteTerrain implements FileCampus.Terrain {
         private static final Local EMPTY = new Local(List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         private final Map<Long, Local> tiles;
         private final Bounds campusBounds;
@@ -786,10 +786,10 @@ public final class PlannedCampus {
             }
         }
 
-        Set<String> materials() {
+        public Set<String> materials() {
             return refinedLighting ? WoodlandDetails.refinedMaterials() : detailed ? WoodlandDetails.materials() : Set.of();
         }
-        boolean hasTerrain(int x, int z) { return extended ? campusBounds.contains(x, z) : PlannedCampus.hasTerrain(x, z); }
+        public boolean hasTerrain(int x, int z) { return extended ? campusBounds.contains(x, z) : PlannedCampus.hasTerrain(x, z); }
         private boolean quietLawn(int x, int z) {
             for (Bounds lawn : quietLawns.getOrDefault(tileKey(x, z), List.of())) if (lawn.contains(x, z)) return true;
             return false;
@@ -979,7 +979,7 @@ public final class PlannedCampus {
             return WoodlandDetails.fence(mask);
         }
 
-        String surfaceBlock(int x, int z) {
+        public String surfaceBlock(int x, int z) {
             String block = terrainSurfaceBlock(x, z);
             return refinedLighting ? WoodlandDetails.refinedDecoration(block) : block;
         }
@@ -1062,7 +1062,7 @@ public final class PlannedCampus {
             return streetSurface(street, x, z, local.streets, true);
         }
 
-        String foundationBlockAt(int x, int y, int z) {
+        public String foundationBlockAt(int x, int y, int z) {
             String block = terrainFoundationBlockAt(x, y, z);
             return refinedLighting ? WoodlandDetails.refinedDecoration(block) : block;
         }
@@ -1132,7 +1132,7 @@ public final class PlannedCampus {
             return null;
         }
 
-        String blockAboveAt(PlotSettings settings, int x, int y, int z) {
+        public String blockAboveAt(PlotSettings settings, int x, int y, int z) {
             String block = terrainBlockAboveAt(settings, x, y, z);
             return refinedLighting ? WoodlandDetails.refinedDecoration(block) : block;
         }
@@ -1207,7 +1207,7 @@ public final class PlannedCampus {
             return y <= 2 ? CampusGroundCover.above(x, y, z, 167, 0) : null;
         }
 
-        int maxDecorationYAt(PlotSettings settings, int x, int z) {
+        public int maxDecorationYAt(PlotSettings settings, int x, int z) {
             Local local = tile(x, z);
             if (!detailed) return onNewWalk(x, z) ? 0 : PlannedCampus.maxDecorationYAt(local, courts, settings, x, z);
             if (!PlannedCampus.hasTerrain(local, x, z)) return 0;

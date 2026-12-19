@@ -2,29 +2,29 @@
   "wood_distillation": {
     "namespace": "gtceu",
     "sourceSize": [
-      47,
-      39,
+      45,
+      42,
       43
     ],
     "size": [
-      43,
-      39,
-      47
+      45,
+      42,
+      43
     ],
     "sourceController": [
-      3,
-      11,
-      14
+      22,
+      2,
+      2
     ],
     "sourceNormal": [
-      -1,
       0,
-      0
+      0,
+      -1
     ],
     "controllerPosition": [
-      14,
-      11,
-      43
+      22,
+      2,
+      40
     ],
     "bindings": {
       " ": {
@@ -160,25 +160,25 @@
       }
     },
     "counts": {
-      " ": 66786,
-      "A": 4644,
-      "B": 3288,
-      "L": 766,
-      "G": 286,
-      "E": 887,
-      "K": 116,
-      "J": 375,
-      "D": 705,
-      "F": 162,
-      "I": 443,
-      "N": 88,
-      "O": 248,
+      " ": 72380,
+      "A": 4594,
+      "B": 1445,
       "#": 24,
-      "@": 1
+      "O": 114,
+      "@": 1,
+      "I": 172,
+      "J": 84,
+      "K": 40,
+      "N": 5,
+      "G": 290,
+      "L": 131,
+      "D": 699,
+      "E": 1139,
+      "F": 152
     },
     "diamondOreMarkers": 24,
-    "sourceSha256": "5a97b5cde917c7cab8b6f117b23dc2874142c7890e2ff1ebd74609f00b6d9a80",
-    "sha256": "dd9aed7e2ee8b19df18f2e3d0975182d67a5d18a5a9e5e03ebc0f868b5ead47a",
+    "sourceSha256": "9a7ffecc68e9724b30941f08fc4f4c14e45a7928af1c5a8bb867553c1f4c00c7",
+    "sha256": "348ae76c6d3e205feac97e4ae7cf87f9e39e943d01af85e70f597ff1b85fa7a5",
     "originalSize": [
       23,
       20,

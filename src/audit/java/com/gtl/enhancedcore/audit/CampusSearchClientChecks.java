@@ -100,21 +100,17 @@ public final class CampusSearchClientChecks {
                 }
                 case 1 -> {
                     var ids=CampusPresetRegistry.definitions().stream().map(CampusPresetRegistry.Definition::id).toList();
-                    require(ids.contains("quartz_works")&&!ids.contains("celestial_megastructure"),"Registry retains factory and removes celestial");
+                    require(ids.equals(List.of("natural_woodland_v10")),"Only natural woodland v10 is registered");
                     var labels=editor.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast).map(w->w.getMessage().getString()).toList();
-                    require(labels.contains(Component.translatable(KEY+"campus_preset").getString()),"Natural woodland card remains");
-                    require(labels.contains(Component.translatable(KEY+"factory_preset").getString()),"Factory card remains");
-                    require(labels.stream().noneMatch(s->s.contains("神域")||s.contains("巨物神殿")||s.toLowerCase(java.util.Locale.ROOT).contains("celestial")),"Complete widget tree has no celestial card");
-                    click(editor,KEY+"campus_preset");require(draft().equals(PlotSettings.plannedCampus()),"Natural card selects unchanged settings");
-                    click(editor,KEY+"page_presets");scrollTo(KEY+"factory_preset");
-                    creators.add(Map.of("framebuffer",sizeName(),"registryIds",ids,"cardLabels",labels,"opRootClicked",true,"naturalCardSelected",true,"celestialAbsent",true));
+                    scrollTo(CampusPresetRegistry.get("natural_woodland_v10").nameKey());
+                    creators.add(Map.of("framebuffer",sizeName(),"registryIds",ids,"cardLabels",labels,"opRootClicked",true));
                     stage=2;frames=0;
                 }
                 case 2 -> {
-                    capture("creator",editor);click(editor,KEY+"factory_preset");
-                    require(draft().equals(PlotSettings.fileCampus("quartz_works")),"Factory card selects unchanged file settings");
+                    capture("creator",editor);click(editor,CampusPresetRegistry.get("natural_woodland_v10").nameKey());
+                    require(draft().equals(PlotSettings.fileCampus("natural_woodland_v10")),"Woodland card selects v10");
                     scrollTo(KEY+"campus_open_plan");click(editor,KEY+"campus_open_plan");
-                    require(mc.screen instanceof CampusPlanScreen,"Creator mouse path opens actual factory Atlas");
+                    require(mc.screen instanceof CampusPlanScreen,"Creator mouse path opens actual woodland Atlas");
                     screen=mc.screen;group=0;prepareSearch();stage=3;frames=0;
                 }
                 case 3 -> {
@@ -132,7 +128,7 @@ public final class CampusSearchClientChecks {
                 }
                 case 5 -> {
                     if(!navigation(mc)) {frames=0;return;}
-                    int groups=sizeIndex==0?4:2;
+                    int groups=2;
                     if(++group<groups) {openSearch(mc);stage=3;frames=0;}
                     else if(++sizeIndex<SIZES.length) openDashboard(mc);else finish(mc);
                 }
@@ -158,7 +154,7 @@ public final class CampusSearchClientChecks {
         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(),0,0);
     }
     private void openSearch(Minecraft mc) throws Exception {
-        PlotSettings settings=group<2?PlotSettings.fileCampus("quartz_works"):PlotSettings.plannedCampus();Screen parent=new TitleScreen();
+        PlotSettings settings=PlotSettings.fileCampus("natural_woodland_v10");Screen parent=new TitleScreen();
         if(group%2==0) screen=new CampusPlanScreen(parent,settings);
         else {
             Class<?> type=Class.forName(CampusPlanScreen.class.getName()+"$TeleportSession");
@@ -182,7 +178,7 @@ public final class CampusSearchClientChecks {
         require(query.expectedId().isEmpty()||ids.contains(query.expectedId()),"Query includes expected canonical reservation: "+query.text());
         if(!matches.isEmpty()) require(((Number)get("searchIndex")).intValue()==0&&get("selected").equals(matches.getFirst()),"Typed query selects/focuses first result");
         require(!(boolean)get("pending"),"Search sends no teleport request");
-        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset",group<2?"quartz_works":"natural_woodland");
+        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset","natural_woodland_v10");
         result.put("mode",group%2==0?"preview":"synthetic-teleporter");result.put("category",query.category());result.put("query",query.text());
         result.put("count",matches.size());result.put("targetIds",ids);result.put("targetIndices",matches.stream().map(CampusPlanAccess.Target::index).toList());
         result.put("expectedId",query.expectedId());result.put("typedInput",true);result.put("renderFramesAfterInput",frames);result.put("passed",true);queries.add(result);
@@ -261,7 +257,7 @@ public final class CampusSearchClientChecks {
     }
     private boolean atlasReady() throws Exception {Object map=get("map");return (boolean)map.getClass().getMethod("ready").invoke(map);}
     private String sizeName() {return SIZES[sizeIndex][0]+"x"+SIZES[sizeIndex][1];}
-    private String groupName() {return (group<2?"factory-":"woodland-")+(group%2==0?"preview":"session");}
+    private String groupName() {return "woodland-"+(group%2==0?"preview":"session");}
     private void capture(String name,Screen owner) throws Exception {
         var mc=Minecraft.getInstance();int[] size=SIZES[sizeIndex];require(mc.getWindow().getWidth()==size[0]&&mc.getWindow().getHeight()==size[1],"Actual framebuffer dimensions match");
         if(sizeIndex==2) require(owner.width==320&&owner.height==240,"Actual logical minimum is 320x240");
@@ -274,14 +270,14 @@ public final class CampusSearchClientChecks {
     private void require(boolean value,String message) {if(!value) throw new AssertionError(message);checks.add(message);}
     private void finish(Minecraft mc) {
         done=true;if(directory==null) directory=mc.gameDirectory.toPath().toAbsolutePath().normalize();
-        if(failures.isEmpty()&&(queries.size()!=8*QUERIES.size()||creators.size()!=3)) failures.add("Incomplete query or creator matrix");
+        if(failures.isEmpty()&&(queries.size()!=6*QUERIES.size()||creators.size()!=3)) failures.add("Incomplete query or creator matrix");
         try {
             var result=new LinkedHashMap<String,Object>();result.put("schemaVersion",2);result.put("status",failures.isEmpty()?"PASS":"FAIL");
             result.put("checks",checks);result.put("failures",failures);result.put("screenshots",screenshots);result.put("pinyinQueries",queries);
             result.put("navigationEvents",navigationEvents);
             result.put("presetRegistryChecks",creators);result.put("creatorChecked",creators.size()==3);result.put("pinyinDictionary",dictionary);
             result.put("language",mc.options.languageCode);result.put("worldOpened",false);result.put("syntheticTeleporterSession",true);
-            result.put("scope","Actual Forge UI, GL screenshots and real mouse/keyboard input. Factory preview/synthetic central-teleporter session at three sizes; woodland at 960x600. OP permissions and teleporter sessions are reflection-created fixtures; root/card/search clicks use production paths. No world, network, server Open packet, real device right click, teleport travel or FTB texture refresh tested.");
+            result.put("scope","Actual Forge UI, GL screenshots and real mouse/keyboard input. Woodland preview/synthetic central-teleporter session at three sizes. OP permissions and teleporter sessions are reflection-created fixtures; root/card/search clicks use production paths. No world, network, server Open packet, real device right click, teleport travel or FTB texture refresh tested.");
             Files.writeString(directory.resolve("campus-search-checks.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result));
         } catch(Throwable error) {error.printStackTrace();}mc.stop();
     }

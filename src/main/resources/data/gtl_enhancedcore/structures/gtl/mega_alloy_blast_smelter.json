@@ -1,0 +1,137 @@
+{
+  "mega_alloy_blast_smelter": {
+    "namespace": "gtceu",
+    "revision": "MABS-01",
+    "originalSize": [
+      11,
+      18,
+      11
+    ],
+    "sourceSize": [
+      23,
+      19,
+      23
+    ],
+    "sourceController": [
+      11,
+      2,
+      3
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      11,
+      2,
+      19
+    ],
+    "bindings": {
+      "a": {
+        "mode": "original",
+        "sample": [
+          2,
+          6,
+          3
+        ]
+      },
+      "b": {
+        "mode": "original",
+        "sample": [
+          0,
+          1,
+          4
+        ]
+      },
+      "c": {
+        "mode": "original",
+        "sample": [
+          0,
+          1,
+          3
+        ]
+      },
+      "e": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          3
+        ]
+      },
+      "f": {
+        "mode": "original",
+        "sample": [
+          1,
+          4,
+          3
+        ]
+      },
+      "g": {
+        "mode": "original",
+        "sample": [
+          5,
+          17,
+          5
+        ]
+      },
+      "h": {
+        "mode": "original",
+        "sample": [
+          3,
+          1,
+          3
+        ]
+      },
+      "i": {
+        "mode": "original",
+        "sample": [
+          3,
+          2,
+          3
+        ]
+      },
+      "j": {
+        "mode": "original",
+        "sample": [
+          3,
+          3,
+          3
+        ]
+      },
+      "k": {
+        "mode": "original",
+        "sample": [
+          5,
+          1,
+          5
+        ]
+      },
+      "~": {
+        "mode": "original",
+        "sample": [
+          10,
+          2,
+          5
+        ]
+      },
+      " ": {
+        "mode": "any"
+      },
+      "A": {
+        "mode": "air"
+      },
+      "Z": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "d": {
+        "mode": "literal",
+        "block": "gtceu:high_temperature_smelting_casing",
+        "properties": {}
+      }
+    }
+  }
+}

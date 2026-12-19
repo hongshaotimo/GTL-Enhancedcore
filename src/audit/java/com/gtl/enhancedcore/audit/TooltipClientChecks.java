@@ -7,14 +7,19 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.gson.JsonPrimitive;
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.data.GTLEnhancedcoreRecipeTypes;
 import com.gtl.enhancedcore.common.machine.GTLEnhancedcoreMachines;
 import com.gtl.enhancedcore.common.recipe.FusionParallelPolicy;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
+import com.gtl.enhancedcore.common.structure.CreateAggregation;
+import com.gtl.enhancedcore.common.structure.GtlMegastructurePatterns;
 import com.gtl.enhancedcore.common.structure.MegastructureMaintenancePolicy;
+import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import com.gtl.enhancedcore.common.structure.SpaceElevatorMaintenance;
 import com.gtl.enhancedcore.common.util.MachineTooltips;
 import com.gtl.enhancedcore.common.util.TooltipPolicy;
@@ -59,7 +64,7 @@ public final class TooltipClientChecks {
     private static final List<Long> SAMPLE_DELAYS_MILLIS = List.of(250L, 350L, 450L, 300L, 550L, 400L, 650L);
     private static final Set<String> ANIMATED_KEYS = Set.of(TooltipPolicy.SOURCE_KEY, TooltipPolicy.CROSS_RECIPE_KEY);
     private static final Set<String> DIRECT_TARGETS = Set.of("fission_reactor", "star_ultimate_material_forge_factory",
-            "engraving_laser_plant", "assembly_line", "circuit_assembly_line");
+            "engraving_laser_plant", "assembly_line", "circuit_assembly_line", "qft", "wood_distillation", "eye_of_harmony");
     private static final Pattern UNEXPANDED_ARGUMENT = Pattern.compile("%(?:(\\d+)\\$)?s");
     private static final List<String> failures = new ArrayList<>();
     private static final Map<String, Map<String, List<String>>> snapshots = new LinkedHashMap<>();
@@ -233,13 +238,21 @@ public final class TooltipClientChecks {
         registered.sort(Comparator.comparing(definition -> definition.getId().toString()));
         check(registered.containsAll(owned), "Owned machine facade contains unregistered definitions");
         var rendered = new LinkedHashMap<String, List<String>>();
-        var nativeSeen = new HashSet<String>();
+        require(MachineOverrideConfig.current().enhanceOriginalMachines(),
+                "The functional tooltip audit exercises the enabled machine enhancement wrappers");
+        var nativeSeen = new HashSet<ResourceLocation>();
+        var nativeExpected = new HashSet<ResourceLocation>();
+        IvMachineScope.NATIVE_IDS.forEach(path -> nativeExpected.add(new ResourceLocation("gtceu", path)));
+        IvMachineScope.FOREIGN_NATIVE_IDS.forEach((namespace, paths) ->
+                paths.forEach(path -> nativeExpected.add(new ResourceLocation(namespace, path))));
         int ownCount = 0;
         int foreignCount = 0;
         for (var definition : registered) {
             boolean own = owned.contains(definition);
             boolean expectedForeign = foreignTarget(definition.getId());
-            if (!own && !expectedForeign) continue;
+            boolean blueprint = definition instanceof MultiblockMachineDefinition
+                    && (CreateAggregation.ID.equals(definition.getId()) || GtlMegastructurePatterns.targets(definition.getId()));
+            if (!own && !expectedForeign && !blueprint) continue;
             var builder = definition.getTooltipBuilder();
             if (builder == null) {
                 check(false, "Registered machine has no tooltip builder: " + definition.getId());
@@ -250,6 +263,11 @@ public final class TooltipClientChecks {
             var raw = rawBuilder(definition);
             require(raw != null, "Registered definition has no backing tooltip callback: " + definition.getId());
             var inherited = own ? List.<Component>of() : build(definition, raw);
+            var itemLines = definition.asStack().getTooltipLines(null, TooltipFlag.NORMAL);
+            if (blueprint) {
+                verifyStructureSource((MultiblockMachineDefinition) definition, inherited, lines, itemLines);
+                if (!expectedForeign && !own) continue;
+            }
             verifyDefault(definition, lines, inherited, own, locale);
             var repeated = build(definition, definition.getTooltipBuilder());
             check(semantics(lines).equals(semantics(repeated)), "Actual builder changes non-color semantics: " + definition.getId());
@@ -261,22 +279,29 @@ public final class TooltipClientChecks {
                 sampleNanos.add(observedAt);
                 animationTargets.add(new AnimationTarget(definition, key, builder, samples, sampleNanos));
             }
-            var itemLines = definition.asStack().getTooltipLines(null, TooltipFlag.NORMAL);
             for (var line : itemLines) verifyTranslation(line, locale + ":item:" + definition.getId());
             if (!own) {
                 check(count(itemLines, TooltipPolicy.SOURCE_KEY) == 1, "Full item tooltip lost/duplicated source: " + definition.getId());
                 check(count(itemLines, TooltipPolicy.CROSS_RECIPE_KEY) == count(lines, TooltipPolicy.CROSS_RECIPE_KEY),
                         "Full item tooltip changed the declared cross-recipe row: " + definition.getId());
+                for (String page : foreignPages(definition.getId())) {
+                    for (String key : TooltipPolicy.page(page).select(true, null))
+                        check(count(itemLines, key) == 1, "Full item tooltip lost/duplicated " + key + ": " + definition.getId());
+                }
                 verifyOriginal(definition, raw, inherited, lines, itemLines, locale);
                 foreignCount++;
             } else {
                 ownCount++;
             }
-            if (IvMachineScope.nativeTarget(definition.getId())) nativeSeen.add(definition.getId().getPath());
+            if (IvMachineScope.nativeTarget(definition.getId())) nativeSeen.add(definition.getId());
             rendered.put(definition.getId().toString(), lines.stream().map(TooltipClientChecks::visibleText).toList());
         }
         check(ownCount == owned.size(), "Not every owned registered builder was inspected");
-        check(nativeSeen.equals(IvMachineScope.NATIVE_IDS), "Missing native tooltip targets: " + nativeSeen);
+        check(nativeSeen.equals(nativeExpected), "Native tooltip targets differ: expected=" + nativeExpected + " actual=" + nativeSeen);
+        for (String id : IvMachineScope.ADD_THREAD_ONLY_IDS)
+            check(rendered.containsKey("gtceu:" + id), "Missing ADD-only registered builder: " + id);
+        for (String id : DIRECT_TARGETS)
+            check(rendered.containsKey("gtceu:" + id), "Missing registered tooltip target: " + id);
         check(foreignCount > 0, "No third-party wrappers were inspected");
         check(animationTargets.stream().map(AnimationTarget::key).collect(java.util.stream.Collectors.toSet())
                 .equals(ANIMATED_KEYS), "Actual registered builders did not expose both dynamic project keys");
@@ -368,7 +393,7 @@ public final class TooltipClientChecks {
     }
 
     private static boolean foreignTarget(ResourceLocation id) {
-        return IvMachineScope.nativeTarget(id) || FusionParallelPolicy.limit(id.getNamespace(), id.getPath()) > 0
+        return IvMachineScope.nativeTarget(id) || IvMachineScope.addThreadOnly(id) || FusionParallelPolicy.limit(id.getNamespace(), id.getPath()) > 0
                 || MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath()) || SpaceElevatorMaintenance.matches(id)
                 || id.getNamespace().equals("gtceu") && DIRECT_TARGETS.contains(id.getPath());
     }
@@ -456,6 +481,20 @@ public final class TooltipClientChecks {
                 || key.equals(TooltipPolicy.RECIPE_HEADER) || key.equals(TooltipPolicy.RECIPE_GROUP));
     }
 
+    private static void verifyStructureSource(MultiblockMachineDefinition definition, List<Component> inherited,
+                                              List<Component> lines, List<Component> itemLines) {
+        String key = "tooltip.gtlcore.structure.source";
+        boolean enabled = MachineOverrideConfig.current().replaceOriginalStructures();
+        check(StructurePatterns.usesReplacement(definition) == enabled, "Blueprint binding: " + definition.getId());
+        var expected = enabled ? List.<Component>of(Component.translatable(key, Component.translatable("tooltip.gtl_enhancedcore.credit")))
+                : inherited.stream().filter(row -> MachineTooltips.containsKey(row, key)).toList();
+        for (var rows : List.of(lines, itemLines)) {
+            var actual = rows.stream().filter(row -> MachineTooltips.containsKey(row, key)).toList();
+            check(semantics(actual).equals(semantics(expected)), "Wrong/duplicate structure credit: " + definition.getId());
+            actual.forEach(row -> verifyTranslation(row, definition.getId().toString()));
+        }
+    }
+
     private static void verifyOriginal(MachineDefinition definition, BiConsumer<ItemStack, List<Component>> raw,
                                        List<Component> inherited, List<Component> lines, List<Component> itemLines, String locale) {
         String context = locale + ":" + definition.getId();
@@ -463,6 +502,10 @@ public final class TooltipClientChecks {
         int recipeRewrites = 0;
         for (Component original : inherited) {
             if (recipeRow(original)) recipeRewrites++;
+            else if (definition instanceof MultiblockMachineDefinition machine && StructurePatterns.usesReplacement(machine)
+                    && original.getContents() instanceof TranslatableContents text
+                    && text.getKey().equals("tooltip.gtlcore.structure.source"))
+                retained.add(Component.translatable(text.getKey(), Component.translatable("tooltip.gtl_enhancedcore.credit")));
             else retained.add(original);
         }
         var expectedCounts = semanticCounts(retained);
@@ -532,6 +575,25 @@ public final class TooltipClientChecks {
         return ChatFormatting.stripFormatting(component.getString());
     }
 
+    // Select by registration identity. An unrelated page can be a strict subset (e.g. the fragment collector).
+    private static String ownedPage(String path) {
+        if (path.endsWith("_crystal_resonator")) return "crystal_resonator";
+        if (path.endsWith("_wireless_charger")) return "wireless_charger";
+        return switch (path) {
+            case "basic_ore_processing_plant" -> "ore_plant";
+            case "claim_replacement_terminal" -> "claim_replacement";
+            case "galaxy_connection_source_hatch" -> "galaxy_source";
+            case "galaxy_connection_target_hatch" -> "galaxy_target";
+            case "hadron_catalytic_refinery" -> "hadron_refinery";
+            case "industrial_steam_platform" -> "steam_platform";
+            case "infinity_singularity_compressor" -> "infinity_singularity";
+            case "quantum_mass_spectrum_array" -> "quantum_mass_array";
+            case "stellar_vortex_space_station" -> "stellar_vortex";
+            case "superconducting_fusion_assembler" -> "fusion_assembler";
+            default -> path;
+        };
+    }
+
     private static void verifyDefault(MachineDefinition definition, List<Component> lines, List<Component> inherited,
                                       boolean own, String locale) {
         String context = locale + ":" + definition.getId();
@@ -543,14 +605,29 @@ public final class TooltipClientChecks {
         }
         if (own) {
             long summaryRows = lines.stream().filter(line -> !recipeRow(line)
-                    && !MachineTooltips.containsKey(line, TooltipPolicy.SHIFT_HINT)).count();
-            check(hints <= 1, "Duplicate core-only Shift hint: " + context);
-            check(summaryRows <= TooltipPolicy.MAX_SUMMARY_LINES, "Core summary exceeds 10 rows excluding recipes: " + context);
-            var candidates = TooltipPolicy.pages().entrySet().stream()
-                    .filter(entry -> entry.getValue().summary().stream().allMatch(key -> count(lines, key) == 1)).toList();
-            check(candidates.size() == 1, "Missing or ambiguous declared summary: " + context + " pages="
-                    + candidates.stream().map(Map.Entry::getKey).toList());
-            if (candidates.size() == 1) expandedLogic(candidates.getFirst().getKey(), context);
+                    && !MachineTooltips.containsKey(line, TooltipPolicy.SHIFT_HINT)
+                    && !MachineTooltips.containsKey(line, TooltipPolicy.CREDIT_KEY)
+                    && !MachineTooltips.containsKey(line, TooltipPolicy.GALAXY_ALLOWED_KEY)).count();
+            check(summaryRows <= TooltipPolicy.MAX_SUMMARY_LINES, "Core summary exceeds the declared row budget: " + context);
+            check(count(lines, TooltipPolicy.CREDIT_KEY) == 1 && MachineTooltips.containsKey(lines.getLast(), TooltipPolicy.CREDIT_KEY),
+                    "Missing, misplaced or duplicated core attribution: " + context);
+            check(count(lines, TooltipPolicy.GALAXY_ALLOWED_KEY) <= 1, "Duplicate galaxy capability: " + context);
+            String page = ownedPage(definition.getId().getPath());
+            if (page.equals("overlimit_crafting_storage")) {
+                // The AE CPU exposes its own three-line capacity/parallel/connection builder, not a recipe page.
+                for (String suffix : List.of("capacity", "parallel", "connection"))
+                    check(count(lines, "tooltip.gtl_enhancedcore." + page + "." + suffix) == 1,
+                            "Missing or duplicated storage requirement: " + context + ":" + suffix);
+                check(hints == 0, "Storage requirements must be visible by default: " + context);
+            } else {
+                var layout = TooltipPolicy.page(page);
+                for (String key : layout.summary()) {
+                    boolean omitted = key.equals(TooltipPolicy.CROSS_RECIPE_KEY) && recipeKeys(definition, true).size() <= 1;
+                    check(count(lines, key) == (omitted ? 0 : 1), "Wrong default summary row: " + context + ":" + key);
+                }
+                check(hints == (layout.details().isEmpty() ? 0 : 1), "Missing or duplicate core-only Shift hint: " + context);
+                expandedLogic(page, context);
+            }
         } else {
             check(hints == count(inherited, TooltipPolicy.SHIFT_HINT), "Project wrapper added a Shift menu to foreign defaults: " + context);
             for (String page : foreignPages(definition.getId())) {
@@ -564,9 +641,10 @@ public final class TooltipClientChecks {
             boolean crossRecipe = IvMachineScope.nativeTarget(definition.getId()) && recipeKeys(definition, false).size() > 1;
             check(count(lines, TooltipPolicy.CROSS_RECIPE_KEY) == (crossRecipe ? 1 : 0),
                     "Cross-recipe claim differs from the actual native isolation/type contract: " + context);
-            if (IvMachineScope.nativeTarget(definition.getId())) {
-                for (String key : TooltipPolicy.page("native_isolation").summary()) check(count(lines, key) == 1,
-                        "Native input/capacity requirement is missing or duplicated: " + context + ":" + key);
+            boolean nativeTarget = IvMachineScope.nativeTarget(definition.getId());
+            for (String key : TooltipPolicy.page("native_isolation").summary())
+                check(count(lines, key) == (nativeTarget ? 1 : 0), "Unexpected isolation row: " + context + ":" + key);
+            if (nativeTarget) {
                 for (String key : TooltipPolicy.nativeSummaryKeys(definition.getId().getPath())) check(count(lines, key) >= 1,
                         "Original machine-specific requirement was hidden: " + context + ":" + key);
             }
@@ -581,14 +659,18 @@ public final class TooltipClientChecks {
         var pages = new ArrayList<String>();
         if (IvMachineScope.nativeTarget(id)) pages.addAll(TooltipPolicy.nativePages(id.getPath()));
         if (FusionParallelPolicy.limit(id.getNamespace(), id.getPath()) > 0) pages.add("fusion_reactor");
-        if (MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath()))
+        if (IvMachineScope.addThreadOnly(id)) pages.add("add_threads");
+        if (MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath())
+                && (!id.getPath().equals("qft") || MachineOverrideConfig.current().replaceOriginalStructures()))
             pages.add("optional_maintenance");
         if (SpaceElevatorMaintenance.matches(id)) pages.add("forbidden_maintenance");
         if (id.getNamespace().equals("gtceu")) {
             switch (id.getPath()) {
                 case "fission_reactor", "engraving_laser_plant" -> pages.add(id.getPath());
                 case "star_ultimate_material_forge_factory" -> pages.add("star_ultimate_material_forge");
-                case "assembly_line", "circuit_assembly_line" -> pages.add("pattern_buffer");
+                case "assembly_line", "qft", "wood_distillation" -> pages.add(id.getPath());
+                case "eye_of_harmony" -> pages.add("harmony_add");
+                case "circuit_assembly_line" -> pages.add("pattern_buffer");
                 default -> {}
             }
         }
@@ -743,8 +825,8 @@ public final class TooltipClientChecks {
             dimensionThenNative = MachineTooltips.modify(dimensionThenNative, "optional_maintenance");
             nativeThenDimension = MachineTooltips.modify(nativeThenDimension, "optional_maintenance");
         }
-        var first = build(definition, dimensionThenNative);
-        var second = build(definition, nativeThenDimension);
+        var first = withGalaxy((MultiblockMachineDefinition) definition, dimensionThenNative);
+        var second = withGalaxy((MultiblockMachineDefinition) definition, nativeThenDimension);
         check(semanticCounts(first).equals(semanticCounts(second)), "Third-party wrapping order changes default meanings/counts");
         check(semanticCounts(actual).equals(semanticCounts(first)), "Actual registered default differs from explicit wrapper composition");
         for (var rows : List.of(first, second)) {
@@ -753,6 +835,11 @@ public final class TooltipClientChecks {
                     "Explicit nesting duplicated source/hint");
             verifyCatalog(definition, rows, "explicit-wrapper-order");
         }
+    }
+
+    private static List<Component> withGalaxy(MultiblockMachineDefinition definition,
+                                               BiConsumer<ItemStack, List<Component>> builder) {
+        return build(definition, (stack, lines) -> MachineTooltips.appendDefinitionPolicy(definition, builder, stack, lines));
     }
 
     private static void verifyTranslation(Component component, String context) {

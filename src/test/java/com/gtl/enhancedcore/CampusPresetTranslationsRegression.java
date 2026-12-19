@@ -30,17 +30,9 @@ final class CampusPresetTranslationsRegression {
             for (var definition : CampusPresetRegistry.definitions()) {
                 translated(language, definition.nameKey(), locale);
                 translated(language, definition.descriptionKey(), locale);
-                String prefix = switch (definition.engine()) {
-                    case "quartz_factory" -> "factory";
-                    case "file_scene" -> definition.id();
-                    default -> "file";
-                };
                 for (String suffix : suffixes)
-                    translated(language, "gtl_enhancedcore.create_world_plot." + prefix + "_" + suffix, locale);
+                    translated(language, "gtl_enhancedcore.create_world_plot." + definition.id() + "_" + suffix, locale);
             }
-            for (String prefix : List.of("campus", "file"))
-                for (String suffix : suffixes)
-                    translated(language, "gtl_enhancedcore.create_world_plot." + prefix + "_" + suffix, locale);
         }
         return checks;
     }

@@ -6,11 +6,10 @@ import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
-import com.gtladd.gtladditions.api.machine.IHarmonyMachineAccessor;
-import com.gtladd.gtladditions.common.data.ParallelData;
-import com.gtladd.gtladditions.common.machine.multiblock.controller.ArcanicAstrograph;
+import com.gtladd.gtladditions.api.machine.IHarmonyMachineExtension;
+import com.gtladd.gtladditions.mixin.gtlcore.machine.HarmonyMachineAccessor;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
-import it.unimi.dsi.fastutil.longs.LongLongPair;
+import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -21,11 +20,12 @@ import org.gtlcore.gtlcore.api.machine.trait.ILockRecipe;
 import org.gtlcore.gtlcore.api.recipe.IGTRecipe;
 import org.gtlcore.gtlcore.api.recipe.IAdditionalRecipeIterator;
 import org.gtlcore.gtlcore.api.recipe.IParallelLogic;
+import org.gtlcore.gtlcore.api.recipe.RecipeRunner;
 import org.gtlcore.gtlcore.api.recipe.RecipeRunnerHelper;
 import org.gtlcore.gtlcore.common.data.GTLRecipeTypes;
 import org.gtlcore.gtlcore.common.machine.multiblock.electric.HarmonyMachine;
 
-/** ADD allocation for the two no-energy Harmony controllers; their native entities stay intact. */
+/** ADD allocation for the Eye of Harmony only. */
 public final class HarmonyAddRecipes {
     public static final int THREADS = 2;
     public static final String RECIPE_COUNT = "gtleHarmonyAddRecipeCount";
@@ -35,14 +35,14 @@ public final class HarmonyAddRecipes {
     public static boolean enabled(MetaMachine machine) {
         if (!MachineOverrideConfig.current().enhanceOriginalMachines()) return false;
         var id = machine.getDefinition().getId();
-        return id.getNamespace().equals("gtceu") && id.getPath().equals("eye_of_harmony")
-                || id.getNamespace().equals("gtladditions") && id.getPath().equals("arcanic_astrograph");
+        return id.getNamespace().equals("gtceu") && id.getPath().equals("eye_of_harmony");
     }
 
-    /** One native startup payment per admitted recipe; Arcanic retains its native per-recipe parallel. */
+    /** One native startup payment per admitted recipe. */
     public static GTRecipe cosmos(HarmonyMachine owner, RecipeLogic logic) {
         if (!owner.hasProxies()) return null;
-        var access = (IHarmonyMachineAccessor) owner;
+        var access = (HarmonyMachineAccessor) owner;
+        if (access.getOc() <= 0 || access.getUserid() == null) return null;
         var candidates = new ArrayList<GTRecipe>();
         var lock = (ILockRecipe) logic;
         if (lock.isLock() && lock.getLockRecipe() != null) {
@@ -64,37 +64,51 @@ public final class HarmonyAddRecipes {
             lock.setLockRecipe(candidates.getFirst());
             candidates.subList(1, candidates.size()).clear();
         }
-        var prepared = new ArrayList<GTRecipe>(candidates.size());
+        // Split ADD 3.6.10's prepareAndConsumeRecipe: output space and wireless startup
+        // must both be available before consuming the prepared input. Roll only once.
+        var paid = new ArrayList<GTRecipe>(THREADS);
+        long total = 0;
         for (var recipe : candidates) {
+            if (paid.size() >= THREADS || access.getHydrogen() < STARTUP_GAS || access.getHelium() < STARTUP_GAS) break;
             if (!RecipeRunnerHelper.matchRecipeInput(owner, recipe) || !recipe.checkConditions(logic).isSuccess()) continue;
-            var copy = access.applyCreateDataOutput(recipe);
-            copy.duration = access.getHarmonyDuration();
-            prepared.add(copy);
+            var copy = ((IHarmonyMachineExtension) owner).applyCreateDataOutput(recipe);
+            copy.duration = (int) (4800.0 / Math.pow(2.0, access.getOc()));
+            long parallel = IParallelLogic.getMaxParallel(owner, copy, 1L);
+            if (parallel <= 0) continue;
+            var scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(copy, parallel);
+            var input = RecipeRunnerHelper.prepareRecipeInput(owner, scaled);
+            if (input == null) continue;
+            var rolled = IParallelLogic.getRecipeOutputChance(owner, scaled);
+            paid.add(rolled);
+            if (!RecipeRunnerHelper.matchRecipeOutput(owner, merge(paid)) || !pay(owner, access, input, rolled)) {
+                paid.removeLast();
+                continue;
+            }
+            total += parallel;
         }
-        var preview = new ArrayList<GTRecipe>();
-        long maximum = owner instanceof ArcanicAstrograph astrograph ? astrograph.getParallelAmount() : 1L;
-        // ADD settles output chances and consumes each admitted input once. A consumed ParallelData
-        // is never submitted to the native setup path a second time with those inputs attached.
-        ParallelData data = RecipeCalculationHelper.INSTANCE.calculateParallelsWithGreedyAllocation(
-                prepared, THREADS, owner, (recipe, remaining) -> {
-                    long parallel = IParallelLogic.getMaxParallel(owner, recipe, maximum);
-                    if (parallel <= 0) return LongLongPair.of(0, 0);
-                    var scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(recipe.copy(), parallel);
-                    if (!RecipeRunnerHelper.matchRecipeInput(owner, scaled)) return LongLongPair.of(0, 0);
-                    preview.add(scaled);
-                    var proposed = merge(preview);
-                    if (!RecipeRunnerHelper.matchRecipeOutput(owner, proposed) || !access.consumeCosmosStartup()) {
-                        preview.removeLast();
-                        return LongLongPair.of(0, 0);
-                    }
-                    return LongLongPair.of(parallel, 1);
-                }, RecipeCalculationHelper.INSTANCE::multipleRecipe);
-        if (data == null) return null;
-        GTRecipe batch = merge(data.getProcessedRecipeList());
-        batch.data.putInt(RECIPE_COUNT, data.getOriginRecipeList().size());
-        IGTRecipe.of(batch).setRealParallels(java.util.Arrays.stream(data.getParallels()).sum());
+        if (paid.isEmpty()) return null;
+        GTRecipe batch = merge(paid);
+        batch.data.putInt(RECIPE_COUNT, paid.size());
+        IGTRecipe.of(batch).setRealParallels(total);
         IGTRecipe.of(batch).setBatchProcessed(true);
         return batch;
+    }
+
+    // Preserve the enhanced two-thread startup contract. Core fix5 rolls back a failed input transfer.
+    private static final long STARTUP_GAS = 1_024_000_000L;
+
+    private static boolean pay(HarmonyMachine owner, HarmonyMachineAccessor access,
+                               RecipeRunner.InputMatch input, GTRecipe rolled) {
+        var user = access.getUserid();
+        long cost = access.invokeGetStartupEnergy();
+        if (!WirelessEnergyManager.addEUToGlobalEnergyMap(user, -cost, owner)) return false;
+        if (!input.consume(rolled)) {
+            WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost, owner);
+            return false;
+        }
+        access.setHydrogen(access.getHydrogen() - STARTUP_GAS);
+        access.setHelium(access.getHelium() - STARTUP_GAS);
+        return true;
     }
 
     private static GTRecipe merge(List<GTRecipe> recipes) {

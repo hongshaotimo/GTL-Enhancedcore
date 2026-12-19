@@ -10,9 +10,10 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockDisplayText;
 import com.gregtechceu.gtceu.api.machine.TieredMachine;
 import com.gregtechceu.gtceu.api.capability.IWorkable;
 import com.gregtechceu.gtceu.api.machine.feature.IFancyUIMachine;
+import com.gtl.enhancedcore.common.gui.TitledMachineUIWidget;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
-import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.gregtechceu.gtceu.common.machine.multiblock.part.EnergyHatchPartMachine;
 import com.gregtechceu.gtceu.common.machine.electric.HullMachine;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
@@ -24,7 +25,6 @@ import com.lowdragmc.lowdraglib.syncdata.annotation.UpdateListener;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import java.math.BigInteger;
-import java.util.Comparator;
 import java.util.Map;
 import java.util.UUID;
 
@@ -35,6 +35,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -94,6 +95,7 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
     private long accumulatedConsumption;
 
     private transient TickableSubscription chargerSubs;
+    @Persisted
     private int scanTimer;
     @Persisted
     @DescSynced
@@ -132,7 +134,7 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
 
     @Override
     public void onMachinePlaced(@Nullable LivingEntity player, @NotNull ItemStack stack) {
-        if (player != null && !this.isRemote()) {
+        if (player instanceof ServerPlayer && !this.isRemote()) {
             this.userId = player.getUUID();
             this.markDirty();
         }
@@ -142,9 +144,6 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
     public void onLoad() {
         super.onLoad();
         if (!this.isRemote()) {
-            if (this.userId == null) {
-                this.tryAutoBindUserId();
-            }
             this.chargerSubs = this.subscribeServerTick(this.chargerSubs, this::chargerTick);
         }
     }
@@ -158,33 +157,12 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
         }
     }
 
-    private void tryAutoBindUserId() {
-        Level level = this.getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        double x = this.getPos().getX() + 0.5;
-        double y = this.getPos().getY() + 0.5;
-        double z = this.getPos().getZ() + 0.5;
-        ServerPlayer nearest = serverLevel.players().stream()
-                .min(Comparator.comparingDouble(p -> p.distanceToSqr(x, y, z)))
-                .orElse(null);
-        if (nearest != null && nearest.distanceToSqr(x, y, z) <= 64.0) {
-            this.userId = nearest.getUUID();
-            this.markDirty();
-        }
-    }
-
     // ==================== 充能逻辑 ====================
 
     private void chargerTick() {
-        if (!this.workingEnabled) {
+        // Unowned machines stay idle. A nearby player is not a placement or billing authorization.
+        if (!this.workingEnabled || this.userId == null) {
             this.setCharging(false);
-            return;
-        }
-        if (this.userId == null) {
-            this.setCharging(false);
-            this.tryAutoBindUserId();
             return;
         }
 
@@ -340,12 +318,18 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
     @Nullable
     public Component getDiagnostic() {
         if (userId == null) return com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("wireless_owner");
+        if (!workingEnabled) return com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("paused");
         return wirelessPowerMissing ? com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("wireless_power") : null;
     }
 
     @Override
+    public ModularUI createUI(Player player) {
+        return TitledMachineUIWidget.create(this, player);
+    }
+
+    @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 136);
+        var group = new TitledMachineUIWidget.Content(176, 136, 130);
         group.addWidget(new ComponentPanelWidget(8, 8, this::addDisplayText).setMaxWidthLimit(160));
         return group;
     }

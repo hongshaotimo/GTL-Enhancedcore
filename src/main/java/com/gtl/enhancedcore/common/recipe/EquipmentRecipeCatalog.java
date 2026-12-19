@@ -26,9 +26,14 @@ public final class EquipmentRecipeCatalog {
 
     private EquipmentRecipeCatalog() {}
 
-    /** Receives an item path in this mod's namespace; every unlisted item still requires a recipe. */
+    /** True when equipment_recipes.json owns the acquisition route. */
     public static boolean requiresEquipmentRecipe(String output) {
-        return !CREATIVE_MODE_ONLY_OUTPUTS.contains(output) && !CAMPUS_PRESET_ONLY_OUTPUTS.contains(output);
+        return !CREATIVE_MODE_ONLY_OUTPUTS.contains(output) && !CAMPUS_PRESET_ONLY_OUTPUTS.contains(output)
+                // NanoForgeNativeAssemblerMixin redirects GTLCore's first-stage assembly line.
+                // Keep its original Carbon research and avoid a second acquisition recipe.
+                && !output.equals("nano_forge_series")
+                // These non-placeable cores receive the exact existing reactor manufacturing recipes.
+                && !output.matches("fusion_(?:ordinary|compressed)_core_(?:luv|zpm|uv|uhv|uev)");
     }
 
     public static List<Recipe> read(Reader reader) {

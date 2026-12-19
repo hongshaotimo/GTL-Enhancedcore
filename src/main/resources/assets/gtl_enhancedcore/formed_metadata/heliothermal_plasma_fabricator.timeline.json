@@ -1,0 +1,181 @@
+{
+  "id": "gtladditions:heliothermal_plasma_fabricator",
+  "revision": "FA-1",
+  "frames": 288,
+  "samples": 289,
+  "ticks": 240,
+  "fps": 24,
+  "mesh_count": 6,
+  "fixed": 2,
+  "dynamic_records": 4,
+  "triangles": 12992,
+  "shader_seconds": 12,
+  "shader_ticks": 240,
+  "origin_schem": [
+    7,
+    7,
+    7
+  ],
+  "placement": [
+    0,
+    7,
+    -7
+  ],
+  "color_bytes": [
+    "emission",
+    "cavity_visibility",
+    "hearth_visibility",
+    "atlas_index_or_trace_code"
+  ],
+  "quality_0": "Physical parts only. No optical surface, emission or GPU ribbons. Poses continue to sample the same clock.",
+  "drive": "3 second stroke, active hold until the next rest, latched phase for short pulse. Independent halo clock.",
+  "layers": {
+    "0": "Opaque hardware. Parts[32] by glUniformMatrix4fv",
+    "1": "Culled optical boundary. Actual gl_FragDepth, premultiplied alpha.",
+    "2": "Ritual cube at event transform, opaque pass.",
+    "3": "Procedural strips, premultiplied additive pass, depth-test on, depth-write off."
+  },
+  "shader_inputs": [
+    "forge_of_the_antichrist",
+    "forge_of_the_antichrist_granules",
+    "forge_of_the_antichrist_current"
+  ],
+  "ribbons": {
+    "11": 24,
+    "13": 32
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "H40_Saddle",
+      "role": "structure",
+      "vertices": 1624,
+      "triangles": 928,
+      "bounds": [
+        -4.826499938964844,
+        -3.4760000705718994,
+        2.124000072479248,
+        4.826499938964844,
+        -0.9599999785423279,
+        7.473499774932861
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "name": "H41_Tokamak",
+      "role": "structure",
+      "vertices": 22511,
+      "triangles": 10112,
+      "bounds": [
+        -4.145999908447266,
+        -2.4560000896453857,
+        -1.694000005722046,
+        4.145999908447266,
+        9.40999984741211,
+        2.313999891281128
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "name": "H42_Inductor",
+      "role": "drive",
+      "vertices": 400,
+      "triangles": 256,
+      "bounds": [
+        -1.3309999704360962,
+        -1.1694999933242798,
+        -1.3309999704360962,
+        1.3309999704360962,
+        5.0894999504089355,
+        1.3309999704360962
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "name": "H43_Inductor",
+      "role": "drive",
+      "vertices": 400,
+      "triangles": 256,
+      "bounds": [
+        -1.3309999704360962,
+        -1.1694999933242798,
+        -1.3309999704360962,
+        1.3309999704360962,
+        6.763500213623047,
+        1.3309999704360962
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "name": "H44_Inductor",
+      "role": "drive",
+      "vertices": 400,
+      "triangles": 256,
+      "bounds": [
+        -1.3309999704360962,
+        -1.1694999933242798,
+        -1.3309999704360962,
+        1.3309999704360962,
+        5.0894999504089355,
+        1.3309999704360962
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 5,
+      "name": "Y04_Impact",
+      "role": "stream",
+      "vertices": 1296,
+      "triangles": 1184,
+      "bounds": [
+        -3.7230000495910645,
+        -1.1299999952316284,
+        -1.2416621446609497,
+        3.693662166595459,
+        10.369999885559082,
+        1.8910000324249268
+      ],
+      "mode": 3,
+      "tag": 3,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

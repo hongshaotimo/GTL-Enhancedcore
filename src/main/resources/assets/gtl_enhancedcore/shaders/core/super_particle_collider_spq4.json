@@ -1,0 +1,127 @@
+{
+  "vertex": "gtl_enhancedcore:super_particle_collider_spq4",
+  "fragment": "gtl_enhancedcore:super_particle_collider_spq4",
+  "attributes": [
+    "Position",
+    "UV0",
+    "Color",
+    "Normal"
+  ],
+  "samplers": [
+    {
+      "name": "Sampler0"
+    }
+  ],
+  "uniforms": [
+    {
+      "name": "ModelViewMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "ProjMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "name": "SunVS",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.38,
+        0.79,
+        -0.52
+      ]
+    },
+    {
+      "name": "UpVS",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "name": "AmbientRGB",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.62,
+        0.68,
+        0.75
+      ]
+    },
+    {
+      "name": "DirectRGB",
+      "type": "float",
+      "count": 3,
+      "values": [
+        0.97,
+        0.91,
+        0.86
+      ]
+    },
+    {
+      "name": "EmissionGain",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1.0
+      ]
+    },
+    {
+      "name": "Phase",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "Load",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    }
+  ]
+}

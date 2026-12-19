@@ -1,0 +1,800 @@
+[
+ {
+  "name": "West.throat",
+  "mesh": 0,
+  "triangle_start": 0,
+  "triangle_count": 256
+ },
+ {
+  "name": "West.faceplate",
+  "mesh": 0,
+  "triangle_start": 256,
+  "triangle_count": 384
+ },
+ {
+  "name": "West.dog.00",
+  "mesh": 0,
+  "triangle_start": 640,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.01",
+  "mesh": 0,
+  "triangle_start": 688,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.02",
+  "mesh": 0,
+  "triangle_start": 736,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.03",
+  "mesh": 0,
+  "triangle_start": 784,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.04",
+  "mesh": 0,
+  "triangle_start": 832,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.05",
+  "mesh": 0,
+  "triangle_start": 880,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.06",
+  "mesh": 0,
+  "triangle_start": 928,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.dog.07",
+  "mesh": 0,
+  "triangle_start": 976,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.bushing",
+  "mesh": 0,
+  "triangle_start": 1024,
+  "triangle_count": 384
+ },
+ {
+  "name": "West.weir",
+  "mesh": 0,
+  "triangle_start": 1408,
+  "triangle_count": 384
+ },
+ {
+  "name": "West.bore",
+  "mesh": 0,
+  "triangle_start": 1792,
+  "triangle_count": 192
+ },
+ {
+  "name": "West.runner",
+  "mesh": 0,
+  "triangle_start": 1984,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.liner",
+  "mesh": 0,
+  "triangle_start": 2016,
+  "triangle_count": 16
+ },
+ {
+  "name": "West.edge.0",
+  "mesh": 0,
+  "triangle_start": 2032,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.rail.0",
+  "mesh": 0,
+  "triangle_start": 2064,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.edge.1",
+  "mesh": 0,
+  "triangle_start": 2096,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.rail.1",
+  "mesh": 0,
+  "triangle_start": 2128,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.heel",
+  "mesh": 0,
+  "triangle_start": 2160,
+  "triangle_count": 32
+ },
+ {
+  "name": "West.support.0.0",
+  "mesh": 0,
+  "triangle_start": 2192,
+  "triangle_count": 16
+ },
+ {
+  "name": "West.support.0.1",
+  "mesh": 0,
+  "triangle_start": 2208,
+  "triangle_count": 16
+ },
+ {
+  "name": "West.bracket.0",
+  "mesh": 0,
+  "triangle_start": 2224,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.support.1.0",
+  "mesh": 0,
+  "triangle_start": 2288,
+  "triangle_count": 16
+ },
+ {
+  "name": "West.support.1.1",
+  "mesh": 0,
+  "triangle_start": 2304,
+  "triangle_count": 16
+ },
+ {
+  "name": "West.bracket.1",
+  "mesh": 0,
+  "triangle_start": 2320,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.brow",
+  "mesh": 0,
+  "triangle_start": 2384,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.inlay",
+  "mesh": 0,
+  "triangle_start": 2448,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.clamp.0",
+  "mesh": 0,
+  "triangle_start": 2512,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.lock.0",
+  "mesh": 0,
+  "triangle_start": 2576,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.clamp.1",
+  "mesh": 0,
+  "triangle_start": 2624,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.lock.1",
+  "mesh": 0,
+  "triangle_start": 2688,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.access",
+  "mesh": 0,
+  "triangle_start": 2736,
+  "triangle_count": 192
+ },
+ {
+  "name": "West.rearRing",
+  "mesh": 0,
+  "triangle_start": 2928,
+  "triangle_count": 288
+ },
+ {
+  "name": "West.rearBoss",
+  "mesh": 0,
+  "triangle_start": 3216,
+  "triangle_count": 96
+ },
+ {
+  "name": "West.rearHex",
+  "mesh": 0,
+  "triangle_start": 3312,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.louver.0",
+  "mesh": 0,
+  "triangle_start": 3360,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.louver.2",
+  "mesh": 0,
+  "triangle_start": 3424,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.heelPlate",
+  "mesh": 0,
+  "triangle_start": 3488,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.plateEdge",
+  "mesh": 0,
+  "triangle_start": 3552,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.capnut.-1",
+  "mesh": 0,
+  "triangle_start": 3616,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.capnut.1",
+  "mesh": 0,
+  "triangle_start": 3664,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.hanger",
+  "mesh": 0,
+  "triangle_start": 3712,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.web",
+  "mesh": 0,
+  "triangle_start": 3776,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.keystone.0",
+  "mesh": 0,
+  "triangle_start": 3840,
+  "triangle_count": 48
+ },
+ {
+  "name": "West.keystone.1",
+  "mesh": 0,
+  "triangle_start": 3888,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.throat",
+  "mesh": 0,
+  "triangle_start": 3936,
+  "triangle_count": 256
+ },
+ {
+  "name": "East.faceplate",
+  "mesh": 0,
+  "triangle_start": 4192,
+  "triangle_count": 384
+ },
+ {
+  "name": "East.dog.00",
+  "mesh": 0,
+  "triangle_start": 4576,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.01",
+  "mesh": 0,
+  "triangle_start": 4624,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.02",
+  "mesh": 0,
+  "triangle_start": 4672,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.03",
+  "mesh": 0,
+  "triangle_start": 4720,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.04",
+  "mesh": 0,
+  "triangle_start": 4768,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.05",
+  "mesh": 0,
+  "triangle_start": 4816,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.06",
+  "mesh": 0,
+  "triangle_start": 4864,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.dog.07",
+  "mesh": 0,
+  "triangle_start": 4912,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.bushing",
+  "mesh": 0,
+  "triangle_start": 4960,
+  "triangle_count": 384
+ },
+ {
+  "name": "East.weir",
+  "mesh": 0,
+  "triangle_start": 5344,
+  "triangle_count": 384
+ },
+ {
+  "name": "East.bore",
+  "mesh": 0,
+  "triangle_start": 5728,
+  "triangle_count": 192
+ },
+ {
+  "name": "East.runner",
+  "mesh": 0,
+  "triangle_start": 5920,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.liner",
+  "mesh": 0,
+  "triangle_start": 5952,
+  "triangle_count": 16
+ },
+ {
+  "name": "East.edge.0",
+  "mesh": 0,
+  "triangle_start": 5968,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.rail.0",
+  "mesh": 0,
+  "triangle_start": 6000,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.edge.1",
+  "mesh": 0,
+  "triangle_start": 6032,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.rail.1",
+  "mesh": 0,
+  "triangle_start": 6064,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.heel",
+  "mesh": 0,
+  "triangle_start": 6096,
+  "triangle_count": 32
+ },
+ {
+  "name": "East.support.0.0",
+  "mesh": 0,
+  "triangle_start": 6128,
+  "triangle_count": 16
+ },
+ {
+  "name": "East.support.0.1",
+  "mesh": 0,
+  "triangle_start": 6144,
+  "triangle_count": 16
+ },
+ {
+  "name": "East.bracket.0",
+  "mesh": 0,
+  "triangle_start": 6160,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.support.1.0",
+  "mesh": 0,
+  "triangle_start": 6224,
+  "triangle_count": 16
+ },
+ {
+  "name": "East.support.1.1",
+  "mesh": 0,
+  "triangle_start": 6240,
+  "triangle_count": 16
+ },
+ {
+  "name": "East.bracket.1",
+  "mesh": 0,
+  "triangle_start": 6256,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.brow",
+  "mesh": 0,
+  "triangle_start": 6320,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.inlay",
+  "mesh": 0,
+  "triangle_start": 6384,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.clamp.0",
+  "mesh": 0,
+  "triangle_start": 6448,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.lock.0",
+  "mesh": 0,
+  "triangle_start": 6512,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.clamp.1",
+  "mesh": 0,
+  "triangle_start": 6560,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.lock.1",
+  "mesh": 0,
+  "triangle_start": 6624,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.access",
+  "mesh": 0,
+  "triangle_start": 6672,
+  "triangle_count": 192
+ },
+ {
+  "name": "East.rearRing",
+  "mesh": 0,
+  "triangle_start": 6864,
+  "triangle_count": 288
+ },
+ {
+  "name": "East.rearBoss",
+  "mesh": 0,
+  "triangle_start": 7152,
+  "triangle_count": 96
+ },
+ {
+  "name": "East.rearHex",
+  "mesh": 0,
+  "triangle_start": 7248,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.louver.0",
+  "mesh": 0,
+  "triangle_start": 7296,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.louver.2",
+  "mesh": 0,
+  "triangle_start": 7360,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.heelPlate",
+  "mesh": 0,
+  "triangle_start": 7424,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.plateEdge",
+  "mesh": 0,
+  "triangle_start": 7488,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.capnut.-1",
+  "mesh": 0,
+  "triangle_start": 7552,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.capnut.1",
+  "mesh": 0,
+  "triangle_start": 7600,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.hanger",
+  "mesh": 0,
+  "triangle_start": 7648,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.web",
+  "mesh": 0,
+  "triangle_start": 7712,
+  "triangle_count": 64
+ },
+ {
+  "name": "East.keystone.0",
+  "mesh": 0,
+  "triangle_start": 7776,
+  "triangle_count": 48
+ },
+ {
+  "name": "East.keystone.1",
+  "mesh": 0,
+  "triangle_start": 7824,
+  "triangle_count": 48
+ },
+ {
+  "name": "Bath.foot",
+  "mesh": 0,
+  "triangle_start": 7872,
+  "triangle_count": 320
+ },
+ {
+  "name": "Bath.shoe",
+  "mesh": 0,
+  "triangle_start": 8192,
+  "triangle_count": 320
+ },
+ {
+  "name": "Bath.lining",
+  "mesh": 0,
+  "triangle_start": 8512,
+  "triangle_count": 320
+ },
+ {
+  "name": "Bath.shell",
+  "mesh": 0,
+  "triangle_start": 8832,
+  "triangle_count": 480
+ },
+ {
+  "name": "Bath.lip",
+  "mesh": 0,
+  "triangle_start": 9312,
+  "triangle_count": 480
+ },
+ {
+  "name": "Bath.inset",
+  "mesh": 0,
+  "triangle_start": 9792,
+  "triangle_count": 480
+ },
+ {
+  "name": "Dial.foot",
+  "mesh": 0,
+  "triangle_start": 10272,
+  "triangle_count": 320
+ },
+ {
+  "name": "Dial.rim",
+  "mesh": 0,
+  "triangle_start": 10592,
+  "triangle_count": 480
+ },
+ {
+  "name": "Dial.black",
+  "mesh": 0,
+  "triangle_start": 11072,
+  "triangle_count": 320
+ },
+ {
+  "name": "Dial.tick.00",
+  "mesh": 0,
+  "triangle_start": 11392,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.01",
+  "mesh": 0,
+  "triangle_start": 11408,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.02",
+  "mesh": 0,
+  "triangle_start": 11424,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.03",
+  "mesh": 0,
+  "triangle_start": 11440,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.04",
+  "mesh": 0,
+  "triangle_start": 11456,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.05",
+  "mesh": 0,
+  "triangle_start": 11472,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.06",
+  "mesh": 0,
+  "triangle_start": 11488,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.07",
+  "mesh": 0,
+  "triangle_start": 11504,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.08",
+  "mesh": 0,
+  "triangle_start": 11520,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.09",
+  "mesh": 0,
+  "triangle_start": 11536,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.10",
+  "mesh": 0,
+  "triangle_start": 11552,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.11",
+  "mesh": 0,
+  "triangle_start": 11568,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.12",
+  "mesh": 0,
+  "triangle_start": 11584,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.13",
+  "mesh": 0,
+  "triangle_start": 11600,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.14",
+  "mesh": 0,
+  "triangle_start": 11616,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.15",
+  "mesh": 0,
+  "triangle_start": 11632,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.tick.16",
+  "mesh": 0,
+  "triangle_start": 11648,
+  "triangle_count": 16
+ },
+ {
+  "name": "Dial.pin",
+  "mesh": 0,
+  "triangle_start": 11664,
+  "triangle_count": 128
+ },
+ {
+  "name": "Head.chassis",
+  "mesh": 0,
+  "triangle_start": 11792,
+  "triangle_count": 64
+ },
+ {
+  "name": "Head.beak",
+  "mesh": 0,
+  "triangle_start": 11856,
+  "triangle_count": 64
+ },
+ {
+  "name": "Head.stripe",
+  "mesh": 0,
+  "triangle_start": 11920,
+  "triangle_count": 64
+ },
+ {
+  "name": "Head.gland",
+  "mesh": 0,
+  "triangle_start": 11984,
+  "triangle_count": 224
+ },
+ {
+  "name": "Head.bearing",
+  "mesh": 0,
+  "triangle_start": 12208,
+  "triangle_count": 336
+ },
+ {
+  "name": "Head.guide",
+  "mesh": 0,
+  "triangle_start": 12544,
+  "triangle_count": 336
+ },
+ {
+  "name": "Ram.stem",
+  "mesh": 1,
+  "triangle_start": 0,
+  "triangle_count": 160
+ },
+ {
+  "name": "Ram.skirt",
+  "mesh": 1,
+  "triangle_start": 160,
+  "triangle_count": 192
+ },
+ {
+  "name": "Ram.shield",
+  "mesh": 1,
+  "triangle_start": 352,
+  "triangle_count": 192
+ },
+ {
+  "name": "Ram.die",
+  "mesh": 1,
+  "triangle_start": 544,
+  "triangle_count": 192
+ },
+ {
+  "name": "Dial.needle",
+  "mesh": 2,
+  "triangle_start": 0,
+  "triangle_count": 64
+ },
+ {
+  "name": "West.tap",
+  "mesh": 3,
+  "triangle_start": 0,
+  "triangle_count": 1024
+ },
+ {
+  "name": "East.tap",
+  "mesh": 3,
+  "triangle_start": 1024,
+  "triangle_count": 1024
+ },
+ {
+  "name": "Bath.alloy",
+  "mesh": 3,
+  "triangle_start": 2048,
+  "triangle_count": 384
+ }
+]

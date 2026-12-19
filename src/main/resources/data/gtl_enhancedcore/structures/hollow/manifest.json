@@ -612,34 +612,27 @@
         55,
         139
       ],
-      "sourceSha256": "9432c9dedf55b5d7201e3a1250b0a3fd7777ef684423d8bc5bb7e65274ea8cee",
+      "sourceSha256": "a06fba65e279fe52b705cf24fc50b060b009e3d35599412b94770aab68cc2db8",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 131012,
-      "review": "2026-11-02 import already removes 453 certified hidden fixed blocks; no secondary deletion mask"
+      "remaining": 143553,
+      "review": "SP-Q4 exact candidate geometry; inherit no alternate optimizedResource route"
     },
     "/data/gtl_enhancedcore/structures/gtl/wood_distillation.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/wood_distillation.pattern.gz",
       "size": [
-        43,
-        39,
-        47
+        45,
+        42,
+        43
       ],
-      "sourceSha256": "dd9aed7e2ee8b19df18f2e3d0975182d67a5d18a5a9e5e03ebc0f868b5ead47a",
-      "removed": 1299,
-      "removedBySymbol": {
-        "A": 390,
-        "B": 883,
-        "E": 8,
-        "G": 5,
-        "N": 1,
-        "O": 12
-      },
+      "sourceSha256": "348ae76c6d3e205feac97e4ae7cf87f9e39e943d01af85e70f597ff1b85fa7a5",
+      "removed": 0,
+      "removedBySymbol": {},
       "opaqueSymbols": "ABDEFGNO",
-      "remaining": 10734,
+      "remaining": 8890,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/wood_distillation.pattern.gz",
-      "optimizedSha256": "d410f8dda38dd921106d4852503c0d2d95e0dfedbe953eaae4d2788af376483a"
+      "optimizedSha256": "348ae76c6d3e205feac97e4ae7cf87f9e39e943d01af85e70f597ff1b85fa7a5"
     },
     "/data/gtl_enhancedcore/structures/gtl/pcb_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/pcb_factory.pattern.gz",
@@ -712,12 +705,13 @@
         108,
         120
       ],
-      "sourceSha256": "3586c262b0d1a4b90f23c6fae8251e7c2f1b51dd77a0cc498bda547ad617007c",
+      "sourceSha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259",
       "removed": 0,
       "removedBySymbol": {},
-      "opaqueSymbols": "",
-      "remaining": 63815,
-      "review": "2026-10-27 replacement; no old deletion mask"
+      "opaqueSymbols": "ADHLMRW",
+      "remaining": 64526,
+      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/dragonfieldproliferationcorestructure.pattern.gz",
+      "optimizedSha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259"
     },
     "/data/gtl_enhancedcore/structures/extreme_reactor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/extreme_reactor.pattern.gz",
@@ -806,17 +800,13 @@
         31,
         49
       ],
-      "sourceSha256": "fe528e226b9e49a94ea062ee78d0d7451e5486e55859dc1ef3ff450114a6bfda",
-      "removed": 730,
-      "removedBySymbol": {
-        "A": 713,
-        "B": 15,
-        "E": 2
-      },
-      "opaqueSymbols": "ABDEF",
-      "remaining": 19891,
+      "sourceSha256": "860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "ADMR",
+      "remaining": 8968,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/integrated_universal_factory.pattern.gz",
-      "optimizedSha256": "158a0548d89d84ba69fd13b9e345108ff550d4d54ed63cacf76648f91507cfa7"
+      "optimizedSha256": "860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961"
     },
     "/data/gtl_enhancedcore/structures/ivsijiantao.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/ivsijiantao.pattern.gz",
@@ -838,11 +828,11 @@
         13,
         12
       ],
-      "sourceSha256": "f9beb0798e62d04abc6fdccc26b2cb0a32ad168ca3137bd08e4f1cfe48a5d214",
+      "sourceSha256": "75e3362e9c4e549d59efad7c960f3354cbab998c3a0648c87aa3b241d7a7af66",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "DE",
-      "remaining": 716
+      "remaining": 688
     },
     "/data/gtl_enhancedcore/structures/l_v_wireless_charger.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/l_v_wireless_charger.pattern.gz",
@@ -962,17 +952,13 @@
         123,
         73
       ],
-      "sourceSha256": "6630f34417fc99fe095d107108b9ace4731b06afe8f61e50e157c9f9f86a9f52",
-      "removed": 15296,
-      "removedBySymbol": {
-        "A": 12516,
-        "E": 872,
-        "F": 1908
-      },
-      "opaqueSymbols": "AEF",
-      "remaining": 347070,
+      "sourceSha256": "af07e62334598b8949200a7928288fa165ff8f831c7b8a7d3d8493ecdc7acb08",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "ADHLMTW",
+      "remaining": 89179,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/star_core_stripper.pattern.gz",
-      "optimizedSha256": "f25749c501c7af3a137c705af8dd4709e8272c92b9d3009be0cb1a309b702b54"
+      "optimizedSha256": "af07e62334598b8949200a7928288fa165ff8f831c7b8a7d3d8493ecdc7acb08"
     },
     "/data/gtl_enhancedcore/structures/steam_platform.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/steam_platform.pattern.gz",
@@ -990,16 +976,17 @@
     "/data/gtl_enhancedcore/structures/stellarconfinementfusionreactorstructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/stellarconfinementfusionreactorstructure.pattern.gz",
       "size": [
-        167,
-        95,
-        167
+        213,
+        103,
+        125
       ],
-      "sourceSha256": "119a313b65e7c30132f2e76e1fcb5397a8768d5150ad4f2fa85886473cd08264",
+      "sourceSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
       "removed": 0,
       "removedBySymbol": {},
-      "opaqueSymbols": "",
-      "remaining": 142927,
-      "review": "2026-11-02 import already removes 2384 certified hidden fixed blocks; no secondary deletion mask"
+      "opaqueSymbols": "ABDHLMNOSTW",
+      "remaining": 162297,
+      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/stellarconfinementfusionreactorstructure.pattern.gz",
+      "optimizedSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c"
     },
     "/data/gtl_enhancedcore/structures/superconducting_fusion_assembler.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/superconducting_fusion_assembler.pattern.gz",
@@ -1050,15 +1037,13 @@
         29,
         23
       ],
-      "sourceSha256": "c5f9f867910d3b1fda58b865bcf59a0d3bdb2eb71d860350914a9906867b49f8",
-      "removed": 373,
-      "removedBySymbol": {
-        "H": 373
-      },
-      "opaqueSymbols": "HL",
-      "remaining": 2527,
+      "sourceSha256": "f4b8b726b2eccf5a4abe57769651744f0106856a20e0b5b313e42db636354ddf",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "HR",
+      "remaining": 723,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/weather_anchor.pattern.gz",
-      "optimizedSha256": "a9e59cf403ff7854864b1bb7ac7a0d6f97b15abd7a9c26fc668d7605b996715e"
+      "optimizedSha256": "f4b8b726b2eccf5a4abe57769651744f0106856a20e0b5b313e42db636354ddf"
     },
     "/data/gtl_enhancedcore/structures/zzkzgc.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/zzkzgc.pattern.gz",
@@ -2070,5 +2055,5 @@
     "assets/kubejs/textures/block/titansteel_coil_block.png": "1b48df4832b2ff6b5e1f1a2cda0f7a95a6908104a5c015fdd61d613fefcc6f5c",
     "startup_scripts/block_registration.js": "ed29a6909bbd7afcbb8056837ca13e95f8c9378dc8f800f9c08b0fd0c682092e"
   },
-  "bindingsSha256": "4dcf27fd43ca4e95a717784038408f771dda29f80ca0965ce386fb403f87519d"
+  "bindingsSha256": "2372932822140dbe51f3ebfb26ce5c0bffc1e14bc7c9db53c3c665a9e44ae7b1"
 }

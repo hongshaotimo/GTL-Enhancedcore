@@ -1,7 +1,7 @@
 package com.gtl.enhancedcore.common.world.campus;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
-import com.gtl.enhancedcore.common.world.plot.PlannedCampus;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class VirtualMarkerBlockEntity extends BlockEntity {
     private String machineId = "";
     private String displayNameKey = "";
+    private String front = "", up = "";
     private int slotIndex = -1;
     private int width = 1;
     private int height = 1;
@@ -23,7 +24,8 @@ public final class VirtualMarkerBlockEntity extends BlockEntity {
     }
 
     /** Full pending BE NBT for a ProtoChunk; does not create or change a live world entity. */
-    public static CompoundTag initialTag(BlockPos position, PlannedCampus.Plot plot) {
+    public static CompoundTag initialTag(BlockPos position, FileCampus.ControllerMarker marker) {
+        var plot = marker.plot();
         CompoundTag tag = new CompoundTag();
         tag.putString("id", GTLEnhancedcore.id("virtual_marker").toString());
         tag.putInt("x", position.getX());
@@ -31,6 +33,8 @@ public final class VirtualMarkerBlockEntity extends BlockEntity {
         tag.putInt("z", position.getZ());
         tag.putString("MachineId", plot.id());
         tag.putString("DisplayNameKey", plot.displayNameKey());
+        tag.putString("Front", marker.frontFacing());
+        tag.putString("Up", marker.upwardsFacing());
         tag.putInt("SlotIndex", plot.slotIndex());
         tag.putIntArray("Size", new int[] {plot.width(), plot.height(), plot.depth()});
         return tag;
@@ -38,6 +42,8 @@ public final class VirtualMarkerBlockEntity extends BlockEntity {
 
     public String machineId() { return machineId; }
     public String displayNameKey() { return displayNameKey; }
+    public String frontFacing() { return front; }
+    public String upwardsFacing() { return up; }
     public int slotIndex() { return slotIndex; }
     public int width() { return width; }
     public int height() { return height; }
@@ -48,6 +54,8 @@ public final class VirtualMarkerBlockEntity extends BlockEntity {
         super.load(tag);
         machineId = tag.getString("MachineId");
         displayNameKey = tag.getString("DisplayNameKey");
+        front = tag.getString("Front");
+        up = tag.getString("Up");
         slotIndex = tag.contains("SlotIndex") ? tag.getInt("SlotIndex") : -1;
         int[] size = tag.getIntArray("Size");
         width = size.length == 3 ? size[0] : 1;
@@ -60,6 +68,8 @@ public final class VirtualMarkerBlockEntity extends BlockEntity {
         super.saveAdditional(tag);
         tag.putString("MachineId", machineId);
         tag.putString("DisplayNameKey", displayNameKey);
+        tag.putString("Front", front);
+        tag.putString("Up", up);
         tag.putInt("SlotIndex", slotIndex);
         tag.putIntArray("Size", new int[] {width, height, depth});
     }

@@ -6,13 +6,20 @@ public final class StructureSearchBackoff {
     private long retryAt;
     private int failures;
     private boolean delayed;
+    private volatile boolean urgent;
+
+    private boolean building;
     private boolean searching;
     private boolean pending;
     private boolean available = true;
     private boolean requiresFormation;
 
+    /** A change bypasses the stagger once. Failed, unchanged structures keep the normal backoff. */
+    public boolean urgent() { return urgent; }
+
     public synchronized long begin(long now) {
-        if (!available || searching || pending || (delayed && now - retryAt < 0)) return -1;
+        if (!available || building || searching || pending || (delayed && now - retryAt < 0)) return -1;
+        urgent = false;
         searching = true;
         requiresFormation = true;
         return revision;
@@ -22,6 +29,21 @@ public final class StructureSearchBackoff {
         revision++;
         failures = 0;
         delayed = false;
+        urgent = available && !building;
+    }
+
+    /** Only the automatic retry loop is suspended while a player is actually building. */
+    public synchronized boolean beginTerminalBuild() {
+        if (!available || building) return false;
+        building = true;
+        wake(); // retire any pending pre-build confirmation
+        return true;
+    }
+
+    public synchronized void endTerminalBuild() {
+        if (!building) return;
+        building = false;
+        wake();
     }
 
     public synchronized void load() { available = true; searching = false; requiresFormation = true; wake(); }
@@ -31,7 +53,7 @@ public final class StructureSearchBackoff {
     public synchronized boolean requiresFormation() { return requiresFormation; }
 
     /** Called by the actual native callback, including a successful manual/event-driven rebuild. */
-    public synchronized void formationCompleted() { requiresFormation = false; wake(); }
+    public synchronized void formationCompleted() { requiresFormation = false; wake(); urgent = false; }
 
     public synchronized boolean current(long token) { return available && revision == token; }
     public synchronized void lockBusy() { searching = false; }

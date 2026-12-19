@@ -1,0 +1,104 @@
+{
+  "large_fragment_world_collection_machine": {
+    "namespace": "gtceu",
+    "revision": "WFC-1",
+    "originalSize": [
+      3,
+      7,
+      3
+    ],
+    "sourceSize": [
+      13,
+      13,
+      9
+    ],
+    "sourceController": [
+      6,
+      1,
+      0
+    ],
+    "sourceDirection": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      6,
+      1,
+      8
+    ],
+    "bindings": {
+      "S": {
+        "mode": "original",
+        "sample": [
+          2,
+          3,
+          1
+        ]
+      },
+      "I": {
+        "mode": "original",
+        "sample": [
+          1,
+          6,
+          1
+        ]
+      },
+      "O": {
+        "mode": "original",
+        "sample": [
+          1,
+          0,
+          1
+        ]
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          1,
+          1
+        ],
+        "block": "gtceu:stable_machine_casing",
+        "fallback": "gtceu:stable_machine_casing"
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:stable_machine_casing",
+        "properties": {}
+      },
+      "U": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "C": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "G": {
+        "mode": "literal",
+        "block": "gtceu:laminated_glass",
+        "properties": {}
+      },
+      "K": {
+        "mode": "literal",
+        "block": "gtceu:steel_gearbox",
+        "properties": {}
+      }
+    },
+    "counts": {
+      "U": 192,
+      "X": 36,
+      "K": 12,
+      "T": 102,
+      "C": 81,
+      "I": 1,
+      "S": 1,
+      "O": 1,
+      "G": 23
+    },
+    "sourceSchematic": "SchemTool/input/large_fragment_world_collection_machine.schem"
+  }
+}

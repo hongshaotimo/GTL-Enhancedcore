@@ -159,5 +159,5 @@ public final class WirelessChargerRenderer extends TieredHullMachineRenderer imp
 
     @Override public boolean hasTESR(BlockEntity entity) { return true; }
     @Override public boolean isGlobalRenderer(BlockEntity entity) { return true; }
-    @Override public int getViewDistance() { return 112; }
+    @Override public int getViewDistance() { return com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(16); }
 }

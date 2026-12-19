@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.machine;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableEnergyContainer;
@@ -11,12 +12,10 @@ import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
 import java.math.BigInteger;
-import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
@@ -57,12 +56,14 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
     @Nullable
     private UUID userId;
 
+    @Nullable
+    private TickableSubscription energySubscription;
+    @Persisted
     private int wirelessFlushTicks;
     private boolean crystalPresent;
 
     public EndCrystalResonatorMachine(@NotNull IMachineBlockEntity holder, int tier, Object... args) {
         super(holder, tier, args);
-        this.subscribeServerTick(null, this::checkEnergy);
     }
 
     // ==================== 统一电力公式（唯一真源） ====================
@@ -79,7 +80,7 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
         return 16384L << (tier - 1);
     }
 
-    /** 标称发电量（EU/t）= 电压 × 安培。 */
+    /** 标称发电量（EU/t）= 电压 × 安培 × 发电倍率。 */
     public static long generationForTier(int tier) {
         return GTValues.V[tier] * amperageForTier(tier) * GENERATION_MULTIPLIER;
     }
@@ -115,7 +116,7 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
 
     @Override
     public void onMachinePlaced(@Nullable LivingEntity player, @NotNull ItemStack stack) {
-        if (player != null && !this.isRemote()) {
+        if (player instanceof ServerPlayer && !this.isRemote()) {
             this.userId = player.getUUID();
             this.markDirty();
         }
@@ -124,27 +125,17 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
     @Override
     public void onLoad() {
         super.onLoad();
-        if (!this.isRemote() && this.userId == null) {
-            this.tryAutoBindUserId();
-        }
+        if (!isRemote()) energySubscription = subscribeServerTick(energySubscription, this::checkEnergy);
     }
 
-    /** 旧机器缺失 UUID 时，绑定 8 格内最近的玩家。 */
-    private void tryAutoBindUserId() {
-        Level level = this.getLevel();
-        if (!(level instanceof ServerLevel serverLevel)) {
-            return;
+    @Override
+    public void onUnload() {
+        if (energySubscription != null) {
+            energySubscription.unsubscribe();
+            energySubscription = null;
         }
-        double x = this.getPos().getX() + 0.5;
-        double y = this.getPos().getY() + 0.5;
-        double z = this.getPos().getZ() + 0.5;
-        ServerPlayer nearest = serverLevel.players().stream()
-                .min(Comparator.comparingDouble(player -> player.distanceToSqr(x, y, z)))
-                .orElse(null);
-        if (nearest != null && nearest.distanceToSqr(x, y, z) <= 64.0) {
-            this.userId = nearest.getUUID();
-            this.markDirty();
-        }
+        crystalPresent = false;
+        super.onUnload();
     }
 
     // ==================== 发电逻辑 ====================
@@ -165,22 +156,16 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
     }
 
     private void checkEnergy() {
-        if (this.getOffsetTimer() % 20L == 0L) {
-            this.crystalPresent = this.hasCrystalAbove();
-            if (this.userId == null) {
-                this.tryAutoBindUserId();
-            }
+        if (userId == null) return;
+        if (getOffsetTimer() % 20L == 0L) crystalPresent = hasCrystalAbove();
+        if (crystalPresent) {
+            accumulatedEU = saturatingAdd(accumulatedEU, generationForTier(getTier()));
         }
-        if (!this.crystalPresent) {
-            return;
-        }
-        long generated = generationForTier(this.getTier());
-        this.accumulatedEU = saturatingAdd(this.accumulatedEU, generated);
-        this.markDirty();
-
-        if (++this.wirelessFlushTicks < WIRELESS_FLUSH_INTERVAL || this.userId == null) {
-            return;
-        }
+        // A prior batch still belongs to its placer after the crystal is removed.
+        // Count pending ticks across saves, never attempt a second settlement before the next cycle.
+        if (accumulatedEU <= 0L) return;
+        markDirty();
+        if (++wirelessFlushTicks < WIRELESS_FLUSH_INTERVAL) return;
         this.wirelessFlushTicks = 0;
         if (this.accumulatedEU > 0L
                 && WirelessEnergyManager.addEUToGlobalEnergyMap(this.userId, BigInteger.valueOf(this.accumulatedEU), this)) {

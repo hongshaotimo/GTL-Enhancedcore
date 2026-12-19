@@ -104,7 +104,7 @@ final class PreviewScopeChecks {
         if (large && (mesh == null || fallback) || !large && (mesh != null || !fallback)) {
             throw new AssertionError("Unexpected renderer route for " + id + ", positions=" + positions);
         }
-        if (id.equals("gtladditions:light_hunter_space_station")) {
+        if (id.equals(AddHubFixture.ID)) {
             var key = ((PreviewRendererAccess) renderer).gtlcore$previewKey();
             if (!key.modules()) hostPositions = positions;
             else {

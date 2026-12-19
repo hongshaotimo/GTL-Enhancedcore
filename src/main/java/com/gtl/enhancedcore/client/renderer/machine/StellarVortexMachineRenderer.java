@@ -32,9 +32,9 @@ public final class StellarVortexMachineRenderer extends WorkableCasingMachineRen
                 .translate(delta.getX()+.5F,delta.getY()+.5F,delta.getZ()+.5F).mul(placement.basis());
         int quality = station.isFieldActive() ? GalaxyEffectSettings.quality() : 0;
         float ticks = quality == 0 ? 0 : Math.floorMod(entity.getLevel().getGameTime()-station.getFieldStart(),480)+partial;
-        StellarVortexRenderer.draw(frame,RenderSystem.getProjectionMatrix(),ticks,quality,station.getAstralArrayCount(),1);
+        StellarVortexRenderer.draw(frame,RenderSystem.getProjectionMatrix(),ticks,quality,station.installedArrays(),1);
     }
     @Override public boolean hasTESR(BlockEntity entity) { return true; }
     @Override public boolean isGlobalRenderer(BlockEntity entity) { return true; }
-    @Override public int getViewDistance() { return 768; }
+    @Override public int getViewDistance() { return com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(400); }
 }

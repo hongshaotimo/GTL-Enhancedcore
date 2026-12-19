@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.audit;
 import com.gregtechceu.gtceu.api.block.MetaMachineBlock;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
+import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
@@ -14,10 +15,13 @@ import com.gregtechceu.gtceu.common.data.GTRecipeTypes;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gregtechceu.gtceu.utils.ResearchManager;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.machine.CausalityTerminalMachine;
 import com.gtl.enhancedcore.common.machine.GTLEnhancedcoreMachines;
 import com.gtl.enhancedcore.common.machine.hatch.QuantumDataAccessHatchMachine;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
+import com.gtl.enhancedcore.common.util.MachineTooltips;
+import com.gtl.enhancedcore.common.util.TooltipPolicy;
 import com.lowdragmc.lowdraglib.misc.ItemStackTransfer;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -25,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Random;
+import java.util.TreeSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
@@ -42,6 +47,9 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class DataCausalityChecks {
     private static final BlockPos DATA_POS = new BlockPos(240, 80, 0);
     private static final BlockPos SAVED_POS = new BlockPos(244, 80, 0);
+    // Opt in only for a paired fresh/restart fixture. Old checkpoints do not have a third controller.
+    private static final BlockPos PAID_POS = new BlockPos(248, 80, 0);
+    private static CausalityTerminalMachine savedPaid;
     private static CausalityTerminalMachine terminal, savedSuccess;
     private static QuantumDataAccessHatchMachine dataHatch;
     private static final List<NotifiableEnergyContainer> energy = new ArrayList<>();
@@ -99,20 +107,7 @@ public final class DataCausalityChecks {
         }
         check(core != null && ports == 4, "Missing controller/ports");
         if (!saved) {
-            // The 5x5 X panel is in the controller's z plane. Add a second input bus
-            // on a spare panel casing before placing the controller.
-            BlockPos secondBus = null;
-            Block casing = block("gtceu:high_power_casing");
-            for (int dx = -2; dx <= 2 && secondBus == null; dx++) {
-                for (int dy = -2; dy <= 2; dy++) {
-                    BlockPos candidate = core.offset(dx, dy, 0);
-                    if (world.getBlockState(candidate).is(casing)) {
-                        secondBus = candidate;
-                        break;
-                    }
-                }
-            }
-            check(secondBus != null, "No spare X-panel casing for second input bus");
+            BlockPos secondBus = secondInputPosition(world, core);
             world.setBlock(secondBus, block("gtceu:iv_input_bus").defaultBlockState(), 2 | 16);
             world.setBlock(core, definition.defaultBlockState(), 2 | 16);
         }
@@ -125,6 +120,19 @@ public final class DataCausalityChecks {
         }
         dataHatch = (QuantumDataAccessHatchMachine) MetaMachine.getMachine(world, DATA_POS);
         savedSuccess = (CausalityTerminalMachine) MetaMachine.getMachine(world, SAVED_POS);
+        savedPaid = null;
+        if (java.nio.file.Files.isRegularFile(java.nio.file.Path.of("kubejs", "data_causality_paid.marker"))) {
+            if (!saved) world.setBlock(PAID_POS, definition.defaultBlockState(), 3);
+            savedPaid = (CausalityTerminalMachine) MetaMachine.getMachine(world, PAID_POS);
+            check(savedPaid != null, "Missing paid controller; enable marker before the fresh run");
+            if (saved) {
+                check(pending(savedPaid).is(Items.DIAMOND) && pending(savedPaid).getCount() == 1
+                                && field("pendingSuccess").getBoolean(savedPaid)
+                                && field("progress").getInt(savedPaid) == CausalityTerminalMachine.RUN_TICKS,
+                        "Paid result or completed progress lost during real restart");
+                log("real_restart_paid_output_nbt=OK");
+            }
+        }
         if (saved) {
             check(!field("pendingSuccess").getBoolean(terminal) && pending(terminal).getCount() == 1,
                     "Failed outcome lost/rerolled on real restart");
@@ -144,6 +152,36 @@ public final class DataCausalityChecks {
         }
         log("full_structure size=" + shape.length + "x" + shape[0].length + "x" + shape[0][0].length
                 + " solids=" + solids + " restart=" + saved);
+    }
+
+/** Find an unused real X, not a decorative H with the same casing or a cell in the old 5x5 panel. */
+    private static BlockPos secondInputPosition(net.minecraft.server.level.ServerLevel world, BlockPos core)
+            throws java.io.IOException {
+        var pattern = com.gtl.enhancedcore.common.structure.StructureData.read(
+                CausalityTerminalMachine.class.getResourceAsStream("/data/gtl_enhancedcore/structures/causality_terminal.pattern.gz"));
+        var ports = new ArrayList<BlockPos>();
+        var anchors = new ArrayList<BlockPos>();
+        int[] aisle = {0};
+        pattern.forEachAisle(rows -> {
+            for (int y = 0; y < rows.length; y++) {
+                for (char symbol : new char[]{'C', 'X'}) {
+                    for (int x = rows[y].indexOf(symbol); x >= 0; x = rows[y].indexOf(symbol, x + 1)) {
+                        (symbol == 'C' ? anchors : ports).add(new BlockPos(x, y, aisle[0]));
+                    }
+                }
+            }
+            aisle[0]++;
+        });
+        check(anchors.size() == 1, "Expected one CT-1 controller");
+        BlockPos anchor = anchors.getFirst();
+        Block casing = block("gtceu:high_power_casing");
+        // GT's north-facing shape reverses x and z, not y.
+        for (BlockPos port : ports) {
+            BlockPos candidate = core.offset(anchor.getX() - port.getX(), port.getY() - anchor.getY(),
+                    anchor.getZ() - port.getZ());
+            if (world.getBlockState(candidate).is(casing)) return candidate;
+        }
+        throw new IllegalStateException("No spare CT-1 X position for second input bus");
     }
 
     public static boolean ready() throws Exception {
@@ -177,6 +215,26 @@ public final class DataCausalityChecks {
             check(pending(terminal).isEmpty(), "Restarted failure did not complete within one cycle");
             check(count(output, Items.DIAMOND) == 0, "Restart turned a failed attempt into output");
             log("saved_failure_resumed_to_completion=OK");
+        }
+        if (restart && savedPaid != null) {
+            // Resume the restored payload with the formed controller's real buses, after its saved failure.
+            clear(output);
+            for (int slot = 0; slot < output.getSlots(); slot++)
+                output.setStackInSlot(slot, new ItemStack(Items.COBBLESTONE, 64));
+            for (var container : energy) container.setEnergyStored(0);
+            copyPending(savedPaid, terminal);
+            method("cancelRun").invoke(savedPaid);
+            method("runTick").invoke(terminal);
+            check(pending(terminal).is(Items.DIAMOND) && terminal.getProgressPercent() == 100,
+                    "Restored paid output did not survive blocked, powerless retry");
+            clear(output);
+            method("runTick").invoke(terminal);
+            method("runTick").invoke(terminal);
+            check(count(output, Items.DIAMOND) == 1 && pending(terminal).isEmpty()
+                            && terminal.getEnergyContainer().getEnergyStored() == 0,
+                    "Restored paid output moved energy or did not deliver exactly once");
+            clear(output);
+            log("real_restart_paid_payload_once_without_power=OK");
         }
         researchChecks(server);
         equipmentChecks(server);
@@ -221,7 +279,8 @@ public final class DataCausalityChecks {
         var module = GTItems.TOOL_DATA_MODULE.asStack();
         ResearchManager.writeResearchToNBT(module.getOrCreateTag(), id, GTRecipeTypes.ASSEMBLY_LINE_RECIPES);
         check(dataHatch.importItems.insertItem(809, module, false).isEmpty(), "Module insert failed");
-        var controllerPos = DATA_POS.offset(8, 0, 0);
+        // +8 is PAID_POS. Never replace the optional persisted paid-outcome controller.
+        var controllerPos = DATA_POS.offset(12, 0, 0);
         server.overworld().setBlock(controllerPos, GTLEnhancedcoreMachines.getIntegratedUniversalFactory().defaultBlockState(), 3);
         var controller = (MultiblockControllerMachine) MetaMachine.getMachine(server.overworld(), controllerPos);
         dataHatch.addedToController(controller);
@@ -240,10 +299,9 @@ public final class DataCausalityChecks {
             int selectedDraw = draw;
             var random = new Random(0) {
                 int calls;
-                @Override public int nextInt(int bound) {
-                    check(bound == 1000, "Success draw must be uniform across 1000 values");
+                @Override public double nextDouble() {
                     calls++;
-                    return selectedDraw;
+                    return selectedDraw / 1000.0;
                 }
             };
             boolean result = (boolean) roll.invoke(null, random);
@@ -252,6 +310,14 @@ public final class DataCausalityChecks {
             if (result) successes++;
         }
         check(successes == 1, "Success probability is not exactly 0.1%");
+        for (double point : new double[]{Math.nextDown(0.001), 0.001, Math.nextUp(0.001)}) {
+            var random = new Random(0) {
+                int calls;
+                @Override public double nextDouble() { calls++; return point; }
+            };
+            check((boolean) roll.invoke(null, random) == (point < 0.001) && random.calls == 1,
+                    "Single half-open probability boundary at 0.001");
+        }
         log("all_1000_single_draw_outcomes_exactly_one_success=OK");
     }
 
@@ -270,51 +336,98 @@ public final class DataCausalityChecks {
         log("fusion_equipment_recipe_registered_with_requested_mainframes_x16=OK");
     }
 
-    private static void tooltipChecks() {
-        var ids = new ArrayList<>(IvMachineScope.NATIVE_IDS);
-        ids.addAll(List.of("qft", "gravitation_shockburst"));
-        for (String name : ids) {
-            var definition = GTRegistries.MACHINES.get(new ResourceLocation("gtceu", name));
-            var original = definition.getTooltipBuilder();
-            var marker = Component.literal("audit-upstream-tooltip");
+    private static void tooltipChecks() throws ReflectiveOperationException {
+        var ids = new TreeSet<ResourceLocation>();
+        IvMachineScope.NATIVE_IDS.forEach(path -> ids.add(new ResourceLocation("gtceu", path)));
+        IvMachineScope.FOREIGN_NATIVE_IDS.forEach((namespace, paths) ->
+                paths.forEach(path -> ids.add(new ResourceLocation(namespace, path))));
+        IvMachineScope.ADD_THREAD_ONLY_IDS.forEach(path -> ids.add(new ResourceLocation("gtceu", path)));
+        ids.add(new ResourceLocation("gtceu:qft"));
+        ids.add(new ResourceLocation("gtceu:space_elevator"));
+        ids.add(new ResourceLocation("gtladditions:space_elevator_mkii"));
+
+        // The getter returns a decorated callback. Installing it as the original would permanently nest Mixins.
+        var backing = MachineDefinition.class.getDeclaredField("tooltipBuilder");
+        backing.setAccessible(true);
+        for (var id : ids) {
+            var definition = GTRegistries.MACHINES.get(id);
+            check(definition != null && id.equals(definition.getId()), "Missing tooltip target: " + id);
+            var raw = backing.get(definition);
+            var markers = new ArrayList<Component>();
             try {
-                for (int depth = 0; depth < 4; depth++) {
-                    var inner = definition.getTooltipBuilder();
-                    definition.setTooltipBuilder((stack, lines) -> {
-                        inner.accept(stack, lines);
-                        lines.add(marker);
-                    });
+                for (int depth = 0; depth <= 4; depth++) {
+                    var builder = definition.getTooltipBuilder();
+                    check(builder != null, "Missing tooltip getter: " + id);
                     var lines = new ArrayList<Component>();
-                    definition.getTooltipBuilder().accept(definition.asStack(), lines);
-                    boolean isolated = IvMachineScope.NATIVE_IDS.contains(name);
-                    for (int index = 0; index < 4; index++) {
-                        String key = "gtl_enhancedcore.tooltip.iv_native." + index;
-                        check(lines.stream().filter(c -> hasKey(c, key)).count() == (isolated ? 1 : 0),
-                                "Duplicate/missing isolation line at nesting depth " + depth + ": " + name);
-                    }
-                    check(lines.stream().filter(c -> hasKey(c, "gtl_enhancedcore.tooltip.optional_maintenance"))
-                            .count() == (isolated ? 0 : 1), "Duplicate/missing maintenance hint");
-                    check(lines.stream().filter(c -> c == marker).count() == depth + 1,
-                            "Deduplication removed another mod's tooltip");
+                    builder.accept(definition.asStack(), lines);
+                    String context = id + " depth=" + depth;
+                    checkTooltipRows(definition, lines, context);
+                    // displayCopy() clones the component. Match the full semantic value, not object identity.
+                    check(lines.stream().filter(markers::contains).toList().equals(markers),
+                            "Upstream rows or parameters lost/duplicated/reordered: " + context);
+                    if (depth == 4) break;
+                    var marker = Component.translatable("gtl_enhancedcore.diagnostic.iv_native_voltage", depth, 10);
+                    markers.add(marker);
+                    definition.setTooltipBuilder((stack, target) -> {
+                        builder.accept(stack, target);
+                        target.add(marker.copy());
+                    });
                 }
             } finally {
-                definition.setTooltipBuilder(original);
+                backing.set(definition, raw);
             }
+            check(backing.get(definition) == raw, "Registered tooltip builder was not restored: " + id);
         }
-        var definition = GTLEnhancedcoreMachines.getStellarConfinementFusionReactor();
+
+        var stellar = GTLEnhancedcoreMachines.getStellarConfinementFusionReactor();
         var lines = new ArrayList<Component>();
-        definition.getTooltipBuilder().accept(definition.asStack(), lines);
-        String key = "tooltip.gtl_enhancedcore." + definition.getId().getPath() + ".tips";
-        var intro = lines.stream().filter(c -> hasKey(c, key)).findFirst().orElseThrow();
+        stellar.getTooltipBuilder().accept(stellar.asStack(), lines);
+        for (String suffix : List.of("parallel", "wireless"))
+            tooltipRow(lines, "tooltip.gtl_enhancedcore.stellar_confinement_fusion_reactor." + suffix, true, "stellar");
+        tooltipRow(lines, "tooltip.gtl_enhancedcore.stellar_confinement_fusion_reactor.tips", false, "stellar");
+        var platinum = GTLEnhancedcoreMachines.getPlatinumRefiningMatrix();
+        lines.clear();
+        platinum.getTooltipBuilder().accept(platinum.asStack(), lines);
+        var intro = lines.stream().filter(c -> MachineTooltips.containsKey(c,
+                "tooltip.gtl_enhancedcore.platinum_refining_matrix.tips")).findFirst().orElseThrow();
         check(intro.getStyle().getColor() != null
                 && intro.getStyle().getColor().getValue() == net.minecraft.ChatFormatting.DARK_AQUA.getColor(),
                 "Requested intro lost its dark-aqua color");
-        log("all_ten_isolated_machines_and_optional_maintenance_tooltips_four_nested_wrappers=OK");
+        log("tooltip_routes_four_nested_wrappers=OK targets=" + ids.size());
     }
 
-    private static boolean hasKey(Component component, String key) {
-        return component.getContents() instanceof TranslatableContents content && content.getKey().equals(key)
-                || component.getSiblings().stream().anyMatch(sibling -> hasKey(sibling, key));
+    private static void checkTooltipRows(MachineDefinition definition, List<Component> lines, String context) {
+        var id = definition.getId();
+        var config = MachineOverrideConfig.current();
+        boolean isolated = config.enhanceOriginalMachines() && IvMachineScope.nativeTarget(id);
+        boolean qft = config.enhanceOriginalMachines() && id.toString().equals("gtceu:qft");
+        boolean maintenance = (qft && config.replaceOriginalStructures())
+                || (isolated && id.toString().equals("gtceu:gravitation_shockburst"));
+        boolean elevator = config.enhanceOriginalMachines() && (id.toString().equals("gtceu:space_elevator")
+                || id.toString().equals("gtladditions:space_elevator_mkii"));
+        for (String key : TooltipPolicy.page("native_isolation").summary()) tooltipRow(lines, key, isolated, context);
+        for (String key : TooltipPolicy.page("qft").summary()) tooltipRow(lines, key, qft, context);
+        for (String key : TooltipPolicy.page("add_threads").summary())
+            tooltipRow(lines, key, config.enhanceOriginalMachines() && IvMachineScope.addThreadOnly(id), context);
+        tooltipRow(lines, "gtl_enhancedcore.tooltip.iv_native.0", false, context);
+        tooltipRow(lines, "gtl_enhancedcore.tooltip.iv_native.2", false, context);
+        tooltipRow(lines, "gtl_enhancedcore.tooltip.optional_maintenance", maintenance, context);
+        tooltipRow(lines, "tooltip.gtl_enhancedcore.no_maintenance_hatch", elevator, context);
+        tooltipRow(lines, TooltipPolicy.SOURCE_KEY, config.enhanceOriginalMachines(), context);
+        tooltipRow(lines, TooltipPolicy.CROSS_RECIPE_KEY, isolated && java.util.Arrays.stream(definition.getRecipeTypes())
+                .filter(type -> type != null && type.registryName != null).map(type -> type.registryName).distinct().count() > 1, context);
+        if (isolated) {
+            var thread = lines.stream().filter(c -> MachineTooltips.containsKey(c, "gtl_enhancedcore.tooltip.iv_native_threads"))
+                    .findFirst().orElseThrow();
+            check(thread.getContents() instanceof TranslatableContents value && value.getArgs().length == 1
+                            && Integer.valueOf(IvMachineScope.baseThreadsFor(id.getPath())).equals(value.getArgs()[0]),
+                    "Wrong isolation baseline (not live modifiers): " + context);
+        }
+    }
+
+    private static void tooltipRow(List<Component> lines, String key, boolean expected, String context) {
+        check(lines.stream().filter(c -> MachineTooltips.containsKey(c, key)).count() == (expected ? 1 : 0),
+                "Wrong tooltip count for " + key + " expected=" + expected + ": " + context);
     }
 
     private static Item fish() {
@@ -334,7 +447,7 @@ public final class DataCausalityChecks {
     private static void seed(boolean success) throws Exception {
         for (long seed = 0; seed < 10000; seed++) {
             var probe = new Random(seed);
-            if ((probe.nextInt(1000) == 0) == success) {
+            if ((probe.nextDouble() < 0.001) == success) {
                 ((Random) field("random").get(terminal)).setSeed(seed);
                 return;
             }
@@ -444,13 +557,29 @@ public final class DataCausalityChecks {
         stock(cost, false);
         seed(true);
         tick();
-        for (int i = 0; i < CausalityTerminalMachine.RUN_TICKS + 10; i++) tick();
+        for (int i = 0; i < CausalityTerminalMachine.RUN_TICKS; i++) tick();
+        long balance = terminal.getEnergyContainer().getEnergyStored();
+        for (int i = 0; i < 10; i++) method("runTick").invoke(terminal);
+        check(terminal.getEnergyContainer().getEnergyStored() == balance,
+                "Blocked output continued to charge after all 2000 ticks were paid");
         check(pending(terminal).getCount() == 1 && field("pendingSuccess").getBoolean(terminal),
                 "Blocked output lost/rerolled result");
-        check(terminal.getDiagnostic() != null, "Blocked output missing diagnostic");
+        for (var container : energy) container.setEnergyStored(0);
+        method("runTick").invoke(terminal);
+        check(pending(terminal).getCount() == 1 && terminal.getProgressPercent() == 100,
+                "A completed success was canceled when power failed during output backpressure");
+        if (savedPaid != null) {
+            copyPending(terminal, savedPaid);
+            log("saved_paid_success_pending_at_tick_2000=OK");
+        }
+        var message = com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("output");
+        check(message.equals(terminal.getDiagnostic())
+                        && message.equals(com.gtl.enhancedcore.common.recipe.MachineDiagnostics.current(terminal)),
+                "Blocked output must take priority over a power diagnostic");
         clear(output);
-        tick();
-        tick();
+        method("runTick").invoke(terminal);
+        method("runTick").invoke(terminal);
+        check(terminal.getEnergyContainer().getEnergyStored() == 0, "A paid output unexpectedly moved energy");
         check(count(output, Items.DIAMOND) == 1 && pending(terminal).isEmpty(), "Retry duplicated/lost output");
         stock(cost, false);
         seed(false);
@@ -476,6 +605,13 @@ public final class DataCausalityChecks {
         terminal.markDirty();
         savedSuccess.markDirty();
         log("saved_failure_and_success_pending_at_tick_42=OK");
+    }
+
+    private static void copyPending(CausalityTerminalMachine from, CausalityTerminalMachine to) throws Exception {
+        field("pendingOutput").set(to, pending(from).copy());
+        field("pendingSuccess").setBoolean(to, field("pendingSuccess").getBoolean(from));
+        field("progress").setInt(to, field("progress").getInt(from));
+        to.markDirty();
     }
 
     private static ItemStack pending(CausalityTerminalMachine machine) throws Exception {

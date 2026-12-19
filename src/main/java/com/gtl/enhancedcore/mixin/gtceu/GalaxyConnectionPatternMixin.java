@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gtl.enhancedcore.common.config.GalaxyConnectionConfig;
 import com.gtl.enhancedcore.common.structure.GalaxyConnectionPatterns;
 import com.gtl.enhancedcore.common.structure.GtlMegastructurePatterns;
+import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import java.util.function.Supplier;
@@ -22,6 +23,7 @@ public abstract class GalaxyConnectionPatternMixin {
         var pattern = definition.getPatternFactory();
         Supplier<BlockPattern> extended = Suppliers.memoize(() -> GalaxyConnectionPatterns.extend(pattern.get()));
         ((MultiblockMachineDefinitionAccessor) this).gtlEnhancedcore$setPatternFactory(
-                () -> GtlMegastructurePatterns.resolvingOriginalFactory() ? pattern.get() : extended.get());
+                StructurePatterns.inheritReplacement(pattern,
+                        () -> GtlMegastructurePatterns.resolvingOriginalFactory() ? pattern.get() : extended.get()));
     }
 }

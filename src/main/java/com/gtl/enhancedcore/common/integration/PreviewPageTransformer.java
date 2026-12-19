@@ -26,13 +26,12 @@ final class PreviewPageTransformer {
     static void apply(ClassNode node) {
         require(WIDGET.equals(node.name), "unexpected target " + node.name);
         require(!node.interfaces.contains(ACCESS), "duplicate page transformation");
-        MethodNode constructor = method(node, "<init>",
-                "(Lcom/gregtechceu/gtceu/api/machine/MultiblockMachineDefinition;)V");
+        MethodNode initializer = method(node, "ensurePreview", "()V");
         int cacheCalls = 0;
-        for (var insn : constructor.instructions.toArray()) {
+        for (var insn : initializer.instructions.toArray()) {
             if (insn instanceof MethodInsnNode call && call.owner.equals("java/util/Map")
                     && call.name.equals("computeIfAbsent")) {
-                constructor.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
+                initializer.instructions.insertBefore(call, new VarInsnNode(Opcodes.ALOAD, 0));
                 call.setOpcode(Opcodes.INVOKESTATIC);
                 call.owner = PREPARATION;
                 call.name = "patterns";
@@ -41,7 +40,7 @@ final class PreviewPageTransformer {
                 cacheCalls++;
             }
         }
-        require(cacheCalls == 1, "constructor cache calls=" + cacheCalls);
+        require(cacheCalls == 1, "ensurePreview cache calls=" + cacheCalls);
         MethodNode page = method(node, "setPage", "(ILcom/lowdragmc/lowdraglib/gui/util/ClickData;)V");
         InsnList guard = new InsnList();
         LabelNode proceed = new LabelNode();
@@ -71,6 +70,9 @@ final class PreviewPageTransformer {
         replace.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, WIDGET, "patterns", "[L" + PATTERN + ";"));
         replace.instructions.add(new InsnNode(Opcodes.RETURN));
         MethodNode world = bridge(node, "enhanced$previewWorld", "()Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;");
+        // The deferred JEI widget needs the dummy level for matching, not a throwaway SceneWidget.
+        method(node, "ensureLevel", "()V");
+        world.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, WIDGET, "ensureLevel", "()V", false));
         world.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, WIDGET, "LEVEL",
                 "Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;"));
         world.instructions.add(new InsnNode(Opcodes.ARETURN));
@@ -82,7 +84,7 @@ final class PreviewPageTransformer {
         delegate(node, "enhanced$formPreview", "loadControllerFormed",
                 "(Ljava/util/Collection;" + CONTROLLER + ")V", false);
         delegate(node, "enhanced$initializeModule", "initializeModule",
-                "(" + DEFINITION + SHAPE + POS + DIRECTION + DIRECTION + MAP + MAP + SET + ")" + CONTROLLER, true);
+                "(" + DEFINITION + SHAPE + POS + DIRECTION + DIRECTION + "Z" + MAP + MAP + SET + ")" + CONTROLLER, true);
         delegate(node, "enhanced$mergeModulePredicates", "mergeModulePredicates",
                 "(" + CONTROLLER + MAP + ")V", false);
         extractDrop(node);
@@ -90,7 +92,7 @@ final class PreviewPageTransformer {
     }
 
     private static void extractDrop(ClassNode node) {
-        MethodNode original = method(node, "gatherBlockDrops", "(" + MAP + MAP + ")" + MAP);
+        MethodNode original = method(node, "gatherBlockDrops", "(Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;" + MAP + MAP + ")" + MAP);
         AbstractInsnNode start = null, end = null;
         for (var insn : original.instructions) {
             if (insn instanceof MethodInsnNode call && call.owner.equals("java/util/Map$Entry")
@@ -108,7 +110,10 @@ final class PreviewPageTransformer {
                 && end != null, "drop loop signature changed");
         MethodNode drop = bridge(node, "enhanced$gatherDrop", "(" + MAP + MAP + "Ljava/util/Map$Entry;)V");
         // New upstream map 2 records native material keys; preserve it alongside the drop count.
-        copyRange(original, drop, start, end, Map.of(2, 2, 3, 1, 5, 3, 6, 6, 7, 7, 8, 8, 9, 9));
+        drop.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, WIDGET, "LEVEL",
+                "Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;"));
+        drop.instructions.add(new VarInsnNode(Opcodes.ASTORE, 4));
+        copyRange(original, drop, start, end, Map.of(0, 4, 2, 2, 3, 1, 5, 3, 6, 6, 7, 7, 8, 8, 9, 9));
         drop.instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
@@ -117,12 +122,12 @@ final class PreviewPageTransformer {
                 "(Lcom/gregtechceu/gtceu/api/pattern/MultiblockShapeInfo;)L" + PATTERN + ";");
         AbstractInsnNode start = null;
         for (var insn : original.instructions) {
-            if (insn instanceof MethodInsnNode call && call.owner.equals("java/util/Map") && call.name.equals("values")) {
+            if (insn instanceof TypeInsnNode type && type.getOpcode() == Opcodes.NEW && type.desc.equals(PATTERN)) {
                 require(start == null, "multiple pattern material finalizations");
-                start = previousCode(insn);
+                start = insn;
             }
         }
-        require(start instanceof VarInsnNode load && load.var == 11, "pattern finish signature changed");
+        require(start != null, "pattern finish signature changed");
         MethodNode finish = bridge(node, "enhanced$finishPattern",
                 "(" + MAP + SET + CONTROLLER + MAP + MAP + MAP + ")Ljava/lang/Object;");
         copyRange(original, finish, start, null, Map.of(2, 1, 3, 2, 4, 3, 10, 4, 11, 5, 12, 6, 13, 7));

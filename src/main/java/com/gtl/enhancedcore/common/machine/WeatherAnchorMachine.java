@@ -13,12 +13,15 @@ import com.gtl.enhancedcore.common.machine.WeatherAnchorModes;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockDisplayText;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import net.minecraft.network.chat.Component;
 import java.util.List;
 
 import javax.annotation.Nullable;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * ZPM 时相凝固气象锚点：大气接收盘与时相子午架。
@@ -167,5 +170,10 @@ public class WeatherAnchorMachine extends WorkableElectricMultiblockMachine {
         } else if ((selected & WeatherAnchorModes.THUNDER) != 0) {
             overworld.setWeatherParameters(0, 6000, true, true);
         }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

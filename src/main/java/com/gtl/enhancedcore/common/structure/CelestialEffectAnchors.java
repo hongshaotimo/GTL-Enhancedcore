@@ -9,11 +9,12 @@ public final class CelestialEffectAnchors {
     private CelestialEffectAnchors() {}
 
     public static Vec3 eye(MultiblockControllerMachine machine) {
-        return fromControllerOrigin(machine, -55, -91);
+        return HarmonyShell.enabled() ? fromControllerOrigin(machine, HarmonyShell.HEIGHT, HarmonyShell.DEPTH) : fromControllerOrigin(machine, -55, -91);
     }
 
     public static Vec3 astrograph(MultiblockControllerMachine machine) {
-        return fromControllerOrigin(machine, 103, -75);
+        return AstrographShell.enabled() ? fromControllerOrigin(machine, AstrographShell.HEIGHT, AstrographShell.DEPTH)
+                : fromControllerOrigin(machine, 0, -16);
     }
 
     private static Vec3 fromControllerOrigin(MultiblockControllerMachine machine, int height, int depth) {

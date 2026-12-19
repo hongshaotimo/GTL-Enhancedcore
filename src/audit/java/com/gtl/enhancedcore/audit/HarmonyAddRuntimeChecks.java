@@ -56,6 +56,11 @@ public final class HarmonyAddRuntimeChecks {
                 require(!IvMachineScope.nativeTarget(machine) && !IvMachineScope.addThreadOnly(machine.getDefinition().getId())
                                 && !IvMachineScope.crossRecipeEnabled(machine),
                         id + " remains outside IV isolation with ordinary physical ports", checks);
+                if (machine instanceof ArcanicAstrograph) {
+                    require(!com.gtl.enhancedcore.common.recipe.HarmonyAddRecipes.enabled(machine),
+                            id + " uses ADD for all simulation and compression recipes", checks);
+                    continue;
+                }
                 var tips = new ArrayList<Component>();
                 machine.getDefinition().getTooltipBuilder().accept(machine.getDefinition().asStack(), tips);
                 require(tips.stream().anyMatch(line -> MachineTooltips.containsKey(line,

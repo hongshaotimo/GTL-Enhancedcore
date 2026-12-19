@@ -3,15 +3,17 @@ package com.gtl.enhancedcore.common.performance.structure;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 
 /** Bounded chunk acceleration for unfinished structures. Overflow keeps one bounds record per search. */
 public final class StructureSearchWatches {
     public static final int MAX_CHUNKS_PER_SEARCH = 1024;
     public static final int MAX_CHUNK_REFERENCES = 8192;
     private final Map<StructureSearchBackoff, Bounds> searches = new IdentityHashMap<>();
-    private final ConcurrentHashMap<Long, Set<StructureSearchBackoff>> chunks = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<StructureSearchBackoff, Bounds> overflow = new ConcurrentHashMap<>();
+    // Every access, including wakeups, runs under this watch list's monitor.
+    private final Long2ObjectOpenHashMap<Set<StructureSearchBackoff>> chunks = new Long2ObjectOpenHashMap<>();
+    private final Map<StructureSearchBackoff, Bounds> overflow = new IdentityHashMap<>();
     private int references;
     private volatile boolean empty = true;
 
@@ -45,7 +47,13 @@ public final class StructureSearchWatches {
         }
         for (int x = bounds.minX >> 4; x <= (bounds.maxX >> 4); x++) {
             for (int z = bounds.minZ >> 4; z <= (bounds.maxZ >> 4); z++) {
-                chunks.computeIfAbsent(key(x, z), ignored -> ConcurrentHashMap.newKeySet()).add(search);
+                long key = key(x, z);
+                var members = chunks.get(key);
+                if (members == null) {
+                    members = new ReferenceOpenHashSet<>(2);
+                    chunks.put(key, members);
+                }
+                members.add(search);
             }
         }
         references += (int) count;
@@ -66,7 +74,7 @@ public final class StructureSearchWatches {
                 long key = key(x, z);
                 Set<StructureSearchBackoff> members = chunks.get(key);
                 members.remove(search);
-                if (members.isEmpty()) chunks.remove(key, members);
+                if (members.isEmpty()) chunks.remove(key);
             }
         }
         references -= (int) previous.chunkCount();
@@ -79,6 +87,7 @@ public final class StructureSearchWatches {
             if (members != null) for (var search : members) {
                 if (searches.get(search).contains(x, y, z)) search.wake();
             }
+            if (overflow.isEmpty()) return;
             for (var entry : overflow.entrySet()) if (entry.getValue().contains(x, y, z)) entry.getKey().wake();
         }
     }
@@ -88,6 +97,7 @@ public final class StructureSearchWatches {
         synchronized (this) {
             Set<StructureSearchBackoff> members = chunks.get(key(x, z));
             if (members != null) for (var search : members) search.wake();
+            if (overflow.isEmpty()) return;
             for (var entry : overflow.entrySet()) if (entry.getValue().containsChunk(x, z)) entry.getKey().wake();
         }
     }

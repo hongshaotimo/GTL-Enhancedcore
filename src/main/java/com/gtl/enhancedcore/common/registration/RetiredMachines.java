@@ -9,11 +9,19 @@ import java.util.Set;
 public final class RetiredMachines {
     public static final String ARRAY = "gtceu:transfinite_computation_array";
     public static final String CPU_INTERFACE = "gtceu:me_crafting_cpu_interface";
-    private static final Set<String> IDS = Set.of(ARRAY, CPU_INTERFACE);
+    private static final Set<String> IDS;
+    static {
+        var legacy = new java.util.HashSet<>(com.gtl.enhancedcore.common.machine.NanoForgeProgression.legacyIds());
+        legacy.add(ARRAY);
+        legacy.add(CPU_INTERFACE);
+        IDS = Set.copyOf(legacy);
+    }
     private RetiredMachines() {}
     public static boolean contains(String id) { return IDS.contains(id); }
     public static Set<String> ids() { return IDS; }
-    public static boolean hidden(String id) { return contains(id) || GridEnergyHatches.retired(id); }
+    public static boolean hidden(String id) {
+        return contains(id) || GridEnergyHatches.retired(id) || FusionCoreItems.replacement(id) != null;
+    }
     /** Covers GT content/ingredient wrappers, vanilla results and recursive ingredient alternatives. */
     public static boolean recipeReferencesRetiredItem(JsonElement value) {
         if (value == null || value.isJsonNull()) return false;

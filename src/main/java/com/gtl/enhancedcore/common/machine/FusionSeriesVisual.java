@@ -1,0 +1,35 @@
+package com.gtl.enhancedcore.common.machine;
+
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+/**
+ * Common-only render contract. Server class loading must never reference client objects.
+ * Implementations call track/untrack on the physical client from onLoad/onUnload.
+ */
+public interface FusionSeriesVisual {
+    /** Actual formed stage 1..5, never the immediately payable or merely unlocked stage. */
+    int fusionVisualTier();
+
+    /** Latest accepted job tick, or MIN_VALUE when stopped, unformed or explicitly reset. */
+    long fusionVisualPulse();
+
+    static void track(FusionSeriesVisual visual) {
+        synchronized (Index.LIVE) { Index.LIVE.add(visual); }
+    }
+
+    static void untrack(FusionSeriesVisual visual) {
+        synchronized (Index.LIVE) { Index.LIVE.remove(visual); }
+    }
+
+    static FusionSeriesVisual[] snapshot() {
+        synchronized (Index.LIVE) { return Index.LIVE.toArray(FusionSeriesVisual[]::new); }
+    }
+
+    final class Index {
+        private Index() {}
+        private static final Set<FusionSeriesVisual> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
+    }
+}
+

@@ -40,9 +40,15 @@ final class IntegratedFactoryRegression {
         var manifest = JsonParser.parseString(Files.readString(fixtures.resolve("manifest.json"))).getAsJsonObject();
         check(hash(Files.readAllBytes(fixtures.resolve(NAME + ".schem")))
                 .equals(manifest.get("sourceSha256").getAsString()), "original schematic retained");
+        check(manifest.getAsJsonObject("counts").get("J").getAsInt() == 4,
+                "archived WorldEdit schematic records its four original lamps");
+        // UJ-2 retains the archived panel coordinates, not the old factory body.
+        var root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
+        String resource = NAME + ".pattern.gz";
+        check(Files.mismatch(root.resolve(resource), root.resolve("hollow").resolve(resource)) == -1,
+                "UJ-2 normal and hollow blueprints are identical");
         var aisles = new ArrayList<String[]>();
-        StructureData.read(Files.newInputStream(Path.of(
-                "src/main/resources/data/gtl_enhancedcore/structures/" + NAME + ".pattern.gz"))).forEachAisle(aisles::add);
+        StructureData.read(Files.newInputStream(root.resolve(resource))).forEachAisle(aisles::add);
         check(aisles.size() == 49, "49 deep");
         var payload = new StringBuilder("49 31 49\n");
         var counts = new HashMap<String, Integer>();
@@ -57,19 +63,28 @@ final class IntegratedFactoryRegression {
                     char c = row.charAt(x);
                     counts.merge(String.valueOf(c), 1, Integer::sum);
                     boolean panel = z == 48 && x >= 19 && x <= 29 && y >= 9 && y <= 21;
-                    if (panel) check("CQX".indexOf(c) >= 0, "central panel accepts hatches except its controller");
-                    else check("XQLC".indexOf(c) < 0, "no hatch/controller outside the central panel");
+                    if (panel) {
+                        int radius = Math.max(Math.abs(x - 24), Math.abs(y - 15));
+                        check(c == (radius == 0 ? 'C' : radius == 3 ? 'X' : 'Q'), "UJ-2 central panel and port ring");
+                    } else check("ADMR.".indexOf(c) >= 0, "only casings, polished stone and required air outside the panel");
                 }
             }
         }
-        check(hash(payload.toString().getBytes(StandardCharsets.US_ASCII))
-                .equals(manifest.get("sha256").getAsString()), "reviewed geometry hash");
-        check(counts.size() == manifest.getAsJsonObject("counts").size(), "palette size");
-        counts.forEach((symbol, count) -> check(count == manifest.getAsJsonObject("counts").get(symbol).getAsInt(),
-                "reviewed symbol count " + symbol));
+        String digest = hash(payload.toString().getBytes(StandardCharsets.US_ASCII));
+        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json")))
+                .getAsJsonObject().getAsJsonObject("resources").getAsJsonObject("/data/gtl_enhancedcore/structures/" + resource);
+        check(digest.equals("860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961")
+                        && digest.equals(hollow.get("sourceSha256").getAsString())
+                        && digest.equals(hollow.get("optimizedSha256").getAsString()), "reviewed UJ-2 geometry hash");
+        check(hollow.get("opaqueSymbols").getAsString().equals("ADMR") && hollow.get("remaining").getAsInt() == 8968,
+                "UJ-2 fixed opaque palette and protected grid");
+        check(counts.equals(java.util.Map.of("A", 8, "D", 753, "M", 3776, "R", 4288, ".", 65463, "C", 1, "X", 24, "Q", 118)),
+                "UJ-2 solid palette, required air and panel counts");
+        for (String symbol : Set.of("C", "X", "Q"))
+            check(counts.get(symbol) == manifest.getAsJsonObject("counts").get(symbol).getAsInt(),
+                    "original panel count retained for " + symbol);
         check(counts.get("C") == 1 && aisles.get(48)[15].charAt(24) == 'C', "unique controller at the original height");
         check(counts.get("X") == 24 && counts.get("Q") == 118, "142 central panel hatch positions");
-        check(counts.get("J") == 4 && !counts.containsKey("L"), "all four lamps retained as lamps only");
         String source = source("common/structure/IntegratedFactoryStructure.java");
         for (String ability : Set.of("MAINTENANCE", "INPUT_ENERGY")) check(source.contains("PartAbility." + ability), "allowed hatch " + ability);
         check(IntegratedFactoryStructure.MAX_SUPER_BUFFERS == 30
@@ -81,8 +96,12 @@ final class IntegratedFactoryRegression {
         }
         check(source.contains(".where('Q', hatches)") && source.contains(".where('X', hatches)")
                 && !source.contains("lamps().or(abilities)"), "panel predicates share global quotas; lamps reject hatches");
-        check(source.contains("LampBlock.INVERTED, true") && source.contains("LampBlock.BLOOM, false")
-                && source.contains("LampPlacement.info(state)"), "lamp options survive preview/terminal candidates");
+        check(source.contains(".where('A', requiredBlock(\"gtlcore:multi_functional_casing\"))")
+                        && source.contains(".where('D', requiredBlock(\"gtceu:solid_machine_casing\"))")
+                        && source.contains(".where('M', requiredBlock(\"gtceu:polished_marble\"))")
+                        && source.contains(".where('R', requiredBlock(\"gtceu:polished_red_granite\"))")
+                        && source.contains(".where('.', Predicates.air())") && !source.contains("Predicates.any()"),
+                "UJ-2 fixed materials and required air");
     }
 
     private static void recipeEngine() throws Exception {
@@ -91,6 +110,9 @@ final class IntegratedFactoryRegression {
         String logic = source("common/recipe/iv/IvRecipeLogic.java");
         String buffers = source("common/recipe/iv/IvBuffers.java");
         String legacy = source("common/recipe/ThreadLimitedRecipeLogic.java");
+        check(machine.contains("DraconicVolumes.of(getLevel()).track(this)")
+                        && machine.contains("DraconicVolumes.of(getLevel()).untrack(this)"),
+                "ordinary pattern retains the shell lifecycle without the structure replacement mixin");
         check(machine.contains("extends TieredParallelMachine") && !machine.contains("createRecipeLogic"),
                 "same isolated-order scheduler as the four IV machines");
         check(tiered.contains("return new IvRecipeLogic(this);"), "IV scheduler owns every order");
@@ -129,6 +151,7 @@ final class IntegratedFactoryRegression {
 
     private static void registration() throws Exception {
         String builder = source("common/registration/IntegratedFactoryRegistration.java");
+        check(builder.contains(".pattern(IntegratedFactoryStructure::create)"), "joint factory uses UJ-2");
         var types = new HashSet<String>();
         var matcher = Pattern.compile("(?:GTRecipeTypes|GTLRecipeTypes)\\.([A-Z_]+)").matcher(builder);
         int count = 0;
@@ -148,7 +171,8 @@ final class IntegratedFactoryRegression {
             check(facade.contains("\"" + id + "\"") && recipes.contains("\"output\": \"" + id + "\""),
                     "restored Plus factory registered and craftable: " + id);
         }
-        check(builder.contains("universal_joint_factory") && recipes.contains("\"output\": \"universal_joint_factory\""),
+        check(facade.contains("integratedUniversalFactory = IntegratedFactoryRegistration.register();")
+                && builder.contains(".multiblock(\"universal_joint_factory\", IntegratedUniversalFactoryMachine::new)") && recipes.contains("\"output\": \"universal_joint_factory\""),
                 "joint factory uses the replacement registration id");
         var catalog = com.gtl.enhancedcore.common.recipe.EquipmentRecipeCatalog.read(new java.io.StringReader(recipes));
         var byOutput = new HashMap<String, com.gtl.enhancedcore.common.recipe.EquipmentRecipeCatalog.Recipe>();
@@ -174,9 +198,10 @@ final class IntegratedFactoryRegression {
             var lang = JsonParser.parseString(Files.readString(Path.of(
                     "src/main/resources/assets/gtl_enhancedcore/lang/" + language + ".json"))).getAsJsonObject();
             check(lang.has("block.gtl_enhancedcore." + JOINT_ID), "localized machine name");
-            if (language.equals("zh_cn")) check(lang.get("tooltip.gtl_enhancedcore." + JOINT_ID + ".intro").getAsString()
-                    .equals("来自未来的跨时空级造物，继承了一些特别珍贵的属性，但因为跨越时空的时候产生了损伤，数值大幅度降低"),
-                    "exact requested flavor text");
+            String intro = language.equals("zh_cn") ? "普通模式固定 §f64§r 并行，总成模式共享容量。"
+                    : "Standard mode runs §f64§r parallels. Assembly mode shares capacity.";
+            check(lang.get("tooltip.gtl_enhancedcore." + JOINT_ID + ".intro").getAsString().equals(intro),
+                    language + " joint factory mode summary");
         }
     }
 

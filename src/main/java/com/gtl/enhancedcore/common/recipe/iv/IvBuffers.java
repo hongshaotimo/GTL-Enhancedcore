@@ -205,6 +205,8 @@ public final class IvBuffers {
         String request = UUID.randomUUID().toString();
         IvTaskLog.event(buffer, null, "RECEIVE", "BEGIN", "request", request, "inputGroups", holders.length);
         if (machine == null) return reject(buffer, request, "gtl_enhancedcore.diagnostic.iv_exclusive");
+        if (IvMachineScope.addConcurrent(machine.getRecipeLogic()))
+            return reject(buffer, request, "gtl_enhancedcore.diagnostic.iv_add_concurrent");
         if (!bind(buffer, machine)) return reject(buffer, request, state.message);
         if (!state.accepting) return reject(buffer,request,"gtl_enhancedcore.diagnostic.iv_off");
         if (!buffer.getMainNode().isActive()) return reject(buffer, request, "gtl_enhancedcore.diagnostic.iv_ae");

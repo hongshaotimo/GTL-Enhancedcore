@@ -1,0 +1,159 @@
+{
+  "id": "gtladditions:heliophase_leyline_crystallizer",
+  "revision": "FA-1",
+  "frames": 288,
+  "samples": 289,
+  "ticks": 240,
+  "fps": 24,
+  "mesh_count": 5,
+  "fixed": 2,
+  "dynamic_records": 3,
+  "triangles": 9344,
+  "shader_seconds": 12,
+  "shader_ticks": 240,
+  "origin_schem": [
+    7,
+    7,
+    7
+  ],
+  "placement": [
+    0,
+    7,
+    -7
+  ],
+  "color_bytes": [
+    "emission",
+    "cavity_visibility",
+    "hearth_visibility",
+    "atlas_index_or_trace_code"
+  ],
+  "quality_0": "Physical parts only. No optical surface, emission or GPU ribbons. Poses continue to sample the same clock.",
+  "drive": "3 second stroke, active hold until the next rest, latched phase for short pulse. Independent halo clock.",
+  "layers": {
+    "0": "Opaque hardware. Parts[32] by glUniformMatrix4fv",
+    "1": "Culled optical boundary. Actual gl_FragDepth, premultiplied alpha.",
+    "2": "Ritual cube at event transform, opaque pass.",
+    "3": "Procedural strips, premultiplied additive pass, depth-test on, depth-write off."
+  },
+  "shader_inputs": [
+    "forge_of_the_antichrist",
+    "forge_of_the_antichrist_granules",
+    "forge_of_the_antichrist_current"
+  ],
+  "ribbons": {
+    "11": 24,
+    "13": 32
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "H50_Saddle",
+      "role": "structure",
+      "vertices": 1625,
+      "triangles": 928,
+      "bounds": [
+        -4.826499938964844,
+        -3.4760000705718994,
+        2.124000072479248,
+        4.826499938964844,
+        -0.9599999785423279,
+        7.473499774932861
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "name": "H51_Reliquary",
+      "role": "structure",
+      "vertices": 11251,
+      "triangles": 4864,
+      "bounds": [
+        -4.3023457527160645,
+        -2.4730000495910645,
+        -3.2204999923706055,
+        4.3023457527160645,
+        6.979400157928467,
+        3.405519962310791
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "name": "H52_Nucleus",
+      "role": "drive",
+      "vertices": 128,
+      "triangles": 56,
+      "bounds": [
+        -1.2982960939407349,
+        -0.49300000071525574,
+        -1.4048711061477661,
+        1.440999984741211,
+        5.172999858856201,
+        1.4048711061477661
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "name": "H53_Seed",
+      "role": "drive",
+      "vertices": 4645,
+      "triangles": 2072,
+      "bounds": [
+        -2.223886489868164,
+        0.0689999982714653,
+        -2.3598458766937256,
+        2.4149999618530273,
+        3.38100004196167,
+        2.3598458766937256
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Y04_Impact",
+      "role": "stream",
+      "vertices": 1536,
+      "triangles": 1424,
+      "bounds": [
+        -0.8600000143051147,
+        -0.2800000011920929,
+        -0.8600000143051147,
+        0.8600000143051147,
+        10.479999542236328,
+        0.8600000143051147
+      ],
+      "mode": 3,
+      "tag": 3,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

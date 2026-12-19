@@ -19,7 +19,7 @@ public final class CampusScene {
     private final Set<String> materials;
     private final Map<String, Integer> previewColors;
     private final Integer groundCoverSeed;
-    private final int maxHeight;
+    private final int minY, maxHeight;
     private final int shapeCount;
 
     public CampusScene(JsonObject architecture) {
@@ -70,9 +70,10 @@ public final class CampusScene {
         if (scene.has("shapes")) for (Shape shape : shapes(array(scene.get("shapes"), "scene.shapes"), palette))
             placed.add(new PlacedShape(shape, 0, 0, 0, 0));
         Map<Long, List<PlacedShape>> buckets = new HashMap<>();
-        int highest = 0;
+        int lowest = Integer.MAX_VALUE, highest = 0;
         long references = 0;
         for (PlacedShape shape : placed) {
+            lowest = Math.min(lowest, shape.bounds.minY);
             highest = Math.max(highest, shape.bounds.maxY);
             int minX = Math.floorDiv(shape.bounds.minX, TILE), maxX = Math.floorDiv(shape.bounds.maxX, TILE);
             int minZ = Math.floorDiv(shape.bounds.minZ, TILE), maxZ = Math.floorDiv(shape.bounds.maxZ, TILE);
@@ -87,6 +88,7 @@ public final class CampusScene {
         // turning large scene construction and every voxel lookup into long scans.
         // The backing map is private and complete; its lists are already immutable.
         tiles = java.util.Collections.unmodifiableMap(buckets);
+        minY = lowest;
         maxHeight = highest;
         shapeCount = placed.size();
     }
@@ -98,6 +100,7 @@ public final class CampusScene {
 
     /** Null means no authored shape; an explicit air shape remains minecraft:air. */
     public String blockAt(int x, int y, int z) {
+        if (y < minY || y > maxHeight) return null;
         List<PlacedShape> nearby = nearby(x, z);
         for (int i = nearby.size() - 1; i >= 0; i--) {
             PlacedShape shape = nearby.get(i);

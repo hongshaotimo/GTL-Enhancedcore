@@ -1,0 +1,171 @@
+{
+  "revision": "CPL-1",
+  "id": "gtl_enhancedcore:chemical_plant",
+  "asset_axis": "SHM (-x,y,-z); S native front -Z",
+  "materials": [
+    {
+      "key": "phosphate",
+      "base": "#233641",
+      "metal": 0.83,
+      "roughness": 0.34
+    },
+    {
+      "key": "milled_steel",
+      "base": "#a9bec1",
+      "metal": 0.88,
+      "roughness": 0.27
+    },
+    {
+      "key": "satin_bright",
+      "base": "#b1bcbd",
+      "metal": 0.92,
+      "roughness": 0.23
+    },
+    {
+      "key": "drawn_copper",
+      "base": "#bc774b",
+      "metal": 0.89,
+      "roughness": 0.31
+    },
+    {
+      "key": "deep_cyan",
+      "base": "#39626e",
+      "metal": 0.81,
+      "roughness": 0.3
+    },
+    {
+      "key": "graphite_gasket",
+      "base": "#252d31",
+      "metal": 0.15,
+      "roughness": 0.62
+    },
+    {
+      "key": "pale_orange",
+      "base": "#df9445",
+      "metal": 0.63,
+      "roughness": 0.31
+    },
+    {
+      "key": "turned_bronze",
+      "base": "#a89664",
+      "metal": 0.9,
+      "roughness": 0.32
+    },
+    {
+      "key": "ivory_engrave",
+      "base": "#ebe3bf",
+      "metal": 0.51,
+      "roughness": 0.38
+    },
+    {
+      "key": "matte_black",
+      "base": "#1c2630",
+      "metal": 0.45,
+      "roughness": 0.52
+    },
+    {
+      "key": "thermal_quartz",
+      "base": "#aa5937",
+      "metal": 0.57,
+      "roughness": 0.25
+    },
+    {
+      "key": "cool_quartz",
+      "base": "#315d65",
+      "metal": 0.54,
+      "roughness": 0.28
+    },
+    {
+      "key": "gunmetal",
+      "base": "#2b4b50",
+      "metal": 0.84,
+      "roughness": 0.28
+    },
+    {
+      "key": "shallow_cobalt",
+      "base": "#577078",
+      "metal": 0.82,
+      "roughness": 0.35
+    },
+    {
+      "key": "bright_seat",
+      "base": "#c9d4d6",
+      "metal": 0.94,
+      "roughness": 0.22
+    },
+    {
+      "key": "rubber",
+      "base": "#293338",
+      "metal": 0.11,
+      "roughness": 0.69
+    }
+  ],
+  "drives": {
+    "bridge4.inner_sleeve": {
+      "origin": [
+        -2.5,
+        8.0,
+        4.0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "min": -1.21,
+      "max": 1.21,
+      "shape": "axial",
+      "phase": 0
+    },
+    "bridge6.inner_sleeve": {
+      "origin": [
+        -2.5,
+        8.0,
+        6.0
+      ],
+      "axis": [
+        1,
+        0,
+        0
+      ],
+      "min": -1.21,
+      "max": 1.21,
+      "shape": "axial",
+      "phase": 1
+    },
+    "tall_valve.travel": {
+      "origin": [
+        5.64,
+        4.94,
+        0.5
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "min": -0.625,
+      "max": 0.625,
+      "shape": "vertical",
+      "phase": 0
+    },
+    "low_valve.travel": {
+      "origin": [
+        -5.48,
+        4.5,
+        2.5
+      ],
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "min": -0.625,
+      "max": 0.625,
+      "shape": "vertical",
+      "phase": 1
+    }
+  },
+  "lighting": "Daylight and site visibility multiply sky only. FX affects surface only.",
+  "input": "formed+replacement+workingEnabled+isWorking. End emission on pause, waiting, off or disassembly. mode bits 0."
+}

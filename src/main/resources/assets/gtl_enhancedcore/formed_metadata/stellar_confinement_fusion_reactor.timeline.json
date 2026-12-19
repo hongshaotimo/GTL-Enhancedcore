@@ -1,0 +1,448 @@
+{
+  "id": "gtl_enhancedcore:stellar_confinement_fusion_reactor",
+  "fps": 24,
+  "samples": 193,
+  "ticks": 160,
+  "nodes": [
+    {
+      "index": 0,
+      "mesh": 0,
+      "name": "氦泵 · 外壳与防护网",
+      "vertices": 40896,
+      "triangles": 30816,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 1,
+      "mesh": 1,
+      "name": "热交换器 · 错层散热片",
+      "vertices": 18816,
+      "triangles": 10112,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 2,
+      "mesh": 2,
+      "name": "磁极 · 八组陶瓷准直器",
+      "vertices": 27968,
+      "triangles": 15456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 3,
+      "mesh": 3,
+      "name": "磁轭 · 双路端接冷却管",
+      "vertices": 78144,
+      "triangles": 65344,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 4,
+      "mesh": 4,
+      "name": "磁镜 · 分区再注入喉口",
+      "vertices": 72416,
+      "triangles": 57376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 5,
+      "mesh": 5,
+      "name": "端盖 · 冷阱封头与径向锁销",
+      "vertices": 30096,
+      "triangles": 22096,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 6,
+      "mesh": 6,
+      "name": "管廊 · 回热桥与骑跨卡箍",
+      "vertices": 44352,
+      "triangles": 28480,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 7,
+      "mesh": 7,
+      "name": "贮罐 · 缓冲弯头与集热阀",
+      "vertices": 49488,
+      "triangles": 34288,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 8,
+      "mesh": 8,
+      "name": "配接台 · 双路压力调节阀",
+      "vertices": 9360,
+      "triangles": 5568,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 9,
+      "mesh": 9,
+      "name": "集热井 · 十二路回收器",
+      "vertices": 27304,
+      "triangles": 22552,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 10,
+      "mesh": 10,
+      "name": "冷却站 · 变距轴流叶轮",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 11,
+      "mesh": 10,
+      "name": "冷却站 · 变距轴流叶轮.001",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 12,
+      "mesh": 11,
+      "name": "冷却站 · 变距轴流叶轮.002",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 13,
+      "mesh": 10,
+      "name": "冷却站 · 变距轴流叶轮.003",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 14,
+      "mesh": 10,
+      "name": "冷却站 · 变距轴流叶轮.004",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 15,
+      "mesh": 11,
+      "name": "冷却站 · 变距轴流叶轮.005",
+      "vertices": 2316,
+      "triangles": 1660,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 16,
+      "mesh": 12,
+      "name": "右镜 · 双股螺旋等离子体",
+      "vertices": 16416,
+      "triangles": 16300,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 17,
+      "mesh": 13,
+      "name": "右镜 · 反旋丝带",
+      "vertices": 8208,
+      "triangles": 8120,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 18,
+      "mesh": 14,
+      "name": "右镜 · 焰鞘边界层",
+      "vertices": 21840,
+      "triangles": 21616,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 19,
+      "mesh": 15,
+      "name": "右镜 · 轴向压缩波",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 20,
+      "mesh": 15,
+      "name": "右镜 · 轴向压缩波.001",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 21,
+      "mesh": 15,
+      "name": "右镜 · 轴向压缩波.002",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 22,
+      "mesh": 16,
+      "name": "左镜 · 双股螺旋等离子体",
+      "vertices": 16416,
+      "triangles": 16300,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 23,
+      "mesh": 17,
+      "name": "左镜 · 反旋丝带",
+      "vertices": 8208,
+      "triangles": 8120,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 24,
+      "mesh": 18,
+      "name": "左镜 · 焰鞘边界层",
+      "vertices": 21840,
+      "triangles": 21616,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 25,
+      "mesh": 15,
+      "name": "左镜 · 轴向压缩波",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 26,
+      "mesh": 15,
+      "name": "左镜 · 轴向压缩波.001",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 27,
+      "mesh": 15,
+      "name": "左镜 · 轴向压缩波.002",
+      "vertices": 504,
+      "triangles": 464,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 28,
+      "mesh": 19,
+      "name": "散射域",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 29,
+      "mesh": 20,
+      "name": "散射域.001",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 30,
+      "mesh": 21,
+      "name": "散射域.002",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 31,
+      "mesh": 22,
+      "name": "散射域.003",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 32,
+      "mesh": 23,
+      "name": "日珥 · 峰弧簇",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 33,
+      "mesh": 24,
+      "name": "日珥 · 峰弧簇.001",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 34,
+      "mesh": 25,
+      "name": "日珥 · 峰弧簇.002",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 35,
+      "mesh": 26,
+      "name": "日珥 · 峰弧簇.003",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 36,
+      "mesh": 27,
+      "name": "日珥 · 峰弧簇.004",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 37,
+      "mesh": 28,
+      "name": "日珥 · 峰弧簇.005",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 38,
+      "mesh": 29,
+      "name": "日珥 · 峰弧簇.006",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 39,
+      "mesh": 30,
+      "name": "日珥 · 峰弧簇.007",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 40,
+      "mesh": 31,
+      "name": "日珥 · 峰弧簇.008",
+      "vertices": 3596,
+      "triangles": 3510,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 41,
+      "mesh": 32,
+      "name": "磁镜 · 导引流线",
+      "vertices": 4440,
+      "triangles": 4356,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 42,
+      "mesh": 33,
+      "name": "磁镜 · 导引流线.001",
+      "vertices": 4440,
+      "triangles": 4356,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 43,
+      "mesh": 34,
+      "name": "聚变区 · 反向剪切热核",
+      "vertices": 16960,
+      "triangles": 16796,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    }
+  ]
+}

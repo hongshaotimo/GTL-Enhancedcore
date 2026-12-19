@@ -5,54 +5,87 @@ import com.gregtechceu.gtceu.api.capability.recipe.EURecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.math.BigInteger;
 import java.util.List;
-import java.util.Set;
 
 /** Connects controllers which pay EU directly to the same grid source used by recipe handlers. */
 public final class GridEnergyInputs {
     private GridEnergyInputs() {}
 
     public static GridEnergyRecipeInput find(WorkableElectricMultiblockMachine machine) {
-        return findIn(energyInputs(machine));
+        return flatten(machine).bestGrid();
     }
 
     public static List<IEnergyContainer> energyInputs(WorkableElectricMultiblockMachine machine) {
-        var result = new ArrayList<IEnergyContainer>();
-        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (var direction : List.of(IO.IN, IO.BOTH)) {
-            var handlers = machine.getCapabilitiesProxy().get(direction, EURecipeCapability.CAP);
-            if (handlers != null) for (var handler : handlers) collect(handler, result, seen);
-        }
-        return List.copyOf(result);
+        return flatten(machine).leaves();
     }
 
-    private static void collect(Object handler, List<IEnergyContainer> result, Set<Object> seen) {
-        if (handler == null || !seen.add(handler)) return;
-        if (handler instanceof EnergyContainerListView aggregate) {
-            for (IEnergyContainer child : aggregate.enhancedcore$energyContainers()) collect(child, result, seen);
-        } else if (handler instanceof IEnergyContainer energy) {
-            result.add(energy);
-        }
+    /** Capture this query only. Callbacks and previous payments can change the next query. */
+    private static Inputs flatten(WorkableElectricMultiblockMachine machine) {
+        var result = new Inputs();
+        var in = machine.getCapabilitiesProxy().get(IO.IN, EURecipeCapability.CAP);
+        if (in != null) for (var handler : in) result.collect(handler);
+        var both = machine.getCapabilitiesProxy().get(IO.BOTH, EURecipeCapability.CAP);
+        if (both != null) for (var handler : both) result.collect(handler);
+        return result;
     }
 
     public static GridEnergyRecipeInput findIn(Iterable<?> handlers) {
-        GridEnergyRecipeInput best = null;
-        BigInteger available = BigInteger.ZERO;
-        var flattened = new ArrayList<IEnergyContainer>();
-        Set<Object> seen = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Object handler : handlers) collect(handler, flattened, seen);
-        for (var input : flattened) if (input instanceof GridEnergyRecipeInput grid && grid.gridEnergyConnected()) {
-            BigInteger candidate = grid.gridEnergyAvailable();
-            if (best == null || candidate.compareTo(available) > 0
-                    || candidate.equals(available) && grid.gridEnergyUnboundedPower() && !best.gridEnergyUnboundedPower()) {
-                best = grid;
-                available = candidate;
+        var result = new Inputs();
+        for (Object handler : handlers) result.collect(handler);
+        return result.bestGrid();
+    }
+
+    /** Per call, including reentrant calls. Finish traversing proxies before any account callbacks. */
+    private static final class Inputs {
+        private IEnergyContainer first;
+        private List<IEnergyContainer> multiple;
+        private IdentityHashMap<Object, Boolean> seen;
+
+        private void collect(Object handler) {
+            if (handler == null || handler == first) return;
+            // A single ordinary leaf (even repeated in IN and BOTH) needs no list or visited table.
+            if (handler instanceof EnergyContainerListView aggregate) {
+                if (!visit(handler)) return;
+                for (IEnergyContainer child : aggregate.enhancedcore$energyContainers()) collect(child);
+            } else if (handler instanceof IEnergyContainer energy) {
+                if (first == null) { first = energy; return; }
+                if (!visit(handler)) return;
+                if (multiple == null) {
+                    multiple = new ArrayList<>(4);
+                    multiple.add(first);
+                }
+                multiple.add(energy);
             }
         }
-        return best;
+
+        private boolean visit(Object handler) {
+            if (seen == null) seen = new IdentityHashMap<>(4);
+            return seen.put(handler, Boolean.TRUE) == null;
+        }
+
+        private List<IEnergyContainer> leaves() {
+            if (multiple != null) return List.copyOf(multiple);
+            return first == null ? List.of() : List.of(first);
+        }
+
+        private GridEnergyRecipeInput bestGrid() {
+            GridEnergyRecipeInput best = null;
+            BigInteger available = BigInteger.ZERO;
+            int size = multiple == null ? 1 : multiple.size();
+            for (int i = 0; i < size; i++) {
+                var input = i == 0 ? first : multiple.get(i);
+                if (!(input instanceof GridEnergyRecipeInput grid) || !grid.gridEnergyConnected()) continue;
+                BigInteger candidate = grid.gridEnergyAvailable();
+                if (best == null || candidate.compareTo(available) > 0
+                        || candidate.equals(available) && grid.gridEnergyUnboundedPower() && !best.gridEnergyUnboundedPower()) {
+                    best = grid;
+                    available = candidate;
+                }
+            }
+            return best;
+        }
     }
 
     public static long stored(WorkableElectricMultiblockMachine machine) {

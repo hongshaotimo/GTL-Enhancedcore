@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "gtmthings:creative_laser_hatch",
+    "count": 1
+  },
+  "pattern": [
+    "ABA",
+    "BCB",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "minecraft:chain_command_block"
+    },
+    "B": {
+      "item": "kubejs:chaotic_energy_core"
+    },
+    "C": {
+      "item": "gtmadvancedhatch:max_4194304a_net_laser_target_hatch"
+    }
+  }
+}

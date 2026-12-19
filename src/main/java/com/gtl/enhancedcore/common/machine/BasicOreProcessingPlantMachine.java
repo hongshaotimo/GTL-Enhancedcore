@@ -6,8 +6,11 @@ import com.gregtechceu.gtceu.api.gui.fancy.IFancyConfigurator;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.utils.GTUtil;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtladd.gtladditions.api.machine.feature.IThreadModifierPart;
 import com.gtladd.gtladditions.api.machine.multiblock.GTLAddWorkableElectricMultipleRecipesMachine;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 基础矿石处理厂：MV 阶段矿石处理枢纽，采用 gtladd 官方“绝大部分机器”跨配方并行体系
@@ -116,4 +119,8 @@ public class BasicOreProcessingPlantMachine extends GTLAddWorkableElectricMultip
         this.threadPartMachine = null;
     }
 
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
+    }
 }

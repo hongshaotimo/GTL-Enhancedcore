@@ -1,0 +1,1092 @@
+{
+  "order": [
+    {"id":"gtl_enhancedcore:basic_ore_processing_plant","stage":"early","copies":10,"planningTier":2,"theme":"metallurgy"},
+    {"id":"gtceu:large_packer","stage":"early","copies":2,"planningTier":3,"theme":"assembly"},
+    {"id":"gtceu:large_greenhouse","stage":"early","copies":6,"planningTier":5,"theme":"biology"},
+    {"id":"gtl_enhancedcore:large_furnace","stage":"early","copies":2,"planningTier":1,"theme":"metallurgy"},
+    {"id":"gtceu:bronze_large_boiler","stage":"early","copies":4,"planningTier":0,"theme":"energy"},
+    {"id":"gtl_enhancedcore:industrial_steam_platform","stage":"early","copies":12,"planningTier":0,"theme":"chemistry"},
+    {"id":"gtceu:fishing_ground","stage":"early","copies":2,"planningTier":3,"theme":"assembly"},
+    {"id":"gtceu:digestion_tank","stage":"early","copies":2,"planningTier":2,"theme":"assembly"},
+    {"id":"gtceu:electric_blast_furnace","stage":"early","copies":12,"planningTier":1,"theme":"metallurgy"},
+    {"id":"gtceu:desulfurizer","stage":"early","copies":2,"planningTier":3,"theme":"assembly"},
+    {"id":"gtceu:evaporation_plant","stage":"early","copies":2,"planningTier":3,"theme":"assembly"},
+    {"id":"gtceu:distillation_tower","stage":"early","copies":3,"planningTier":3,"theme":"chemistry"},
+    {"id":"gtceu:fission_reactor","stage":"early","copies":2,"planningTier":3,"theme":"energy"},
+    {"id":"gtl_enhancedcore:universal_joint_factory","stage":"early","copies":2,"planningTier":2,"theme":"assembly"},
+    {"id":"gtl_enhancedcore:neutron_control_factory","stage":"mid","copies":4,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtceu:neutron_activator","stage":"mid","copies":2,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:luv_compressed_fusion_reactor","stage":"mid","copies":1,"planningTier":6,"theme":"energy"},
+    {"id":"gtceu:zpm_compressed_fusion_reactor","stage":"mid","copies":1,"planningTier":7,"theme":"energy"},
+    {"id":"gtceu:uv_compressed_fusion_reactor","stage":"mid","copies":1,"planningTier":8,"theme":"energy"},
+    {"id":"gtceu:large_distillery","stage":"mid","copies":1,"planningTier":5,"theme":"chemistry"},
+    {"id":"gtceu:large_cutter","stage":"mid","copies":1,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:large_chemical_bath","stage":"mid","copies":1,"planningTier":5,"theme":"chemistry"},
+    {"id":"gtceu:large_extruder","stage":"mid","copies":1,"planningTier":5,"theme":"metallurgy"},
+    {"id":"gtceu:large_incubator","stage":"mid","copies":1,"planningTier":7,"theme":"biology"},
+    {"id":"gtceu:large_material_press","stage":"mid","copies":1,"planningTier":5,"theme":"metallurgy"},
+    {"id":"gtceu:large_pyrolyse_oven","stage":"mid","copies":1,"planningTier":5,"theme":"metallurgy"},
+    {"id":"gtceu:large_circuit_assembler","stage":"mid","copies":1,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:large_naquadah_reactor","stage":"mid","copies":1,"planningTier":7,"theme":"energy"},
+    {"id":"gtceu:large_assembler","stage":"mid","copies":1,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:large_void_miner","stage":"mid","copies":1,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtceu:large_cracker","stage":"mid","copies":1,"planningTier":7,"theme":"chemistry"},
+    {"id":"gtceu:space_elevator","stage":"mid","copies":1,"planningTier":8,"theme":"logistics"},
+    {"id":"gtladditions:arcane_cache_vault","stage":"mid","copies":1,"planningTier":8,"theme":"assembly"},
+    {"id":"gtceu:flotation_cell_regulator","stage":"mid","copies":1,"planningTier":6,"theme":"assembly"},
+    {"id":"gtceu:mega_alloy_blast_smelter","stage":"mid","copies":1,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtceu:mega_vacuum_freezer","stage":"mid","copies":1,"planningTier":7,"theme":"assembly"},
+    {"id":"gtl_enhancedcore:hadron_catalytic_refinery","stage":"mid","copies":1,"planningTier":5,"theme":"chemistry"},
+    {"id":"gtl_enhancedcore:weather_anchor","stage":"mid","copies":1,"planningTier":7,"theme":"logistics"},
+    {"id":"gtceu:wood_distillation","stage":"mid","copies":1,"planningTier":6,"theme":"chemistry"},
+    {"id":"gtceu:luv_fusion_reactor","stage":"mid","copies":1,"planningTier":6,"theme":"energy"},
+    {"id":"gtceu:zpm_fusion_reactor","stage":"mid","copies":1,"planningTier":7,"theme":"energy"},
+    {"id":"gtceu:uv_fusion_reactor","stage":"mid","copies":1,"planningTier":8,"theme":"energy"},
+    {"id":"gtceu:chemical_distort","stage":"mid","copies":4,"planningTier":8,"theme":"chemistry"},
+    {"id":"gtceu:engraving_laser_plant","stage":"mid","copies":1,"planningTier":8,"theme":"assembly"},
+    {"id":"gtceu:heat_exchanger","stage":"mid","copies":1,"planningTier":4,"theme":"assembly"},
+    {"id":"gtceu:supercritical_mega_steam_turbine","stage":"mid","copies":1,"planningTier":7,"theme":"energy"},
+    {"id":"gtladditions:biological_simulation_laboratory","stage":"mid","copies":1,"planningTier":7,"theme":"biology"},
+    {"id":"gtceu:electric_implosion_compressor","stage":"mid","copies":1,"planningTier":6,"theme":"assembly"},
+    {"id":"gtceu:circuit_assembly_line","stage":"mid","copies":1,"planningTier":8,"theme":"assembly"},
+    {"id":"gtceu:petrochemical_plant","stage":"mid","copies":1,"planningTier":7,"theme":"chemistry"},
+    {"id":"gtceu:research_station","stage":"mid","copies":1,"planningTier":7,"theme":"computation"},
+    {"id":"gtl_enhancedcore:plasma_machine_tool","stage":"mid","copies":1,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:precision_assembler","stage":"mid","copies":1,"planningTier":7,"theme":"assembly"},
+    {"id":"gtceu:nano_forge_1","stage":"mid","copies":1,"planningTier":8,"theme":"metallurgy","variants":["gtceu:nano_forge_1","gtceu:nano_forge_2","gtceu:nano_forge_3"],"displayNameKey":"gtl_enhancedcore.campus.reservation.nano_forge"},
+    {"id":"gtceu:isa_mill","stage":"mid","copies":1,"planningTier":6,"theme":"assembly"},
+    {"id":"gtl_enhancedcore:void_constrained_mining_field","stage":"mid","copies":1,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtceu:assembly_line","stage":"mid","copies":1,"planningTier":5,"theme":"assembly","variants":["gtceu:assembly_line","gtceu:advanced_assembly_line"],"displayNameKey":"gtl_enhancedcore.campus.reservation.assembly_line"},
+    {"id":"gtl_enhancedcore:superconducting_fusion_assembler","stage":"mid","copies":1,"planningTier":5,"theme":"assembly"},
+    {"id":"gtceu:super_particle_collider","stage":"mid","copies":1,"planningTier":7,"theme":"cosmic"},
+    {"id":"gtceu:dimensionally_transcendent_steam_boiler","stage":"mid","copies":1,"planningTier":5,"theme":"energy"},
+    {"id":"gtceu:mega_blast_furnace","stage":"mid","copies":1,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtl_enhancedcore:quantum_mass_spectrum_array","stage":"mid","copies":1,"planningTier":5,"theme":"metallurgy"},
+    {"id":"gtl_enhancedcore:platinum_refining_matrix","stage":"mid","copies":1,"planningTier":5,"theme":"chemistry"},
+    {"id":"gtl_enhancedcore:lanthanide_refining_hub","stage":"mid","copies":1,"planningTier":6,"theme":"chemistry"},
+    {"id":"gtceu:integrated_ore_processor","stage":"mid","copies":1,"planningTier":7,"theme":"metallurgy"},
+    {"id":"gtceu:pcb_factory","stage":"late","copies":1,"planningTier":9,"theme":"assembly"},
+    {"id":"gtceu:advanced_neutron_activator","stage":"late","copies":1,"planningTier":12,"theme":"chemistry"},
+    {"id":"gtl_enhancedcore:high_flux_breeder_reactor","stage":"late","copies":1,"planningTier":9,"theme":"energy"},
+    {"id":"gtladditions:subatomic_transmutatioon_core","stage":"late","copies":1,"planningTier":12,"theme":"metallurgy"},
+    {"id":"gtceu:annihilate_generator","stage":"late","copies":1,"planningTier":12,"theme":"energy"},
+    {"id":"gtladditions:fuxi_bagua_heaven_forging_furnace","stage":"late","copies":1,"planningTier":14,"theme":"metallurgy"},
+    {"id":"gtladditions:forge_of_the_antichrist","stage":"late","copies":1,"planningTier":14,"theme":"metallurgy"},
+    {"id":"gtceu:element_copying","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtladditions:lucid_etchdreamer","stage":"late","copies":1,"planningTier":13,"theme":"assembly"},
+    {"id":"gtceu:cooling_tower","stage":"late","copies":1,"planningTier":9,"theme":"chemistry"},
+    {"id":"gtceu:molecular_assembler_matrix","stage":"late","copies":1,"planningTier":9,"theme":"assembly"},
+    {"id":"gtceu:door_of_create","stage":"late","copies":1,"planningTier":14,"theme":"assembly"},
+    {"id":"gtceu:field_extruder_factory","stage":"late","copies":1,"planningTier":10,"theme":"metallurgy"},
+    {"id":"gtceu:uhv_compressed_fusion_reactor","stage":"late","copies":1,"planningTier":9,"theme":"energy"},
+    {"id":"gtceu:uev_compressed_fusion_reactor","stage":"late","copies":1,"planningTier":10,"theme":"energy"},
+    {"id":"gtladditions:atomic_transmutation_core","stage":"late","copies":1,"planningTier":14,"theme":"metallurgy"},
+    {"id":"gtceu:atomic_energy_excitation_plant","stage":"late","copies":1,"planningTier":11,"theme":"energy"},
+    {"id":"gtladditions:antientropy_condensation_center","stage":"late","copies":1,"planningTier":11,"theme":"cosmic"},
+    {"id":"gtl_enhancedcore:causality_terminal","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtceu:bedrock_drilling_rig","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtceu:large_chemical_plant","stage":"late","copies":2,"planningTier":9,"theme":"chemistry"},
+    {"id":"gtceu:space_cosmic_probe_receivers","stage":"late","copies":3,"planningTier":13,"theme":"cosmic"},
+    {"id":"gtladditions:space_infinity_integrated_ore_processor","stage":"late","copies":1,"planningTier":14,"theme":"metallurgy"},
+    {"id":"gtladditions:space_elevator_mkii","stage":"late","copies":1,"planningTier":13,"theme":"logistics"},
+    {"id":"gtladditions:primordial_evolution_nexus","stage":"late","copies":1,"planningTier":10,"theme":"cosmic"},
+    {"id":"gtladditions:taixu_turbid_array","stage":"late","copies":1,"planningTier":11,"theme":"cosmic"},
+    {"id":"gtladditions:arcanic_astrograph","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtladditions:heart_of_the_cosmos","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtceu:space_probe_surface_reception","stage":"late","copies":3,"planningTier":12,"theme":"assembly"},
+    {"id":"gtladditions:macro_atomic_resonant_fragment_stripper","stage":"late","copies":1,"planningTier":12,"theme":"cosmic"},
+    {"id":"gtceu:mage_assembler","stage":"late","copies":1,"planningTier":9,"theme":"assembly"},
+    {"id":"gtceu:gravitation_shockburst","stage":"late","copies":1,"planningTier":14,"theme":"assembly"},
+    {"id":"gtceu:huge_incubator","stage":"late","copies":1,"planningTier":11,"theme":"biology"},
+    {"id":"gtceu:stellar_forge","stage":"late","copies":1,"planningTier":9,"theme":"metallurgy"},
+    {"id":"gtl_enhancedcore:stellar_confinement_fusion_reactor","stage":"late","copies":1,"planningTier":11,"theme":"energy"},
+    {"id":"gtceu:star_ultimate_material_forge_factory","stage":"late","copies":1,"planningTier":11,"theme":"metallurgy"},
+    {"id":"gtceu:dyson_sphere","stage":"late","copies":1,"planningTier":11,"theme":"assembly"},
+    {"id":"gtl_enhancedcore:infinity_singularity_compressor","stage":"late","copies":1,"planningTier":11,"theme":"cosmic"},
+    {"id":"gtceu:crystalline_infinity","stage":"late","copies":1,"planningTier":10,"theme":"cosmic"},
+    {"id":"gtladditions:time_space_distorter","stage":"late","copies":1,"planningTier":14,"theme":"chemistry"},
+    {"id":"gtl_enhancedcore:star_core_stripper","stage":"late","copies":1,"planningTier":9,"theme":"metallurgy"},
+    {"id":"gtl_enhancedcore:stellar_vortex_space_station","stage":"late","copies":1,"planningTier":13,"theme":"cosmic"},
+    {"id":"gtl_enhancedcore:extreme_reactor","stage":"late","copies":1,"planningTier":12,"theme":"energy"},
+    {"id":"gtceu:uhv_fusion_reactor","stage":"late","copies":1,"planningTier":9,"theme":"energy"},
+    {"id":"gtceu:uev_fusion_reactor","stage":"late","copies":1,"planningTier":10,"theme":"energy"},
+    {"id":"gtladditions:titan_crip_earthbore","stage":"late","copies":1,"planningTier":12,"theme":"metallurgy"},
+    {"id":"gtladditions:inferno_cleft_smelting_vault","stage":"late","copies":1,"planningTier":11,"theme":"metallurgy"},
+    {"id":"gtl_enhancedcore:hydrothermal_leaching_complex","stage":"late","copies":1,"planningTier":10,"theme":"chemistry"},
+    {"id":"gtceu:mega_presser","stage":"late","copies":1,"planningTier":10,"theme":"metallurgy"},
+    {"id":"gtceu:mega_extractor","stage":"late","copies":1,"planningTier":10,"theme":"chemistry"},
+    {"id":"gtceu:mega_wiremill","stage":"late","copies":1,"planningTier":10,"theme":"metallurgy"},
+    {"id":"gtceu:mega_canner","stage":"late","copies":1,"planningTier":10,"theme":"chemistry"},
+    {"id":"gtladditions:biosphere_iii","stage":"late","copies":1,"planningTier":9,"theme":"biology"},
+    {"id":"gtceu:holy_separator","stage":"late","copies":1,"planningTier":10,"theme":"chemistry"},
+    {"id":"gtladditions:space_scaling_instrument","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtceu:plasma_condenser","stage":"late","copies":1,"planningTier":9,"theme":"energy"},
+    {"id":"gtceu:nano_core","stage":"late","copies":1,"planningTier":12,"theme":"metallurgy"},
+    {"id":"gtladditions:apocalyptic_quantum_warp_matrix","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtceu:dimensional_focus_engraving_array","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtceu:aggregation_device","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtladditions:planetary_ionisation_convergence_tower","stage":"late","copies":1,"planningTier":11,"theme":"assembly"},
+    {"id":"gtceu:mass_fabricator","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtceu:sps_crafting","stage":"late","copies":1,"planningTier":11,"theme":"assembly"},
+    {"id":"gtceu:superconducting_electromagnetism","stage":"late","copies":1,"planningTier":10,"theme":"chemistry"},
+    {"id":"gtceu:suprachronal_assembly_line","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtceu:super_blast_smelter","stage":"late","copies":1,"planningTier":9,"theme":"metallurgy"},
+    {"id":"gtceu:mega_fluid_heater","stage":"late","copies":1,"planningTier":11,"theme":"assembly"},
+    {"id":"gtceu:mega_distillery","stage":"late","copies":1,"planningTier":9,"theme":"chemistry"},
+    {"id":"gtceu:super_computation","stage":"late","copies":1,"planningTier":10,"theme":"computation"},
+    {"id":"gtladditions:exotic_chemical_complex","stage":"late","copies":1,"planningTier":12,"theme":"chemistry"},
+    {"id":"gtceu:dimensionally_transcendent_mixer","stage":"late","copies":1,"planningTier":11,"theme":"chemistry"},
+    {"id":"gtceu:dimensionally_transcendent_plasma_forge","stage":"late","copies":1,"planningTier":11,"theme":"energy"},
+    {"id":"gtceu:advanced_infinite_driller","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtceu:advanced_vacuum_drying_furnace","stage":"late","copies":1,"planningTier":11,"theme":"chemistry"},
+    {"id":"gtceu:advanced_rare_earth_centrifugal","stage":"late","copies":1,"planningTier":12,"theme":"chemistry"},
+    {"id":"gtceu:a_mass_fabricator","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtceu:advanced_sps_crafting","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtceu:advanced_hyper_reactor","stage":"late","copies":1,"planningTier":11,"theme":"energy"},
+    {"id":"gtceu:advanced_integrated_ore_processor","stage":"late","copies":1,"planningTier":10,"theme":"metallurgy"},
+    {"id":"gtladditions:recursive_reverse_array","stage":"late","copies":1,"planningTier":14,"theme":"assembly"},
+    {"id":"gtceu:component_assembly_line","stage":"late","copies":1,"planningTier":9,"theme":"assembly"},
+    {"id":"gtladditions:light_hunter_space_station","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtceu:qft","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtladditions:quantum_syphon_matrix","stage":"late","copies":1,"planningTier":11,"theme":"cosmic"},
+    {"id":"gtladditions:skeleton_shift_rift_engine","stage":"late","copies":1,"planningTier":12,"theme":"assembly"},
+    {"id":"gtceu:magic_manufacturer","stage":"late","copies":1,"planningTier":10,"theme":"assembly"},
+    {"id":"gtceu:eye_of_harmony","stage":"late","copies":1,"planningTier":14,"theme":"cosmic"},
+    {"id":"gtl_enhancedcore:dragon_field_proliferation_core","stage":"late","copies":1,"planningTier":10,"theme":"energy"},
+    {"id":"gtladditions:draconic_collapse_core","stage":"late","copies":1,"planningTier":13,"theme":"metallurgy"}
+  ],
+  "survey": {
+    "gtceu:a_mass_fabricator": {
+      "key": "block.gtceu.a_mass_fabricator",
+      "name": "\u8fdb\u9636\u8d28\u91cf\u53d1\u751f\u5668",
+      "bounds": [-89,-58,0,89,72,278]
+    },
+    "gtceu:advanced_assembly_line": {
+      "key": "block.gtceu.advanced_assembly_line",
+      "name": "\u8fdb\u9636\u88c5\u914d\u7ebf",
+      "bounds": [0,-2,0,64,1,2]
+    },
+    "gtceu:advanced_hyper_reactor": {
+      "key": "block.gtceu.advanced_hyper_reactor",
+      "name": "\u8fdb\u9636\u8d85\u80fd\u53cd\u5e94\u5806",
+      "bounds": [-5,-10,0,5,5,10]
+    },
+    "gtceu:advanced_infinite_driller": {
+      "key": "block.gtceu.advanced_infinite_driller",
+      "name": "\u8fdb\u9636\u65e0\u5c3d\u94bb\u673a",
+      "bounds": [-12,-1,-1,12,40,24]
+    },
+    "gtceu:advanced_integrated_ore_processor": {
+      "key": "block.gtceu.advanced_integrated_ore_processor",
+      "name": "\u8fdb\u9636\u96c6\u6210\u77ff\u77f3\u5904\u7406\u5382",
+      "bounds": [-12,-15,-12,95,53,136]
+    },
+    "gtceu:advanced_neutron_activator": {
+      "key": "block.gtceu.advanced_neutron_activator",
+      "name": "\u4e2d\u5b50\u6f29\u6da1",
+      "bounds": [-61,-20,-5,61,172,65]
+    },
+    "gtceu:advanced_rare_earth_centrifugal": {
+      "key": "block.gtceu.advanced_rare_earth_centrifugal",
+      "name": "\u8fdb\u9636\u7a00\u571f\u79bb\u5fc3\u673a",
+      "bounds": [-11,-1,0,11,11,23]
+    },
+    "gtceu:advanced_sps_crafting": {
+      "key": "block.gtceu.advanced_sps_crafting",
+      "name": "\u8fdb\u9636\u8d85\u4e34\u754c\u5408\u6210\u673a",
+      "bounds": [-36,-9,0,36,67,72]
+    },
+    "gtceu:advanced_vacuum_drying_furnace": {
+      "key": "block.gtceu.advanced_vacuum_drying_furnace",
+      "name": "\u8fdb\u9636\u771f\u7a7a\u5e72\u71e5\u7089",
+      "bounds": [-28,-26,-1,28,22,67]
+    },
+    "gtceu:aggregation_device": {
+      "key": "block.gtceu.aggregation_device",
+      "name": "\u805a\u5408\u88c5\u7f6e",
+      "bounds": [-7,-3,0,7,3,6]
+    },
+    "gtceu:annihilate_generator": {
+      "key": "block.gtceu.annihilate_generator",
+      "name": "\u4eba\u9020\u6052\u661f",
+      "bounds": [-58,-23,-15,62,88,93]
+    },
+    "gtceu:assembly_line": {
+      "key": "block.gtceu.assembly_line",
+      "name": "\u88c5\u914d\u7ebf",
+      "bounds": [0,-2,0,16,1,2]
+    },
+    "gtceu:atomic_energy_excitation_plant": {
+      "key": "block.gtceu.atomic_energy_excitation_plant",
+      "name": "\u539f\u5b50\u80fd\u6fc0\u53d1\u5de5\u5382",
+      "bounds": [-17,-45,-12,109,46,61]
+    },
+    "gtceu:bedrock_drilling_rig": {
+      "key": "block.gtceu.bedrock_drilling_rig",
+      "name": "\u57fa\u5ca9\u94bb\u673a",
+      "bounds": [-5,-8,-5,5,0,5]
+    },
+    "gtceu:bronze_large_boiler": {
+      "key": "block.gtceu.bronze_large_boiler",
+      "name": "\u5927\u578b\u9752\u94dc\u9505\u7089",
+      "bounds": [-1,-1,0,1,2,2]
+    },
+    "gtceu:chemical_distort": {
+      "key": "block.gtceu.chemical_distort",
+      "name": "\u6df1\u5ea6\u5316\u5b66\u626d\u66f2\u4eea",
+      "bounds": [-5,0,0,5,27,10]
+    },
+    "gtceu:circuit_assembly_line": {
+      "key": "block.gtceu.circuit_assembly_line",
+      "name": "\u7535\u8def\u88c5\u914d\u7ebf",
+      "bounds": [-1,-1,0,1,1,17]
+    },
+    "gtceu:component_assembly_line": {
+      "key": "block.gtceu.component_assembly_line",
+      "name": "\u90e8\u4ef6\u88c5\u914d\u7ebf",
+      "bounds": [-132,-16,-1,36,39,92]
+    },
+    "gtceu:cooling_tower": {
+      "key": "block.gtceu.cooling_tower",
+      "name": "\u51b7\u5374\u5854",
+      "bounds": [-44,-25,0,44,96,88]
+    },
+    "gtceu:crystalline_infinity": {
+      "key": "block.gtceu.crystalline_infinity",
+      "name": "\u65e0\u9650\u6676\u80de",
+      "bounds": [-29,-29,-24,75,75,80]
+    },
+    "gtceu:desulfurizer": {
+      "key": "block.gtceu.desulfurizer",
+      "name": "\u8131\u786b\u673a",
+      "bounds": [-8,-1,0,3,4,5]
+    },
+    "gtceu:digestion_tank": {
+      "key": "block.gtceu.digestion_tank",
+      "name": "\u716e\u89e3\u6c60",
+      "bounds": [-3,0,0,3,3,6]
+    },
+    "gtceu:dimensional_focus_engraving_array": {
+      "key": "block.gtceu.dimensional_focus_engraving_array",
+      "name": "\u7ef4\u5ea6\u805a\u7126\u6fc0\u5149\u8680\u523b\u9635\u5217",
+      "bounds": [-54,-76,-20,54,32,88]
+    },
+    "gtceu:dimensionally_transcendent_mixer": {
+      "key": "block.gtceu.dimensionally_transcendent_mixer",
+      "name": "\u8d85\u7ef4\u5ea6\u6405\u62cc\u673a",
+      "bounds": [-88,-16,-36,88,119,55]
+    },
+    "gtceu:dimensionally_transcendent_plasma_forge": {
+      "key": "block.gtceu.dimensionally_transcendent_plasma_forge",
+      "name": "\u8d85\u7ef4\u5ea6\u7b49\u79bb\u5b50\u953b\u7089",
+      "bounds": [-16,-2,-16,16,21,16]
+    },
+    "gtceu:dimensionally_transcendent_steam_boiler": {
+      "key": "block.gtceu.dimensionally_transcendent_steam_boiler",
+      "name": "\u8d85\u7ef4\u5ea6\u7b49\u84b8\u6c7d\u9505\u7089",
+      "bounds": [-16,-2,-16,16,21,16]
+    },
+    "gtceu:distillation_tower": {
+      "key": "block.gtceu.distillation_tower",
+      "name": "\u84b8\u998f\u5854",
+      "bounds": [-1,0,0,1,12,2]
+    },
+    "gtceu:door_of_create": {
+      "key": "block.gtceu.door_of_create",
+      "name": "\u521b\u9020\u4e4b\u95e8",
+      "bounds": [-14,-28,-14,14,0,14]
+    },
+    "gtceu:dyson_sphere": {
+      "key": "block.gtceu.dyson_sphere",
+      "name": "\u6234\u68ee\u7403\u63a7\u5236\u7cfb\u7edf",
+      "bounds": [-8,-1,-4,22,25,27]
+    },
+    "gtceu:electric_blast_furnace": {
+      "key": "block.gtceu.electric_blast_furnace",
+      "name": "\u7535\u529b\u9ad8\u7089",
+      "bounds": [-1,0,0,1,3,2]
+    },
+    "gtceu:electric_implosion_compressor": {
+      "key": "block.gtceu.electric_implosion_compressor",
+      "name": "\u7535\u529b\u805a\u7206\u538b\u7f29\u673a",
+      "bounds": [-2,0,0,2,7,4]
+    },
+    "gtceu:element_copying": {
+      "key": "block.gtceu.element_copying",
+      "name": "\u5143\u7d20\u590d\u5236\u673a",
+      "bounds": [-7,-2,-12,7,0,2]
+    },
+    "gtceu:engraving_laser_plant": {
+      "key": "block.gtceu.engraving_laser_plant",
+      "name": "\u6fc0\u5149\u8680\u523b\u5de5\u5382",
+      "bounds": [-7,-3,0,7,3,8]
+    },
+    "gtceu:evaporation_plant": {
+      "key": "block.gtceu.evaporation_plant",
+      "name": "\u84b8\u53d1\u5854",
+      "bounds": [-1,-1,0,1,6,2]
+    },
+    "gtceu:eye_of_harmony": {
+      "key": "block.gtceu.eye_of_harmony",
+      "name": "\u9e3f\u8499\u4e4b\u773c",
+      "bounds": [-95,-150,0,95,40,186]
+    },
+    "gtceu:field_extruder_factory": {
+      "key": "block.gtceu.field_extruder_factory",
+      "name": "\u529b\u573a\u538b\u6a21\u5de5\u5382",
+      "bounds": [-58,-26,-9,16,32,97]
+    },
+    "gtceu:fishing_ground": {
+      "key": "block.gtceu.fishing_ground",
+      "name": "\u6e14\u573a",
+      "bounds": [-4,0,0,4,2,8]
+    },
+    "gtceu:fission_reactor": {
+      "key": "block.gtceu.fission_reactor",
+      "name": "\u88c2\u53d8\u53cd\u5e94\u5806",
+      "bounds": [-4,0,0,4,8,8]
+    },
+    "gtceu:flotation_cell_regulator": {
+      "key": "block.gtceu.flotation_cell_regulator",
+      "name": "\u5de5\u4e1a\u6d6e\u9009\u673a",
+      "bounds": [-3,-3,0,3,3,8]
+    },
+    "gtceu:gravitation_shockburst": {
+      "key": "block.gtceu.gravitation_shockburst",
+      "name": "\u5f15\u529b\u9707\u7206\u5668",
+      "bounds": [-4,0,0,4,6,8]
+    },
+    "gtceu:heat_exchanger": {
+      "key": "block.gtceu.heat_exchanger",
+      "name": "\u70ed\u4ea4\u6362\u673a",
+      "bounds": [-2,0,0,2,5,8]
+    },
+    "gtceu:holy_separator": {
+      "key": "block.gtceu.holy_separator",
+      "name": "\u795e\u5723\u5206\u79bb\u8005",
+      "bounds": [-56,-22,-13,56,82,39]
+    },
+    "gtceu:huge_incubator": {
+      "key": "block.gtceu.huge_incubator",
+      "name": "\u5fae\u751f\u7269\u652f\u914d\u8005",
+      "bounds": [-29,-32,-18,29,35,40]
+    },
+    "gtceu:integrated_ore_processor": {
+      "key": "block.gtceu.integrated_ore_processor",
+      "name": "\u96c6\u6210\u77ff\u77f3\u5904\u7406\u5382",
+      "bounds": [-2,-2,-1,8,9,4]
+    },
+    "gtceu:isa_mill": {
+      "key": "block.gtceu.isa_mill",
+      "name": "\u827e\u8428\u7814\u78e8\u673a",
+      "bounds": [-1,-1,0,1,1,6]
+    },
+    "gtceu:large_assembler": {
+      "key": "block.gtceu.large_assembler",
+      "name": "\u5927\u578b\u7ec4\u88c5\u5382",
+      "bounds": [-2,-1,0,6,1,2]
+    },
+    "gtceu:large_chemical_bath": {
+      "key": "block.gtceu.large_chemical_bath",
+      "name": "\u5927\u578b\u5316\u5b66\u6d78\u6d17\u673a",
+      "bounds": [-2,-1,0,2,1,6]
+    },
+    "gtceu:large_chemical_plant": {
+      "key": "block.gtceu.large_chemical_plant",
+      "name": "\u5927\u578b\u5316\u5de5\u5382",
+      "bounds": [-5,-1,-1,5,7,9]
+    },
+    "gtceu:large_circuit_assembler": {
+      "key": "block.gtceu.large_circuit_assembler",
+      "name": "\u5927\u578b\u7535\u8def\u7ec4\u88c5\u8bbe\u65bd",
+      "bounds": [-1,-1,0,5,1,4]
+    },
+    "gtceu:large_cracker": {
+      "key": "block.gtceu.large_cracker",
+      "name": "\u5927\u578b\u88c2\u5316\u673a",
+      "bounds": [-4,0,0,4,6,12]
+    },
+    "gtceu:large_cutter": {
+      "key": "block.gtceu.large_cutter",
+      "name": "\u5927\u578b\u5207\u5272\u673a",
+      "bounds": [-5,-1,0,1,2,3]
+    },
+    "gtceu:large_distillery": {
+      "key": "block.gtceu.large_distillery",
+      "name": "\u5927\u578b\u5206\u998f\u84b8\u998f\u5382",
+      "bounds": [-2,-1,0,2,13,4]
+    },
+    "gtceu:large_extruder": {
+      "key": "block.gtceu.large_extruder",
+      "name": "\u5927\u578b\u538b\u6a21\u673a",
+      "bounds": [-3,-1,0,1,1,5]
+    },
+    "gtceu:large_greenhouse": {
+      "key": "block.gtceu.large_greenhouse",
+      "name": "\u5927\u578b\u6e29\u5ba4",
+      "bounds": [-4,-1,0,4,8,8]
+    },
+    "gtceu:large_incubator": {
+      "key": "block.gtceu.large_incubator",
+      "name": "\u5927\u578b\u57f9\u517b\u7f38",
+      "bounds": [-6,0,0,6,6,12]
+    },
+    "gtceu:large_material_press": {
+      "key": "block.gtceu.large_material_press",
+      "name": "\u5927\u578b\u6324\u538b\u673a",
+      "bounds": [-5,-1,0,1,1,2]
+    },
+    "gtceu:large_naquadah_reactor": {
+      "key": "block.gtceu.large_naquadah_reactor",
+      "name": "\u5927\u578b\u7845\u5ca9\u53cd\u5e94\u5806",
+      "bounds": [-2,-1,0,2,6,4]
+    },
+    "gtceu:large_packer": {
+      "key": "block.gtceu.large_packer",
+      "name": "\u5927\u578b\u6253\u5305\u673a",
+      "bounds": [-1,-1,0,1,1,5]
+    },
+    "gtceu:large_pyrolyse_oven": {
+      "key": "block.gtceu.large_pyrolyse_oven",
+      "name": "\u5927\u578b\u70ed\u89e3\u7089",
+      "bounds": [-2,-2,0,2,2,7]
+    },
+    "gtceu:large_void_miner": {
+      "key": "block.gtceu.large_void_miner",
+      "name": "\u5927\u578b\u865a\u7a7a\u91c7\u77ff\u5382",
+      "bounds": [-4,-1,0,4,8,8]
+    },
+    "gtceu:luv_compressed_fusion_reactor": {
+      "key": "block.gtceu.luv_compressed_fusion_reactor",
+      "name": "\u538b\u7f29\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-I",
+      "bounds": [-23,-3,0,23,3,46]
+    },
+    "gtceu:luv_fusion_reactor": {
+      "key": "block.gtceu.luv_fusion_reactor",
+      "name": "\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-I",
+      "bounds": [-7,-1,0,7,1,14]
+    },
+    "gtceu:mage_assembler": {
+      "key": "block.gtceu.mage_assembler",
+      "name": "\u5de8\u578b\u7ec4\u88c5\u5382",
+      "bounds": [-58,-13,-3,59,51,109]
+    },
+    "gtceu:magic_manufacturer": {
+      "key": "block.gtceu.magic_manufacturer",
+      "name": "\u9b54\u6cd5\u5236\u9020\u673a",
+      "bounds": [-4,0,0,4,3,8]
+    },
+    "gtceu:mass_fabricator": {
+      "key": "block.gtceu.mass_fabricator",
+      "name": "\u8d28\u91cf\u53d1\u751f\u5668",
+      "bounds": [-2,0,0,2,4,7]
+    },
+    "gtceu:mega_alloy_blast_smelter": {
+      "key": "block.gtceu.mega_alloy_blast_smelter",
+      "name": "\u5de8\u578b\u5408\u91d1\u51b6\u70bc\u7089",
+      "bounds": [-5,-2,0,5,15,10]
+    },
+    "gtceu:mega_blast_furnace": {
+      "key": "block.gtceu.mega_blast_furnace",
+      "name": "\u8f6c\u5e95\u7089",
+      "bounds": [-6,-1,0,6,15,12]
+    },
+    "gtceu:mega_canner": {
+      "key": "block.gtceu.mega_canner",
+      "name": "\u7279\u5927\u88c5\u7f50\u673a",
+      "bounds": [-31,-24,0,52,34,93]
+    },
+    "gtceu:mega_distillery": {
+      "key": "block.gtceu.mega_distillery",
+      "name": "\u8d85\u7ea7\u84b8\u998f\u5854",
+      "bounds": [-43,-15,-4,43,124,57]
+    },
+    "gtceu:mega_extractor": {
+      "key": "block.gtceu.mega_extractor",
+      "name": "\u7279\u5927\u76f8\u53d8\u4eea",
+      "bounds": [-48,-25,0,48,71,60]
+    },
+    "gtceu:mega_fluid_heater": {
+      "key": "block.gtceu.mega_fluid_heater",
+      "name": "\u8d85\u7ea7\u6d41\u4f53\u52a0\u70ed\u5668",
+      "bounds": [-21,-12,0,20,16,39]
+    },
+    "gtceu:mega_presser": {
+      "key": "block.gtceu.mega_presser",
+      "name": "\u7279\u5927\u673a\u5e8a",
+      "bounds": [-14,-5,-17,64,68,46]
+    },
+    "gtceu:mega_vacuum_freezer": {
+      "key": "block.gtceu.mega_vacuum_freezer",
+      "name": "\u5de8\u578b\u771f\u7a7a\u51b7\u51bb\u673a",
+      "bounds": [-7,-1,0,3,5,5]
+    },
+    "gtceu:mega_wiremill": {
+      "key": "block.gtceu.mega_wiremill",
+      "name": "\u7279\u5927\u7ebf\u6750\u8f67\u673a",
+      "bounds": [-66,-5,0,35,49,78]
+    },
+    "gtceu:molecular_assembler_matrix": {
+      "key": "block.gtceu.molecular_assembler_matrix",
+      "name": "\u5206\u5b50\u64cd\u7eb5\u8005",
+      "bounds": [-18,-9,-14,18,9,22],
+      "modules": [
+        {"id":"gtladditions:dimension_focus_infinity_crafting_array","front":"north","up":"up","bounds":[-20,-22,-9,20,18,31],"controller":[0,2,-7]},
+        {"id":"gtladditions:dimension_focus_infinity_crafting_array","front":"east","up":"up","bounds":[-31,-22,-20,9,18,20],"controller":[7,2,0]},
+        {"id":"gtladditions:dimension_focus_infinity_crafting_array","front":"south","up":"up","bounds":[-20,-22,-31,20,18,9],"controller":[0,2,7]},
+        {"id":"gtladditions:dimension_focus_infinity_crafting_array","front":"west","up":"up","bounds":[-9,-22,-20,31,18,20],"controller":[-7,2,0]}
+      ],
+      "slots": [[0,2,-7],[7,2,0],[0,2,7],[-7,2,0]]
+    },
+    "gtceu:nano_core": {
+      "key": "block.gtceu.nano_core",
+      "name": "\u7eb3\u7c73\u6838\u5fc3",
+      "bounds": [-49,-80,-27,50,76,73]
+    },
+    "gtceu:nano_forge_1": {
+      "key": "block.gtceu.nano_forge_1",
+      "name": "1\u9636\u7eb3\u7c73\u953b\u7089",
+      "bounds": [-4,0,0,4,37,8]
+    },
+    "gtceu:nano_forge_2": {
+      "key": "block.gtceu.nano_forge_2",
+      "name": "2\u9636\u7eb3\u7c73\u953b\u7089",
+      "bounds": [-14,0,-4,4,37,8]
+    },
+    "gtceu:nano_forge_3": {
+      "key": "block.gtceu.nano_forge_3",
+      "name": "3\u9636\u7eb3\u7c73\u953b\u7089",
+      "bounds": [-14,0,-4,14,37,8]
+    },
+    "gtceu:neutron_activator": {
+      "key": "block.gtceu.neutron_activator",
+      "name": "\u4e2d\u5b50\u6d3b\u5316\u5668",
+      "bounds": [-2,0,0,2,201,4]
+    },
+    "gtceu:pcb_factory": {
+      "key": "block.gtceu.pcb_factory",
+      "name": "PCB\u5de5\u5382",
+      "bounds": [-7,-11,-4,69,22,40]
+    },
+    "gtceu:petrochemical_plant": {
+      "key": "block.gtceu.petrochemical_plant",
+      "name": "\u77f3\u5316\u5de5\u5382",
+      "bounds": [-2,-1,0,7,12,10]
+    },
+    "gtceu:plasma_condenser": {
+      "key": "block.gtceu.plasma_condenser",
+      "name": "\u7b49\u79bb\u5b50\u51b7\u51dd\u5668",
+      "bounds": [-3,-3,0,3,3,6]
+    },
+    "gtceu:precision_assembler": {
+      "key": "block.gtceu.precision_assembler",
+      "name": "\u7cbe\u5bc6\u7ec4\u88c5\u673a",
+      "bounds": [-4,0,0,4,4,4]
+    },
+    "gtceu:qft": {
+      "key": "block.gtceu.qft",
+      "name": "\u91cf\u5b50\u64cd\u7eb5\u8005",
+      "bounds": [-94,-89,0,94,90,168]
+    },
+    "gtceu:research_station": {
+      "key": "block.gtceu.research_station",
+      "name": "\u7814\u7a76\u7ad9",
+      "bounds": [-1,-3,-4,1,3,2]
+    },
+    "gtceu:space_cosmic_probe_receivers": {
+      "key": "block.gtceu.space_cosmic_probe_receivers",
+      "name": "\u5929\u57fa\u5b87\u5b99\u63a2\u6d4b\u5668\u63a5\u6536\u5668",
+      "bounds": [-18,-9,-9,18,21,28]
+    },
+    "gtceu:space_elevator": {
+      "key": "block.gtceu.space_elevator",
+      "name": "\u592a\u7a7a\u7535\u68af",
+      "bounds": [-17,-3,-14,17,39,20],
+      "modules": [
+        {"id":"gtceu:resource_collection","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-3,0,-5]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-8,0,0]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-8,0,6]},
+        {"id":"gtceu:assembler_module","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-3,0,11]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[3,0,11]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[8,0,6]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[8,0,0]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[3,0,-5]}
+      ]
+    },
+    "gtceu:space_probe_surface_reception": {
+      "key": "block.gtceu.space_probe_surface_reception",
+      "name": "\u5b87\u5b99\u63a2\u6d4b\u5668\u5730\u9762\u63a5\u6536\u5355\u5143",
+      "bounds": [-7,-1,-3,7,8,11]
+    },
+    "gtceu:sps_crafting": {
+      "key": "block.gtceu.sps_crafting",
+      "name": "\u8d85\u4e34\u754c\u5408\u6210\u673a",
+      "bounds": [-3,-1,0,3,5,6]
+    },
+    "gtceu:star_ultimate_material_forge_factory": {
+      "key": "block.gtceu.star_ultimate_material_forge_factory",
+      "name": "\u6052\u661f\u7ec8\u6781\u7269\u8d28\u953b\u9020\u5de5\u5382",
+      "bounds": [-106,-39,0,106,75,212]
+    },
+    "gtceu:stellar_forge": {
+      "key": "block.gtceu.stellar_forge",
+      "name": "\u6052\u661f\u708e\u7080\u953b\u7089",
+      "bounds": [-7,-1,0,7,7,14]
+    },
+    "gtceu:super_blast_smelter": {
+      "key": "block.gtceu.super_blast_smelter",
+      "name": "\u8d85\u7ea7\u51b6\u70bc\u7089",
+      "bounds": [-88,-19,-3,47,73,117]
+    },
+    "gtceu:super_computation": {
+      "key": "block.gtceu.super_computation",
+      "name": "\u8d85\u7ea7\u8ba1\u7b97\u673a",
+      "bounds": [-7,-8,-7,7,0,7]
+    },
+    "gtceu:super_particle_collider": {
+      "key": "block.gtceu.super_particle_collider",
+      "name": "\u8d85\u7ea7\u7c92\u5b50\u5bf9\u649e\u673a",
+      "bounds": [-68,-27,0,62,27,138]
+    },
+    "gtceu:superconducting_electromagnetism": {
+      "key": "block.gtceu.superconducting_electromagnetism",
+      "name": "\u8d85\u5bfc\u7535\u78c1\u5de5\u5382",
+      "bounds": [-43,-34,-6,91,106,100]
+    },
+    "gtceu:supercritical_mega_steam_turbine": {
+      "key": "block.gtceu.supercritical_mega_steam_turbine",
+      "name": "\u7279\u5927\u8d85\u4e34\u754c\u84b8\u6c7d\u6da1\u8f6e",
+      "bounds": [-3,-3,0,3,3,8]
+    },
+    "gtceu:suprachronal_assembly_line": {
+      "key": "block.gtceu.suprachronal_assembly_line",
+      "name": "\u8d85\u65f6\u7a7a\u88c5\u914d\u7ebf",
+      "bounds": [-17,-17,0,17,17,130],
+      "modules": [
+        {"id":"gtceu:suprachronal_assembly_line_module","front":"north","up":"up","bounds":[-1,-1,0,1,1,5],"controller":[-3,0,0],"alternatives":[{"id":"gtladditions:suprachronal_assembly_resonatic_circuit_assembly_module","bounds":[-1,-1,0,1,1,5],"front":"north","up":"up"}]},
+        {"id":"gtceu:suprachronal_assembly_line_module","front":"north","up":"up","bounds":[-1,-1,0,1,1,5],"controller":[3,0,0],"alternatives":[{"id":"gtladditions:suprachronal_assembly_resonatic_circuit_assembly_module","bounds":[-1,-1,0,1,1,5],"front":"north","up":"up"}]}
+      ]
+    },
+    "gtceu:uev_compressed_fusion_reactor": {
+      "key": "block.gtceu.uev_compressed_fusion_reactor",
+      "name": "\u538b\u7f29\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-V",
+      "bounds": [-23,-3,0,23,3,46]
+    },
+    "gtceu:uev_fusion_reactor": {
+      "key": "block.gtceu.uev_fusion_reactor",
+      "name": "\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-V",
+      "bounds": [-7,-1,0,7,1,14]
+    },
+    "gtceu:uhv_compressed_fusion_reactor": {
+      "key": "block.gtceu.uhv_compressed_fusion_reactor",
+      "name": "\u538b\u7f29\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-IV",
+      "bounds": [-23,-3,0,23,3,46]
+    },
+    "gtceu:uhv_fusion_reactor": {
+      "key": "block.gtceu.uhv_fusion_reactor",
+      "name": "\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-IV",
+      "bounds": [-7,-1,0,7,1,14]
+    },
+    "gtceu:uv_compressed_fusion_reactor": {
+      "key": "block.gtceu.uv_compressed_fusion_reactor",
+      "name": "\u538b\u7f29\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-III",
+      "bounds": [-23,-3,0,23,3,46]
+    },
+    "gtceu:uv_fusion_reactor": {
+      "key": "block.gtceu.uv_fusion_reactor",
+      "name": "\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-III",
+      "bounds": [-7,-1,0,7,1,14]
+    },
+    "gtceu:wood_distillation": {
+      "key": "block.gtceu.wood_distillation",
+      "name": "\u6728\u5316\u5de5\u5382",
+      "bounds": [-28,-11,-3,14,27,43]
+    },
+    "gtceu:zpm_compressed_fusion_reactor": {
+      "key": "block.gtceu.zpm_compressed_fusion_reactor",
+      "name": "\u538b\u7f29\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-II",
+      "bounds": [-23,-3,0,23,3,46]
+    },
+    "gtceu:zpm_fusion_reactor": {
+      "key": "block.gtceu.zpm_fusion_reactor",
+      "name": "\u6838\u805a\u53d8\u53cd\u5e94\u5806\u63a7\u5236\u7535\u8111 MK-II",
+      "bounds": [-7,-1,0,7,1,14]
+    },
+    "gtl_enhancedcore:basic_ore_processing_plant": {
+      "key": "block.gtl_enhancedcore.basic_ore_processing_plant",
+      "name": "\u57fa\u7840\u77ff\u77f3\u5904\u7406\u5382",
+      "bounds": [-3,-1,0,3,4,11]
+    },
+    "gtl_enhancedcore:causality_terminal": {
+      "key": "block.gtl_enhancedcore.causality_terminal",
+      "name": "\u56e0\u679c\u91cd\u6784\u7ec8\u7aef",
+      "bounds": [-90,-17,-32,90,163,48]
+    },
+    "gtl_enhancedcore:dragon_field_proliferation_core": {
+      "key": "block.gtl_enhancedcore.dragon_field_proliferation_core",
+      "name": "\u9f99\u5f0f\u573a\u7ea6\u675f\u589e\u6b96\u6838\u5fc3",
+      "bounds": [-125,-5,-7,126,102,112]
+    },
+    "gtl_enhancedcore:extreme_reactor": {
+      "key": "block.gtl_enhancedcore.extreme_reactor",
+      "name": "\u6781\u9650\u53cd\u5e94\u5806",
+      "bounds": [-20,-20,0,20,20,40]
+    },
+    "gtl_enhancedcore:hadron_catalytic_refinery": {
+      "key": "block.gtl_enhancedcore.hadron_catalytic_refinery",
+      "name": "\u5f3a\u5b50\u6d41\u6001\u50ac\u5316\u7cbe\u70bc\u5854",
+      "bounds": [-8,-2,0,8,22,16]
+    },
+    "gtl_enhancedcore:high_flux_breeder_reactor": {
+      "key": "block.gtl_enhancedcore.high_flux_breeder_reactor",
+      "name": "\u4e34\u754c\u589e\u6b96\u53cd\u5e94\u5806",
+      "bounds": [-23,-9,-8,23,45,39]
+    },
+    "gtl_enhancedcore:hydrothermal_leaching_complex": {
+      "key": "block.gtl_enhancedcore.hydrothermal_leaching_complex",
+      "name": "\u70ed\u538b\u6d78\u89e3\u8054\u5408\u4f53",
+      "bounds": [-12,-12,-9,96,60,135]
+    },
+    "gtl_enhancedcore:industrial_steam_platform": {
+      "key": "block.gtl_enhancedcore.industrial_steam_platform",
+      "name": "\u5de5\u4e1a\u6cdb\u7528\u84b8\u6c7d\u673a",
+      "bounds": [-3,-1,0,3,6,5]
+    },
+    "gtl_enhancedcore:infinity_singularity_compressor": {
+      "key": "block.gtl_enhancedcore.infinity_singularity_compressor",
+      "name": "\u65e0\u9650\u5947\u70b9\u538b\u7f29\u5668",
+      "bounds": [-141,-14,-58,141,101,224]
+    },
+    "gtl_enhancedcore:lanthanide_refining_hub": {
+      "key": "block.gtl_enhancedcore.lanthanide_refining_hub",
+      "name": "\u9567\u7cfb\u8054\u8403\u7cbe\u70bc\u4e2d\u67a2",
+      "bounds": [-28,-7,-1,28,37,69]
+    },
+    "gtl_enhancedcore:large_furnace": {
+      "key": "block.gtl_enhancedcore.large_furnace",
+      "name": "\u5927\u578b\u7194\u7089",
+      "bounds": [-5,-1,0,5,11,11]
+    },
+    "gtl_enhancedcore:neutron_control_factory": {
+      "key": "block.gtl_enhancedcore.neutron_control_factory",
+      "name": "\u4e2d\u5b50\u63a7\u5236\u5de5\u5382",
+      "bounds": [-7,0,0,7,20,12]
+    },
+    "gtl_enhancedcore:plasma_machine_tool": {
+      "key": "block.gtl_enhancedcore.plasma_machine_tool",
+      "name": "\u78c1\u6d41\u4f53\u7ea6\u675f\u7b49\u79bb\u5b50\u673a\u5e8a",
+      "bounds": [-8,-2,0,8,9,22]
+    },
+    "gtl_enhancedcore:platinum_refining_matrix": {
+      "key": "block.gtl_enhancedcore.platinum_refining_matrix",
+      "name": "\u94c2\u7cfb\u7cbe\u70bc\u77e9\u9635",
+      "bounds": [-14,-3,0,14,15,32]
+    },
+    "gtl_enhancedcore:quantum_mass_spectrum_array": {
+      "key": "block.gtl_enhancedcore.quantum_mass_spectrum_array",
+      "name": "\u91cf\u5b50\u573a\u8d28\u8c31\u89e3\u79bb\u9635\u5217",
+      "bounds": [-11,-2,0,11,10,18]
+    },
+    "gtl_enhancedcore:star_core_stripper": {
+      "key": "block.gtl_enhancedcore.star_core_stripper",
+      "name": "\u661f\u6838\u5265\u79bb\u88c5\u7f6e",
+      "bounds": [-61,-111,-2,61,11,70]
+    },
+    "gtl_enhancedcore:stellar_confinement_fusion_reactor": {
+      "key": "block.gtl_enhancedcore.stellar_confinement_fusion_reactor",
+      "name": "\u6052\u661f\u7ea6\u675f\u805a\u53d8\u5806",
+      "bounds": [-83,-47,0,83,47,166]
+    },
+    "gtl_enhancedcore:stellar_vortex_space_station": {
+      "key": "block.gtl_enhancedcore.stellar_vortex_space_station",
+      "name": "\u661f\u7487\u53f7\u7a7a\u95f4\u7ad9",
+      "bounds": [-99,-58,-61,100,157,138]
+    },
+    "gtl_enhancedcore:superconducting_fusion_assembler": {
+      "key": "block.gtl_enhancedcore.superconducting_fusion_assembler",
+      "name": "\u8d85\u5bfc\u78c1\u7ea6\u675f\u7194\u5408\u7ec4\u88c5\u5668",
+      "bounds": [-10,-2,0,10,11,20]
+    },
+    "gtl_enhancedcore:universal_joint_factory": {
+      "key": "block.gtl_enhancedcore.universal_joint_factory",
+      "name": "\u901a\u7528\u8054\u5408\u5de5\u5382",
+      "bounds": [-24,-15,0,24,15,48]
+    },
+    "gtl_enhancedcore:void_constrained_mining_field": {
+      "key": "block.gtl_enhancedcore.void_constrained_mining_field",
+      "name": "\u865a\u7a7a\u7ea6\u675f\u91c7\u77ff\u573a",
+      "bounds": [-50,-3,0,50,59,103]
+    },
+    "gtl_enhancedcore:weather_anchor": {
+      "key": "block.gtl_enhancedcore.weather_anchor",
+      "name": "\u65f6\u76f8\u51dd\u56fa\u6c14\u8c61\u951a\u70b9",
+      "bounds": [-11,-2,0,11,26,22]
+    },
+    "gtladditions:antientropy_condensation_center": {
+      "key": "block.gtladditions.antientropy_condensation_center",
+      "name": "\u53cd\u71b5\u51b7\u51dd\u4e2d\u67a2",
+      "bounds": [-60,-42,-26,60,44,70]
+    },
+    "gtladditions:apocalyptic_quantum_warp_matrix": {
+      "key": "block.gtladditions.apocalyptic_quantum_warp_matrix",
+      "name": "\u7ec8\u7109\u66f2\u6298\u91cf\u5b50\u6ce2\u52a8\u77e9\u9635",
+      "bounds": [-81,-7,-73,81,126,103]
+    },
+    "gtladditions:arcane_cache_vault": {
+      "key": "block.gtladditions.arcane_cache_vault",
+      "name": "\u5bc6\u85cf\u4e4b\u5323",
+      "bounds": [-1,-1,0,1,1,5]
+    },
+    "gtladditions:arcanic_astrograph": {
+      "key": "block.gtladditions.arcanic_astrograph",
+      "name": "\u5965\u672f\u661f\u56fe",
+      "bounds": [-145,-42,0,145,248,148]
+    },
+    "gtladditions:atomic_transmutation_core": {
+      "key": "block.gtladditions.atomic_transmutation_core",
+      "name": "\u539f\u5b50\u7f6e\u6362\u6838\u5fc3",
+      "bounds": [-4,-6,-4,4,0,4]
+    },
+    "gtladditions:biological_simulation_laboratory": {
+      "key": "block.gtladditions.biological_simulation_laboratory",
+      "name": "\u751f\u7269\u6570\u636e\u6a21\u62df\u5ba4",
+      "bounds": [-4,0,0,4,9,8]
+    },
+    "gtladditions:biosphere_iii": {
+      "key": "block.gtladditions.biosphere_iii",
+      "name": "\u751f\u6001\u57083\u53f7",
+      "bounds": [-35,-2,-47,40,26,24],
+      "modules": [
+        {"id":"gtladditions:garden_of_hermes","front":"north","up":"up","bounds":[-1,-2,0,1,1,0],"controller":[6,0,-7]},
+        {"id":"gtladditions:garden_of_hermes","front":"north","up":"up","bounds":[-1,-2,0,1,1,0],"controller":[-6,0,-7]},
+        {"id":"gtladditions:garden_of_hermes","front":"south","up":"up","bounds":[-1,-2,0,1,1,0],"controller":[6,0,-17]},
+        {"id":"gtladditions:garden_of_hermes","front":"south","up":"up","bounds":[-1,-2,0,1,1,0],"controller":[-6,0,-17]},
+        {"id":"gtladditions:garden_of_hermes","front":"east","up":"up","bounds":[0,-2,-1,0,1,1],"controller":[-8,0,-9]},
+        {"id":"gtladditions:garden_of_hermes","front":"east","up":"up","bounds":[0,-2,-1,0,1,1],"controller":[-8,0,-15]},
+        {"id":"gtladditions:garden_of_hermes","front":"west","up":"up","bounds":[0,-2,-1,0,1,1],"controller":[8,0,-9]},
+        {"id":"gtladditions:garden_of_hermes","front":"west","up":"up","bounds":[0,-2,-1,0,1,1],"controller":[8,0,-15]}
+      ]
+    },
+    "gtladditions:draconic_collapse_core": {
+      "key": "block.gtladditions.draconic_collapse_core",
+      "name": "\u9f99\u6012\u574d\u7f29\u6838\u5fc3",
+      "bounds": [-11,-11,0,11,11,4]
+    },
+    "gtladditions:exotic_chemical_complex": {
+      "key": "block.gtladditions.exotic_chemical_complex",
+      "name": "\u5f02\u661f\u5316\u5de5\u590d\u5408\u4f53",
+      "bounds": [-43,-8,-42,43,40,44],
+      "tiers": {
+        "1": [-31,-8,-30,31,40,32],
+        "2": [-31,-8,-30,31,40,32],
+        "3": [-43,-8,-42,43,40,44]
+      }
+    },
+    "gtladditions:forge_of_the_antichrist": {
+      "key": "block.gtladditions.forge_of_the_antichrist",
+      "name": "\u4f2a\u795e\u4e4b\u7145\u7089",
+      "bounds": [-63,-14,-1,63,14,185],
+      "modules": [
+        {"id":"gtladditions:heliothermal_plasma_fabricator","front":"up","up":"west","bounds":[-3,-12,-3,3,0,3],"controller":[0,14,13]},
+        {"id":"gtladditions:helioflare_power_forge","front":"west","up":"up","bounds":[0,-3,-3,12,3,3],"controller":[-14,0,13]},
+        {"id":"gtladditions:heliofusion_exoticizer","front":"down","up":"west","bounds":[-3,0,-3,3,12,3],"controller":[0,-14,13]},
+        {"id":"gtladditions:heliofluix_melting_core","front":"east","up":"up","bounds":[-12,-3,-3,0,3,3],"controller":[14,0,13]},
+        {"id":"gtladditions:heliophase_leyline_crystallizer","front":"up","up":"west","bounds":[-3,-12,-3,3,0,3],"controller":[0,14,25]},
+        {"id":"gtladditions:helioflare_power_forge","front":"west","up":"up","bounds":[0,-3,-3,12,3,3],"controller":[-14,0,25]},
+        {"id":"gtladditions:heliofusion_exoticizer","front":"down","up":"west","bounds":[-3,0,-3,3,12,3],"controller":[0,-14,25]},
+        {"id":"gtladditions:heliofluix_melting_core","front":"east","up":"up","bounds":[-12,-3,-3,0,3,3],"controller":[14,0,25]},
+        {"id":"gtladditions:heliothermal_plasma_fabricator","front":"up","up":"west","bounds":[-3,-12,-3,3,0,3],"controller":[0,14,37]},
+        {"id":"gtladditions:helioflare_power_forge","front":"west","up":"up","bounds":[0,-3,-3,12,3,3],"controller":[-14,0,37]},
+        {"id":"gtladditions:heliofusion_exoticizer","front":"down","up":"west","bounds":[-3,0,-3,3,12,3],"controller":[0,-14,37]},
+        {"id":"gtladditions:heliofluix_melting_core","front":"east","up":"up","bounds":[-12,-3,-3,0,3,3],"controller":[14,0,37]},
+        {"id":"gtladditions:heliothermal_plasma_fabricator","front":"up","up":"west","bounds":[-3,-12,-3,3,0,3],"controller":[0,14,49]},
+        {"id":"gtladditions:helioflare_power_forge","front":"west","up":"up","bounds":[0,-3,-3,12,3,3],"controller":[-14,0,49]},
+        {"id":"gtladditions:heliofusion_exoticizer","front":"down","up":"west","bounds":[-3,0,-3,3,12,3],"controller":[0,-14,49]},
+        {"id":"gtladditions:heliofluix_melting_core","front":"east","up":"up","bounds":[-12,-3,-3,0,3,3],"controller":[14,0,49]}
+      ],
+      "slots": [[0,14,13],[-14,0,13],[0,-14,13],[14,0,13],[0,14,25],[-14,0,25],[0,-14,25],[14,0,25],[0,14,37],[-14,0,37],[0,-14,37],[14,0,37],[0,14,49],[-14,0,49],[0,-14,49],[14,0,49]]
+    },
+    "gtladditions:fuxi_bagua_heaven_forging_furnace": {
+      "key": "block.gtladditions.fuxi_bagua_heaven_forging_furnace",
+      "name": "\u4f0f\u7fb2\u516b\u5366\u953b\u5929\u7089",
+      "bounds": [-78,-64,0,78,117,161]
+    },
+    "gtladditions:heart_of_the_cosmos": {
+      "key": "block.gtladditions.heart_of_the_cosmos",
+      "name": "\u5b87\u5b99\u4e4b\u5fc3",
+      "bounds": [-115,-3,-10,82,230,220],
+      "tiers": {
+        "1": [-54,0,0,57,172,162],
+        "2": [-76,0,0,82,197,187],
+        "3": [-115,0,-10,82,230,220]
+      }
+    },
+    "gtladditions:inferno_cleft_smelting_vault": {
+      "key": "block.gtladditions.inferno_cleft_smelting_vault",
+      "name": "\u70bd\u9699\u88c2\u70bc\u7a79",
+      "bounds": [-8,-1,-1,8,44,15]
+    },
+    "gtladditions:light_hunter_space_station": {
+      "key": "block.gtladditions.light_hunter_space_station",
+      "name": "\u730e\u5149\u53f7\u7a7a\u95f4\u7ad9",
+      "bounds": [-36,-36,0,36,36,188],
+      "modules": [
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,41],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,49],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk2","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,57],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,65],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk4","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,73],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk2","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,81],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,89],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,97],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk2","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,105],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk4","front":"east","up":"up","bounds":[-12,-10,-2,0,10,2],"controller":[-9,0,113],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[-12,-10,-2,0,10,2],"front":"east","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk2","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,113],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk4","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,105],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,97],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk4","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,89],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk3","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,81],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk2","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,73],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk4","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,65],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk3","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,57],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk1","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,49],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk3","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]},
+        {"id":"gtladditions:nexus_satellite_factory_mk3","front":"west","up":"up","bounds":[0,-10,-2,12,10,2],"controller":[9,0,41],"alternatives":[{"id":"gtladditions:nexus_satellite_factory_mk1","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk2","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"},{"id":"gtladditions:nexus_satellite_factory_mk4","bounds":[0,-10,-2,12,10,2],"front":"west","up":"up"}]}
+      ],
+      "slots": [[-9,0,41],[-9,0,49],[-9,0,57],[-9,0,65],[-9,0,73],[-9,0,81],[-9,0,89],[-9,0,97],[-9,0,105],[-9,0,113],[9,0,113],[9,0,105],[9,0,97],[9,0,89],[9,0,81],[9,0,73],[9,0,65],[9,0,57],[9,0,49],[9,0,41]]
+    },
+    "gtladditions:lucid_etchdreamer": {
+      "key": "block.gtladditions.lucid_etchdreamer",
+      "name": "\u5149\u4e4b\u8680\u68a6\u8005",
+      "bounds": [-87,-87,0,87,87,174]
+    },
+    "gtladditions:macro_atomic_resonant_fragment_stripper": {
+      "key": "block.gtladditions.macro_atomic_resonant_fragment_stripper",
+      "name": "\u5b8f\u539f\u5b50\u8c10\u632f\u788e\u7247\u5265\u79bb\u5668",
+      "bounds": [-50,-8,0,50,92,58]
+    },
+    "gtladditions:planetary_ionisation_convergence_tower": {
+      "key": "block.gtladditions.planetary_ionisation_convergence_tower",
+      "name": "\u884c\u661f\u7535\u79bb\u6c47\u6d41\u5854",
+      "bounds": [-16,-1,-9,16,65,23]
+    },
+    "gtladditions:primordial_evolution_nexus": {
+      "key": "block.gtladditions.primordial_evolution_nexus",
+      "name": "\u592a\u7d20\u884d\u5316\u67a2\u7ebd",
+      "bounds": [-22,-2,-1,22,33,43]
+    },
+    "gtladditions:quantum_syphon_matrix": {
+      "key": "block.gtladditions.quantum_syphon_matrix",
+      "name": "\u91cf\u5b50\u8679\u5438\u77e9\u9635",
+      "bounds": [-36,-9,-2,36,59,70]
+    },
+    "gtladditions:recursive_reverse_array": {
+      "key": "block.gtladditions.recursive_reverse_array",
+      "name": "\u9012\u5f52\u53cd\u6f14\u9635\u5217",
+      "bounds": [-31,-14,-31,31,0,31],
+      "modules": [
+        {"id":"gtladditions:catalytic_cascade_array","front":"west","up":"north","bounds":[0,-3,-3,18,3,3],"controller":[-33,-7,0]},
+        {"id":"gtladditions:magnetorheological_convergence_core","front":"east","up":"north","bounds":[-18,-3,-3,0,3,3],"controller":[33,-7,0]},
+        {"id":"gtladditions:spacetime_stasis_device","front":"north","up":"up","bounds":[-3,-3,0,3,3,18],"controller":[0,-7,-33]},
+        {"id":"gtladditions:supratemporal_boosting_engine","front":"south","up":"up","bounds":[-3,-3,-18,3,3,0],"controller":[0,-7,33]}
+      ]
+    },
+    "gtladditions:skeleton_shift_rift_engine": {
+      "key": "block.gtladditions.skeleton_shift_rift_engine",
+      "name": "\u9ab8\u53d8\u901f\u9699\u673a",
+      "bounds": [-15,-5,0,15,25,47]
+    },
+    "gtladditions:space_elevator_mkii": {
+      "key": "block.gtladditions.space_elevator_mkii",
+      "name": "\u592a\u7a7a\u7535\u68afMK2",
+      "bounds": [-44,-5,-41,44,85,47],
+      "modules": [
+        {"id":"gtceu:resource_collection","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[4,0,14]},
+        {"id":"gtceu:assembler_module","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[4,0,-8]},
+        {"id":"gtceu:resource_collection","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-4,0,14]},
+        {"id":"gtceu:assembler_module","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-4,0,-8]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[11,0,7]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-11,0,7]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[11,0,-1]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-11,0,-1]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[18,0,11]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[18,0,-5]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-18,0,11]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-18,0,-5]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[8,0,21]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[8,0,-15]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-8,0,21]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-8,0,-15]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[1,0,24]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[1,0,-18]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-1,0,24]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-1,0,-18]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[21,0,4]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[21,0,2]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-21,0,4]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[-21,0,2]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[7,0,25]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[7,0,-19]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-7,0,25]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-7,0,-19]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[22,0,10]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[22,0,-4]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-22,0,10]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-22,0,-4]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[26,0,9]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[26,0,-3]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-26,0,9]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-26,0,-3]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[6,0,29]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[6,0,-23]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-6,0,29]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-6,0,-23]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[16,0,22]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[16,0,-16]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-16,0,22]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-16,0,-16]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[19,0,19]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[19,0,-13]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-19,0,19]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-19,0,-13]},
+        {"id":"gtceu:resource_collection","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[16,0,26]},
+        {"id":"gtceu:assembler_module","front":"east","up":"up","bounds":[-2,-3,-1,0,1,1],"controller":[16,0,-20]},
+        {"id":"gtceu:resource_collection","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-16,0,26]},
+        {"id":"gtceu:assembler_module","front":"west","up":"up","bounds":[0,-3,-1,2,1,1],"controller":[-16,0,-20]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[23,0,19]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[23,0,-13]},
+        {"id":"gtceu:resource_collection","front":"south","up":"up","bounds":[-1,-3,-2,1,1,0],"controller":[-23,0,19]},
+        {"id":"gtceu:assembler_module","front":"north","up":"up","bounds":[-1,-3,0,1,1,2],"controller":[-23,0,-13]}
+      ]
+    },
+    "gtladditions:space_infinity_integrated_ore_processor": {
+      "key": "block.gtladditions.space_infinity_integrated_ore_processor",
+      "name": "\u5929\u57fa\u65e0\u5c3d\u96c6\u6210\u77ff\u77f3\u5904\u7406\u5382",
+      "bounds": [-85,-53,-3,85,47,233]
+    },
+    "gtladditions:space_scaling_instrument": {
+      "key": "block.gtladditions.space_scaling_instrument",
+      "name": "\u7a7a\u95f4\u7f29\u653e\u4eea",
+      "bounds": [-7,-9,0,7,19,14]
+    },
+    "gtladditions:subatomic_transmutatioon_core": {
+      "key": "block.gtladditions.subatomic_transmutatioon_core",
+      "name": "\u4e9a\u539f\u5b50\u7f6e\u6362\u6838\u5fc3",
+      "bounds": [-5,-9,-5,5,0,5]
+    },
+    "gtladditions:taixu_turbid_array": {
+      "key": "block.gtladditions.taixu_turbid_array",
+      "name": "\u592a\u865a\u6d4a\u5316\u9635",
+      "bounds": [-6,-6,0,6,6,35]
+    },
+    "gtladditions:time_space_distorter": {
+      "key": "block.gtladditions.time_space_distorter",
+      "name": "\u65f6\u7a7a\u626d\u66f2\u8005",
+      "bounds": [-38,-14,-33,38,10,43]
+    },
+    "gtladditions:titan_crip_earthbore": {
+      "key": "block.gtladditions.titan_crip_earthbore",
+      "name": "\u6cf0\u5766\u4e4b\u63e1\u51ff\u5730\u673a",
+      "bounds": [-54,-124,-18,54,32,90]
+    }
+  }
+}

@@ -60,7 +60,11 @@ public final class StructurePerformanceChecks {
         var watches = ((StructureWorldAccess) saved).enhancedcore$searchWatches();
         watches.watch(budget, new StructureSearchWatches.Bounds(-1, 0, -1, 1, 255, 1));
         watches.blockChanged(0, 64, 0);
-        check(budget.begin(0) > token, "structure_related_change_wakes_failed_search", checks);
+        check(budget.urgent() && budget.begin(0) > token && !budget.urgent(),
+                "structure_related_change_wakes_failed_search", checks);
+        budget.wake();
+        budget.formationCompleted();
+        check(!budget.urgent(), "structure_success_consumes_priority_wake", checks);
         watches.clear();
         check(watches.searchCount() == 0 && watches.referenceCount() == 0,
                 "structure_level_cleanup_releases_watch_index", checks);

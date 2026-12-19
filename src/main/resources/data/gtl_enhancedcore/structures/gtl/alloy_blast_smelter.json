@@ -1,0 +1,103 @@
+{
+  "alloy_blast_smelter": {
+    "namespace": "gtceu",
+    "originalSize": [
+      5,
+      5,
+      5
+    ],
+    "sourceSize": [
+      11,
+      8,
+      6
+    ],
+    "revision": "ABS-M1-r1",
+    "sourceController": [
+      5,
+      1,
+      0
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      5,
+      1,
+      5
+    ],
+    "sourceSchematic": "SchemTool/input/alloy_blast_smelter.schem",
+    "bindings": {
+      "#": {
+        "mode": "any"
+      },
+      "S": {
+        "mode": "original",
+        "sample": [
+          4,
+          0,
+          2
+        ]
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          4,
+          0,
+          1
+        ],
+        "block": "gtceu:high_temperature_smelting_casing",
+        "fallback": "gtceu:high_temperature_smelting_casing"
+      },
+      "M": {
+        "mode": "original",
+        "sample": [
+          2,
+          4,
+          2
+        ]
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          4,
+          1,
+          2
+        ]
+      },
+      "G": {
+        "mode": "original",
+        "sample": [
+          4,
+          2,
+          2
+        ]
+      },
+      "A": {
+        "mode": "air"
+      },
+      "K": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:high_temperature_smelting_casing",
+        "properties": {}
+      }
+    },
+    "counts": {
+      "S": 1,
+      "M": 1,
+      "C": 24,
+      "G": 12,
+      "X": 40,
+      "T": 49,
+      "K": 71,
+      "A": 6,
+      "#": 324
+    }
+  }
+}

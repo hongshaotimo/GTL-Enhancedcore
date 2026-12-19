@@ -6,7 +6,9 @@ import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.client.renderer.celestial.CelestialVfxState;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.common.structure.DraconicVolumes;
+import com.gtl.enhancedcore.common.structure.ShellImage.Kind;
 import com.mojang.blaze3d.vertex.PoseStack;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -30,7 +32,6 @@ import java.util.IdentityHashMap;
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, value = Dist.CLIENT)
 public final class DraconicCollapseEffects {
     public static final ResourceLocation ID = DraconicModel.ID;
-    private static final double VIEW_DISTANCE = 192;
     private static final double SOUND_RADIUS = 64;
     private static final ResourceLocation AMBIENCE = GTLEnhancedcore.id("draconic_ambience");
     private static final IdentityHashMap<WorkableMultiblockMachine, Track> TRACKS = new IdentityHashMap<>();
@@ -67,10 +68,20 @@ public final class DraconicCollapseEffects {
         var mc = Minecraft.getInstance();
         if (mc.level == null || mc.isPaused()) return;
         long[] dirty = DraconicVolumes.of(mc.level).update();
-        if (dirty != null) for (long section : dirty) {
-            mc.levelRenderer.setSectionDirtyWithNeighbors(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
-        }
+        if (dirty != null && dirty.length > 0) rebuildSections(mc, dirty);
         long now = mc.level.getGameTime();
+        // The client chunk cache may discard an owner without its GT onUnload callback.
+        if (!TRACKS.isEmpty()) TRACKS.entrySet().removeIf(entry -> {
+            var machine = entry.getKey();
+            var track = entry.getValue();
+            var pos = machine.getPos();
+            var chunk = mc.level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            var holder = machine.getHolder().self();
+            if (track.level == mc.level && chunk != null && !holder.isRemoved()
+                    && chunk.getBlockEntities().get(pos) == holder) return false;
+            track.lighting.close();
+            return true;
+        });
         TRACKS.forEach((machine, track) -> {
             if (track.level != mc.level) return;
             track.place(machine);
@@ -88,9 +99,27 @@ public final class DraconicCollapseEffects {
         });
     }
 
+    /** Preserve all 26 neighbours while notifying the renderer only once per section. */
+    private static void rebuildSections(Minecraft mc, long[] dirty) {
+        if (dirty.length == 1) {
+            long pos = dirty[0];
+            mc.levelRenderer.setSectionDirtyWithNeighbors(SectionPos.x(pos), SectionPos.y(pos), SectionPos.z(pos));
+            return;
+        }
+        var visited = new LongOpenHashSet(dirty.length * 2);
+        for (long pos : dirty) {
+            int x = SectionPos.x(pos), y = SectionPos.y(pos), z = SectionPos.z(pos);
+            for (int a = x - 1; a <= x + 1; a++) for (int b = y - 1; b <= y + 1; b++) {
+                for (int c = z - 1; c <= z + 1; c++) {
+                    if (visited.add(SectionPos.asLong(a, b, c))) mc.levelRenderer.setSectionDirty(a, b, c);
+                }
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
-        if (TRACKS.isEmpty()) return;
+        if (TRACKS.isEmpty() && !ShellClient.has(Kind.COLLAPSE)) return;
         var stage = event.getStage();
         boolean frame = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
         boolean effect = stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES;
@@ -127,8 +156,7 @@ public final class DraconicCollapseEffects {
             if (track.level != mc.level || machine.getHolder().self().isRemoved() || !machine.isFormed()) continue;
             track.place(machine);
             var fromCamera = track.center.subtract(camera);
-            if (fromCamera.lengthSqr() > VIEW_DISTANCE*VIEW_DISTANCE || !event.getFrustum().isVisible(
-                    frame ? track.frameBounds : track.opticalBounds)) continue;
+            if (!MachineView.visible(event, frame ? track.frameBounds : track.opticalBounds)) continue;
             double time = track.ticks + partialTick;
             var phase = DraconicPhase.at(time);
             pose.pushPose();
@@ -140,6 +168,26 @@ public final class DraconicCollapseEffects {
                             track.origin, track.lighting, partialTick, pack, time, phase, effects);
                 } else {
                     DraconicSingularityRenderer.render(pose, event.getProjectionMatrix(), fromCamera.reverse(), track.basis, phase);
+                }
+            } finally {
+                pose.popPose();
+            }
+        }
+        for (var image : ShellClient.images(Kind.COLLAPSE)) {
+            if (!image.visible(event)) continue;
+            var fromCamera = image.center.subtract(camera);
+            double time = image.time() + partialTick;
+            var phase = DraconicPhase.at(time);
+            pose.pushPose();
+            try (var state = new CelestialVfxState()) {
+                pose.translate(fromCamera.x, fromCamera.y, fromCamera.z);
+                if (frame) {
+                    pose.mulPoseMatrix(image.basis);
+                    DraconicFrameRenderer.render(pose, event.getProjectionMatrix(), image.basis, mc.level,
+                            image.shape.origin(), image.lighting, partialTick, pack, time, phase, effects);
+                } else {
+                    DraconicSingularityRenderer.render(pose, event.getProjectionMatrix(), fromCamera.reverse(),
+                            image.basis, phase);
                 }
             } finally {
                 pose.popPose();

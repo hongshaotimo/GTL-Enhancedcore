@@ -42,9 +42,7 @@ public final class CampusSceneMaterialRegistryRegression {
                 initializedStateCaches++;
             }
         }
-        Method sceneResolver = PlotChunkGenerator.class.getDeclaredMethod("resolveSceneMaterial", String.class);
         Method campusResolver = PlotChunkGenerator.class.getDeclaredMethod("resolveCampusMaterial", String.class);
-        sceneResolver.setAccessible(true);
         campusResolver.setAccessible(true);
         List<Map<String, Object>> materials = new ArrayList<>();
         List<Map<String, Object>> generators = new ArrayList<>();
@@ -58,7 +56,7 @@ public final class CampusSceneMaterialRegistryRegression {
         for (var definition : CampusPresetRegistry.definitions()) {
             definitions++;
             try {
-                Method resolver = definition.engine().equals("file_scene") ? sceneResolver : campusResolver;
+                Method resolver = campusResolver;
                 for (String material : new TreeSet<>(FileCampus.of(definition.id()).materials())) {
                     var row = inspect(resolver, material);
                     row.put("preset", definition.id());
@@ -90,16 +88,9 @@ public final class CampusSceneMaterialRegistryRegression {
             }
             generators.add(construction);
         }
-        positive(sceneResolver, "minecraft:pink_petals[flower_amount=4,facing=north]", controls, failures);
-        positive(sceneResolver, "minecraft:water[level=0]", controls, failures);
-        positive(sceneResolver, "minecraft:cherry_leaves[persistent=true,distance=1]", controls, failures);
-        negative(sceneResolver, "minecraft:pink_petals[amount=4,facing=north]", "Invalid authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:pink_petals[flower_amount=5]", "Invalid authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:white_concrete_powder", "Unsafe authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:sand", "Unsafe authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:chest", "Unsafe authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:lava", "Unsafe authored scenery material", controls, failures);
-        negative(sceneResolver, "minecraft:water[level=1]", "Unsafe authored scenery material", controls, failures);
+        positive(campusResolver, "minecraft:water[level=0]", controls, failures);
+        positive(campusResolver, "minecraft:cherry_leaves[persistent=true,distance=1]", controls, failures);
+        negative(campusResolver, "minecraft:oak_leaves[distance=8]", "Invalid authored campus material", controls, failures);
         if (definitions == 0 || materials.isEmpty()) failures.add("No file-campus definitions or materials were validated");
         var report = new LinkedHashMap<String, Object>();
         report.put("status", failures.isEmpty() ? "PASS" : "FAIL");

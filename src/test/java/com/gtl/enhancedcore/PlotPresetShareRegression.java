@@ -29,10 +29,10 @@ final class PlotPresetShareRegression {
         check(PlotPresetShare.decode(PlotPresetShare.encode(edgeCustom)).equals(edgeCustom),
                 "Plot edge material and width survive share roundtrip");
         for (boolean frames : new boolean[] {false, true}) {
-            PlotSettings campus = PlotSettings.plannedCampus().withMachineFrames(frames);
+            PlotSettings campus = PlotSettings.fileCampus("natural_woodland_v10").withMachineFrames(frames);
             String share = PlotPresetShare.encode(campus);
             JsonObject root = JsonParser.parseString(share).getAsJsonObject();
-            check(root.get("version").getAsInt() == 3, "Campus frame choice uses v3 interchange");
+            check(root.get("version").getAsInt() == 4, "Campus frame choice uses v4 interchange");
             check(root.getAsJsonObject("settings").get("show_machine_frames").getAsBoolean() == frames,
                     "The frame choice is an explicit boolean in both share states");
             check(PlotPresetShare.decode(share).equals(campus) && PlotPresetShare.decodeStored(share).equals(campus),
@@ -40,19 +40,17 @@ final class PlotPresetShareRegression {
             check(PlotPresetShare.encode(PlotPresetShare.decode(share)).equals(share),
                     "Campus frame share is canonical in both states");
         }
-        check(!PlotSettings.plannedCampus().showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
+        check(!PlotSettings.fileCampus("natural_woodland_v10").showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
                 "New presets default support frames off");
-        PlotSettings framed = PlotSettings.plannedCampus().withMachineFrames(true);
+        PlotSettings framed = PlotSettings.fileCampus("natural_woodland_v10").withMachineFrames(true);
         check(framed.withSurfaceY(framed.surfaceY()).withGroundBlock("minecraft:cyan_concrete")
                         .withPlotEdgeWidth(2).showMachineFrames(),
                 "Editing terrain fields preserves the selected frame choice");
         check(framed.withRoadPreset(PlotSettings.RoadPreset.CITY).showMachineFrames(),
                 "Changing a road theme preserves the selected frame choice");
         for (var road : PlotSettings.RoadStyle.values()) for (var line : PlotSettings.LineStyle.values()) {
-            var campus = road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("quartz_works")
-                    : PlotSettings.plannedCampus().withRoadStyle(road);
-            // Every fixed campus needs foundation and height headroom, including woodland.
-            var settings = (campus.isCampus() ? campus : custom.withRoadStyle(road)).withLineStyle(line);
+            var settings = (road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v10")
+                    : custom.withRoadStyle(road)).withLineStyle(line);
             check(PlotPresetShare.decode(PlotPresetShare.encode(settings)).equals(settings), "All supported road and lane enums roundtrip");
         }
         for (String color : PlotSettings.CONCRETE_COLORS) {

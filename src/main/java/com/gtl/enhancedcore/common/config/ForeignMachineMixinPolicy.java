@@ -10,19 +10,21 @@ public final class ForeignMachineMixinPolicy {
     private static final Set<String> STRUCTURE_MIXINS = Set.of(
             "gtceu.GtlMegastructurePatternMixin", "gtceu.LucidEtchdreamerPreviewMixin",
             "gtlcore.client.LucidSparsePreviewShapeMixin",
-            "gtladditions.ArcanicAstrographCollectionAnchorMixin",
-            "gtladditions.client.ArcanicAstrographEffectAnchorMixin",
-            "gtladditions.client.ArcanicAstrographStarAnchorMixin",
             "gtladditions.AntientropyBlueprintStructureMixin",
+            "gtladditions.MeridianClockMixin",
+            "gtladditions.AstrographClockMixin", "gtladditions.client.AstrographNativeRendererMixin",
             "gtladditions.client.AntientropyBlueprintRenderMixin",
             "gtlcore.client.EyeOfHarmonyEffectAnchorMixin",
             "gtceu.client.DraconicCollapseLifecycleMixin", "gtceu.DraconicVolumeLifecycleMixin",
+            "gtceu.client.UhvMachineBoundsMixin", "gtceu.client.UhvMachineRegistrationMixin",
+            "gtceu.client.UhvMachineTesrMixin", "gtceu.FactoryPresentationControllerMixin",
+            "gtceu.FactoryPresentationRecipeMixin", "gtladditions.Spq4ConcurrentPresentationMixin",
             "gtlcore.client.CelestialEffectViewDistanceMixin");
     private static final Set<String> ENHANCEMENT_MIXINS = Set.of(
             "gtlcore.PrimitiveVoidOreRecipeMixin", "gtlcore.PrimitiveVoidOreDimensionMixin",
             "gtlcore.PrimitiveVoidOreRecipeTypeMixin", "gtlcore.PrimitiveVoidOreStructureMixin",
             "gtlcore.PrimitiveVoidOreTooltipMixin",
-            "gtlcore.HarmonyAddRecipesMixin", "gtladditions.ArcanicAddRecipesMixin",
+            "gtlcore.HarmonyAddRecipesMixin",
             "jade.HarmonyAddParallelProviderMixin",
             "gtladditions.IvNativeForgeStateAccessor", "gtladditions.IvNativeForgeRecipeAccessor",
             "gtladditions.IvNativeAntientropyAccessor",
@@ -32,7 +34,7 @@ public final class ForeignMachineMixinPolicy {
             "gtceu.IvNativeModifierMixin",
             "gtlcore.IvComputationRecipesMixin", "gtlcore.IvComputationScopeMixin",
             "gtlcore.IvNativeBatchMixin", "gtlcore.IvDissolvingTankMixin",
-            "gtladditions.IvNativeBiologicalInputGuardMixin", "gtladditions.IvNativeAstrographInputGuardMixin",
+            "gtladditions.IvNativeBiologicalInputGuardMixin",
             "gtlcore.IvNativeRecipeThreadLimitMixin", "gtlcore.IvNativeGtlAddThreadLimitMixin",
             "gtceu.IvNativeMachineUiMixin", "gtceu.IvNativeTooltipMixin",
             "mc.PlantResearchRecipeMixin", "mc.MvCircuitAssemblerRecipeMixin", "gtceu.MvCircuitAssemblerTooltipMixin",
@@ -42,7 +44,7 @@ public final class ForeignMachineMixinPolicy {
             "gtceu.FusionReactorParallelMixin", "gtceu.MachineDefinitionFusionParallelMixin",
             "gtceu.MachineDefinitionFissionTooltipMixin", "gtceu.MachineDefinitionFusionTooltipMixin",
             "gtceu.MachineDefinitionPatternBufferTooltipMixin", "gtceu.MachineDefinitionAssemblyLineParallelMixin",
-            "gtceu.AssemblyLinePatternBufferMixin", "gtceu.EngravingLaserComputationMixin",
+            "gtceu.EngravingLaserComputationMixin",
             "gtceu.EngravingLaserRecipeLogicMixin", "gtceu.MachineDefinitionEngravingLaserTooltipMixin",
             "gtceu.MachineDefinitionDimensionalFocusEngravingArrayMixin",
             "gtceu.MachineDefinitionDimensionalFocusEngravingArrayTooltipMixin",
@@ -56,7 +58,7 @@ public final class ForeignMachineMixinPolicy {
     public static boolean shouldApply(MachineOverrideConfig.Settings settings, String mixinClassName) {
         String name = mixinClassName.startsWith(PREFIX) ? mixinClassName.substring(PREFIX.length()) : mixinClassName;
         if (PERSONAL_WORLD_LIFECYCLE_MIXINS.contains(name)) return true;
-        if (name.equals("gtceu.GtlMegastructurePatternMixin"))
+        if (name.equals("gtceu.GtlMegastructurePatternMixin") || name.equals("gtceu.AssemblyLinePatternBufferMixin"))
             return settings.replaceOriginalStructures() || settings.enhanceOriginalMachines();
         if (STRUCTURE_MIXINS.contains(name)) return settings.replaceOriginalStructures();
         if (ENHANCEMENT_MIXINS.contains(name)) return settings.enhanceOriginalMachines();

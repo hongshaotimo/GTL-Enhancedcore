@@ -1,0 +1,681 @@
+[
+  {
+    "name": "左压砧/A01 原生 P 安装缘",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 0,
+    "triangles": 336
+  },
+  {
+    "name": "左压砧/A02 隔振垫层",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 336,
+    "triangles": 336
+  },
+  {
+    "name": "左压砧/A03 实体镗孔承套",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 672,
+    "triangles": 432
+  },
+  {
+    "name": "左压砧/A04 止脱刻线圈",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1104,
+    "triangles": 360
+  },
+  {
+    "name": "左压砧/A05 支撑甩脚 -1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1464,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/A06 侧翼护板 -1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1528,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/A07 锁头 -1/0",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1592,
+    "triangles": 80
+  },
+  {
+    "name": "左压砧/A07 锁头 -1/1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1672,
+    "triangles": 80
+  },
+  {
+    "name": "左压砧/A07 锁头 -1/2",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1752,
+    "triangles": 80
+  },
+  {
+    "name": "左压砧/A05 支撑甩脚 +1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1832,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/A06 侧翼护板 +1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1896,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/A07 锁头 +1/0",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 1960,
+    "triangles": 80
+  },
+  {
+    "name": "左压砧/A07 锁头 +1/1",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 2040,
+    "triangles": 80
+  },
+  {
+    "name": "左压砧/A07 锁头 +1/2",
+    "group": 0,
+    "assembly": "左压砧",
+    "start": 2120,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A01 原生 P 安装缘",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 2200,
+    "triangles": 336
+  },
+  {
+    "name": "右压砧/A02 隔振垫层",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 2536,
+    "triangles": 336
+  },
+  {
+    "name": "右压砧/A03 实体镗孔承套",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 2872,
+    "triangles": 432
+  },
+  {
+    "name": "右压砧/A04 止脱刻线圈",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3304,
+    "triangles": 360
+  },
+  {
+    "name": "右压砧/A05 支撑甩脚 -1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3664,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/A06 侧翼护板 -1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3728,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/A07 锁头 -1/0",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3792,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A07 锁头 -1/1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3872,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A07 锁头 -1/2",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 3952,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A05 支撑甩脚 +1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 4032,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/A06 侧翼护板 +1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 4096,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/A07 锁头 +1/0",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 4160,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A07 锁头 +1/1",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 4240,
+    "triangles": 80
+  },
+  {
+    "name": "右压砧/A07 锁头 +1/2",
+    "group": 0,
+    "assembly": "右压砧",
+    "start": 4320,
+    "triangles": 80
+  },
+  {
+    "name": "阴极导轨台/C01 底座 -1/1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4400,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C01 底座 -1/2",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4464,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C01 底座 -1/3",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4528,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C02 直线导向 -1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4592,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 -1/1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4656,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 -1/2",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4720,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 -1/3",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4784,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 -1/4",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4848,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 -1/5",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4912,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C01 底座 +1/1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 4976,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C01 底座 +1/2",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5040,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C01 底座 +1/3",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5104,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C02 直线导向 +1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5168,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 +1/1",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5232,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 +1/2",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5296,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 +1/3",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5360,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 +1/4",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5424,
+    "triangles": 64
+  },
+  {
+    "name": "阴极导轨台/C03 低摩擦接触带 +1/5",
+    "group": 0,
+    "assembly": "阴极导轨台",
+    "start": 5488,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/座脚",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5552,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/金属表箱",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5616,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/仪表浅色缘",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5680,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/窗口 0",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5744,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/窗口 1",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5808,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 -1/窗口 2",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5872,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/座脚",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 5936,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/金属表箱",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 6000,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/仪表浅色缘",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 6064,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/窗口 0",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 6128,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/窗口 1",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 6192,
+    "triangles": 64
+  },
+  {
+    "name": "换向台 +1/窗口 2",
+    "group": 0,
+    "assembly": "both banks",
+    "start": 6256,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B01 滑动镍钨杆",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 0,
+    "triangles": 208
+  },
+  {
+    "name": "左压砧/B02 退让止口",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 208,
+    "triangles": 288
+  },
+  {
+    "name": "左压砧/B03 六角压头基台",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 496,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B04 乳灰合金砧面",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 560,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B05 硬质树脂分面 -1/-1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 624,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B05 硬质树脂分面 -1/+1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 688,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B05 硬质树脂分面 +1/-1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 752,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B05 硬质树脂分面 +1/+1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 816,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B06 齿脊 -1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 880,
+    "triangles": 64
+  },
+  {
+    "name": "左压砧/B06 齿脊 +1",
+    "group": 1,
+    "assembly": "左压砧",
+    "start": 944,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B01 滑动镍钨杆",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 0,
+    "triangles": 208
+  },
+  {
+    "name": "右压砧/B02 退让止口",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 208,
+    "triangles": 288
+  },
+  {
+    "name": "右压砧/B03 六角压头基台",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 496,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B04 乳灰合金砧面",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 560,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B05 硬质树脂分面 -1/-1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 624,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B05 硬质树脂分面 -1/+1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 688,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B05 硬质树脂分面 +1/-1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 752,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B05 硬质树脂分面 +1/+1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 816,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B06 齿脊 -1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 880,
+    "triangles": 64
+  },
+  {
+    "name": "右压砧/B06 齿脊 +1",
+    "group": 2,
+    "assembly": "右压砧",
+    "start": 944,
+    "triangles": 64
+  },
+  {
+    "name": "导入料坯 / 层 1",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 0,
+    "triangles": 64
+  },
+  {
+    "name": "导入料坯 / 层 2",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 64,
+    "triangles": 64
+  },
+  {
+    "name": "导入料坯 / 层 3",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 128,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 -1/0",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 192,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 -1/1",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 256,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 -1/2",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 320,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 +1/0",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 384,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 +1/1",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 448,
+    "triangles": 64
+  },
+  {
+    "name": "料坯 / 端层装配纹 +1/2",
+    "group": 3,
+    "assembly": "visual charge only",
+    "start": 512,
+    "triangles": 64
+  },
+  {
+    "name": "压实时 / 裂面 1",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 0,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 2",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 82,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 3",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 164,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 4",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 246,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 5",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 328,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 6",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 410,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 7",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 492,
+    "triangles": 82
+  },
+  {
+    "name": "压实时 / 裂面 8",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 574,
+    "triangles": 82
+  },
+  {
+    "name": "砧口回落 / -1",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 656,
+    "triangles": 90
+  },
+  {
+    "name": "砧口回落 / +1",
+    "group": 4,
+    "assembly": "electric field only",
+    "start": 746,
+    "triangles": 90
+  }
+]

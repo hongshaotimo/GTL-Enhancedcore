@@ -17,6 +17,7 @@ public abstract class WorldFragmentScriptRecipesMixin {
             "Ldev/latvian/mods/kubejs/recipe/RecipesEventJS;runInParallel(Ljava/lang/Runnable;)V"), require = 1)
     private void enhancedcore$mergeWorldFragments(@Coerce Object event, RecipeManager manager,
             Map<ResourceLocation, Recipe<?>> recipes, CallbackInfo ci) {
+        com.gtl.enhancedcore.common.recipe.CircuitRecipeMerge.apply(recipes);
         WorldFragmentRecipes.merge(recipes);
     }
 }

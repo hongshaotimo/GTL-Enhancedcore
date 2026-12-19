@@ -17,21 +17,24 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.SizedIngredient;
 import com.gregtechceu.gtceu.common.data.GTItems;
 import com.gregtechceu.gtceu.common.item.IntCircuitBehaviour;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.gui.TitledMachineUIWidget;
 import com.gtl.enhancedcore.network.C2SCircuitEncoderPacket;
 import com.gtl.enhancedcore.network.GTLEnhancedcoreNetworkHandler;
 import com.lowdragmc.lowdraglib.LDLib;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.ColorRectTexture;
 import com.lowdragmc.lowdraglib.gui.texture.GuiTextureGroup;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ItemStackTexture;
 import com.lowdragmc.lowdraglib.gui.widget.ButtonWidget;
-import com.lowdragmc.lowdraglib.gui.widget.LabelWidget;
+import com.lowdragmc.lowdraglib.gui.widget.ComponentPanelWidget;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.jetbrains.annotations.Nullable;
@@ -122,17 +125,24 @@ public class CircuitEncoderHatchMachine
     }
 
     @Override
+    public ModularUI createUI(Player player) {
+        return TitledMachineUIWidget.create(this, player);
+    }
+
+    @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 184, 132);
+        var group = new TitledMachineUIWidget.Content(184, 132, 126);
         group.setBackground(GuiTextures.BACKGROUND);
-        group.addWidget(new LabelWidget(9, 8,
-                Component.translatable("gtl_enhancedcore.circuit_encoder.gui.title").getString()));
-        group.addWidget(new ButtonWidget(100, 6, 36, 12,
+        var title = new ComponentPanelWidget(9, 8,
+                List.of(Component.translatable("gtl_enhancedcore.circuit_encoder.gui.title"))).setMaxWidthLimit(166);
+        group.addWidget(title.setClientSideWidget());
+        // Keep two lines of localized heading above the controls; the circuit grid stays at y=48.
+        group.addWidget(new ButtonWidget(71, 30, 64, 12,
                 new GuiTextureGroup(GuiTextures.BUTTON,
                         new com.lowdragmc.lowdraglib.gui.texture.TextTexture(
                                 Component.translatable("gtl_enhancedcore.circuit_encoder.gui.select_all").getString())),
                 cd -> sendAction(C2SCircuitEncoderPacket.ACTION_SET_ALL, 1)));
-        group.addWidget(new ButtonWidget(138, 6, 36, 12,
+        group.addWidget(new ButtonWidget(138, 30, 36, 12,
                 new GuiTextureGroup(GuiTextures.BUTTON,
                         new com.lowdragmc.lowdraglib.gui.texture.TextTexture(
                                 Component.translatable("gtl_enhancedcore.circuit_encoder.gui.clear_all").getString())),

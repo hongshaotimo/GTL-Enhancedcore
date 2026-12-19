@@ -1,0 +1,70 @@
+{
+  "machine": "gtceu:large_cracker",
+  "schema": "LR01-2",
+  "size_XYZ": [
+    21,
+    10,
+    9
+  ],
+  "axes": [
+    "RIGHT",
+    "UP",
+    "BACK"
+  ],
+  "S_XYZ": [
+    10,
+    2,
+    0
+  ],
+  "legacy_registry": "GTLCore 1.2.3.4 / MultiBlockMachineA.LARGE_CRACKER",
+  "layout": "column X, row Y, aisle Z; 9 fixed aisles",
+  "legacy_size": [
+    9,
+    7,
+    13
+  ],
+  "legacy_controller_aisle_row_col": [
+    12,
+    0,
+    4
+  ],
+  "where": {
+    "S": "old ~ [12,0,4]",
+    "A": "same old a predicate instance at all 225 slots, min 200 native clean casing",
+    "N": "exact same clean casing, no ability or min count",
+    "B": "exact solid_machine_casing",
+    "K": "same old c [3,1,2] heatingCoils, do NOT lock to schematic cupronickel or accept mixed types",
+    "R": "same old b [1,1,2] tempered_glass",
+    "P": "exact bronze_pipe_casing",
+    "X": "exact steel_pipe_casing",
+    "*": "Predicates.air() - checked full model/animation swept volume",
+    ".": "Predicates.any() - unassigned blocks"
+  },
+  "A_reserved_slots": 225,
+  "A_min_clean_block_count": 200,
+  "K_same_type_coils": 84,
+  "R_glass_blocks": 186,
+  "verified_legacy_predicate_samples": {
+    "S": [
+      12,
+      0,
+      4
+    ],
+    "A": [
+      0,
+      0,
+      0
+    ],
+    "K": [
+      3,
+      1,
+      2
+    ],
+    "R": [
+      1,
+      1,
+      2
+    ]
+  },
+  "sha256": "0b88a24a9f6101ebed6f441f2690e97e02720acb27bdb606232a74613702fb04"
+}

@@ -41,10 +41,14 @@ public final class StarCoreStripperRegression {
                         && Arrays.stream(rows).allMatch(row -> row.length() == 123)),
                 "The blueprint is 123 wide, 123 high and 73 deep");
         int controllers = 0, ports = 0;
+        String symbols = "ADHLMTW. ";
+        int[] counts = new int[symbols.length()];
         for (int z = 0; z < aisles.size(); z++) {
             for (int y = 0; y < aisles.get(z).length; y++) {
                 var row = aisles.get(z)[y];
                 for (int x = 0; x < row.length(); x++) {
+                    int symbol = symbols.indexOf(row.charAt(x));
+                    if (symbol >= 0) counts[symbol]++;
                     if (row.charAt(x) == 'C') {
                         controllers++;
                         check(x == 61 && y == 111 && z == 70, "Interior controller keeps its original height");
@@ -56,10 +60,16 @@ public final class StarCoreStripperRegression {
                 }
             }
         }
+        check(Arrays.equals(counts, new int[] {56, 11882, 28799, 889, 106, 11488, 35934, 1015190, 48}),
+                "SC-2 has exactly 89154 fixed blocks, explicit air and 48 wiring cells");
         check(controllers == 1 && ports == 24, "One controller and exactly 24 marked ports");
         for (int y = 109; y <= 113; y++) for (int x = 59; x <= 63; x++) {
             check(aisles.get(70)[y].charAt(x) == (x == 61 && y == 111 ? 'C' : 'X'),
                     "The 5x5 controller panel has no missing tile");
+            for (int z = 71; z <= 72; z++) {
+                check(aisles.get(z)[y].charAt(x) == (x == 61 && y == 111 ? '.' : ' '),
+                        "Only the two cells in front of each hatch permit wiring");
+            }
         }
     }
 
@@ -102,7 +112,8 @@ public final class StarCoreStripperRegression {
                         "IMPORT_ITEMS", "EXPORT_ITEMS", "IMPORT_FLUIDS", "EXPORT_FLUIDS")),
                 "Only the requested machine and material abilities are accepted");
         for (var limit : java.util.Map.of("MAINTENANCE", 1, "INPUT_ENERGY", 2,
-                "INPUT_LASER", 1, "PARALLEL_HATCH", 1).entrySet()) {
+                "INPUT_LASER", 1, "PARALLEL_HATCH", 1, "IMPORT_ITEMS", 4, "EXPORT_ITEMS", 4,
+                "IMPORT_FLUIDS", 4, "EXPORT_FLUIDS", 4).entrySet()) {
             check(Pattern.compile("PartAbility\\." + limit.getKey()
                     + "\\).*?setMaxGlobalLimited\\(" + limit.getValue() + "\\)").matcher(ports).find(),
                     "The independent global hatch limit is preserved: " + limit.getKey());
