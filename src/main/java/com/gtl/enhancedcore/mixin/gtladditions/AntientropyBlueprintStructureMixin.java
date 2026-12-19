@@ -17,15 +17,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AntientropyBlueprintStructureMixin {
     @Shadow public abstract StructureRenderType getRenderType();
 
+    private static boolean enhancedcore$usesFullBlueprint(StructureRenderType type) {
+        return type == StructureRenderType.ANTIENTROPY_CONDENSATION || type == StructureRenderType.SPACE_ORE_PROCESSOR;
+    }
+
     @Inject(method = "form", at = @At("HEAD"), cancellable = true, require = 1)
     private void enhancedcore$keepBlueprintBlocks(CallbackInfo ci) {
-        if (getRenderType() == StructureRenderType.ANTIENTROPY_CONDENSATION) ci.cancel();
+        if (enhancedcore$usesFullBlueprint(getRenderType())) ci.cancel();
     }
 
     @WrapOperation(method = "prepareRemainingPattern", at = @At(value = "INVOKE", target =
             "Lcom/gtladd/gtladditions/api/pattern/RemainingStructurePattern;create(Lcom/gregtechceu/gtceu/api/pattern/BlockPattern;Lcom/gtladd/gtladditions/common/data/StructureRenderType;)Lcom/gregtechceu/gtceu/api/pattern/BlockPattern;"), require = 1)
     private BlockPattern enhancedcore$validateFullBlueprint(RemainingStructurePattern rules, BlockPattern full,
             StructureRenderType type, Operation<BlockPattern> original) {
-        return type == StructureRenderType.ANTIENTROPY_CONDENSATION ? full : original.call(rules, full, type);
+        return enhancedcore$usesFullBlueprint(type) ? full : original.call(rules, full, type);
     }
 }

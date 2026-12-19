@@ -2,7 +2,7 @@ package com.gtl.enhancedcore.common.performance;
 
 import com.gtl.enhancedcore.common.config.ForeignMachineMixinPolicy;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
-import com.gtl.enhancedcore.common.integration.GtlTerminalExtras;
+import com.gtl.enhancedcore.common.config.OptionalUiMixinPolicy;
 import com.gtl.enhancedcore.common.integration.FtbMapBiomeScratchBinding;
 import com.gtl.enhancedcore.common.integration.AdvancedHatchLaserRecipeCompatibility;
 import com.gtl.enhancedcore.common.integration.AddSkyTearsRecipeCompatibility;
@@ -11,6 +11,7 @@ import com.gtl.enhancedcore.common.integration.GtlFtbRectangleClaim;
 import com.gtl.enhancedcore.common.integration.VoxelRegionPacketStats;
 import com.gtl.enhancedcore.common.integration.ExPatternTerminalExtras;
 import com.gtl.enhancedcore.common.integration.JerMobWorldLaziness;
+import com.gtl.enhancedcore.common.integration.LibXInteractionStack;
 import com.gtl.enhancedcore.common.integration.GtRecipeIndexFactoryBinding;
 import com.gtl.enhancedcore.common.integration.MultiblockPreviewLaziness;
 import java.util.List;
@@ -22,10 +23,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
-    /** JEI 缺失时不能应用以其内部类为目标的 mixin，否则目标类找不到会报错。 */
-    private static final String JEI_RECIPE_COPY = "com.gtl.enhancedcore.mixin.jei.JeiRecipeCopyMixin";
     private static final String GRID_HATCH_MIXIN = "com.gtl.enhancedcore.mixin.gtmadvancedhatch.GridEnergyRecipeInputMixin";
-    private static Boolean jeiPresent;
 
     @Override public void onLoad(String mixinPackage) {
         MachineOverrideConfig.current();
@@ -35,6 +33,7 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
 
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (AllTheLeaksChunkTracking.MIXIN.equals(mixinClassName)
+                || mixinClassName.equals("com.gtl.enhancedcore.mixin.modernfix.ModFileScanDataCompactorMixin")
                 || mixinClassName.endsWith(".BlockStateTransitionsMixin")
                 || mixinClassName.endsWith(".ClonedChunkSectionExpiryMixin")) return hasClass(targetClassName);
         if (mixinClassName.equals("com.gtl.enhancedcore.mixin.gtceu.ServerAmountSetWidgetMixin"))
@@ -44,20 +43,19 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
             return hasClass(targetClassName);
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.extendedae.client."))
             return hasClass(targetClassName);
-        if (mixinClassName.equals("com.gtl.enhancedcore.mixin.jade.WeatherAnchorRecipeLogicProviderMixin"))
+        if (mixinClassName.equals("com.gtl.enhancedcore.mixin.ftbquests.NanoForgeQuestDisplayMixin"))
             return hasClass(targetClassName);
-        if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ftblibrary.client."))
-            return hasClass(targetClassName) && hasClass("dev.ftb.mods.ftbquests.client.gui.quests.ViewQuestPanel") && jeiPresent();
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ftbquests.client."))
             return hasClass(targetClassName);
         if (!ForeignMachineMixinPolicy.shouldApply(MachineOverrideConfig.current(), mixinClassName)) return false;
+        if (!OptionalUiMixinPolicy.shouldApply(targetClassName, mixinClassName, PerformanceMixinPlugin::hasClass)) return false;
         if (FtbMapBiomeScratchBinding.MIXIN.equals(mixinClassName)) return hasClass(targetClassName);
         if (mixinClassName.endsWith(".MapRegionPackedImageMixin") || mixinClassName.endsWith(".BloomPendingPruneMixin")
                 || mixinClassName.endsWith(".BloomChunkProductionMixin"))
-            return PerformanceMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+            return hasClass(targetClassName);
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ae2ct.client.")
                 || mixinClassName.startsWith("com.gtl.enhancedcore.mixin.jer.client."))
-            return PerformanceMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+            return hasClass(targetClassName);
         if (mixinClassName.endsWith(".GridEnergyHatchUlvMixin")
                 || mixinClassName.endsWith(".GridEnergyHatchScriptRecipesMixin")) return hasClass(targetClassName);
         if (mixinClassName.endsWith(".GridEnergyHatchGeneratedRecipesMixin"))
@@ -66,29 +64,21 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
             return !hasClass("dev.latvian.mods.kubejs.recipe.RecipesEventJS");
         if (mixinClassName.endsWith(".WorldFragmentScriptRecipesMixin"))
             return hasClass("dev.latvian.mods.kubejs.recipe.RecipesEventJS");
-        if (JEI_RECIPE_COPY.equals(mixinClassName)) return jeiPresent();
-        if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.jei.")) return jeiPresent();
         if (GRID_HATCH_MIXIN.equals(mixinClassName)
                 || AdvancedHatchLaserRecipeCompatibility.MARKER.equals(mixinClassName))
-            return PerformanceMixinPlugin.class.getClassLoader().getResource(targetClassName.replace('.', '/') + ".class") != null;
+            return hasClass(targetClassName);
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.ae2.remote."))
-            return PerformanceMixinPlugin.class.getClassLoader().getResource(
-                    targetClassName.replace('.', '/') + ".class") != null;
+            return hasClass(targetClassName);
         if (mixinClassName.equals("com.gtl.enhancedcore.mixin.travelanchors.TravelAnchorRangeMixin"))
             return hasClass(targetClassName);
+        if (LibXInteractionStack.MARKER.equals(mixinClassName))
+            return hasClass("org.moddingx.libx.impl.libxcore.CoreInteract")
+                    && hasClass("questsadditions.mixin.MixinPlayerInteractionManager");
         return true;
     }
 
     private static boolean hasClass(String className) {
         return PerformanceMixinPlugin.class.getClassLoader().getResource(className.replace('.', '/') + ".class") != null;
-    }
-
-    private static boolean jeiPresent() {
-        if (jeiPresent == null) {
-            // Target classes must remain unloaded until all Mixin configurations are prepared.
-            jeiPresent = hasClass("mezz.jei.gui.recipes.RecipeLayoutWithButtons");
-        }
-        return jeiPresent;
     }
 
     @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
@@ -97,6 +87,7 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
     @Override
     public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
         if (targetClassName.equals("net.minecraft.Util")) ClientThreadSettings.configureBackground();
+        if (LibXInteractionStack.MARKER.equals(mixinClassName)) LibXInteractionStack.preApply(targetClass);
     }
 
     @Override
@@ -125,7 +116,6 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
             }
         }
         OverlimitCraftingHostBinding.postApply(targetClass, mixinClassName);
-        GtlTerminalExtras.postApply(targetClassName, targetClass, mixinClassName);
         ExPatternTerminalExtras.postApply(targetClassName, targetClass, mixinClassName);
         MultiblockPreviewLaziness.postApply(targetClassName, targetClass, mixinClassName);
         GtRecipeIndexFactoryBinding.bind(targetClass, mixinClassName);

@@ -23,6 +23,7 @@ public final class LanthanideMachineRegistration {
                 .langValue("镧系联萃精炼中枢")
                 .tier(GTValues.LuV)
                 .rotationState(RotationState.NON_Y_AXIS)
+                .hasTESR(true)
                 .appearanceBlock(() -> requiredBlockBlock("gtceu:computer_casing"))
                 .recipeTypes(GTLEnhancedcoreRecipeTypes.LANTHANIDE_REFINING)
                 .recipeModifiers(GTRecipeModifiers.PARALLEL_HATCH,

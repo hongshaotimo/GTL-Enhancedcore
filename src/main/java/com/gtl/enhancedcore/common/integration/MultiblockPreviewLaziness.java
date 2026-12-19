@@ -28,11 +28,9 @@ public final class MultiblockPreviewLaziness {
             return;
         }
         if (!MARKER_MIXIN.equals(mixin)) return;
-        if ("com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoWrapper".equals(target)
-                ) {
+        if ("com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoWrapper".equals(target)) {
             replacePreviewFactory(node);
-        } else if ("com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoCategory".equals(target)
-                ) {
+        } else if ("com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoCategory".equals(target)) {
             injectCategoryPreparation(node);
         } else {
             throw new IllegalStateException("Unexpected lazy multiblock preview target: " + target);
@@ -46,7 +44,7 @@ public final class MultiblockPreviewLaziness {
             for (var instruction : method.instructions) {
                 if (!(instruction instanceof MethodInsnNode call) || call.getOpcode() != Opcodes.INVOKESTATIC) continue;
                 if (!"org/gtlcore/gtlcore/api/gui/PatternPreviewWidget".equals(call.owner)
-                        || !"getPatternWidget".equals(call.name)) continue;
+                        || !"forJei".equals(call.name)) continue;
                 call.owner = LAZY;
                 call.name = "create";
                 call.desc = "(Lcom/gregtechceu/gtceu/api/machine/MultiblockMachineDefinition;)Lcom/lowdragmc/lowdraglib/gui/widget/Widget;";
@@ -54,7 +52,7 @@ public final class MultiblockPreviewLaziness {
             }
         }
         if (replaced != 1) {
-            throw new IllegalStateException("Expected one GTLCore eager multiblock preview call, found " + replaced);
+            throw new IllegalStateException("Expected one GTLCore JEI preview factory call, found " + replaced);
         }
     }
 

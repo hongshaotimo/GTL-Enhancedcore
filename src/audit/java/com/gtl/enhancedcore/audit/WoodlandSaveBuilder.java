@@ -16,6 +16,7 @@ import net.minecraft.world.item.BlockItem;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
+import com.gtl.enhancedcore.client.plot.CampusPlanScreen;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.gtl.enhancedcore.mixin.gtceu.StructureSearchFormationInvoker;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
@@ -44,15 +45,17 @@ import net.minecraftforge.fml.common.Mod;
 /** Builds a standalone populated world; never installed in the delivered save or development instance. */
 @Mod("enhancedcore_audit")
 public final class WoodlandSaveBuilder {
-    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v4");
-    private static final String WORLD = "Natural-Woodland-Machines";
+    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v10");
     private static final boolean INSPECT = Boolean.getBoolean("gtl.enhancedcore.woodlandInspect");
+    private static final String WORLD = "Natural-Woodland-Machines" + (INSPECT && !Boolean.getBoolean("gtl.enhancedcore.woodlandReopen")
+            ? "-" + Long.getLong("gtl.enhancedcore.woodlandTake", 0) : "");
     private static final int VIEW_DISTANCE = Integer.getInteger("gtl.enhancedcore.woodlandViewDistance", 16);
     private static final boolean REOPEN = Boolean.getBoolean("gtl.enhancedcore.woodlandReopen");
     private static final PlotSettings SETTINGS = PlotSettings.fileCampus(PRESET);
     private record Site(String id, BlockPos at, Direction front, Direction up, boolean module) {}
     private record Result(String id, String at, boolean module, boolean formed, String detail) {}
-    private record View(String name, double x, double y, double z, double targetX, double targetY, double targetZ) {}
+    private record View(String name, double x, double y, double z, double targetX, double targetY, double targetZ,
+                        long time, boolean labels, String atlas) {}
     private record Plant(String id, int x, int y, int z) {}
     private final List<Site> sites = new ArrayList<>();
     private final List<Result> results = new ArrayList<>();
@@ -60,7 +63,7 @@ public final class WoodlandSaveBuilder {
     private volatile boolean started, done;
     private Path root;
     private View[] views = {};
-    private int viewIndex, viewTicks, renderedTicks;
+    private int viewIndex, viewTicks, renderedTicks, atlasTicks;
     private volatile boolean viewing;
     private int index, delay;
     private Plant[] plants = {};
@@ -100,10 +103,25 @@ public final class WoodlandSaveBuilder {
                 try (var reader = Files.newBufferedReader(root.resolve("views.json"))) {
                     views = new GsonBuilder().create().fromJson(reader, View[].class);
                 }
-                Files.createDirectory(root.resolve("screenshots"));
+                Files.createDirectories(root.resolve("screenshots"));
             }
             if (!INSPECT) plan();
-            else viewing = true;
+            else {
+                // The normal inspection is scenery only. Any requested samples go in this fresh audit world.
+                var samples = root.resolve("woodland-samples.json");
+                if (Files.isRegularFile(samples)) try (var reader = Files.newBufferedReader(samples)) {
+                    var requested = new HashSet<>(List.of(new GsonBuilder().create().fromJson(reader, String[].class)));
+                    for (var marker : FileCampus.of(PRESET).markers()) {
+                        var p = marker.plot();
+                        if (!marker.host().isEmpty() || !requested.remove(p.id() + "#" + (p.slotIndex() + 1))) continue;
+                        var pos = new BlockPos(p.controllerX(), SETTINGS.surfaceY() + p.controllerY(), p.controllerZ());
+                        sites.add(new Site(p.id(), pos, Direction.byName(marker.frontFacing()),
+                                Direction.byName(marker.upwardsFacing()), false));
+                    }
+                    if (!requested.isEmpty()) throw new IllegalArgumentException("Unknown sample(s) " + requested);
+                }
+                viewing = sites.isEmpty();
+            }
             if (Files.isRegularFile(root.resolve("groundcover.json"))) try (var reader = Files.newBufferedReader(root.resolve("groundcover.json"))) {
                 plants = new GsonBuilder().create().fromJson(reader, Plant[].class);
             }
@@ -126,10 +144,15 @@ public final class WoodlandSaveBuilder {
     }
 
     private void photograph(Minecraft mc) {
-        if (mc.level == null || mc.player == null || mc.screen != null || mc.getSingleplayerServer() == null) return;
+        if (mc.level == null || mc.player == null || mc.screen != null && !(mc.screen instanceof CampusPlanScreen)
+                || mc.getSingleplayerServer() == null) return;
         if (viewIndex == views.length) {
             if (INSPECT) try {
-                Files.writeString(root.resolve("woodland-save.json"), "{\"status\":\"PASS\"}");
+                if (!mc.getSingleplayerServer().overworld().isFlat()) throw new IllegalStateException("Campus horizon");
+                Files.writeString(root.resolve("woodland-save.json"), new GsonBuilder().setPrettyPrinting().create().toJson(
+                        Map.of("status", results.stream().allMatch(Result::formed) ? "PASS" : "PARTIAL", "sites", results,
+                                "views", views, "horizon", mc.level.getLevelData().getHorizonHeight(mc.level),
+                                "clearColorScale", mc.level.getLevelData().getClearColorScale())));
             } catch (Exception error) { throw new IllegalStateException(error); }
             if (INSPECT) { viewing = false; done = true; }
             else if (viewTicks++ == 0) mc.getSingleplayerServer().execute(() -> {
@@ -142,14 +165,14 @@ public final class WoodlandSaveBuilder {
         }
         var view = views[viewIndex];
         if (++viewTicks == 1) {
-            mc.options.hideGui = true;
+            mc.options.hideGui = !view.labels && view.atlas == null;
             var server = mc.getSingleplayerServer();
             if (mc.options.renderDistance().get() != VIEW_DISTANCE) mc.options.renderDistance().set(VIEW_DISTANCE);
             mc.options.broadcastOptions();
             server.execute(() -> {
                 server.getPlayerList().setViewDistance(VIEW_DISTANCE);
                 var player = server.getPlayerList().getPlayers().getFirst();
-                player.serverLevel().setDayTime(3400);
+                player.serverLevel().setDayTime(view.time > 0 ? view.time : 3400);
                 player.setGameMode(GameType.SPECTATOR);
                 player.teleportTo(player.serverLevel(), view.x, view.y, view.z,
                         (float) Math.toDegrees(Math.atan2(view.x - view.targetX, view.targetZ - view.z)),
@@ -157,15 +180,26 @@ public final class WoodlandSaveBuilder {
             });
             return;
         }
-        if (viewTicks < 180 || Math.abs(mc.player.getX() - view.x) > 1 || Math.abs(mc.player.getZ() - view.z) > 1
+        if (viewTicks > 1200) throw new IllegalStateException("View timed out: " + view.name);
+        if (viewTicks < 140 || Math.abs(mc.player.getX() - view.x) > 1 || Math.abs(mc.player.getZ() - view.z) > 1
                 || !mc.level.hasChunk((int) Math.floor(view.targetX) >> 4, (int) Math.floor(view.targetZ) >> 4)) return;
         renderedTicks = mc.levelRenderer.hasRenderedAllChunks() && mc.levelRenderer.countRenderedChunks() > 16 ? renderedTicks + 1 : 0;
-        if (renderedTicks < 6) return;
+        if (renderedTicks < 6 && (viewTicks < 360 || mc.levelRenderer.countRenderedChunks() <= 16)) return;
+        if (view.atlas != null && atlasTicks++ < 50) {
+            if (atlasTicks == 1) {
+                var screen = new CampusPlanScreen(null, SETTINGS);
+                mc.setScreen(screen);
+                ((net.minecraft.client.gui.screens.Screen) screen).children().stream().filter(net.minecraft.client.gui.components.EditBox.class::isInstance)
+                        .map(net.minecraft.client.gui.components.EditBox.class::cast).findFirst().orElseThrow().setValue(view.atlas);
+            }
+            return;
+        }
         try (var image = Screenshot.takeScreenshot(mc.getMainRenderTarget())) {
             image.writeToFile(root.resolve("screenshots/" + view.name + ".png"));
         } catch (Exception error) { throw new IllegalStateException(error); }
+        if (view.atlas != null) mc.setScreen(null);
         viewIndex++;
-        viewTicks = renderedTicks = 0;
+        viewTicks = renderedTicks = atlasTicks = 0;
     }
 
     private void plan() throws Exception {
@@ -220,7 +254,8 @@ public final class WoodlandSaveBuilder {
             try {
                 if (server.getWorldData() instanceof net.minecraft.world.level.storage.PrimaryLevelData data) data.withConfirmedWarning(true);
                 server.saveEverything(false, true, true);
-                Files.writeString(root.resolve("woodland-save.json"), new GsonBuilder().setPrettyPrinting().create().toJson(
+                Files.writeString(root.resolve(INSPECT ? "woodland-samples-result.json" : "woodland-save.json"),
+                        new GsonBuilder().setPrettyPrinting().create().toJson(
                         Map.of("status", results.stream().allMatch(Result::formed) ? "PASS" : "PARTIAL", "sites", results)));
             } catch (Exception failure) { failure.printStackTrace(); }
             if (views.length == 0) done = true;

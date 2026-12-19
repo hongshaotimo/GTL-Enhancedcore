@@ -1,0 +1,261 @@
+{
+  "schema": "LR01-Metal-1",
+  "rgb": "sRGB swatch",
+  "alpha": "integer material ID, NOT coverage",
+  "uv": "tangent planar in blocks",
+  "depth": "opaque / LEQUAL / write depth / no blending",
+  "finishes": [
+    {
+      "id": 1,
+      "name": "graphite",
+      "rgb8": [
+        45,
+        53,
+        57
+      ],
+      "metal": 0.71,
+      "roughness": 0.43,
+      "emission": 0
+    },
+    {
+      "id": 2,
+      "name": "dark",
+      "rgb8": [
+        34,
+        42,
+        44
+      ],
+      "metal": 0.6,
+      "roughness": 0.48,
+      "emission": 0
+    },
+    {
+      "id": 3,
+      "name": "wrought",
+      "rgb8": [
+        86,
+        99,
+        105
+      ],
+      "metal": 0.77,
+      "roughness": 0.4,
+      "emission": 0
+    },
+    {
+      "id": 4,
+      "name": "stainless",
+      "rgb8": [
+        167,
+        177,
+        177
+      ],
+      "metal": 0.82,
+      "roughness": 0.34,
+      "emission": 0
+    },
+    {
+      "id": 5,
+      "name": "nickel",
+      "rgb8": [
+        196,
+        204,
+        202
+      ],
+      "metal": 0.89,
+      "roughness": 0.3,
+      "emission": 0
+    },
+    {
+      "id": 6,
+      "name": "chrome",
+      "rgb8": [
+        224,
+        223,
+        210
+      ],
+      "metal": 0.86,
+      "roughness": 0.28,
+      "emission": 0
+    },
+    {
+      "id": 7,
+      "name": "tan",
+      "rgb8": [
+        148,
+        121,
+        102
+      ],
+      "metal": 0.73,
+      "roughness": 0.44,
+      "emission": 0
+    },
+    {
+      "id": 8,
+      "name": "bronze",
+      "rgb8": [
+        175,
+        121,
+        73
+      ],
+      "metal": 0.83,
+      "roughness": 0.37,
+      "emission": 0
+    },
+    {
+      "id": 9,
+      "name": "oxide",
+      "rgb8": [
+        117,
+        71,
+        52
+      ],
+      "metal": 0.73,
+      "roughness": 0.43,
+      "emission": 0
+    },
+    {
+      "id": 10,
+      "name": "rust",
+      "rgb8": [
+        99,
+        62,
+        47
+      ],
+      "metal": 0.53,
+      "roughness": 0.47,
+      "emission": 0
+    },
+    {
+      "id": 11,
+      "name": "hazard",
+      "rgb8": [
+        206,
+        149,
+        84
+      ],
+      "metal": 0.61,
+      "roughness": 0.4,
+      "emission": 0
+    },
+    {
+      "id": 12,
+      "name": "thermal",
+      "rgb8": [
+        220,
+        152,
+        101
+      ],
+      "metal": 0.78,
+      "roughness": 0.38,
+      "emission": 0
+    },
+    {
+      "id": 13,
+      "name": "jade",
+      "rgb8": [
+        95,
+        140,
+        135
+      ],
+      "metal": 0.72,
+      "roughness": 0.36,
+      "emission": 0
+    },
+    {
+      "id": 14,
+      "name": "titanium",
+      "rgb8": [
+        113,
+        141,
+        154
+      ],
+      "metal": 0.74,
+      "roughness": 0.35,
+      "emission": 0
+    },
+    {
+      "id": 15,
+      "name": "teal",
+      "rgb8": [
+        53,
+        91,
+        95
+      ],
+      "metal": 0.63,
+      "roughness": 0.41,
+      "emission": 0
+    },
+    {
+      "id": 16,
+      "name": "ember",
+      "rgb8": [
+        255,
+        157,
+        101
+      ],
+      "metal": 0.17,
+      "roughness": 0.26,
+      "emission": 2.29
+    },
+    {
+      "id": 17,
+      "name": "flame",
+      "rgb8": [
+        255,
+        213,
+        131
+      ],
+      "metal": 0.13,
+      "roughness": 0.25,
+      "emission": 3.25
+    },
+    {
+      "id": 18,
+      "name": "cream",
+      "rgb8": [
+        255,
+        240,
+        165
+      ],
+      "metal": 0.1,
+      "roughness": 0.22,
+      "emission": 4.03
+    },
+    {
+      "id": 19,
+      "name": "vapor",
+      "rgb8": [
+        174,
+        230,
+        215
+      ],
+      "metal": 0.19,
+      "roughness": 0.25,
+      "emission": 2.09
+    },
+    {
+      "id": 20,
+      "name": "polar",
+      "rgb8": [
+        195,
+        245,
+        239
+      ],
+      "metal": 0.12,
+      "roughness": 0.25,
+      "emission": 3.17
+    },
+    {
+      "id": 21,
+      "name": "pilot",
+      "rgb8": [
+        136,
+        184,
+        171
+      ],
+      "metal": 0.23,
+      "roughness": 0.33,
+      "emission": 0.4
+    }
+  ]
+}

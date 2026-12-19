@@ -4402,7 +4402,7 @@
         -1
       ],
       "patternResource": "/data/gtl_enhancedcore/structures/integrated_universal_factory.pattern.gz",
-      "patternSha256": "fe528e226b9e49a94ea062ee78d0d7451e5486e55859dc1ef3ff450114a6bfda",
+      "patternSha256": "860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961",
       "sourceManifest": "registration:universal_joint_factory",
       "controllerSymbol": "C",
       "repetitions": {
@@ -4461,12 +4461,9 @@
           "gtceu:ore_washer"
         ],
         "materials": [
-          "gtceu:cupronickel_coil_block",
-          "gtceu:mv_machine_casing",
+          "gtceu:polished_marble",
+          "gtceu:polished_red_granite",
           "gtceu:solid_machine_casing",
-          "gtceu:steel_gearbox",
-          "gtceu:steel_pipe_casing",
-          "gtceu:white_lamp",
           "gtlcore:multi_functional_casing"
         ]
       }

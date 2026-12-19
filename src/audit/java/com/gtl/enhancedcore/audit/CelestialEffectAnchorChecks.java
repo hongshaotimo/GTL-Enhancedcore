@@ -70,8 +70,8 @@ public final class CelestialEffectAnchorChecks {
                     require(machine.isActive() && logic.isWorking() && machine.isFormed()
                                     && machine.getFrontFacing() == facing,
                             "Celestial fixture reaches native active gate: " + gates, checks);
-                    int depth = eye ? -91 : -75;
-                    int height = eye ? -55 : 103;
+                    int depth = eye ? -112 : -75;
+                    int height = eye ? 111 : 103;
                     var expected = new Vec3(facing.getStepX() * depth + .5, height + .5,
                             facing.getStepZ() * depth + .5);
                     var anchor = eye ? CelestialEffectAnchors.eye(machine) : CelestialEffectAnchors.astrograph(machine);
@@ -80,9 +80,11 @@ public final class CelestialEffectAnchorChecks {
                     try {
                         ((WorkableCasingMachineRenderer) definition.getRenderer()).render(entity, 0, pose,
                                 Minecraft.getInstance().renderBuffers().bufferSource(), 0xF000F0, 0);
-                        throw new AssertionError("Actual renderer never reached its effect translation: " + gates);
+                        require(eye && com.gtl.enhancedcore.common.structure.HarmonyShell.placement(machine).center()
+                                        .distanceTo(Vec3.atLowerCornerOf(entity.getBlockPos()).add(expected)) < 1E-9,
+                                id + " EH-2 placement, legacy translation suppressed " + facing, checks);
                     } catch (TranslationCaptured captured) {
-                        require(pose.center.distanceTo(expected) < 1E-9,
+                        require(!eye && pose.center.distanceTo(expected) < 1E-9,
                                 id + " transformed real renderer center " + facing, checks);
                     }
                     if (!eye) {

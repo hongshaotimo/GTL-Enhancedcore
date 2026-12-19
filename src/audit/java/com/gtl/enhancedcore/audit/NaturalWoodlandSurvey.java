@@ -2,12 +2,19 @@ package com.gtl.enhancedcore.audit;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
+import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gtl.enhancedcore.client.preview.FormedMachinePreview;
+import com.gtl.enhancedcore.client.renderer.*;
+import com.gtl.enhancedcore.client.renderer.machine.UhvMachineRenderer;
+import com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine;
+import com.gtl.enhancedcore.common.structure.*;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.gtladd.gtladditions.api.machine.feature.IStructureTierMachine;
-import com.gtladd.gtladditions.utils.module.LightHunterSpaceStationPosHelper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -20,6 +27,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -44,16 +53,22 @@ public final class NaturalWoodlandSurvey {
         done = true;
         try (var input = Files.newBufferedReader(dir.resolve("survey-input.json"))) {
             var result = new LinkedHashMap<String, Object>();
-            for (var entry : JsonParser.parseReader(input).getAsJsonArray()) {
-                var id = entry.getAsString();
+            var requested = new java.util.TreeSet<String>();
+            for (var entry : JsonParser.parseReader(input).getAsJsonArray()) requested.add(entry.getAsString());
+            if (requested.remove("*")) for (var entry : GTRegistries.MACHINES.values())
+                if (entry instanceof MultiblockMachineDefinition) requested.add(entry.getId().toString());
+            var failures = new LinkedHashMap<String, String>();
+            for (var id : requested) {
                 try {
                     result.put(id, survey((MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation(id))));
                 } catch (Throwable failure) {
-                    throw new IllegalStateException(id, failure);
+                    failures.put(id, failure.toString());
+                    failure.printStackTrace();
                 }
             }
             Files.writeString(dir.resolve("survey.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result));
-            Files.writeString(dir.resolve("survey-checks.json"), "{\"status\":\"PASS\"}");
+            Files.writeString(dir.resolve("survey-checks.json"), new GsonBuilder().create().toJson(Map.of(
+                    "status", failures.isEmpty() ? "PASS" : "FAIL", "machines", result.size(), "failures", failures)));
         } catch (Throwable failure) {
             failure.printStackTrace();
         } finally {
@@ -61,20 +76,29 @@ public final class NaturalWoodlandSurvey {
         }
     }
 
-    private static Map<String, Object> survey(MultiblockMachineDefinition definition) {
+    private static Map<String, Object> survey(MultiblockMachineDefinition definition) throws Exception {
         var data = new LinkedHashMap<String, Object>();
         var key = definition.getDescriptionId();
         data.put("key", key);
         data.put("name", Component.translatable(key).getString());
-        data.put("bounds", bounds(definition, FRONT, UP));
-        var entity = (MetaMachineBlockEntity) definition.getBlockEntityType().create(BlockPos.ZERO, definition.defaultBlockState());
+        Direction facing = definition.getId().getPath().equals("taixu_turbid_array") ? Direction.DOWN : FRONT;
+        Direction upward = facing == Direction.DOWN ? FRONT : UP;
+        var state = definition.defaultBlockState();
+        if (state.getBlock().getStateDefinition().getProperty("facing") instanceof DirectionProperty property) {
+            if (property.getPossibleValues().contains(facing)) state = state.setValue(property, facing);
+            data.put("facings", property.getPossibleValues().stream().map(Direction::getName).sorted().toList());
+        }
+        if (state.hasProperty(IMachineBlock.UPWARDS_FACING_PROPERTY))
+            state = state.setValue(IMachineBlock.UPWARDS_FACING_PROPERTY, FRONT);
+        data.put("bounds", bounds(definition, facing, upward));
+        var entity = (MetaMachineBlockEntity) definition.getBlockEntityType().create(BlockPos.ZERO, state);
         var machine = entity.getMetaMachine();
         if (machine instanceof IStructureTierMachine tiered) {
             var layout = tiered.getStructureTierTrait().getLayout();
             var tiers = new LinkedHashMap<Integer, int[]>();
             int[] current = new int[6];
-            for (int tier = layout.getMinTier(); tier <= layout.getMaxTier(); tier++) {
-                for (int cell : layout.cells(tier)) include(current, layout.offset(cell, FRONT, UP, false));
+            for (int tier = 0; tier <= layout.getMaxTier(); tier++) {
+                for (int cell : layout.cells(tier)) include(current, layout.offset(cell, facing, upward, false));
                 tiers.put(tier, current.clone());
             }
             data.put("tiers", tiers);
@@ -91,11 +115,75 @@ public final class NaturalWoodlandSurvey {
             }
             if (!modules.isEmpty()) data.put("modules", modules);
         }
-        if (definition.getId().getPath().equals("light_hunter_space_station")) {
-            data.put("slots", Arrays.stream(LightHunterSpaceStationPosHelper.INSTANCE.calculateModulePositions(BlockPos.ZERO, FRONT))
-                    .map(NaturalWoodlandSurvey::xyz).toList());
+        if (machine instanceof MultiblockControllerMachine controller) {
+            var model = visualEnvelope(controller);
+            if (definition.getId().equals(EicV1Structure.ID) && model == null) {
+                // The upstream predicate guard can select the smaller native compressor.
+                // Reserve both that footprint and the authored EIC-V1 envelope without changing its factory.
+                data.put("fallback", "native + reserved EIC-V1");
+                model = new AABB(-5, -1, 0, 6, 7, 8);
+            }
+            if (model != null) {
+                data.put("model", new int[]{(int)Math.floor(model.minX), (int)Math.floor(model.minY), (int)Math.floor(model.minZ),
+                        (int)Math.ceil(model.maxX)-1, (int)Math.ceil(model.maxY)-1, (int)Math.ceil(model.maxZ)-1});
+                data.put("modelFacing", List.of(controller.getFrontFacing().getName(),controller.getUpwardsFacing().getName()));
+            }
         }
         return data;
+    }
+
+    // Inspect client projections only in the audit. The generator and dedicated server never load renderer classes.
+    private static AABB visualEnvelope(MultiblockControllerMachine machine) throws Exception {
+        var id = machine.getDefinition().getId();
+        if (machine instanceof NanoForgeSeriesMachine) {
+            AABB combined = NanoForgeSeriesRenderer.layout(machine, 1).bounds();
+            for (int i=2; i<=NanoForgeSeriesMachine.MAX; i++)
+                combined = combined.minmax(NanoForgeSeriesRenderer.layout(machine, i).bounds());
+            return combined;
+        }
+        if (machine instanceof IStructureTierMachine tiers && (id.getPath().equals("fusion_reactor_series")
+                || id.getPath().equals("compressed_fusion_reactor_series"))) {
+            var type = id.getPath().startsWith("compressed") ? CompressedFusionSeriesRenderer.class : FusionSeriesRenderer.class;
+            var placement = type.getDeclaredMethod("placement", WorkableMultiblockMachine.class);
+            var bounds = type.getDeclaredMethod("bounds", DraconicModel.Placement.class, int.class);
+            placement.setAccessible(true); bounds.setAccessible(true);
+            var site = placement.invoke(null, machine);
+            AABB combined = (AABB) bounds.invoke(null, site, 1);
+            for (int i=2; i<=tiers.getStructureTierTrait().getLayout().getMaxTier(); i++)
+                combined = combined.minmax((AABB) bounds.invoke(null, site, i));
+            return combined;
+        }
+        if (id.equals(DraconicModel.ID)) {
+            var site = DraconicModel.Placement.of(machine, FRONT, UP, false);
+            return new AABB(site.center(),site.center()).inflate(DraconicModel.RADIUS);
+        }
+        if (UhvMachineRenderer.targets(id)) {
+            var type = Class.forName(UhvMachineRenderer.class.getPackageName() + ".UhvLayout");
+            var method = type.getDeclaredMethod("get", ResourceLocation.class);
+            var envelope = type.getDeclaredField("envelope");
+            method.setAccessible(true); envelope.setAccessible(true);
+            var axes = Class.forName(UhvMachineRenderer.class.getName() + "$Axes");
+            var of = axes.getDeclaredMethod("of", MultiblockControllerMachine.class);
+            var world = axes.getDeclaredMethod("world", AABB.class, BlockPos.class);
+            of.setAccessible(true); world.setAccessible(true);
+            return (AABB) world.invoke(of.invoke(null, machine), envelope.get(method.invoke(null, id)), machine.getPos());
+        }
+        if (id.equals(NeutronActivatorY1.ID)) return NeutronY1Renderer.layout(machine, 200).bounds();
+        if (id.equals(AssemblyLineK1.ID)) return FactoryAttachmentRenderer.layout(machine, 16).bounds();
+        var models = FormedMachinePreview.class.getDeclaredField("MODELS");
+        models.setAccessible(true);
+        var entry = ((Map<?,?>)models.get(null)).get(id);
+        if (entry == null) return null;
+        var accessor = entry.getClass().getDeclaredMethod("create");
+        accessor.setAccessible(true);
+        @SuppressWarnings("unchecked")
+        var factory = (java.util.function.Function<MultiblockControllerMachine, ?>)accessor.invoke(entry);
+        var model = factory.apply(machine);
+        if (model == null && id.equals(EicV1Structure.ID)) return null;
+        java.util.Objects.requireNonNull(model, "No preview placement for " + id);
+        var box = model.getClass().getDeclaredMethod("envelope");
+        box.setAccessible(true);
+        return (AABB) box.invoke(model);
     }
 
     private static int[] bounds(MultiblockMachineDefinition definition, Direction front, Direction up) {

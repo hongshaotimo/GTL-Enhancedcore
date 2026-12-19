@@ -1,0 +1,53 @@
+{
+  "large_pyrolyse_oven": {
+    "namespace": "gtceu",
+    "originalSize": [
+      5,
+      5,
+      8
+    ],
+    "bindings": {
+      "C": {
+        "mode": "original",
+        "sample": [
+          7,
+          2,
+          2
+        ]
+      },
+      "A": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          0
+        ]
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtceu:clean_machine_casing",
+        "fallback": "gtceu:clean_machine_casing",
+        "retainCasing": true
+      },
+      "B": {
+        "mode": "heating_coils"
+      },
+      "D": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          2
+        ]
+      },
+      "V": {
+        "mode": "air"
+      }
+    }
+  }
+}

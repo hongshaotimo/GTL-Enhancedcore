@@ -1,3 +1,6 @@
+import java.security.DigestInputStream
+import java.security.MessageDigest
+
 buildscript {
     repositories {
         mavenCentral()
@@ -64,10 +67,25 @@ dependencies {
 
 tasks.register("verifyLocalDependencies") {
     doLast {
-        def required = new groovy.json.JsonSlurper().parse(file("gradle/local-dependencies.json")).values().flatten()
+        def json = new groovy.json.JsonSlurper()
+        def local = json.parse(file("gradle/local-dependencies.json"))
+        def required = local.values().flatten()
+        // Both official ADD builds use the same mod ID. Compile with exactly one verified branch.
+        def addons = required.findAll { it.startsWith("gtladditions-") }
+        def pins = json.parse(file("gradle/gtladditions-lock.json"))
+        if (addons.size() != 1 || !local.implementation.contains(addons[0]) || !pins.containsKey(addons[0])) {
+            throw new GradleException("Select one pinned GTLAdditions implementation: " + pins.keySet())
+        }
         def missing = required.findAll { !file("libs/${it}").isFile() }
         if (!missing.isEmpty()) {
             throw new GradleException("Missing local dependencies: ${missing.join(', ')}")
+        }
+        def sha = MessageDigest.getInstance("SHA-256")
+        file("libs/${addons[0]}").withInputStream { stream ->
+            new DigestInputStream(stream, sha).transferTo(OutputStream.nullOutputStream())
+        }
+        if (sha.digest().encodeHex().toString() != pins[addons[0]]) {
+            throw new GradleException("GTLAdditions SHA-256 mismatch: " + addons[0])
         }
     }
 }
@@ -136,12 +154,15 @@ tasks.register("campusMaterialRegistryTest", JavaExec) {
     }
 }
 
-tasks.named("check") { dependsOn "regressionTest", "campusMaterialRegistryTest" }
-
-// Run explicitly when changing structure sources or their offline generator.
-tasks.register("verifyHollowStructures", Exec) {
-    commandLine providers.gradleProperty("pythonExecutable").getOrElse("python"), "tools/hollow_structures.py", "--check"
+// FMLPaths is global. Isolate its synthetic config directory from the other tests and live game.
+tasks.register("shellFootprintTest", JavaExec) {
+    dependsOn regressionClasses
+    classpath = sourceSets.regression.runtimeClasspath
+    mainClass = "com.gtl.enhancedcore.common.structure.ShellFootprintRegression"
+    workingDir = projectDir
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 }
+tasks.named("check") { dependsOn "regressionTest", "campusMaterialRegistryTest", "shellFootprintTest" }
 
 // Explicit opt-in helper, never included in the production jar or the normal build.
 tasks.register("auditRuntimeJar", Jar) {
@@ -163,3 +184,81 @@ tasks.register("auditRuntimeJar", Jar) {
     doFirst { manifest.attributes.put("MixinConfigs", "enhancedcore_audit.mixins.json") }
 }
 reobf { auditRuntimeJar {} }
+
+// Pack only production SHM1 resources. Keep the source deliveries byte-identical for
+// authoring and the offline validators. JavaExec has an isolated, non-runtime classpath.
+def formedRoot = "assets/gtl_enhancedcore/models/formed"
+def authoredShm = file("src/main/resources/$formedRoot")
+def packedShm = layout.buildDirectory.dir("generated/packedShm")
+def packingClasses = layout.buildDirectory.dir("classes/meshPacking")
+def compileMeshPacker = tasks.register("compileMeshPacker", JavaCompile) {
+    source("src/pack/java/PackMeshes.java", "src/main/java/com/gtl/enhancedcore/common/structure/PackedShm.java")
+    classpath = files()
+    destinationDirectory = packingClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+def packMeshes = tasks.register("packMeshes", JavaExec) {
+    dependsOn compileMeshPacker
+    classpath = files(packingClasses)
+    mainClass = "PackMeshes"
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    maxHeapSize = "96m"
+    inputs.files(fileTree(authoredShm) { include "*.bin.gz" }).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(packedShm)
+    args authoredShm.absolutePath, packedShm.get().asFile.absolutePath
+}
+sourceSets.main.resources.exclude("$formedRoot/*.bin.gz")
+processResources {
+    dependsOn packMeshes
+    from(packedShm) {
+        into formedRoot
+        // A previous incremental build may contain files for a retired model.
+        include { entry ->
+            def name = entry.name
+            name.endsWith(".gz") && (name.endsWith(".bin.gz") || name.endsWith(".pose.gz")) &&
+                    new File(authoredShm, name.replace(".pose.gz", ".bin.gz")).isFile()
+        }
+    }
+}
+
+// Post-remap only: ForgeGradle rewrites the ZIP during reobfuscation. Keep the
+// authoring tree and dev classpath untouched. Neither tool ships in the mod.
+def textureSource = file("src/main/resources/assets/gtl_enhancedcore/textures")
+def textureProfiles = file("src/pack/texture-streams.tsv")
+def textureOutput = layout.buildDirectory.dir("generated/packedTextures")
+def textureClasses = layout.buildDirectory.dir("classes/texturePacking")
+def packLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+def compileTexturePacker = tasks.register("compileTexturePacker", JavaCompile) {
+    source("src/pack/java/PackTextures.java", "src/pack/java/StoreTextures.java")
+    classpath = files()
+    destinationDirectory = textureClasses
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+def packTextures = tasks.register("packTextures", JavaExec) {
+    dependsOn compileTexturePacker
+    classpath = files(textureClasses)
+    mainClass = "PackTextures"
+    javaLauncher = packLauncher
+    maxHeapSize = "224m"
+    jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1"
+    inputs.file(textureProfiles)
+    inputs.files(fileTree(textureSource) { include "*.png" }).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(textureOutput)
+    args textureSource.absolutePath, textureOutput.get().asFile.absolutePath, textureProfiles.absolutePath
+}
+def productionArchive = tasks.named("jar", Jar).flatMap { it.archiveFile }
+tasks.matching { it.name == "reobfJar" }.configureEach {
+    dependsOn packTextures
+    inputs.files(textureClasses, textureProfiles, textureOutput).withPathSensitivity(PathSensitivity.RELATIVE)
+    doLast {
+        project.javaexec {
+            executable = packLauncher.get().executablePath.asFile.absolutePath
+            classpath = files(textureClasses)
+            mainClass = "StoreTextures"
+            maxHeapSize = "160m"
+            jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1"
+            args productionArchive.get().asFile.absolutePath, textureSource.absolutePath,
+                    textureOutput.get().asFile.absolutePath, textureProfiles.absolutePath
+        }
+    }
+}

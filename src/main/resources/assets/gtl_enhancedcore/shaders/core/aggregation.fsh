@@ -1,6 +1,8 @@
 #version 150
+#moj_import <gtl_enhancedcore:machine_finish.glsl>
 uniform sampler2D Sampler0;
 uniform float Exposure;
+in vec3 observer;
 in vec2 uv;
 in vec3 normal;
 flat in vec4 material;
@@ -18,9 +20,13 @@ void main() {
     int tile = int(round(material.a * 255.0));
     vec2 dx = dFdx(uv) * 64.0, dy = dFdy(uv) * 64.0;
     float lod = clamp(0.5 * log2(max(1.0, max(dot(dx, dx), dot(dy, dy)))), 0.0, 6.0);
+    if (tile == 15) { fragColor = vec4(material.rgb, 1.0); return; }
     vec3 base = mix(sampleTile(tile, int(lod)), sampleTile(tile, min(6, int(lod)+1)), fract(lod));
     vec3 n = normalize(normal);
-    float shade = 0.6 * n.x*n.x + 0.8 * n.z*n.z + (n.y < 0.0 ? 0.5 : 1.0) * n.y*n.y;
-    vec3 reflected = tile == 15 ? vec3(0.0) : base * shade * Exposure;
-    fragColor = vec4(reflected + material.rgb, 1.0);
+    // Keep the optical inserts on their original diffuse/emission response.
+    float shade = machineFace(n);
+    bool trim = tile == 1;
+    vec3 reflected = (tile >= 8) ? base * shade :
+            machinePanel(base, n, normalize(observer), trim, lod, shade);
+    fragColor = vec4(reflected * Exposure + material.rgb, 1.0);
 }

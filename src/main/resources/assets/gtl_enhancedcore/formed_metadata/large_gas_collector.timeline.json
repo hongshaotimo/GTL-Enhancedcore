@@ -1,0 +1,217 @@
+{
+  "schema": "LGC-V1",
+  "machine": "gtceu:large_gas_collector",
+  "format": "SHM1",
+  "face": "NORTH only",
+  "anchor_absolute": [
+    6.5,
+    1.5,
+    0.5
+  ],
+  "mesh_order": [
+    {
+      "group": "station",
+      "vertices": 34092,
+      "indices": 58680,
+      "triangles": 19560,
+      "bounds": [
+        [
+          -4.698,
+          1.302,
+          0.98
+        ],
+        [
+          6.258999999999999,
+          7.632,
+          5.824
+        ]
+      ]
+    },
+    {
+      "group": "rotor-left",
+      "vertices": 2144,
+      "indices": 3408,
+      "triangles": 1136,
+      "bounds": [
+        [
+          -1.0784047872306104,
+          -1.057697651315629,
+          -0.4009999999999998
+        ],
+        [
+          1.0302227853540824,
+          1.075602186483458,
+          -0.049999999999998934
+        ]
+      ]
+    },
+    {
+      "group": "rotor-right",
+      "vertices": 2358,
+      "indices": 3696,
+      "triangles": 1232,
+      "bounds": [
+        [
+          -1.1453856523592236,
+          -1.1551247794352548,
+          -0.40100000000000047
+        ],
+        [
+          1.153362000829338,
+          1.1279350468725147,
+          -0.0499999999999996
+        ]
+      ]
+    },
+    {
+      "group": "air-paths",
+      "vertices": 13782,
+      "indices": 14400,
+      "triangles": 4800,
+      "bounds": [
+        [
+          -4.261309404582919,
+          1.86112935970313,
+          0.4272794738356923
+        ],
+        [
+          4.177876358178821,
+          5.255769292078504,
+          2.15277025459214
+        ]
+      ]
+    }
+  ],
+  "nodes": [
+    "left 7-blade rotor",
+    "right 9-blade rotor",
+    "both airflow ribbons"
+  ],
+  "mode": "mesh 0,1,2 opaque; mesh 3 only active, depth-tested alpha, no depth writes",
+  "visual_clock": {
+    "samples_including_endpoint": 121,
+    "period_ticks_full_load": 100,
+    "turns_per_cycle": [
+      -2,
+      3
+    ],
+    "hold_ticks": 14,
+    "ramp_ticks": 10,
+    "fall_ticks": 14,
+    "threshold": 0.14,
+    "time": "phase = (phase + load*1/100) mod 1, separate from recipe duration; rest angle retains last value until unload",
+    "draw_and_clear": "formed && visible && effect_enabled && clear space; close air immediately and retain rotor pose when effects explicitly disabled; on world, data reload, clearance conflict or unform discard local state"
+  },
+  "materials": [
+    [
+      "Forged angular iron",
+      "627587",
+      0.83,
+      0.36
+    ],
+    [
+      "Machined nickel satin",
+      "c2d1d9",
+      0.87,
+      0.26
+    ],
+    [
+      "Blue-gray anodized aluminum",
+      "648ba7",
+      0.79,
+      0.288
+    ],
+    [
+      "Rotor hub | graphite",
+      "343e48",
+      0.66,
+      0.45
+    ],
+    [
+      "Pressure ring | bronze",
+      "9f7953",
+      0.79,
+      0.33
+    ],
+    [
+      "Cast retaining shoulder",
+      "414951",
+      0.74,
+      0.38
+    ],
+    [
+      "Carbon gasket",
+      "303945",
+      0.37,
+      0.53
+    ],
+    [
+      "Bone-white neutral anodic coat",
+      "dad9c9",
+      0.66,
+      0.37
+    ],
+    [
+      "Liner | deep cyan steel",
+      "508491",
+      0.86,
+      0.29
+    ],
+    [
+      "Liner | tungsten blue",
+      "728596",
+      0.86,
+      0.3
+    ],
+    [
+      "Hazard | enamel amber",
+      "db993d",
+      0.47,
+      0.32
+    ],
+    [
+      "Rubber | charcoal",
+      "21252a",
+      0.15,
+      0.57
+    ],
+    [
+      "Cold intake air",
+      "b0ecf0",
+      0.04,
+      0.42
+    ],
+    [
+      "Compressed intake air",
+      "9fddf9",
+      0.04,
+      0.45
+    ],
+    [
+      "Sealed status gauge",
+      "92b8aa",
+      0.46,
+      0.37
+    ],
+    [
+      "Hardened key steel",
+      "97a9b4",
+      0.89,
+      0.31
+    ]
+  ],
+  "vertex_rgba8": "R material 0..15; G metallic; B roughness; A airflow-pass flag",
+  "rotation_center_absolute": [
+    [
+      3.5,
+      4.5,
+      3.0
+    ],
+    [
+      9.5,
+      5.5,
+      2.0
+    ]
+  ],
+  "sha256": "94c49d8b2a42326a1d5d4314e2eee562d2dcf7b5d9f0b8f70c7172825e9d87cb"
+}

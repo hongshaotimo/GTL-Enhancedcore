@@ -96,9 +96,16 @@ final class CelestialVfxRegression {
             check(uniforms.containsAll(declarations), "Material JSON supplies every directly declared shader uniform");
             check(uniforms.containsAll(List.of(material.startsWith("celestial_") ? "FieldViewMat" : "ModelViewMat", "ProjMat")),
                     "Material retains its own camera matrix contract");
-            if (material.startsWith("celestial_"))
-                check(uniforms.containsAll(List.of("PhaseTime", "Profile", "Kind", "LocalEye", "CoreCenter", "CoreRadius")),
-                        "Celestial material retains animation, profile and analytic sphere inputs");
+            if (material.startsWith("celestial_")) {
+                check(uniforms.containsAll(List.of("PhaseTime", "Profile", "Kind")),
+                        "Both celestial materials retain their animated field inputs");
+                if (material.equals("celestial_core"))
+                    check(uniforms.containsAll(List.of("LocalEye", "CoreCenter", "CoreRadius")),
+                            "Opaque depth retains the exact analytic sphere inputs");
+                else
+                    check(uniforms.equals(declarations) && uniforms.size() == json.getAsJsonArray("uniforms").size(),
+                            "The additive light stage declares no dead sphere inputs or duplicate uniforms");
+            }
             if (material.equals("celestial_core")) check(!json.has("blend"), "Opaque sphere material does not apply additive blending");
             if (material.equals("celestial_light")) check(!json.has("blend"),
                     "Light blending belongs to RenderType and does not leave the vanilla shader blend cache additive");

@@ -1,6 +1,8 @@
 #version 150
+#moj_import <gtl_enhancedcore:machine_finish.glsl>
 // RGB is the encoded emission and alpha is a tile ID, not opacity. Slot 15 is real.
 uniform sampler2D Sampler0;
+uniform mat3 NormalToWorld;
 uniform float Exposure;
 uniform float PressFrame;
 uniform float GlowPass;
@@ -63,7 +65,13 @@ void main(){
         float facet=0.16*pow(max(0.,dot(n,normalize(vec3(.56,.29,-.63)))),7.);
         c=tex*(.33+.83*light)*Exposure+material.rgb*(.28+.33*tex)+facet*vec3(.97,.76,.55);
     }
-    else c+=material.rgb*(.4+.38*tex);
+    else {
+        if(GlowPass<1.5 && k<10){
+            bool trim=k==5 || k==6;
+            c=machinePanel(tex,n,normalize(NormalToWorld*(-ray)),trim,lod,light)*Exposure;
+        }
+        c+=material.rgb*(.4+.38*tex);
+    }
     if(GlowPass>1.5){
         // Interior cores remain legible against the lighter bearings. Blend ONE, ONE without depth writes.
         if(dot(ray,side)>=0.)discard;

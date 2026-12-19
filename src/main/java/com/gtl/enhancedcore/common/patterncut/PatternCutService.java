@@ -169,7 +169,10 @@ public final class PatternCutService {
         var store = store(player);
         var payloads = new ArrayList<CompoundTag>();
         for (var entry : group) {
-            CompoundTag payload = store.read(entry.id()); payloads.add(payload);
+            CompoundTag payload = store.read(entry.id());
+            if (payload.getList("patterns", Tag.TAG_COMPOUND).size() != entry.patterns())
+                return text("paste_failed");
+            payloads.add(payload);
         }
         var plan = PatternCutPaste.prepare(buffer, payloads);
         if (!plan.ready()) return Component.translatable(plan.reason());

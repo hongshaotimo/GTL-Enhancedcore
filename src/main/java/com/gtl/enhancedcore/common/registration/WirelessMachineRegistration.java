@@ -27,7 +27,7 @@ public final class WirelessMachineRegistration {
     public static MachineDefinition[] registerCrystalResonators() {
         MachineDefinition[] defs = new MachineDefinition[GTValues.V.length];
         for (int tier : RESONATOR_TIERS) {
-            String tierLower = GTValues.VN[tier].toLowerCase();
+            String tierLower = GTValues.VN[tier].toLowerCase(Locale.ROOT);
             String tierName = GTValues.VN[tier];
             long generation = EndCrystalResonatorMachine.generationForTier(tier);
             long voltage = GTValues.V[tier];

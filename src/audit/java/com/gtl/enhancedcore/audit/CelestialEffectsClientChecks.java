@@ -66,7 +66,7 @@ public final class CelestialEffectsClientChecks {
         }
         result.put("checkCount", checks.size());
         result.put("checks", checks);
-        result.put("scope", "Core Eye BER anchor and working/idle gates, plus offscreen Core Eye and native ADD Astrograph visuals.");
+        result.put("scope", "EH-2 placement and legacy BER suppression, plus offscreen EH-2 and native ADD Astrograph visuals.");
         try {
             Files.writeString(directory.resolve("celestial-effects-checks.json"),
                     new GsonBuilder().setPrettyPrinting().create().toJson(result));
@@ -79,7 +79,8 @@ public final class CelestialEffectsClientChecks {
         var definition = (MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation("gtceu:eye_of_harmony"));
         check(definition != null, "Eye of Harmony registered definition");
         var renderer = (WorkableCasingMachineRenderer) definition.getRenderer();
-        check(renderer.getViewDistance() == 512, "Eye of Harmony transformed view distance 512");
+        check(renderer.getViewDistance() >= com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(256),
+                "Eye of Harmony covers the effective view and blueprint offset");
         for (var facing : List.of(Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST)) {
             var state = definition.defaultBlockState().setValue(
                     ((MetaMachineBlock) definition.getBlock()).rotationState.property, facing);
@@ -92,7 +93,7 @@ public final class CelestialEffectsClientChecks {
             entity.setLevel(world);
             try {
                 field(MultiblockControllerMachine.class, "isFormed").setBoolean(machine, true);
-                var expected = new Vec3(facing.getStepX() * -91 + .5, -54.5, facing.getStepZ() * -91 + .5);
+                var expected = new Vec3(facing.getStepX() * -112 + .5, 111.5, facing.getStepZ() * -112 + .5);
                 for (boolean working : List.of(false, true)) {
                     var logic = machine.getRecipeLogic();
                     field(RecipeLogic.class, "isActive").setBoolean(logic, working);
@@ -110,18 +111,11 @@ public final class CelestialEffectsClientChecks {
                     } catch (ScaleCaptured expectedCapture) {
                         captured = true;
                     }
-                    if (working) {
-                        check(captured && pose.translations == 1, label + " reaches final center and parent scale");
-                        check(pose.center.distanceTo(expected) < 1E-9, label + " transformed renderer center");
-                        check(pose.scale.distanceTo(new Vec3(2.75, 2.75, 2.75)) < 1E-9,
-                                label + " transformed parent scale 2.75");
-                        check(new Vec3(pose.matrix.m30(), pose.matrix.m31(), pose.matrix.m32())
-                                        .distanceTo(expected) < 1E-6,
-                                label + " scaling preserves translated center");
-                    } else {
-                        check(!captured && pose.translations == 0 && pose.scale == null,
-                                label + " native idle gate emits no celestial effect");
-                    }
+                    check(!captured && pose.translations == 0 && pose.scale == null,
+                            label + " no legacy orbit, translation or parent scale");
+                    check(com.gtl.enhancedcore.common.structure.HarmonyShell.placement(machine).center()
+                                    .distanceTo(Vec3.atLowerCornerOf(entity.getBlockPos()).add(expected)) < 1E-9,
+                            label + " EH-2 formed model center");
                 }
             } finally {
                 entity.setLevel(null);

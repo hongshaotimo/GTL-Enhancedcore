@@ -2,11 +2,14 @@ package com.gtl.enhancedcore.common.machine;
 
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtl.enhancedcore.common.machine.hatch.NeutronArrayHatchMachine;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
 import java.util.List;
+import net.minecraft.world.entity.player.Player;
 
 public final class NeutronControlFactoryMachine extends WorkableElectricMultiblockMachine {
     public static final int BASE_PARALLEL = 4096;
@@ -32,5 +35,10 @@ public final class NeutronControlFactoryMachine extends WorkableElectricMultiblo
     public void addDisplayText(List<Component> text) {
         super.addDisplayText(text);
         if (isFormed()) text.add(parallelInfo(parallelLimit()));
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

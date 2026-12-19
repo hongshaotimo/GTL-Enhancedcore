@@ -1,0 +1,154 @@
+{
+  "machine": "gtceu:desulfurizer",
+  "schema": "DS01-1",
+  "size_XYZ": [
+    13,
+    9,
+    7
+  ],
+  "axes": [
+    "RIGHT",
+    "UP",
+    "BACK"
+  ],
+  "S_XYZ": [
+    6,
+    2,
+    1
+  ],
+  "layout": "column X, row Y, aisle Z; fixed 7 aisles",
+  "legacy_axes": [
+    "LEFT",
+    "UP",
+    "FRONT"
+  ],
+  "legacy_size": [
+    12,
+    6,
+    6
+  ],
+  "where": {
+    "S": "legacy ~ from [5,1,3]",
+    "D": "reuse the OLD D predicate instance across all 45 legal candidate slots",
+    "N": "exact gtceu:clean_machine_casing, does NOT count toward D>=36",
+    "B": "legacy C",
+    "K": "legacy L",
+    "I": "legacy I",
+    "X": "legacy X",
+    "P": "legacy P",
+    "G": "legacy G",
+    "R": "exact gtceu:tempered_glass",
+    "*": "Predicates.air(): active mechanism clearance",
+    ".": "Predicates.any()"
+  },
+  "D_reserved_slots": 45,
+  "D_min_clean_block_count": 36,
+  "sample_original_aisle_row_col": {
+    "S": [
+      5,
+      1,
+      3
+    ],
+    "D": [
+      3,
+      0,
+      2
+    ],
+    "B": [
+      0,
+      0,
+      0
+    ],
+    "I": [
+      0,
+      0,
+      5
+    ],
+    "K": [
+      0,
+      1,
+      6
+    ],
+    "X": [
+      1,
+      1,
+      5
+    ],
+    "P": [
+      3,
+      1,
+      3
+    ],
+    "G": [
+      1,
+      1,
+      1
+    ]
+  },
+  "sha256": "98652c483857e2cfad7954f294e6510c31b0c47fa0e53b80004b35d7d8b04471",
+  "pattern_character_rows": [
+    ".....BBB.....",
+    ".............",
+    ".............",
+    ".I***...***I.",
+    ".I***...***I.",
+    "..**.....**..",
+    ".............",
+    ".............",
+    ".............",
+    ".BBBBBBBBBBB.",
+    ".DDDDDDDDDDD.",
+    ".DDDDDSDDDDD.",
+    ".IRRN...NRRI.",
+    ".IRRN***NRRI.",
+    ".NNNN...NNNN.",
+    ".NNNN...****.",
+    ".****........",
+    ".............",
+    "BBBBBBBBBBBBB",
+    "BBBBBBBBBBBBB",
+    "*II.IIIIII.I*",
+    "*I..NPPPN..I*",
+    "*I..N***N..I*",
+    "*N..N***N..N*",
+    ".N..N....NN..",
+    "..NN.........",
+    "..**.........",
+    "BBBBBBBBBBBBB",
+    ".BBBBBBBBBBB.",
+    "*N..NBBBN..N*",
+    "*IXXN...NXXI*",
+    "*IKKN...NKKI*",
+    "*NXXN***NXXN*",
+    ".NXXN.*..NN..",
+    "..NN.....PI..",
+    "..XX.....**..",
+    "BBBBBBBBBBBBB",
+    "BBBBBBBBBBBBB",
+    "*NPPIIIIIPPN*",
+    "*IXXNNNNNXXI*",
+    "*I..NXXXN..I*",
+    "*NIINNGNNIIN*",
+    ".N..N....ND..",
+    "..DN.........",
+    ".............",
+    ".BBBBBBBBBBB.",
+    ".DDDDDDDDDDD.",
+    ".DDDDDDDDDDD.",
+    ".IIIGRRRNIIG.",
+    ".GIINRRRGIII.",
+    ".NNNN...NNNN.",
+    ".NNNN........",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    ".............",
+    ".***********.",
+    ".***********.",
+    ".............",
+    ".............",
+    ".............",
+    "............."
+  ]
+}

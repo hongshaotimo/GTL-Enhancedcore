@@ -15,6 +15,7 @@ import java.util.zip.GZIPInputStream;
 final class RequestedStructureBatchRegression {
     private static int checks;
     static int run() throws Exception {
+        checks = 0;
         Path root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
         var specs = new HashMap<String,JsonObject>();
         for (String file : new String[]{"upgrades.json", "lucid_etchdreamer.json", "super_particle_collider.json", "upgrades_20261102.json"}) {
@@ -29,14 +30,15 @@ final class RequestedStructureBatchRegression {
                 "macro_atomic_resonant_fragment_stripper 101 101 59 184 gtlcore:hyper_mechanical_casing",
                 "quantum_syphon_matrix 73 69 73 194 gtceu:high_power_casing",
                 "titan_crip_earthbore 109 157 109 116 gtlcore:echo_casing",
-                "arcanic_astrograph 291 291 149 230 gtlcore:create_casing",
-                "stellar_confinement_fusion_reactor 167 95 167 40 gtlcore:iridium_casing",
+                "stellar_confinement_fusion_reactor 213 103 125 40 gtlcore:iridium_casing",
                 "advanced_sps_crafting 73 77 73 68 gtceu:fusion_casing_mk2",
                 "super_particle_collider 131 55 139 174 gtlcore:lafium_mechanical_casing",
                 "huge_incubator 59 68 59 394 gtceu:inert_machine_casing",
-                "eye_of_harmony 191 191 187 220 gtlcore:dimensionally_transcendent_casing",
+                "arcanic_astrograph 321 213 191 288 gtlcore:dimensionally_transcendent_casing",
+                "door_of_create 285 241 145 8 gtceu:opv_machine_casing",
+                "eye_of_harmony 225 225 225 220 gtlcore:dimensionally_transcendent_casing",
                 "fuxi_bagua_heaven_forging_furnace 157 182 162 186 gtlcore:dimension_injection_casing",
-                "space_infinity_integrated_ore_processor 171 101 237 220 gtlcore:space_elevator_mechanical_casing",
+                "space_infinity_integrated_ore_processor 275 64 134 220 gtlcore:space_elevator_mechanical_casing",
                 "stellar_vortex_space_station 451 219 219 6 gtlcore:dimensionally_transcendent_casing",
                 "lanthanide_refining_hub 57 45 71 64 gtceu:computer_casing"};
         var replacementIds = new java.util.HashSet<String>();
@@ -62,8 +64,14 @@ final class RequestedStructureBatchRegression {
             }
         }
         check(addReplacements.equals(java.util.Set.of(
-                "antientropy_condensation_center",
                 "arcanic_astrograph",
+                "forge_of_the_antichrist",
+                "helioflare_power_forge",
+                "heliofluix_melting_core",
+                "heliofusion_exoticizer",
+                "heliothermal_plasma_fabricator",
+                "heliophase_leyline_crystallizer",
+                "antientropy_condensation_center",
                 "lucid_etchdreamer",
                 "macro_atomic_resonant_fragment_stripper",
                 "quantum_syphon_matrix",
@@ -71,21 +79,33 @@ final class RequestedStructureBatchRegression {
                 "titan_crip_earthbore",
                 "fuxi_bagua_heaven_forging_furnace",
                 "space_infinity_integrated_ore_processor")), "Every supported ADD blueprint is retained");
+        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json")))
+                .getAsJsonObject().getAsJsonObject("resources");
         for (String name : new String[]{
                 "dimensionally_transcendent_chemical_plant", "exotic_chemical_complex",
                 "heart_of_the_universe", "heart_of_the_cosmos", "apocalyptic_torsion_quantum_matrix", "apocalyptic_quantum_warp_matrix",
-                "suprachronal_assembly_line", "light_hunter_space_station", "nexus_satellite_factory_mk1",
+                "suprachronal_assembly_line", "subspace_corridor_nexus_industrial_array", "nexus_satellite_factory_mk1",
                 "nexus_satellite_factory_mk2", "nexus_satellite_factory_mk3", "nexus_satellite_factory_mk4",
                 "weather_control", "research_station"}) {
             String pattern = "gtl/" + name + ".pattern.gz";
             check(!replacementIds.contains(name) && !Files.exists(root.resolve(pattern))
-                            && !Files.exists(root.resolve("hollow/" + pattern)),
+                            && !Files.exists(root.resolve("hollow/" + pattern))
+                            && !hollow.has("/data/gtl_enhancedcore/structures/" + pattern),
                     name + " keeps ADD geometry without a replacement or hollow mask");
         }
         long volume = 0, removed = 0;
         for (String row : rows) {
             String[] columns = row.split(" "); String name = columns[0]; var spec = specs.get(name);
-            check(spec != null && spec.get("sourceRevision").getAsString().equals(name.equals("stellar_vortex_space_station") ? "two-shores-20261212" : "user-request-20261102"), name + " current source revision");
+            String revision = switch (name) {
+                case "arcanic_astrograph" -> "AA-1";
+                case "door_of_create" -> "DC-1";
+                case "eye_of_harmony" -> "EH-2";
+                case "space_infinity_integrated_ore_processor" -> "Meridian-2";
+                case "stellar_confinement_fusion_reactor" -> "SF-5";
+                case "stellar_vortex_space_station" -> "two-shores-20261212";
+                default -> "user-request-20261102";
+            };
+            check(spec != null && spec.get("sourceRevision").getAsString().equals(revision), name + " current source revision");
             long cells = 1;
             for (int i=0;i<3;i++) { int size=Integer.parseInt(columns[i+1]); cells*=size; check(spec.getAsJsonArray("size").get(i).getAsInt()==size,name+" source dimensions"); }
             volume += cells;
@@ -101,6 +121,12 @@ final class RequestedStructureBatchRegression {
             try(var input=new GZIPInputStream(Files.newInputStream(pattern))) { payload=input.readAllBytes(); }
             check(hash(payload).equals(spec.get("sha256").getAsString()),name+" final resource digest");
             check(hash(Files.readAllBytes(Path.of(spec.get("sourceSchematic").getAsString()))).equals(spec.get("sourceSha256").getAsString()),name+" original schematic retained");
+            if (revision.equals("DC-1") || revision.equals("Meridian-2") || revision.equals("EH-2") || revision.equals("AA-1")) {
+                check(!hollow.has("/data/gtl_enhancedcore/structures/" + resource + ".pattern.gz")
+                        && spec.get("sourceCounts").equals(spec.get("counts"))
+                        && spec.getAsJsonObject("hiddenRemoval").get("removed").getAsInt() == 0, name + " keeps all physical blocks");
+            }
+            if (revision.equals("SF-5")) checkFusion(root, pattern, spec, hollow);
             var counts=new HashMap<String,Integer>();
             StructureData.read(Files.newInputStream(pattern)).forEachAisle(aisle->{for(String line:aisle)for(char symbol:line.toCharArray())counts.merge(String.valueOf(symbol),1,Integer::sum);});
             check(counts.keySet().equals(spec.getAsJsonObject("bindings").keySet()),name+" exact live palette");
@@ -125,12 +151,46 @@ final class RequestedStructureBatchRegression {
             }
             check(removedSum==deleted,name+" removal total");
         }
-        check(volume == 63_487_519L && removed == 1_264_963L, "retained geometry and removal totals");
+        // 16 retained imports. DC-1, AA-1, EH-2, Meridian-2 and SF-5 keep every physical cell.
+        check(volume == 76_815_389L, "retained geometry volume: " + volume);
+        check(removed == 292_125L, "retained removal total: " + removed);
         check(specs.get("advanced_sps_crafting").get("minimumCasing").getAsInt()==162,"SPS minimum fixed casings retained");
         String preview=Files.readString(Path.of("src/main/java/com/gtl/enhancedcore/common/structure/StellarVortexStructure.java"));
         check(preview.contains("width-1-x") && preview.contains("depth-1-z") && !preview.contains("new BlockInfo[199]"),"station preview follows actual imported dimensions");
         return checks;
     }
+    private static void checkFusion(Path root, Path pattern, JsonObject spec, JsonObject hollow) throws Exception {
+        // SF-5 blueprint/handoff.json: the source faces -Z, with two 5 x 4 banks around the controller.
+        check(spec.getAsJsonArray("sourceController").equals(JsonParser.parseString("[106,10,0]"))
+                        && spec.getAsJsonArray("sourceNormal").equals(JsonParser.parseString("[0,0,-1]"))
+                        && spec.getAsJsonArray("controllerPosition").equals(JsonParser.parseString("[106,10,124]")),
+                "SF-5 controller transform");
+        var bindings = spec.getAsJsonObject("bindings");
+        check(bindings.getAsJsonObject("C").get("mode").getAsString().equals("controller")
+                        && bindings.getAsJsonObject("X").get("mode").getAsString().equals("hatch")
+                        && bindings.getAsJsonObject("X").get("fallback").equals(spec.get("hatchFallback"))
+                        && bindings.getAsJsonObject(".").get("mode").getAsString().equals("air")
+                        && !bindings.has(" "), "SF-5 controller, iridium ports and required air");
+        var entry = hollow.getAsJsonObject("/data/gtl_enhancedcore/structures/" + pattern.getFileName());
+        check(Files.mismatch(pattern, root.resolve("hollow").resolve(pattern.getFileName())) == -1
+                        && entry.get("sourceSha256").equals(spec.get("sha256"))
+                        && entry.get("optimizedSha256").equals(spec.get("sha256"))
+                        && entry.get("removed").getAsInt() == 0
+                        && spec.get("sourceCounts").equals(spec.get("counts")), "SF-5 exact hollow copy");
+        int[] depth = {0};
+        StructureData.read(Files.newInputStream(pattern)).forEachAisle(rows -> {
+            check(rows.length == 103, "SF-5 height");
+            for (String row : rows) check(row.length() == 213, "SF-5 width");
+            if (depth[0]++ != 124) return;
+            check(rows[10].charAt(106) == 'C', "SF-5 front controller");
+            for (int y = 8; y <= 11; y++) {
+                check(rows[y].startsWith("XXXXX", 97) && rows[y].startsWith("XXXXX", 111),
+                        "SF-5 symmetric port banks at y=" + y);
+            }
+        });
+        check(depth[0] == 125, "SF-5 depth");
+    }
+
     private static String hash(byte[] bytes) throws Exception { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes)); }
     private static void check(boolean okay,String message) { if(!okay)throw new AssertionError(message);checks++; }
 }

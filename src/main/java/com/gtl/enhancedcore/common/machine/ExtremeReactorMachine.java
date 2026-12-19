@@ -12,9 +12,11 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableRecipeHandlerTrait;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtl.enhancedcore.common.recipe.ExtremeReactorValues;
 import com.gtl.enhancedcore.common.recipe.WirelessGenerationBuffer;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
@@ -27,6 +29,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
@@ -206,5 +209,10 @@ public class ExtremeReactorMachine extends WorkableElectricMultiblockMachine imp
 
         @Override
         public double getTotalContentAmount() { return 0; }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

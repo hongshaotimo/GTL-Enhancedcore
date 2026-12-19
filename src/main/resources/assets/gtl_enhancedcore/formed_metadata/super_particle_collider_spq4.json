@@ -1,0 +1,573 @@
+{
+  "schema": "SPQ4-1",
+  "name": "super_particle_collider_spq4",
+  "machine": "gtceu:super_particle_collider",
+  "namespace": "gtl_enhancedcore",
+  "model": "gtl_enhancedcore:models/formed/super_particle_collider_spq4.bin.gz",
+  "atlas": "gtl_enhancedcore:textures/formed/super_particle_collider_spq4.png",
+  "shader": "gtl_enhancedcore:super_particle_collider_spq4",
+  "anchor_pattern": [
+    62,
+    27,
+    138
+  ],
+  "rotation": "LEFT/UP/FRONT, use actual match offsets, negative determinant reverses winding; only used after validated structure match",
+  "materials": [
+    [
+      "484b80",
+      0.73,
+      0.46,
+      0.0
+    ],
+    [
+      "28282f",
+      0.63,
+      0.59,
+      0.0
+    ],
+    [
+      "817c98",
+      0.83,
+      0.41,
+      0.0
+    ],
+    [
+      "b28759",
+      0.74,
+      0.44,
+      0.0
+    ],
+    [
+      "353850",
+      0.71,
+      0.49,
+      0.0
+    ],
+    [
+      "8e8097",
+      0.13,
+      0.64,
+      0.0
+    ],
+    [
+      "485f75",
+      0.47,
+      0.52,
+      0.043
+    ],
+    [
+      "795c48",
+      0.51,
+      0.52,
+      0.034
+    ],
+    [
+      "5a5069",
+      0.63,
+      0.53,
+      0.0
+    ],
+    [
+      "24252e",
+      0.53,
+      0.7,
+      0.0
+    ],
+    [
+      "544758",
+      0.64,
+      0.47,
+      0.0
+    ],
+    [
+      "575b75",
+      0.69,
+      0.54,
+      0.0
+    ],
+    [
+      "6b728f",
+      0.72,
+      0.36,
+      0.0
+    ],
+    [
+      "252d34",
+      0.08,
+      0.74,
+      0.0
+    ],
+    [
+      "6b5c54",
+      0.6,
+      0.63,
+      0.0
+    ],
+    [
+      "777785",
+      0.77,
+      0.39,
+      0.0
+    ]
+  ],
+  "parts": 522,
+  "meshes": [
+    {
+      "group": "fixtures",
+      "vertices": 79412,
+      "indices": 137520,
+      "triangles": 45840,
+      "bounds": [
+        [
+          -26.979999999999997,
+          9.5,
+          -106.43
+        ],
+        [
+          32.980000000000004,
+          23.631763082698143,
+          -31.569999999999993
+        ]
+      ]
+    },
+    {
+      "group": "shutter_left",
+      "vertices": 2052,
+      "indices": 3456,
+      "triangles": 1152,
+      "bounds": [
+        [
+          1.0700000000000003,
+          16.759999999999998,
+          -95.36000000000001
+        ],
+        [
+          1.6700000000000017,
+          22.53476308269814,
+          -42.922499999999985
+        ]
+      ]
+    },
+    {
+      "group": "shutter_right",
+      "vertices": 2052,
+      "indices": 3456,
+      "triangles": 1152,
+      "bounds": [
+        [
+          4.329999999999998,
+          16.759999999999998,
+          -95.36000000000001
+        ],
+        [
+          4.929999999999993,
+          22.53476308269814,
+          -42.922499999999985
+        ]
+      ]
+    },
+    {
+      "group": "theory_fields",
+      "vertices": 85974,
+      "indices": 107520,
+      "triangles": 35840,
+      "bounds": [
+        [
+          -25.835972533500993,
+          10.617556585333539,
+          -104.76396480855348
+        ],
+        [
+          31.835972533500993,
+          25.084355522066417,
+          -33.13860057935533
+        ]
+      ]
+    }
+  ],
+  "mounts": [
+    {
+      "assembly": "ORBIT-01",
+      "part": "ORBIT-01/A • 射频框基座",
+      "block": [
+        65,
+        42,
+        32
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        65.5,
+        43.0,
+        32.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-02",
+      "part": "ORBIT-02/A • 射频框基座",
+      "block": [
+        86,
+        42,
+        43
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        86.5,
+        43.0,
+        43.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-03",
+      "part": "ORBIT-03/A • 射频框基座",
+      "block": [
+        94,
+        42,
+        69
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        94.5,
+        43.0,
+        69.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-04",
+      "part": "ORBIT-04/A • 射频框基座",
+      "block": [
+        86,
+        42,
+        95
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        86.5,
+        43.0,
+        95.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-05",
+      "part": "ORBIT-05/A • 射频框基座",
+      "block": [
+        65,
+        42,
+        106
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        65.5,
+        43.0,
+        106.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-06",
+      "part": "ORBIT-06/A • 射频框基座",
+      "block": [
+        44,
+        42,
+        95
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        44.5,
+        43.0,
+        95.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-07",
+      "part": "ORBIT-07/A • 射频框基座",
+      "block": [
+        36,
+        42,
+        69
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        36.5,
+        43.0,
+        69.5
+      ]
+    },
+    {
+      "assembly": "ORBIT-08",
+      "part": "ORBIT-08/A • 射频框基座",
+      "block": [
+        44,
+        42,
+        43
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        44.5,
+        43.0,
+        43.5
+      ]
+    },
+    {
+      "assembly": "DETECT-01",
+      "part": "DETECT-01/01 可拆冷却座",
+      "block": [
+        54,
+        36,
+        59
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        54.5,
+        37.0,
+        59.5
+      ]
+    },
+    {
+      "assembly": "DETECT-02",
+      "part": "DETECT-02/01 可拆冷却座",
+      "block": [
+        54,
+        36,
+        79
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        54.5,
+        37.0,
+        79.5
+      ]
+    },
+    {
+      "assembly": "DETECT-03",
+      "part": "DETECT-03/01 可拆冷却座",
+      "block": [
+        76,
+        36,
+        59
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        76.5,
+        37.0,
+        59.5
+      ]
+    },
+    {
+      "assembly": "DETECT-04",
+      "part": "DETECT-04/01 可拆冷却座",
+      "block": [
+        76,
+        36,
+        79
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        76.5,
+        37.0,
+        79.5
+      ]
+    },
+    {
+      "assembly": "SWITCH-N",
+      "part": "SWITCH-N/-1/01 原生双座-裙边",
+      "block": [
+        61,
+        41,
+        43
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        61.5,
+        42.0,
+        43.5
+      ]
+    },
+    {
+      "assembly": "SWITCH-N",
+      "part": "SWITCH-N/+1/01 原生双座-裙边",
+      "block": [
+        69,
+        41,
+        43
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        69.5,
+        42.0,
+        43.5
+      ]
+    },
+    {
+      "assembly": "SWITCH-S",
+      "part": "SWITCH-S/-1/01 原生双座-裙边",
+      "block": [
+        61,
+        43,
+        96
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        61.5,
+        44.0,
+        96.5
+      ]
+    },
+    {
+      "assembly": "SWITCH-S",
+      "part": "SWITCH-S/+1/01 原生双座-裙边",
+      "block": [
+        69,
+        43,
+        96
+      ],
+      "type": "seat",
+      "plane_or_reference": [
+        69.5,
+        44.0,
+        96.5
+      ]
+    }
+  ],
+  "readout_heads": [
+    {
+      "name": "DETECT-01",
+      "mouth": [
+        55.08603253812959,
+        38.88,
+        60.03275685284508
+      ],
+      "sensor": [
+        54.5,
+        38.88,
+        59.5
+      ],
+      "direction": [
+        -0.7399400733959437,
+        0.0,
+        -0.6726727939963124
+      ]
+    },
+    {
+      "name": "DETECT-02",
+      "mouth": [
+        55.08603253812959,
+        38.88,
+        78.96724314715492
+      ],
+      "sensor": [
+        54.5,
+        38.88,
+        79.5
+      ],
+      "direction": [
+        -0.7399400733959437,
+        0.0,
+        0.6726727939963124
+      ]
+    },
+    {
+      "name": "DETECT-03",
+      "mouth": [
+        75.91396746187041,
+        38.88,
+        60.03275685284508
+      ],
+      "sensor": [
+        76.5,
+        38.88,
+        59.5
+      ],
+      "direction": [
+        0.7399400733959437,
+        0.0,
+        -0.6726727939963124
+      ]
+    },
+    {
+      "name": "DETECT-04",
+      "mouth": [
+        75.91396746187041,
+        38.88,
+        78.96724314715492
+      ],
+      "sensor": [
+        76.5,
+        38.88,
+        79.5
+      ],
+      "direction": [
+        0.7399400733959437,
+        0.0,
+        0.6726727939963124
+      ]
+    }
+  ],
+  "vacuum_switches": [
+    {
+      "id": "SWITCH-N",
+      "mouth": [
+        65.5,
+        45.8,
+        43.5
+      ],
+      "mouth_t": 0.11300639658848614
+    },
+    {
+      "id": "SWITCH-S",
+      "mouth": [
+        65.5,
+        48.45176308269814,
+        95.06000000000002
+      ],
+      "mouth_t": 0.26971428571428563
+    }
+  ],
+  "sha256": "2774b62c7ae9bcb3b7867a975ea950b5094b304cbe35297ac47c3308920fdaf0",
+  "phase_source": "Paid productive server advance only: GTCEu, normal ADD, concurrent ADD, or legitimate Galaxy, all same-tick dedup.",
+  "draw": {
+    "opaque_early": [
+      0,
+      1,
+      2
+    ],
+    "transparent_after_depth": [
+      3
+    ],
+    "transparent_cull": false,
+    "transparent_depth_test": true,
+    "transparent_depth_write": false,
+    "transparent_mix": "SRC_ALPHA / ONE_MINUS_SRC_ALPHA in linear order, not additive",
+    "visibility_rule": "skip FX if not active, render zero work residue on off and defer if obstruction/mismatch"
+  },
+  "clock": {
+    "period_ticks": 147,
+    "timeline_samples": 193,
+    "one_paid_cycle": true,
+    "idle_latch_ticks": 0,
+    "render_rate_independent": true,
+    "packed_motion_interpolate": true,
+    "gain_attack_ticks": 5,
+    "gain_release_ticks": 10,
+    "work_detail": "guided by phase, not recipe %; single paid tick visible over complete cycle"
+  },
+  "phase_markers": {
+    "idle": 0.0,
+    "align": 0.184,
+    "orbit": 0.432,
+    "handoff": 0.596,
+    "compression": 0.701,
+    "event": 0.815,
+    "return": 0.922,
+    "reset": 1.0
+  },
+  "effect_ids": {
+    "16-17": "counterrotating bands",
+    "18-19": "opposed guided injection",
+    "20-21": "event planes and interference filaments",
+    "22-23": "directed terminal read-out",
+    "24-25": "switch acceptance Field collar",
+    "26-28": "directional collision diaphragms with folded stress edges"
+  },
+  "appearance_revision": "SP-Q4-R1",
+  "material_previous_sha": "fc887e6b6cf7e9a7fa549a49495faf9423c01070aa6214a99a1297e20c536bfa",
+  "material_current_sha": "7a10b9f95337e05b34eb6968468c9960252afc1049286835df205b530c8edf89"
+}

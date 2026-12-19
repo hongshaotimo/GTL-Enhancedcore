@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.common.recipe.GalaxyRecipeBatch;
+import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
 import com.gtl.enhancedcore.common.recipe.GalaxyIndependentRecipeEngine;
 import com.gtl.enhancedcore.common.recipe.RecipeChanceCacheScope;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks;
@@ -25,7 +26,8 @@ public abstract class GalaxyRecipeLogicMixin implements com.gtl.enhancedcore.com
     @Unique private GalaxyIndependentRecipeEngine galaxy$independent;
     @Unique private boolean galaxy$nativeFallback;
     @Override public boolean galaxy$hasIndependentJobs() {
-        return galaxy$independent != null && galaxy$independent.hasJobs();
+        return galaxy$independent != null && galaxy$independent.hasJobs()
+                && !IvMachineScope.addConcurrent((RecipeLogic)(Object)this);
     }
     @Override public boolean galaxy$blockNativeSearch() {
         // A mode/structure change must not hand an owned display recipe to native search.
@@ -43,6 +45,7 @@ public abstract class GalaxyRecipeLogicMixin implements com.gtl.enhancedcore.com
     }
     @Unique private boolean galaxy$independentMode() {
         var logic = (RecipeLogic)(Object)this;
+        if (IvMachineScope.addConcurrent(logic)) return false;
         if (galaxy$independent != null && galaxy$independent.hasJobs()) return true;
         if (!GalaxyIndependentRecipeEngine.supports(logic)) return false;
         // An already-paid native batch finishes on its original execution path.
@@ -97,7 +100,7 @@ public abstract class GalaxyRecipeLogicMixin implements com.gtl.enhancedcore.com
     @Inject(method = {"inValid", "resetRecipeLogic", "handleRecipeWorking", "onRecipeFinish"},
             at = @At("HEAD"), cancellable = true)
     private void galaxy$preserveIndependent(CallbackInfo ci) {
-        if (galaxy$independent != null && galaxy$independent.hasJobs()) ci.cancel();
+        if (galaxy$hasIndependentJobs()) ci.cancel();
     }
     @Inject(method = "findAndHandleRecipe", at = @At("HEAD"), cancellable = true, require = 1)
     private void galaxy$batch(CallbackInfo ci) {

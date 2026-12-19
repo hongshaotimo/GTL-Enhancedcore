@@ -1,7 +1,5 @@
 package com.gtl.enhancedcore;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,7 +14,7 @@ import org.objectweb.asm.commons.ClassRemapper;
 import org.objectweb.asm.commons.SimpleRemapper;
 import org.objectweb.asm.tree.ClassNode;
 
-/** 山海：execute production Mixin bytecode against small Forge-free scene/pattern fixtures. */
+/** 山海：execute original API fixtures and the active memory hook against small Forge-free scene/pattern fixtures. */
 public final class ShanhaiPreviewReviewRegression {
     private static int assertions;
 
@@ -36,7 +34,7 @@ public final class ShanhaiPreviewReviewRegression {
     private static void camera() throws Exception {
         var type = fixture("PreviewVisibilityMixin", Set.of("<init>", "enhanced$applyVisibility",
                 "enhanced$materialSelection"), Set.of("sceneWidget", "enhanced$visibilityMode",
-                "enhanced$unfilteredCore", "enhanced$replaceable", "enhanced$selectedPositions",
+                "enhanced$unfilteredCore", "enhanced$pattern", "enhanced$selectedPositions",
                 "enhanced$controller", "enhanced$selection"));
         var instance = type.getDeclaredConstructor().newInstance();
         var scene = new Scene();
@@ -44,7 +42,7 @@ public final class ShanhaiPreviewReviewRegression {
         field(instance, "sceneWidget", scene);
         field(instance, "enhanced$controller", "controller");
         field(instance, "enhanced$unfilteredCore", List.copyOf(scene.core));
-        field(instance, "enhanced$replaceable", Set.of("coil"));
+        field(instance, "enhanced$pattern", (MaterialAccess) () -> Set.of("coil"));
         invoke(instance, "enhanced$applyVisibility");
         check(scene.updates == 0, "Unchanged visible positions must preserve the mesh and camera without an update");
         field(instance, "enhanced$visibilityMode", 1);
@@ -108,9 +106,9 @@ public final class ShanhaiPreviewReviewRegression {
     }
 
     private static void releaseCaches() throws Exception {
-        var type = fixture("PreviewPatternMemoryMixin", Set.of("<init>", "enhanced$releasePreviewMemory"),
+        var type = fixture("PreviewPatternMemoryMixin", Set.of("<init>", "enhanced$releasePreviewMemory", "enhanced$materials"),
                 Set.of("parts", "materials", "predicateMap", "blockMap", "moduleOnlyBlocks", "controllerBase",
-                        "enhanced$chambers", "enhanced$materials", "enhanced$candidateCache", "enhanced$replaceable"));
+                        "enhanced$chambers", "enhanced$candidateCache", "enhanced$replaceable"));
         var instance = type.getDeclaredConstructor().newInstance();
         var machine = new Machine();
         Controller controller = new Controller() {
@@ -121,9 +119,10 @@ public final class ShanhaiPreviewReviewRegression {
         var materials = new HashMap<>(Map.of("position", "item"));
         var choices = new HashMap<>(Map.of("predicate", Set.of("item")));
         var replaceable = new HashSet<>(Set.of("position"));
-        var nativeMaterials = new HashMap<>(Map.of("native", "item"));
-        field(instance, "materials", nativeMaterials);
-        field(instance, "enhanced$materials", materials);
+        field(instance, "materials", materials);
+        field(instance, "enhanced$chambers", List.of("chamber"));
+        check(invoke(instance, "enhanced$materials") == materials,
+                "Preview reuses the single upstream material table instead of retaining a duplicate");
         field(instance, "enhanced$candidateCache", choices);
         field(instance, "enhanced$replaceable", replaceable);
         invoke(instance, "enhanced$releasePreviewMemory");
@@ -135,10 +134,10 @@ public final class ShanhaiPreviewReviewRegression {
         field(instance, "blockMap", new HashMap<>());
         field(instance, "moduleOnlyBlocks", new HashSet<>());
         invoke(instance, "enhanced$releasePreviewMemory");
-        check(nativeMaterials.isEmpty(), "Logout clears the new upstream material map retained by MBPattern");
+        check(((Map<?, ?>) invoke(instance, "enhanced$materials")).isEmpty(), "Logout clears the new upstream material map retained by MBPattern");
         check(materials.isEmpty() && choices.isEmpty() && replaceable.isEmpty(),
                 "Logout clears material and predicate caches even when stale callbacks retain them");
-        for (var name : List.of("enhanced$materials", "enhanced$candidateCache", "enhanced$replaceable")) {
+        for (var name : List.of("enhanced$chambers", "enhanced$candidateCache", "enhanced$replaceable")) {
             var cache = type.getDeclaredField(name);
             cache.setAccessible(true);
             check(cache.get(instance) == null, "Logout releases cache backing storage: " + name);
@@ -146,10 +145,14 @@ public final class ShanhaiPreviewReviewRegression {
     }
 
     private static Class<?> fixture(String name, Set<String> methods, Set<String> fields) throws Exception {
-        String original = "com/gtl/enhancedcore/mixin/gtlcore/client/" + name;
+        String original = "com/gtl/enhancedcore/" + (name.equals("PreviewPatternMemoryMixin")
+                ? "mixin/" : "fixture/originalapi/") + "gtlcore/client/" + name;
         String renamed = "com/gtl/enhancedcore/ShanhaiFixture" + name;
         var node = new ClassNode();
-        new ClassReader(Files.readAllBytes(Path.of("build/classes/java/main/" + original + ".class"))).accept(node, 0);
+        try (var input = ShanhaiPreviewReviewRegression.class.getResourceAsStream("/" + original + ".class")) {
+            if (input == null) throw new AssertionError("Missing preview fixture: " + original);
+            new ClassReader(input).accept(node, 0);
+        }
         node.access = Opcodes.ACC_PUBLIC;
         node.interfaces.clear();
         node.visibleAnnotations = null;
@@ -170,6 +173,7 @@ public final class ShanhaiPreviewReviewRegression {
         mapping.put("org/spongepowered/asm/mixin/injection/callback/CallbackInfo", "java/lang/Object");
         mapping.put("com/gtl/enhancedcore/client/preview/PreviewMaterialRows$Selection", internal(Selection.class));
         mapping.put("com/gtl/enhancedcore/client/preview/PreviewMaterialRows", internal(Candidates.class));
+        mapping.put("com/gtl/enhancedcore/client/preview/PreviewMaterialAccess", internal(MaterialAccess.class));
         mapping.put("com/gtl/enhancedcore/client/preview/PreviewMaterialAccess$Rows", internal(RowAccess.class));
         mapping.put("com/gregtechceu/gtceu/api/pattern/TraceabilityPredicate", internal(Predicate.class));
         mapping.put("com/gregtechceu/gtceu/api/machine/feature/multiblock/IMultiController", internal(Controller.class));
@@ -216,6 +220,7 @@ public final class ShanhaiPreviewReviewRegression {
             return Set.of("coil");
         }
     }
+    public interface MaterialAccess { Set<String> enhanced$replaceablePositions(); }
     public interface RowAccess { void enhanced$restoreRows(); }
     public static final class Rows implements RowAccess {
         int primaryY, candidateY;

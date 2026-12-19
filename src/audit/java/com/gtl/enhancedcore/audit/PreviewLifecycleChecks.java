@@ -4,7 +4,7 @@ import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gregtechceu.gtceu.integration.jei.multipage.MultiblockInfoCategory;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import org.gtlcore.gtlcore.client.preview.PreviewLifecycle;
-import com.gtl.enhancedcore.client.preview.PreviewEffectAnchors;
+import com.gtl.enhancedcore.client.preview.LazyMultiblockPreviewWidget;
 import org.gtlcore.gtlcore.client.preview.PreviewRendererAccess;
 import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.lowdragmc.lowdraglib.jei.ModularWrapper;
@@ -20,6 +20,7 @@ final class PreviewLifecycleChecks {
     private static int phase;
     private static int ticks;
     private static long started;
+    private static LazyMultiblockPreviewWidget lazy;
     private static SceneWidget scene;
     private static PatternPreviewWidget widget;
     private static CompletableFuture<Void> reload;
@@ -28,21 +29,18 @@ final class PreviewLifecycleChecks {
         var mc = Minecraft.getInstance();
         if (phase == 0) {
             started = System.nanoTime();
-            checkAnchors();
+            checkCoordinates();
             var definition = GTRegistries.MACHINES.get(new ResourceLocation("gtceu:qft"));
             var manager = PreviewJeiAudit.runtime.getRecipeManager();
             var wrapper = manager.createRecipeLookup(MultiblockInfoCategory.RECIPE_TYPE).get()
                     .filter(recipe -> recipe.definition == definition).findFirst().orElseThrow();
-            widget = (PatternPreviewWidget) ((ModularWrapper<?>) wrapper).getWidget();
-            var field = PatternPreviewWidget.class.getDeclaredField("sceneWidget");
-            field.setAccessible(true);
-            scene = (SceneWidget) field.get(widget);
-            widget.setPage(0, null);
-            scene.useCacheBuffer();
+            lazy = (LazyMultiblockPreviewWidget) ((ModularWrapper<?>) wrapper).getWidget();
             PreviewJeiAudit.runtime.getRecipesGui().showRecipes(
                     manager.getRecipeCategory(MultiblockInfoCategory.RECIPE_TYPE), List.of(wrapper), List.of());
             phase++;
-        } else if (phase == 1 && ++ticks >= 2) {
+        } else if (phase == 1 && lazy.isReady() && ++ticks >= 2) {
+            widget = lazy.readyTransferWidget();
+            scene = widget.getPreviewControls().scene();
             var updateLayer = PatternPreviewWidget.class.getDeclaredMethod("updateLayer", ClickData.class);
             updateLayer.setAccessible(true);
             var constructor = ClickData.class.getDeclaredConstructor(int.class, boolean.class, boolean.class, boolean.class);
@@ -88,19 +86,20 @@ final class PreviewLifecycleChecks {
         if (!((java.util.Set<?>) field.get(null)).isEmpty()) throw new AssertionError("Stale live preview meshes");
     }
 
-    private static void checkAnchors() {
+    static void checkCoordinates() {
         var world = new com.lowdragmc.lowdraglib.utils.TrackedDummyWorld();
-        var pos = net.minecraft.core.BlockPos.ZERO;
-        var magic = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new ResourceLocation("kubejs:magic_core"));
-        world.setBlock(pos, magic.defaultBlockState(), 0, 0);
-        if (PreviewEffectAnchors.positions(world).length != 1) throw new AssertionError("Missing inserted effect anchor");
-        world.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 0, 0);
-        if (PreviewEffectAnchors.positions(world).length != 0) throw new AssertionError("Stale replaced effect anchor");
-        world.addBlock(pos, com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(magic.defaultBlockState()));
-        world.removeBlock(pos);
-        if (PreviewEffectAnchors.positions(world).length != 0) throw new AssertionError("Stale removed effect anchor");
-        world.addBlock(pos, com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(magic.defaultBlockState()));
+        var info = com.lowdragmc.lowdraglib.utils.BlockInfo.fromBlockState(net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var first = net.minecraft.core.BlockPos.ZERO;
+        var second = first.offset(31, 0, -1);
+        world.addBlock(first, info);
+        world.addBlock(second, info);
+        if (world.renderedBlocks.size() != 2 || world.getBlockState(first) != info.getBlockState())
+            throw new AssertionError("Lost preview coordinates");
+        world.removeBlock(first);
+        if (world.renderedBlocks.containsKey(first) || !world.renderedBlocks.containsKey(second))
+            throw new AssertionError("Preview removal changed a different coordinate");
         world.clear();
-        if (PreviewEffectAnchors.positions(world).length != 0) throw new AssertionError("Stale cleared effect anchor");
+        if (!world.renderedBlocks.isEmpty() || !world.blockEntities.isEmpty())
+            throw new AssertionError("Virtual preview world retained blocks after clear");
     }
 }

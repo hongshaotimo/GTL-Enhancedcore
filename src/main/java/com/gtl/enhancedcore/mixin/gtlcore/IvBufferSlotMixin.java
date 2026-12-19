@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.mixin.gtlcore;
 
 import appeng.api.stacks.*;
+import com.gtladd.gtladditions.api.machine.IWidePatternSlot;
 import com.gtl.enhancedcore.common.recipe.iv.IvSlotAccess;
 import it.unimi.dsi.fastutil.objects.*;
 import java.util.*;
@@ -14,10 +15,28 @@ public abstract class IvBufferSlotMixin implements IvSlotAccess {
     @Shadow @Final private ObjectSet<AEFluidKey> configuredVirtualFluids;
     @Shadow public abstract Object2LongMap<AEItemKey> getItemCatalystInventory();
     @Shadow public abstract Object2LongMap<AEFluidKey> getFluidCatalystInventory();
-    @Override public boolean iv$hasStock() { return !itemInventory.isEmpty() || !fluidInventory.isEmpty(); }
+    @Override public boolean iv$hasStock() {
+        if (!itemInventory.isEmpty() || !fluidInventory.isEmpty()) return true;
+        // ADD's long views are disposable projections. Inspect the authoritative 128-bit
+        // amounts without narrowing, including fluid keys and malformed nonzero balances.
+        if ((Object) this instanceof IWidePatternSlot slot) {
+            var inputs = slot.wideInputs();
+            if (inputs == null) return true;
+            for (var amount : inputs.values()) if (amount == null || !amount.isZero()) return true;
+        }
+        return false;
+    }
+
     @Shadow public abstract void clearVirtualSupply();
     @Override public void iv$discardStock() {
-        itemInventory.clear();fluidInventory.clear();clearVirtualSupply();
+        // Only the existing explicit shift-break path discards contents. Transfer never calls this.
+        itemInventory.clear();
+        fluidInventory.clear();
+        if ((Object) this instanceof IWidePatternSlot slot) {
+            var inputs = slot.wideInputs();
+            if (inputs != null) inputs.clear();
+        }
+        clearVirtualSupply();
     }
     @Override public Map<AEKey, Long> iv$virtualStock() {
         Map<AEKey, Long> result = new LinkedHashMap<>();

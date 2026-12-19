@@ -17,9 +17,9 @@ public record PlotSettings(int plotChunks, String groundBlock, String roadBlock,
             .map(color -> "minecraft:" + color + "_concrete").toList();
     public static final List<String> MARKER_LIGHTS = List.of("minecraft:sea_lantern", "minecraft:glowstone");
 
-    public enum RoadStyle { RING, OUTLINE, GARDEN, AVENUE, NONE, HIGHWAY, BOULEVARD, CAMPUS, CAMPUS_PARK, CAMPUS_COMPACT, CAMPUS_DENSE, CAMPUS_WOODLAND, CAMPUS_FACTORY, CAMPUS_FILE }
+    public enum RoadStyle { RING, OUTLINE, GARDEN, AVENUE, NONE, HIGHWAY, BOULEVARD, CAMPUS_FILE }
     public enum LineStyle { NONE, DASHED, SOLID, DOUBLE, CROSSWALK }
-    public enum RoadPreset { HIGHWAY, CITY, STONE, GARDEN, NEON, MINIMAL, CAMPUS, FACTORY }
+    public enum RoadPreset { HIGHWAY, CITY, STONE, GARDEN, NEON, MINIMAL }
     public enum MarkerMode { PLOT, CHUNK, NONE }
 
     public PlotSettings {
@@ -39,19 +39,8 @@ public record PlotSettings(int plotChunks, String groundBlock, String roadBlock,
         if (markerSize < 0 || markerSize > 5) throw new IllegalArgumentException("markerSize must be 0..5 (0 = parity-based automatic)");
         if (bedrockY < -64 || bedrockY > 318 || surfaceY <= bedrockY || surfaceY > 319)
             throw new IllegalArgumentException("layers must fit overworld -64..319 and leave a foundation");
-        boolean campus = roadStyle == RoadStyle.CAMPUS || roadStyle == RoadStyle.CAMPUS_PARK
-                || roadStyle == RoadStyle.CAMPUS_COMPACT || roadStyle == RoadStyle.CAMPUS_DENSE || roadStyle == RoadStyle.CAMPUS_WOODLAND
-                || roadStyle == RoadStyle.CAMPUS_FACTORY || roadStyle == RoadStyle.CAMPUS_FILE;
-        int campusHeight = switch (roadStyle) {
-            case CAMPUS -> LegacyPlannedCampus.maxHeight();
-            case CAMPUS_PARK -> ParkPlannedCampus.maxHeight();
-            case CAMPUS_COMPACT -> CompactPlannedCampus.maxHeight();
-            case CAMPUS_DENSE -> DensePlannedCampus.maxHeight();
-            case CAMPUS_WOODLAND -> PlannedCampus.maxHeight();
-            case CAMPUS_FACTORY -> FactoryCampus.maxHeight();
-            case CAMPUS_FILE -> FileCampus.of(campusPresetId).maxHeight();
-            default -> 0;
-        };
+        boolean campus = roadStyle == RoadStyle.CAMPUS_FILE;
+        int campusHeight = campus ? FileCampus.of(campusPresetId).maxHeight() : 0;
         if (campus && surfaceY + campusHeight > 319)
             throw new IllegalArgumentException("Campus frames must fit below world height");
         if (campus && surfaceY - bedrockY < 9)
@@ -97,35 +86,12 @@ public record PlotSettings(int plotChunks, String groundBlock, String roadBlock,
     }
     public int concreteLayers() { return surfaceY - bedrockY; }
     public static PlotSettings defaults() { return preset(3); }
-    public boolean isCampus() { return roadStyle == RoadStyle.CAMPUS || roadStyle == RoadStyle.CAMPUS_PARK
-            || roadStyle == RoadStyle.CAMPUS_COMPACT || roadStyle == RoadStyle.CAMPUS_DENSE || roadStyle == RoadStyle.CAMPUS_WOODLAND
-            || roadStyle == RoadStyle.CAMPUS_FACTORY || roadStyle == RoadStyle.CAMPUS_FILE; }
+    public boolean isCampus() { return roadStyle == RoadStyle.CAMPUS_FILE; }
     public boolean isAvailableForCreation() {
         return roadStyle != RoadStyle.CAMPUS_FILE || CampusPresetRegistry.isAvailableForCreation(campusPresetId);
     }
     public int campusPlotCount() {
-        return switch (roadStyle) {
-            case CAMPUS -> LegacyPlannedCampus.plots().size();
-            case CAMPUS_PARK -> ParkPlannedCampus.plots().size();
-            case CAMPUS_COMPACT -> CompactPlannedCampus.plots().size();
-            case CAMPUS_DENSE -> DensePlannedCampus.plots().size();
-            case CAMPUS_WOODLAND -> PlannedCampus.plots().size();
-            case CAMPUS_FACTORY -> FactoryCampus.plots().size();
-            case CAMPUS_FILE -> FileCampus.of(campusPresetId).plots().size();
-            default -> 0;
-        };
-    }
-    public static PlotSettings plannedCampus() {
-        return new PlotSettings(8, "minecraft:light_gray_concrete", "minecraft:black_concrete",
-                "minecraft:white_concrete", "minecraft:sea_lantern", RoadStyle.CAMPUS_WOODLAND, 6,
-                MarkerMode.NONE, 1, -64, -53, "minecraft:white_concrete", LineStyle.CROSSWALK,
-                4, 4, 1, "minecraft:gray_concrete", 1, false);
-    }
-    public static PlotSettings factoryCampus() {
-        return new PlotSettings(8, "minecraft:light_gray_concrete", "minecraft:black_concrete",
-                "minecraft:white_concrete", "minecraft:sea_lantern", RoadStyle.CAMPUS_FACTORY, 6,
-                MarkerMode.NONE, 1, -64, -53, "minecraft:white_concrete", LineStyle.CROSSWALK,
-                4, 4, 1, "minecraft:gray_concrete", 1, false);
+        return isCampus() ? FileCampus.of(campusPresetId).plots().size() : 0;
     }
     public static PlotSettings fileCampus(String id) {
         var definition = CampusPresetRegistry.get(id);
@@ -151,8 +117,6 @@ public record PlotSettings(int plotChunks, String groundBlock, String roadBlock,
     }
     public PlotSettings withRoadPreset(RoadPreset preset) {
         return switch (preset) {
-            case CAMPUS -> plannedCampus();
-            case FACTORY -> factoryCampus();
             case HIGHWAY -> roadTheme("black_concrete", "white_concrete", "white_concrete", RoadStyle.HIGHWAY, 3, LineStyle.DASHED, 3, 3, 1);
             case CITY -> roadTheme("black_concrete", "light_gray_concrete", "white_concrete", RoadStyle.BOULEVARD, 4, LineStyle.CROSSWALK, 3, 3, 2);
             case STONE -> roadTheme("light_gray_concrete", "gray_concrete", "white_concrete", RoadStyle.RING, 2, LineStyle.NONE, 3, 3, 1);

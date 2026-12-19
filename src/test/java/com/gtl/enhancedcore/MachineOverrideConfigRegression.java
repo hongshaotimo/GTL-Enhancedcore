@@ -54,9 +54,64 @@ final class MachineOverrideConfigRegression {
 
     private static void selection(Settings settings) throws Exception {
         Set<String> structures = Set.of("gtceu.GtlMegastructurePatternMixin",
+                "gtceu.DraconicVolumeLifecycleMixin", "gtceu.LucidEtchdreamerPreviewMixin",
+                "gtladditions.AntientropyBlueprintStructureMixin", "gtlcore.client.LucidSparsePreviewShapeMixin",
+                "gtladditions.client.AntientropyBlueprintRenderMixin", "gtceu.client.DraconicCollapseLifecycleMixin",
+                "gtladditions.MeridianClockMixin", "gtladditions.AstrographClockMixin", "gtladditions.client.AstrographNativeRendererMixin",
                 "gtlcore.client.EyeOfHarmonyEffectAnchorMixin",
+                "gtceu.client.UhvMachineBoundsMixin", "gtceu.client.UhvMachineRegistrationMixin",
+                "gtceu.client.UhvMachineTesrMixin",
                 "gtlcore.client.CelestialEffectViewDistanceMixin");
-        Set<String> shared = Set.of("gtceu.IdleRecipeSearchMixin", "gtladditions.AddSkyTearsRecipeCompatibilityMixin",
+        Set<String> shared = Set.of(
+                "worldedit.BlockStateTransitionsMixin", "alltheleaks.ChunkUnloadTrackingMixin",
+                "AstralFlightMovementMixin", "gtceu.AssemblyManagerMachineLoadMixin",
+                "gtlcore.AssemblyManagerBufferIndexMixin", "gtlcore.AeAccumulatorExactMixin",
+                "gtlcore.AeWriteServiceExactMixin", "gtlcore.AeAsyncOutputBufferMixin",
+                "gtlcore.AeAsyncOutputMergeMixin", "gtlcore.AeRefundFairnessMixin",
+                "gtlcore.AeSyncOutputMergeMixin", "gtlcore.InfinityCellInventoryMixin",
+                "gtlcore.FastInfinityCellInventoryMixin", "gtlcore.StorageManagerDiskAccessor",
+                "gtlcore.StorageManagerLifecycleMixin", "gtlcore.NativeBatchOutputAccessor",
+                "gtlcore.NativeBatchSettlementMixin", "gtladditions.SubspaceAssemblyRecipesMixin",
+                "gtceu.ServerAmountSetWidgetMixin", "gtceu.WorldFragmentScriptRecipesMixin",
+                "gtlcore.C2CommandToolsMixin", "gtlcore.C2CraftingDeltaMixin",
+                "gtlcore.C2MachineDeltaMixin", "gtlcore.C2TimeAccelerationMixin",
+                "gtlcore.FragmentMaterialsMixin", "gtlcore.MachineRecipeMaterialsMixin",
+                "gtlcore.StructureMaterialsMixin", "gtlcore.SpaceElevatorTravelMixin",
+                "gtceu.WorldFragmentLookupMixin", "mc.WorldFragmentRecipesMixin",
+                "gtlcore.WorldFragmentCollectorMixin", "gtceu.MachineDefinitionWorldFragmentTooltipMixin",
+                "gtceu.StructureSearchFormationInvoker", "gtlcore.PatternSlotMatchCacheMixin",
+                "gtmadvancedhatch.GridEnergyHatchUlvMixin", "gtceu.GridEnergyHatchGeneratedRecipesMixin",
+                "kjs.GridEnergyHatchScriptRecipesMixin", "kjs.AvaritiaKubeJSPluginNameMixin",
+                "mc.GridEnergyHatchPackRecipesMixin", "gtceu.GridEnergyHatchPreviewMixin",
+                "gtceu.GridEnergyHatchPatternMixin", "gtceu.GridEnergyHatchCandidatesMixin",
+                "gtceu.SuprachronalRecipeModifierMixin", "gtladditions.SuprachronalDataCheckMixin",
+                "gtladditions.ExoticChemicalIvTabMixin", "gtceu.IvNativeMutableAccessor",
+                "gtlcore.IvNativeMultipleAccessor", "gtlcore.IvNativeAddMultipleAccessor",
+                "gtlcore.ComputationClientUnloadMixin", "gtladditions.CloudOpticalDataCountMixin",
+                "gtlcore.OverlimitCraftingServiceMixin", "gtlcore.PatternInputPaymentMixin",
+                "gtlcore.MachineRecipeInputTypesMixin", "gtlcore.PatternCutBufferAccess",
+                "gtlcore.AlloySourceFluidMixin", "gtceu.HangingSignRecipesMixin",
+                "gtladditions.TerminalDismantleRemovedStructureAccessor", "gtladditions.TerminalDismantleStructureModifyAccessor",
+                "mc.DraconicVolumeLevelMixin", "mc.DraconicBlockCollisionsMixin",
+                "mc.DraconicCaptureMovementMixin", "mc.DraconicRadiumCollisionsMixin",
+                "gtceu.FactoryBlockPatternStorageMixin", "gtladditions.CreateAggregationMixin",
+                "gtladditions.GalaxyIndependentNativeLogicMixin", "gtladditions.GalaxyMatrixThreadsMixin",
+                "gtceu.CreativeTankGridMixin", "gtlcore.WirelessCreativeTankTargetMixin",
+                "client.AstralFlightCameraMixin", "client.AstralFlightCapeMixin",
+                "client.AstralFlightPoseMixin", "client.AstralFlightRendererMixin",
+                "gtladditions.client.StructureTierEmiCompatibilityMixin", "gtladditions.client.StructureUpgradePatternOutputMixin",
+                "gtlcore.client.LazyPreviewJeiTransferMixin", "gtlcore.client.PatternBufferCutTooltipMixin",
+                "gtladditions.client.AntichristBeamHotspotMixin", "gtladditions.client.AntichristBeamSegmentBufferMixin",
+                "jeiguess.client.ItemNameIndexMixin", "gtlcore.client.SocketPreviewPartGateMixin",
+                "gtlcore.client.FormedPreviewSceneMixin",
+                // Repair indexing and preview geometry also run on native patterns.
+                "gtlcore.PatternRetryBoundsMixin", "gtlcore.client.PreviewGeometryCacheMixin",
+                "gtlcore.client.PreviewGeometryReloadMixin", "gtlcore.client.PreviewSliceInvoker",
+                // FA-1 retains its persisted state when temporarily switched to native mode.
+                // Replacement behavior itself is gated inside the hooks by ThroneHooks.enabled().
+                "gtladditions.throne.ThroneHostMixin", "gtladditions.throne.ThroneModuleMixin",
+                "gtladditions.throne.ThroneSaveMixin", "gtladditions.client.ThroneNativeRendererMixin",
+                "gtceu.IdleRecipeSearchMixin", "gtladditions.AddSkyTearsRecipeCompatibilityMixin",
                 "gtmadvancedhatch.AdvancedHatchLaserRecipeCompatibilityMixin",
                 "gtceu.IvNativeRecipeLogicMixin", "gtceu.IvNativeParallelMixin", "gtceu.GalaxyRecipeLogicMixin", "gtceu.GalaxyMachineDisplayMixin", "gtceu.GalaxyConnectionHatchUiMixin", "gtladditions.GalaxyMutableModeMixin", "gtceu.RetiredLightHunterDefinitionMixin",
                 // These hooks also serve our own machines; foreign targets are guarded inside the panel palette.
@@ -82,6 +137,11 @@ final class MachineOverrideConfigRegression {
                 "gtceu.DisableNaturalOreGenerationMixin", "gtceu.LampMaterialStackMixin",
                 "gtceu.MultiblockAutoRenameSuperBufferMixin", "gtceu.MachineDiagnosticDisplayMixin",
                 "gtlcore.GTLItemsDebugPatternToolMixin", "gtlcore.TerminalLampCandidatesMixin",
+                // Resource alias repair is independent of both foreign machine overrides.
+                "client.RubberPlanksAliasMixin",
+                // Compaction must not invalidate a live Forge annotation stream with either setting.
+                "modernfix.ModFileScanDataCompactorMixin",
+                "mc.LibXInteractionStackMixin",
                 "gtlcore.StructureDetectNormalModeMixin",
                 "gtlcore.WirelessTargetNetworksRequestMixin",
                 "gtlcore.UltimateTerminalDismantleMixin",
@@ -92,13 +152,25 @@ final class MachineOverrideConfigRegression {
                 "gtmadvancedhatch.GridEnergyRecipeInputMixin", "gtceu.EnergyContainerListAccessor");
         var config = JsonParser.parseString(Files.readString(Path.of(
                 "src/main/resources/gtl_enhancedcore.mixins.json"))).getAsJsonObject();
+        // Core marks SourceTooltipRegister$AlloySmelter @OnlyIn(CLIENT), despite the common package.
+        var alloy = new com.google.gson.JsonPrimitive("gtlcore.AlloySourceFluidMixin");
+        check(config.getAsJsonArray("client").contains(alloy)
+                        && !config.getAsJsonArray("mixins").contains(alloy)
+                        && (!config.has("server") || !config.getAsJsonArray("server").contains(alloy)),
+                "Alloy tooltip must only be registered on the physical client");
+        var zoom = new com.google.gson.JsonPrimitive("performance.client.BiomeZoomResidueMixin");
+        check(config.getAsJsonArray("client").contains(zoom)
+                        && !config.getAsJsonArray("mixins").contains(zoom)
+                        && (!config.has("server") || !config.getAsJsonArray("server").contains(zoom)),
+                "Biome zoom optimization is confined to the physical client");
+        Set<String> registered = new java.util.HashSet<>();
         for (String section : new String[]{"mixins", "client"}) {
             for (var entry : config.getAsJsonArray(section)) {
                 String name = entry.getAsString();
+                check(registered.add(name), "Duplicate Mixin across feature groups: " + name);
                 boolean retained = shared.contains(name) || name.startsWith("ae2.") || name.startsWith("ae2ct.")
                         || name.startsWith("gtceu.RetiredMachine") || name.equals("mc.RetiredMachineRecipesMixin")
                         || name.startsWith("gtceu.Galaxy") || name.equals("gtladditions.GalaxyWirelessPowerBudgetMixin")
-                        || name.equals("gtlcore.client.ChamberPreviewWidgetMixin")
                         || name.startsWith("extendedae.client.") || name.startsWith("ftblibrary.client.")
                         || name.startsWith("ftbquests.client.")
                         || name.startsWith("jei.") || name.startsWith("jer.")
@@ -127,6 +199,12 @@ final class MachineOverrideConfigRegression {
                 check(ForeignMachineMixinPolicy.shouldApply(settings, "com.gtl.enhancedcore.mixin." + name) == expected,
                         "Mixin feature boundary: " + name + " / " + settings);
             }
+        }
+        for (String name : structures) {
+            check(registered.contains(name), "Missing structure Mixin: " + name);
+        }
+        for (String name : shared) {
+            check(registered.contains(name), "Missing shared Mixin: " + name);
         }
     }
 

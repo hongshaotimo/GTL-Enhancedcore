@@ -41,6 +41,7 @@ public final class ImpulseClientChecks {
     private static final BlockPos CENTER = CONTROLLER.offset(0, 16, 83);
     private static final String WORLD = "impulse-fixture";
     private final Field clock;
+    private final ModelReadiness model = new ModelReadiness("infinity_singularity_compressor");
     private int stage, age;
     private volatile int fixedProgress = -1;
     private volatile boolean northBuilt;
@@ -68,7 +69,6 @@ public final class ImpulseClientChecks {
                     && Files.isRegularFile(target.resolve("impulse.marker")), "Isolated instance only");
             if (stage == 0) {
                 if (mc.getOverlay() != null || mc.screen == null) return;
-                require(ImpulseShell.clientReady(), "Impulse GLSL/SHM1 did not load");
                 require(!Files.exists(target.resolve("saves").resolve(WORLD)), "Fresh fixture only");
                 mc.createWorldOpenFlows().createFreshLevel(WORLD, new LevelSettings(WORLD, GameType.CREATIVE, false,
                                 Difficulty.PEACEFUL, true, new GameRules(), WorldDataConfiguration.DEFAULT),
@@ -79,6 +79,9 @@ public final class ImpulseClientChecks {
             }
             if (mc.player == null || mc.getOverlay() != null) return;
             if (stage == 1) {
+                model.prefetch(GTLEnhancedcoreMachines.getInfinitySingularityCompressor().getId());
+                if (!model.uploaded()) return;
+                require(ImpulseShell.clientReady(), "Impulse GLSL/SHM1 did not load");
                 mc.setScreen(null);
                 mc.options.hideGui = true;
                 server(mc, this::build);
@@ -89,6 +92,7 @@ public final class ImpulseClientChecks {
                 operation.join();
                 operation = null;
             }
+            if (stage == 2 && !model.submitted()) return;
             if (++age > 1200) throw new AssertionError("Timed out at stage " + stage);
             var machine = MetaMachine.getMachine(mc.level, CONTROLLER);
             var volumes = DraconicVolumes.of(mc.level);
@@ -172,6 +176,8 @@ public final class ImpulseClientChecks {
     }
 
     private void render(TickEvent.RenderTickEvent event) {
+        if (stage == 1 && event.phase == TickEvent.Phase.START && Minecraft.getInstance().level != null
+                && Boolean.getBoolean("gtl.impulse.audit")) model.prefetch(GTLEnhancedcoreMachines.getInfinitySingularityCompressor().getId());
         if (stage < 2 || !Boolean.getBoolean("gtl.impulse.audit")) return;
         if (event.phase == TickEvent.Phase.END) {
             if (stage == 7 && age > 20 && frameCount < frameTimes.length) {

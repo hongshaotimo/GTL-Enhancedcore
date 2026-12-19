@@ -1,29 +1,21 @@
 package com.gtl.enhancedcore.client.renderer;
 
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.opengl.GL31;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.system.MemoryUtil;
 
-import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.FloatBuffer;
-import java.util.zip.GZIPInputStream;
 
 /** Render-thread shared indexed geometry. Vertex/index streams are packed little endian. */
 final class StellarShoresModel {
-    static final StellarShoresModel INSTANCE = new StellarShoresModel();
     private static final int BATCH = 32;
-    private final Mesh[] meshes;
+    private final ShmMesh[] meshes;
     private final Node[] nodes;
     private final int staticCount;
     private final Matrix4f clip = new Matrix4f(), identity = new Matrix4f();
@@ -37,49 +29,15 @@ final class StellarShoresModel {
     private int transformLocation;
 
     private record Node(int parent, int mesh, int mode, float[] position, float[] rotation, float[] scale, Matrix4f world) {}
-    private static final class Mesh {
-        final int vao = GlStateManager._glGenVertexArrays();
-        final int count;
-        final Vector3f min, max;
 
-        Mesh(DataInputStream in) throws IOException {
-            int vertices = in.readInt();
-            count = in.readInt();
-            min = new Vector3f(in.readFloat(), in.readFloat(), in.readFloat());
-            max = new Vector3f(in.readFloat(), in.readFloat(), in.readFloat());
-            GlStateManager._glBindVertexArray(vao);
-            upload(in, GL15.GL_ARRAY_BUFFER, vertices * 28);
-            upload(in, GL15.GL_ELEMENT_ARRAY_BUFFER, count * 4);
-            GL20.glVertexAttribPointer(0, 3, GL11.GL_FLOAT, false, 28, 0L);
-            GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, 28, 12L);
-            GL20.glVertexAttribPointer(2, 4, GL11.GL_UNSIGNED_BYTE, true, 28, 20L);
-            GL20.glVertexAttribPointer(3, 3, GL11.GL_BYTE, true, 28, 24L);
-            for (int i = 0; i < 4; i++) GL20.glEnableVertexAttribArray(i);
-        }
-
-        private static void upload(DataInputStream in, int target, int size) throws IOException {
-            var buf = MemoryUtil.memAlloc(size);
-            try {
-                buf.put(in.readNBytes(size)).flip();
-                GlStateManager._glBindBuffer(target, GL15.glGenBuffers());
-                GL15.glBufferData(target, buf, GL15.GL_STATIC_DRAW);
-            } finally { MemoryUtil.memFree(buf); }
-        }
-
-        void draw(int copies) {
-            GlStateManager._glBindVertexArray(vao);
-            GL31.glDrawElementsInstanced(GL11.GL_TRIANGLES, count, GL11.GL_UNSIGNED_INT, 0L, copies);
-        }
-    }
-
-    private StellarShoresModel() {
+    StellarShoresModel(MachineUpload<?> assets) throws IOException {
         try (var stream = getClass().getResourceAsStream("/assets/gtl_enhancedcore/models/formed/stellar_shores.bin.gz");
-             var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)))) {
+             var in = PackedShm.open(stream)) {
             if (in.readInt() != 0x53484d31) throw new IOException("Invalid Two Shores model");
-            meshes = new Mesh[in.readUnsignedShort()];
+            meshes = new ShmMesh[in.readUnsignedShort()];
             staticCount = in.readUnsignedShort();
             nodes = new Node[in.readUnsignedShort()];
-            for (int i = 0; i < meshes.length; i++) meshes[i] = new Mesh(in);
+            for (int i = 0; i < meshes.length; i++) meshes[i] = ShmMesh.read(in, assets);
             int[] counts = new int[3];
             for (int i = 0; i < nodes.length; i++) {
                 int parent = in.readShort(), mesh = in.readShort(), mode = in.readUnsignedByte(), index = in.readUnsignedByte();
@@ -87,7 +45,7 @@ final class StellarShoresModel {
                 if (mode == 3) instances[0][index-1] = node;
                 if (mode == 5 || mode == 6) instances[mode-4][counts[mode-4]++] = node;
             }
-        } catch (IOException e) { throw new UncheckedIOException(e); }
+        }
     }
 
     private static float[] track(DataInputStream in, int width) throws IOException {
@@ -119,7 +77,7 @@ final class StellarShoresModel {
         GL20.glUniformMatrix4fv(location, false, single);
         for (int i=0; i<staticCount; i++) {
             var mesh = meshes[i];
-            if (frustum.testAab(mesh.min, mesh.max)) mesh.draw(1);
+            if (frustum.testAab(mesh.min(), mesh.max())) mesh.draw(1);
         }
         float frame = ticks * 1.2F;
         int key = Math.min(575, (int) frame);
@@ -141,7 +99,7 @@ final class StellarShoresModel {
 
     private boolean visible(Node node) {
         var mesh = meshes[node.mesh];
-        node.world.transformAab(mesh.min, mesh.max, min, max);
+        node.world.transformAab(mesh.min(), mesh.max(), min, max);
         return frustum.testAab(min, max);
     }
 
@@ -159,7 +117,7 @@ final class StellarShoresModel {
         if (transforms.position() > 0) flush(meshes[group[0].mesh]);
     }
 
-    private void flush(Mesh mesh) {
+    private void flush(ShmMesh mesh) {
         int count = transforms.position() / 16;
         GL20.glUniformMatrix4fv(transformLocation, false, transforms.flip());
         mesh.draw(count);

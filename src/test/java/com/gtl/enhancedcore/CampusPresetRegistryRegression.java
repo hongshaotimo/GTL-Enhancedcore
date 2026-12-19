@@ -11,25 +11,18 @@ final class CampusPresetRegistryRegression {
     private static int checks;
     static int run() throws Exception {
         checks = 0;
-        var quartz = CampusPresetRegistry.get("quartz_works");
-        check(CampusPresetRegistry.definitions().contains(quartz) && CampusPresetRegistry.contains(quartz.id()),
-                "The file-authored factory appears in the registry and exact ID lookup");
-        check(quartz.engine().equals("quartz_factory") && quartz.materials().get("quartz").equals("minecraft:smooth_quartz")
-                        && quartz.dimensions().get("mainRoadHalfWidth") == 16
-                        && quartz.dimensions().get("defaultBedrockY") == -64 && quartz.dimensions().get("defaultSurfaceY") == -53,
-                "The factory's engine, palette and geometry defaults come from its manifest");
+        var woodland = CampusPresetRegistry.get("natural_woodland_v10");
+        check(CampusPresetRegistry.definitions().equals(java.util.List.of(woodland))
+                        && CampusPresetRegistry.isAvailableForCreation(woodland.id()), "Only natural woodland v10 is registered");
+        check(woodland.engine().equals("woodland_sites") && woodland.materials().get("quartz").equals("minecraft:smooth_quartz")
+                        && woodland.dimensions().get("mainRoadHalfWidth") == 16
+                        && woodland.dimensions().get("defaultBedrockY") == -64 && woodland.dimensions().get("defaultSurfaceY") == -53,
+                "Woodland engine, palette and geometry defaults come from its manifest");
         rejects(() -> CampusPresetRegistry.get("missing_preset"), "Unknown identities cannot fall back to another preset");
-        check(!CampusPresetRegistry.contains("celestial_megastructure"), "The removed celestial preset has no registry entry");
-        rejects(() -> CampusPresetRegistry.get("celestial_megastructure"), "The removed celestial identity is rejected as unknown");
-        check(!CampusPresetRegistry.contains("woodland_lake_v2"), "The withdrawn woodland V2 has no creation-menu entry");
-        rejects(() -> CampusPresetRegistry.get("woodland_lake_v2"), "Withdrawn woodland V2 is rejected without aliasing another preset");
-        for (String resource : new String[] {"woodland_v2_machines.json", "woodland_v2_layout.json", "woodland_v2_architecture.json"})
-            check(CampusPresetRegistry.class.getResource("/data/gtl_enhancedcore/worldgen/" + resource) == null,
-                    "Withdrawn woodland V2 resource is absent: " + resource);
         immutable(() -> CampusPresetRegistry.definitions().clear(), "Registry menu ordering is immutable");
-        immutable(() -> quartz.materials().put("quartz", "minecraft:stone"), "A caller cannot recolor a shared definition");
-        immutable(() -> quartz.dimensions().put("gridPeriod", 1), "A caller cannot move a shared definition's dimensions");
-        immutable(() -> quartz.previewColors().put("quartz", 0), "A caller cannot recolor a shared preview palette");
+        immutable(() -> woodland.materials().put("quartz", "minecraft:stone"), "A caller cannot recolor a shared definition");
+        immutable(() -> woodland.dimensions().put("gridPeriod", 1), "A caller cannot move a shared definition's dimensions");
+        immutable(() -> woodland.previewColors().put("quartz", 0), "A caller cannot recolor a shared preview palette");
         JsonObject original;
         try (var reader = new InputStreamReader(CampusPresetRegistry.class.getResourceAsStream(CampusPresetRegistry.RESOURCE), StandardCharsets.UTF_8)) {
             original = JsonParser.parseReader(reader).getAsJsonObject();

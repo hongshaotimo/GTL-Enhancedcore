@@ -19,9 +19,9 @@ public final class StructureSearchScheduler {
     private StructureSearchScheduler() {}
 
     public static void search(IMultiController controller, long period) {
-        if ((controller.self().getHolder().getOffset() + period) % 4 != 0
-                || !(controller.self().getLevel() instanceof ServerLevel level)) return;
         StructureSearchBackoff budget = ((StructureSearchAccess) controller).enhancedcore$searchBackoff();
+        if (!budget.urgent() && (controller.self().getHolder().getOffset() + period) % 4 != 0) return;
+        if (!(controller.self().getLevel() instanceof ServerLevel level)) return;
         if (!controller.getMultiblockState().hasError() && controller.isFormed() && !budget.requiresFormation()) return;
         long token = budget.begin(System.nanoTime());
         if (token < 0) return;
@@ -36,10 +36,12 @@ public final class StructureSearchScheduler {
             ATTEMPT.set(attempt);
             // The current GTCEu lock is reentrant. Reuse the existing timing and finally guards.
             matched = controller.checkPatternWithTryLock();
+        } catch (RuntimeException | Error failure) {
+            budget.lockBusy();
+            throw failure;
         } finally {
             ATTEMPT.remove();
             lock.unlock();
-            budget.lockBusy();
         }
         if (!matched) {
             budget.failed(System.nanoTime(), token);

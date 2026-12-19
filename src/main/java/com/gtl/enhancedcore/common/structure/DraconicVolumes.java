@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.CausalityTerminalMachine;
 import com.gtl.enhancedcore.common.machine.InfinitySingularityCompressorMachine;
+import com.gtl.enhancedcore.common.machine.WeatherAnchorMachine;
 import com.gtl.enhancedcore.common.machine.galaxy.StellarVortexSpaceStationMachine;
 import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -29,8 +30,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 
 /** Formed layouts are level-owned; worker threads read only the published mesh-hiding snapshot. */
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID)
@@ -53,21 +56,93 @@ public final class DraconicVolumes {
     }
 
     private final IdentityHashMap<MultiblockControllerMachine, Entry> controllers = new IdentityHashMap<>();
+    private final Set<MultiblockControllerMachine> clientOwners = Collections.newSetFromMap(new IdentityHashMap<>());
     private volatile AggregationShell[] looms = new AggregationShell[0];
     private volatile StellarShell[] stations = new StellarShell[0];
     private volatile CausalityShell[] terminals = new CausalityShell[0];
     private volatile ImpulseShell[] presses = new ImpulseShell[0];
+    private volatile MeridianShell[] meridians = new MeridianShell[0];
+    private volatile AstrographShell[] charts = new AstrographShell[0];
+    public AstrographShell[] charts() { return charts; }
+    private volatile HarmonyShell[] eyes = new HarmonyShell[0];
+    public HarmonyShell[] eyes() { return eyes; }
+    private volatile ThroneShell[] thrones = new ThroneShell[0];
+    public ThroneShell[] thrones() { return thrones; }
+    private volatile GateShell[] gates = new GateShell[0];
+    public GateShell[] gates() { return gates; }
+    private volatile WeatherAnchorShell[] weatherAnchors = new WeatherAnchorShell[0];
+    private volatile OrbitalMachineShell[] orbital = new OrbitalMachineShell[0];
+    public OrbitalMachineShell[] orbital() { return orbital; }
+    private volatile WorkableMultiblockMachine[] factoryAttachments = new WorkableMultiblockMachine[0];
+    public WorkableMultiblockMachine[] factoryAttachments() { return factoryAttachments; }
+    private static boolean isFactoryAttachment(MultiblockControllerMachine machine) {
+        var id = machine.getDefinition().getId();
+        return com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(id)
+                || com.gtl.enhancedcore.common.machine.FactoryPresentation.targets(id) || NeutronActivatorY1.ID.equals(id)
+                || com.gtl.enhancedcore.common.machine.Spq4Presentation.target(id)
+                && com.gtl.enhancedcore.common.machine.Spq4Presentation.enabled()
+                || EicV1Structure.target(id) && EicV1Structure.enabled();
+    }
+    public MeridianShell[] meridians() { return meridians; }
+    public WeatherAnchorShell[] weatherAnchors() { return weatherAnchors; }
     private final LongOpenHashSet pressDirty = new LongOpenHashSet();
     public ImpulseShell[] presses() { return presses; }
     public AggregationShell[] looms() { return looms; }
     public StellarShell[] stations() { return stations; }
     public CausalityShell[] terminals() { return terminals; }
+    final ShellAudience views = new ShellAudience();
     private volatile Snapshot snapshot;
     private boolean dirty;
 
     public void track(MultiblockControllerMachine machine) {
-        if (DraconicModel.ID.equals(machine.getDefinition().getId())) controllers.putIfAbsent(machine, null);
-        else if (machine instanceof InfinitySingularityCompressorMachine press) {
+        if (ShellBridge.ENABLED && !machine.getLevel().isClientSide) views.forge(machine, true);
+        var spec = OrbitalMachineShell.spec(machine);
+        if (spec != null) {
+            for (var shell : orbital) if (shell.machine == machine) return;
+            var next = java.util.Arrays.copyOf(orbital, orbital.length + 1);
+            next[orbital.length] = new OrbitalMachineShell(machine, spec);
+            orbital = next;
+        } else if (machine.getLevel().isClientSide && machine instanceof WorkableMultiblockMachine factory
+                && isFactoryAttachment(machine)) {
+            for (var existing : factoryAttachments) if (existing == factory) return;
+            var next = java.util.Arrays.copyOf(factoryAttachments, factoryAttachments.length + 1);
+            next[factoryAttachments.length] = factory;
+            factoryAttachments = next;
+        } else if (DraconicModel.ID.equals(machine.getDefinition().getId())) controllers.putIfAbsent(machine, null);
+        else if (MeridianShell.ID.equals(machine.getDefinition().getId())) {
+            for (var shell : meridians) if (shell.machine == machine) return;
+            var next = java.util.Arrays.copyOf(meridians, meridians.length + 1);
+            next[meridians.length] = new MeridianShell(machine);
+            meridians = next;
+        } else if (machine instanceof WorkableMultiblockMachine chart && AstrographShell.ID.equals(machine.getDefinition().getId())
+                && AstrographShell.enabled()) {
+            for (var shell : charts) if (shell.machine == chart) return;
+            var next = java.util.Arrays.copyOf(charts, charts.length + 1);
+            next[charts.length] = new AstrographShell(chart);
+            charts = next;
+        } else if (machine instanceof WorkableMultiblockMachine eye && HarmonyShell.ID.equals(machine.getDefinition().getId())
+                && HarmonyShell.enabled()) {
+            for (var shell : eyes) if (shell.machine == eye) return;
+            var next = java.util.Arrays.copyOf(eyes, eyes.length + 1);
+            next[eyes.length] = new HarmonyShell(eye);
+            eyes = next;
+        } else if (machine instanceof ThroneHooks.Access && ThroneHooks.enabled() && ThroneHooks.kind(machine) >= 0) {
+            for (var shell : thrones) if (shell.machine == machine) return;
+            var next = java.util.Arrays.copyOf(thrones, thrones.length + 1);
+            next[thrones.length] = new ThroneShell(machine, ThroneHooks.kind(machine));
+            thrones = next;
+        } else if (machine instanceof WorkableMultiblockMachine gate && GateShell.ID.equals(machine.getDefinition().getId())
+                && GateShell.enabled()) {
+            for (var shell : gates) if (shell.machine == gate) return;
+            var next = java.util.Arrays.copyOf(gates, gates.length + 1);
+            next[gates.length] = new GateShell(gate);
+            gates = next;
+        } else if (machine instanceof WeatherAnchorMachine weather) {
+            for (var shell : weatherAnchors) if (shell.machine == weather) return;
+            var next = java.util.Arrays.copyOf(weatherAnchors, weatherAnchors.length + 1);
+            next[weatherAnchors.length] = new WeatherAnchorShell(weather);
+            weatherAnchors = next;
+        } else if (machine instanceof InfinitySingularityCompressorMachine press) {
             for (var shell : presses) if (shell.machine == press) return;
             var next = java.util.Arrays.copyOf(presses, presses.length + 1);
             next[presses.length] = new ImpulseShell(press);
@@ -88,11 +163,42 @@ public final class DraconicVolumes {
             var next = java.util.Arrays.copyOf(looms, looms.length + 1);
             next[looms.length] = new AggregationShell(loom);
             looms = next;
-        }
+        } else return;
+        if (machine.getLevel().isClientSide) clientOwners.add(machine);
+    }
+
+    public void visualPartChanged(BlockPos pos, BlockState before, BlockState after) {
+        if (ShellBridge.ENABLED) views.partChanged(pos, before, after);
     }
 
     public void untrack(MultiblockControllerMachine machine) {
+        if (ShellBridge.ENABLED && machine.getLevel() instanceof net.minecraft.server.level.ServerLevel level) {
+            if (level.getServer().isSameThread()) views.detach(machine);
+            views.forge(machine, false);
+        }
+        if (!clientOwners.isEmpty()) clientOwners.remove(machine);
+        removeShell(machine);
+    }
+
+    private void removeShell(MultiblockControllerMachine machine) {
         dirty |= controllers.remove(machine) != null;
+        if (OrbitalMachineShell.spec(machine) != null)
+            orbital = java.util.Arrays.stream(orbital).filter(s -> s.machine != machine).toArray(OrbitalMachineShell[]::new);
+        if (factoryAttachments.length != 0 && isFactoryAttachment(machine))
+            factoryAttachments = java.util.Arrays.stream(factoryAttachments).filter(s -> s != machine)
+                    .toArray(WorkableMultiblockMachine[]::new);
+        if (MeridianShell.ID.equals(machine.getDefinition().getId()))
+            meridians = java.util.Arrays.stream(meridians).filter(s -> s.machine != machine).toArray(MeridianShell[]::new);
+        if (AstrographShell.ID.equals(machine.getDefinition().getId()))
+            charts = java.util.Arrays.stream(charts).filter(s -> s.machine != machine).toArray(AstrographShell[]::new);
+        if (HarmonyShell.ID.equals(machine.getDefinition().getId()))
+            eyes = java.util.Arrays.stream(eyes).filter(s -> s.machine != machine).toArray(HarmonyShell[]::new);
+        if (machine instanceof ThroneHooks.Access)
+            thrones = java.util.Arrays.stream(thrones).filter(s -> s.machine != machine).toArray(ThroneShell[]::new);
+        if (GateShell.ID.equals(machine.getDefinition().getId()))
+            gates = java.util.Arrays.stream(gates).filter(s -> s.machine != machine).toArray(GateShell[]::new);
+        if (machine instanceof WeatherAnchorMachine)
+            weatherAnchors = java.util.Arrays.stream(weatherAnchors).filter(s -> s.machine != machine).toArray(WeatherAnchorShell[]::new);
         if (machine instanceof InfinitySingularityCompressorMachine) {
             for (var shell : presses) if (shell.machine == machine) shell.remove(pressDirty);
             presses = java.util.Arrays.stream(presses).filter(s -> s.machine != machine).toArray(ImpulseShell[]::new);
@@ -110,14 +216,51 @@ public final class DraconicVolumes {
         if (event.level.isClientSide) return;
         var volumes = of(event.level);
         if (event.phase == TickEvent.Phase.START) volumes.update();
-        else for (var shell : volumes.presses) shell.machine.updatePressClock(event.level.getGameTime());
+        else {
+            long time = event.level.getGameTime();
+            for (var shell : volumes.presses) shell.machine.updatePressClock(time);
+            for (var shell : volumes.charts) shell.clock.sample(time);
+            for (var shell : volumes.meridians) shell.clock.update(time);
+            for (var shell : volumes.gates) shell.serverTick(time);
+            for (var shell : volumes.thrones) shell.serverTick(time);
+            if (ShellBridge.ENABLED && event.level instanceof net.minecraft.server.level.ServerLevel server) {
+                volumes.views.begin();
+                if (!volumes.controllers.isEmpty()) volumes.controllers.forEach((machine, entry) -> {
+                    if (entry != null) volumes.views.collapse(machine, entry.placement(), entry.bounds());
+                });
+                volumes.views.finish(server, volumes);
+            }
+        }
+    }
+
+    // Client chunk eviction can skip the machine unload callback. Check every tracked owner, without
+    // requesting chunks or creating block entities. Drop the old owner even if its position was reused.
+    private void pruneDetachedOwners() {
+        var owners = clientOwners.iterator();
+        while (owners.hasNext()) {
+            var machine = owners.next();
+            var pos = machine.getPos();
+            var chunk = machine.getLevel().getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+            var holder = machine.getHolder().self();
+            if (chunk != null && !holder.isRemoved() && chunk.getBlockEntities().get(pos) == holder) continue;
+            owners.remove();
+            removeShell(machine);
+        }
     }
 
     /** Returns only the sections that must rebuild their render meshes after the phase changes. */
     public long[] update() {
+        if (!clientOwners.isEmpty()) pruneDetachedOwners();
         for (var shell : presses) shell.update(pressDirty);
         long[] pressSections = pressDirty.isEmpty() ? null : pressDirty.toLongArray();
         pressDirty.clear();
+        for (var shell : meridians) shell.update();
+        for (var shell : charts) shell.update();
+        for (var shell : eyes) shell.update();
+        for (var shell : gates) shell.update();
+        for (var shell : weatherAnchors) shell.update();
+        for (var shell : thrones) shell.update();
+        for (var shell : orbital) shell.update();
         for (var shell : terminals) shell.update();
         for (var shell : looms) shell.update();
         for (var shell : stations) shell.update();
@@ -134,14 +277,22 @@ public final class DraconicVolumes {
         if (!dirty) return pressSections;
         dirty = false;
         var old = snapshot;
-        var solid = new Long2ByteOpenHashMap();
-        var hidden = new Long2ObjectOpenHashMap<Block>();
+        // Entries are immutable after construction. Only overlapping ownership needs a separate union.
         var bounds = new ArrayList<AABB>();
+        Entry first = null;
         for (Entry entry : controllers.values()) {
             if (entry == null) continue;
-            entry.solid.long2ByteEntrySet().fastForEach(e -> solid.mergeByte(e.getLongKey(), e.getByteValue(), (a,b) -> (byte) (a|b)));
-            hidden.putAll(entry.hidden);
+            if (first == null) first = entry;
             bounds.add(entry.bounds);
+        }
+        var solid = bounds.size() == 1 ? first.solid : new Long2ByteOpenHashMap();
+        var hidden = bounds.size() == 1 ? first.hidden : new Long2ObjectOpenHashMap<Block>();
+        if (bounds.size() > 1) {
+            for (Entry entry : controllers.values()) {
+                if (entry == null) continue;
+                entry.solid.long2ByteEntrySet().fastForEach(e -> solid.mergeByte(e.getLongKey(), e.getByteValue(), (a,b) -> (byte) (a|b)));
+                hidden.putAll(entry.hidden);
+            }
         }
         snapshot = solid.isEmpty() ? null : new Snapshot(solid, hidden, bounds);
         var sections = pressSections == null ? new LongOpenHashSet() : new LongOpenHashSet(pressSections);
@@ -156,6 +307,13 @@ public final class DraconicVolumes {
 
     public boolean intersects(AABB box) {
         for (var shell : presses) if (shell.intersects(box)) return true;
+        for (var shell : meridians) if (shell.intersects(box)) return true;
+        for (var shell : charts) if (shell.intersects(box)) return true;
+        for (var shell : eyes) if (shell.intersects(box)) return true;
+        for (var shell : gates) if (shell.intersects(box)) return true;
+        for (var shell : weatherAnchors) if (shell.intersects(box)) return true;
+        for (var shell : thrones) if (shell.intersects(box)) return true;
+        for (var shell : orbital) if (shell.intersects(box)) return true;
         for (var shell : terminals) if (shell.intersects(box)) return true;
         for (var shell : stations) if (shell.intersects(box)) return true;
         for (var shell : looms) if (shell.formed && shell.bounds.intersects(box)) return true;
@@ -201,25 +359,46 @@ public final class DraconicVolumes {
 
     private VoxelShape shape(BlockPos pos, BlockState state, boolean includeModelInAir) {
         var index = snapshot;
-        var shells = looms;
-        var sites = stations;
-        var ct = terminals;
+        var activePresses = presses;
+        // Air-only shells never override outlines or existing blocks.
+        if (index == null && activePresses.length == 0 && !includeModelInAir) return null;
         int pressMask = -1;
-        for (var shell : presses) {
+        for (var shell : activePresses) {
             int candidate = shell.shape(pos, state, includeModelInAir);
             if (candidate >= 0) pressMask = Math.max(0, pressMask) | candidate;
         }
         if (pressMask >= 0 && !state.isAir()) return Masks.SHAPES[pressMask];
-        if (index == null && shells.length == 0 && sites.length == 0 && ct.length == 0 && pressMask < 0) return null;
-        long key = pos.asLong();
+        var shells = looms;
+        var sites = stations;
+        var ct = terminals;
+        var ore = meridians;
+        var weather = weatherAnchors;
+        var forges = thrones;
+        var orbitals = orbital;
+        if (index == null && shells.length == 0 && sites.length == 0 && ct.length == 0 && ore.length == 0 && charts.length == 0 && eyes.length == 0 && gates.length == 0 && weather.length == 0 && forges.length == 0 && orbitals.length == 0 && pressMask < 0) return null;
+        long key = index == null ? 0L : pos.asLong();
         if (index != null && index.hidden.get(key) == state.getBlock()) return Masks.SHAPES[Byte.toUnsignedInt(index.solid.get(key))];
         if (!includeModelInAir || !state.isAir()) return null;
         int mask = index == null ? 0 : Byte.toUnsignedInt(index.solid.get(key));
         mask |= Math.max(0, pressMask);
-        for (var shell : shells) mask |= shell.mask(pos);
-        for (var shell : sites) mask |= shell.mask(pos);
-        for (var shell : ct) mask |= shell.mask(pos);
+        // All air overlays contribute eight occupancy bits. No later union can change a full cell.
+        mask = mergeMasks(mask, pos, shells, AggregationShell::mask);
+        mask = mergeMasks(mask, pos, sites, StellarShell::mask);
+        mask = mergeMasks(mask, pos, ct, CausalityShell::mask);
+        mask = mergeMasks(mask, pos, ore, MeridianShell::mask);
+        mask = mergeMasks(mask, pos, charts, AstrographShell::mask);
+        mask = mergeMasks(mask, pos, eyes, HarmonyShell::mask);
+        mask = mergeMasks(mask, pos, gates, GateShell::mask);
+        mask = mergeMasks(mask, pos, weather, WeatherAnchorShell::mask);
+        mask = mergeMasks(mask, pos, forges, ThroneShell::mask);
+        mask = mergeMasks(mask, pos, orbitals, OrbitalMachineShell::mask);
         return mask == 0 ? null : Masks.SHAPES[mask];
+    }
+
+    private static <T> int mergeMasks(int mask, BlockPos pos, T[] shells,
+                                      java.util.function.ToIntBiFunction<T, BlockPos> sample) {
+        for (int i = 0; i < shells.length && mask != 0xff; i++) mask |= sample.applyAsInt(shells[i], pos);
+        return mask;
     }
 
     private static Entry entry(MultiblockControllerMachine machine, Facing facing) {

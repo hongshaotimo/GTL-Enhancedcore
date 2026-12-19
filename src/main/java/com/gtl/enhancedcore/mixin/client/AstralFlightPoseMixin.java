@@ -29,15 +29,27 @@ public abstract class AstralFlightPoseMixin<T extends LivingEntity> {
                                                   CallbackInfo callback) {
         if (!(entity instanceof AbstractClientPlayer player)) return;
         float progress = AstralFlightVisuals.poseProgress(player, ageInTicks - player.tickCount);
+        // Only the rear arc approaches the sockets. Leave the forward reach untouched.
+        if (com.gtl.enhancedcore.common.item.AstralWings.isEquipped(player) && !player.isFallFlying()
+                && !player.isSpectator() && !player.isInvisible() && !player.isAutoSpinAttack()) {
+            rightArm.xRot=gtl_enhancedcore$rearArc(rightArm.xRot);
+            leftArm.xRot=gtl_enhancedcore$rearArc(leftArm.xRot);
+        }
         if (progress <= 0F) return;
+        float press=(float)com.gtl.enhancedcore.client.item.AstralFlightRig.stroke(ageInTicks);
         head.xRot = Mth.lerp(progress, head.xRot, -Mth.PI / 4F);
         hat.copyFrom(head);
-        gtl_enhancedcore$blendPart(rightLeg, progress, 0.025F, 0.028F);
-        gtl_enhancedcore$blendPart(leftLeg, progress, 0.025F, -0.028F);
+        gtl_enhancedcore$blendPart(rightLeg, progress, .11F + .036F*press, .09F);
+        gtl_enhancedcore$blendPart(leftLeg, progress, -.065F + .036F*press, -.09F);
         if (!player.isUsingItem() && !player.swinging) {
-            gtl_enhancedcore$blendPart(rightArm, progress, 0.12F, 0.09F);
-            gtl_enhancedcore$blendPart(leftArm, progress, 0.12F, -0.09F);
+            gtl_enhancedcore$blendPart(rightArm, progress, -.30F - .13F*press, .41F+.15F*press);
+            gtl_enhancedcore$blendPart(leftArm, progress, -.30F - .13F*press, -.41F-.15F*press);
         }
+    }
+
+    @Unique
+    private static float gtl_enhancedcore$rearArc(float pitch) {
+        return pitch<=.35F ? pitch : .35F+.14F*(float)Math.tanh((pitch-.35F)/.14F);
     }
 
     @Unique

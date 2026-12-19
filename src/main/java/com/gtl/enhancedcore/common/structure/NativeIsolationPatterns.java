@@ -7,9 +7,6 @@ import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gtl.enhancedcore.common.recipe.iv.IvExoticChemical;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
 import com.gtl.enhancedcore.common.recipe.iv.IvNativeHatches;
-import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
-import java.util.IdentityHashMap;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 
@@ -33,33 +30,19 @@ public final class NativeIsolationPatterns {
     }
 
     public static BlockPattern restrict(ResourceLocation id, BlockPattern original) {
-        var access = (BlockPatternAccessor) original;
-        var matches = access.gtlEnhancedcore$getBlockMatches().clone();
         // ADD allows the exotic complex to form with all unit ports still blank.
         var hatches = new IvNativeHatches(!IvExoticChemical.ID.equals(id));
         // This path also owns shockburst after its custom geometry was withdrawn.
         // One shared predicate makes the optional maximum global across every port position.
         var maintenance = MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath())
                 ? Predicates.abilities(PartAbility.MAINTENANCE).setMaxGlobalLimited(1).setPreviewCount(1) : null;
-        Map<TraceabilityPredicate, TraceabilityPredicate> rules = new IdentityHashMap<>();
-        for (int z = 0; z < matches.length; z++) {
-            matches[z] = matches[z].clone();
-            for (int y = 0; y < matches[z].length; y++) {
-                matches[z][y] = matches[z][y].clone();
-                for (int x = 0; x < matches[z][y].length; x++) {
-                    matches[z][y][x] = rules.computeIfAbsent(matches[z][y][x], source -> {
-                        var restricted = hatches.restrict(source);
-                        // Only original material ports gain maintenance; controllers and solid body stay intact.
-                        return maintenance != null && restricted != source && !source.isController
-                                && !hasMaintenance(source)
-                                ? restricted.or(maintenance) : restricted;
-                    });
-                }
-            }
-        }
-        if (!AddStructureOwnership.owns(id)) NativeHiddenStructureCells.apply(id, original, matches);
-        return new BlockPattern(matches, original.structureDir, original.aisleRepetitions,
-                access.enhanced$getCenterOffset().clone());
+        return ResourcePatternRows.remap(original, source -> {
+            var restricted = hatches.restrict(source);
+            // Only original material ports gain maintenance; controllers and solid body stay intact.
+            return maintenance != null && restricted != source && !source.isController
+                    && !hasMaintenance(source)
+                    ? restricted.or(maintenance) : restricted;
+        });
     }
 
     /** Addon factory wrappers may revisit this pattern; do not create a second independent quota. */

@@ -11,6 +11,11 @@ final class StructureCasingRegression {
     private static int checks;
 
     static int run() throws Exception {
+        return runReviewed() + RequestedStructuresRegression.run();
+    }
+
+    static int runReviewed() throws Exception {
+        checks = 0;
         var root = Path.of("src/main/resources/data/gtl_enhancedcore/structures/gtl");
         var expected = Map.ofEntries(
                 Map.entry("crystalline_infinity", "gtlcore:extreme_strength_tritanium_casing"),
@@ -35,6 +40,15 @@ final class StructureCasingRegression {
                 check(!spec.has("appearance"), name + ": native appearance retained");
                 check(bindings.getAsJsonObject("@").size() == 2, name + ": controller binding unchanged");
                 check(hatch.get("fallback").equals(spec.get("hatchFallback")), name + ": hatch casing metadata");
+                if (name.equals("antientropy_condensation_center")) {
+                    String casing = "gtlcore:antifreeze_heatproof_machine_casing";
+                    check(spec.get("namespace").getAsString().equals("gtladditions")
+                            && spec.get("sourceRevision").getAsString().equals("user-request-20261102"),
+                            name + ": reviewed ADD replacement");
+                    check(hatch.get("fallback").getAsString().equals(casing)
+                            && bindings.getAsJsonObject("A").get("block").getAsString().equals(casing),
+                            name + ": solid body matches empty ports");
+                }
                 if (name.equals("mega_extractor")
                         || name.equals("advanced_sps_crafting")) {
                     String casing = name.equals("mega_extractor") ? "gtlcore:hyper_mechanical_casing"
@@ -71,8 +85,7 @@ final class StructureCasingRegression {
                 machines++;
             }
         }
-        check(machines == 24 && changed.equals(expected.keySet()), "exact native palette scope");
-        checks += RequestedStructuresRegression.run();
+        check(machines == 25 && changed.equals(expected.keySet()), "exact native palette scope");
         return checks;
     }
 

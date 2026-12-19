@@ -69,6 +69,7 @@ public class GTLEnhancedcore {
         com.gtl.enhancedcore.common.world.plot.PlotWorldRegistration.register(bus);
         REGISTRATE.registerEventListeners(bus);
         TABS.register(bus);
+        com.gtl.enhancedcore.common.registration.FusionCoreItems.register(bus);
         com.gtl.enhancedcore.common.builder.BuilderRegistration.register(bus);
 
         // 物品注册（Registrate）：样板生成工具（gtlcore debug_pattern_test 移植，删冲突分析、加玩家绑定）。
@@ -98,6 +99,7 @@ public class GTLEnhancedcore {
             if (event.getTab() != MAIN_TAB.get()) return;
             event.accept(GTLEnhancedcoreItems.ASTRAL_WINGS.get());
             GTLEnhancedcoreMachines.all().forEach(definition -> event.accept(definition.asStack()));
+            com.gtl.enhancedcore.common.registration.FusionCoreItems.visibleParts().forEach(part -> event.accept(part));
             Item patternGenerator = GTLEnhancedcoreItems.getPatternGenerator();
             if (patternGenerator != null) event.accept(patternGenerator.getDefaultInstance());
             event.accept(GTLEnhancedcoreItems.PLOT_WORLD_CONTROLLER.get().getDefaultInstance());

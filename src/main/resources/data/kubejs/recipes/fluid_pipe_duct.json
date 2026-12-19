@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "kubejs:fluid_pipe_duct",
+    "count": 2
+  },
+  "pattern": [
+    "PCP",
+    "CSC",
+    "PCP"
+  ],
+  "key": {
+    "P": {
+      "item": "gtceu:titanium_plate"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "gtceu:titanium_normal_fluid_pipe"
+    }
+  }
+}

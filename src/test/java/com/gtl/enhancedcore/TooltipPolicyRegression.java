@@ -2,6 +2,7 @@ package com.gtl.enhancedcore;
 
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
 import com.gtl.enhancedcore.common.util.TooltipPolicy;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -111,11 +112,19 @@ public final class TooltipPolicyRegression {
         require(!com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.nativeTarget(
                         net.minecraft.resources.ResourceLocation.tryParse("gtceu:qft")),
                 "qft is not an IV isolation target (it uses ADD mutable logic)");
+        require(qft.select(false, TooltipPolicy.SHIFT_HINT).equals(List.of("tooltip.gtl_enhancedcore.qft.cross_recipe",
+                "tooltip.gtl_enhancedcore.qft.threads")), "QFT defaults show ADD threads, not isolation or a Shift menu");
         for (String lang : List.of("zh_cn", "en_us")) {
-            var text = Files.readString(Path.of("src/main/resources/assets/gtl_enhancedcore/lang/" + lang + ".json"),
-                    StandardCharsets.UTF_8);
-            require(text.contains("tooltip.gtl_enhancedcore.qft.cross_recipe"), lang + ": qft cross-recipe key");
-            require(text.contains("tooltip.gtl_enhancedcore.qft.threads"), lang + ": qft thread key");
+            var locale = readLocale(lang);
+            String threads = locale.get("tooltip.gtl_enhancedcore.qft.threads").replaceAll("§.", "");
+            require(threads.replaceAll("[^0-9]", "").equals(Integer.toString(
+                    com.gtl.enhancedcore.common.machine.QftMutableMachine.CROSS_RECIPE_THREADS)),
+                    lang + ": QFT advertises its actual fixed ADD thread count");
+            require(locale.get("tooltip.gtl_enhancedcore.add_threads.threads").replaceAll("§.", "")
+                            .replaceAll("[^0-9]", "").equals(Integer.toString(IvMachineScope.NATIVE_CROSS_RECIPE_THREADS)),
+                    lang + ": ADD-only machines advertise the baseline before engine modifiers");
+            require(TooltipPolicy.placeholders(locale.get("gtl_enhancedcore.gui.pattern_generator.open_queue"))
+                            .equals(Map.of(1, 1)), lang + ": review button reports one remaining-queue count");
         }
     }
 
@@ -352,12 +361,25 @@ public final class TooltipPolicyRegression {
     }
 
     private static void nativeCompositionBehavior() {
-        var paths = List.of("dimensional_focus_engraving_array", "mega_presser", "mega_extractor",
-                "advanced_vacuum_drying_furnace", "super_blast_smelter", "suprachronal_assembly_line",
-                "atomic_energy_excitation_plant", "dimensionally_transcendent_mixer");
+        var paths = new HashSet<>(IvMachineScope.NATIVE_IDS);
+        IvMachineScope.FOREIGN_NATIVE_IDS.values().forEach(paths::addAll);
+        require(paths.size() == 20 && IvMachineScope.NATIVE_IDS.size() == 17,
+                "Coverage includes 17 GT and three ADD isolation targets without duplicate paths");
+        var isolation = TooltipPolicy.page("native_isolation");
+        require(isolation.select(false, TooltipPolicy.SHIFT_HINT).equals(List.of(
+                        "gtl_enhancedcore.tooltip.iv_native.1", "gtl_enhancedcore.tooltip.iv_native_threads",
+                        "tooltip.gtl_enhancedcore.iv_shared_catalysts", "gtl_enhancedcore.tooltip.iv_native.3",
+                        "tooltip.gtl_enhancedcore.iv_break")),
+                "Mode, baseline threads, catalyst rules, refunds and break losses must all be visible by default");
+        for (String id : IvMachineScope.ADD_THREAD_ONLY_IDS) {
+            require(!paths.contains(id) && IvMachineScope.addThreadBaseline(id) == 128,
+                    id + ": ADD-only threads must never select the isolation page");
+        }
         var summaryKeys = new HashSet<String>();
         TooltipPolicy.pages().values().forEach(page -> summaryKeys.addAll(page.summary()));
         for (String path : paths) {
+            int base = path.equals("exotic_chemical_complex") ? 256 : IvMachineScope.BATCH_IDS.contains(path) ? 192 : 128;
+            require(IvMachineScope.baseThreadsFor(path) == base, path + ": correct tooltip thread baseline");
             var pages = TooltipPolicy.nativePages(path);
             require(pages.getLast().equals("native_isolation"), path + ": either registered callback selects the complete isolation composition");
             int expectedPages = path.equals("dimensional_focus_engraving_array") ? 2 : 1;
@@ -379,7 +401,7 @@ public final class TooltipPolicyRegression {
                             key -> summaryKeys.contains(key) || TooltipPolicy.nativeSummaryKeys(path).contains(key),
                             expanded, TooltipPolicy.SHIFT_HINT);
                 }
-                require(new HashSet<>(repeated).equals(new HashSet<>(rows)), path + ": nested callback compositions are idempotent");
+                require(repeated.equals(rows), path + ": nested callback composition preserves order and multiplicity");
                 require(!rows.contains(TooltipPolicy.SHIFT_HINT), path + ": original-machine wrappers never add a Shift menu");
                 require(rows.containsAll(TooltipPolicy.nativeSummaryKeys(path)), path + ": all inherited machine rules remain visible");
                 for (String page : pages) require(rows.containsAll(TooltipPolicy.page(page).details()),

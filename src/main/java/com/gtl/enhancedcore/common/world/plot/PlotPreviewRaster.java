@@ -64,41 +64,9 @@ public final class PlotPreviewRaster {
     }
 
     private static int[] campus(PlotSettings settings, int pixels, boolean overview, BooleanSupplier cancelled) {
-        CampusViewport viewport = switch (settings.roadStyle()) {
-            case CAMPUS -> {
-                var b = LegacyPlannedCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_PARK -> {
-                var b = ParkPlannedCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_COMPACT -> {
-                var b = CompactPlannedCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_DENSE -> {
-                var b = DensePlannedCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_WOODLAND -> {
-                var b = PlannedCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_FACTORY -> {
-                var b = FactoryCampus.previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            case CAMPUS_FILE -> {
-                var b = FileCampus.of(settings.campusPresetId()).previewBounds(overview);
-                yield new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
-            }
-            default -> throw new IllegalArgumentException("Not a campus preset");
-        };
-        int samples = settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS
-                || settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE
-                && CampusPresetRegistry.get(settings.campusPresetId()).engine().equals("file_scene") ? 1 : 4;
-        return renderCampus(settings, pixels, pixels, viewport, samples, cancelled);
+        var b = FileCampus.of(settings.campusPresetId()).previewBounds(overview);
+        var viewport = new CampusViewport(b.minX(), b.minZ(), b.width(), b.depth());
+        return renderCampus(settings, pixels, pixels, viewport, 4, cancelled);
     }
 
     public static int[] renderCampus(int width, int height, PlannedCampus.Bounds bounds) {
@@ -110,7 +78,7 @@ public final class PlotPreviewRaster {
     }
 
     public static int[] renderCampus(int width, int height, CampusViewport bounds, int samples) {
-        return renderCampus(PlotSettings.plannedCampus(), width, height, bounds, samples);
+        return renderCampus(PlotSettings.fileCampus("natural_woodland_v10"), width, height, bounds, samples);
     }
 
     public static int[] renderCampus(PlotSettings settings, int width, int height, CampusViewport bounds, int samples) {
@@ -121,6 +89,8 @@ public final class PlotPreviewRaster {
                                      BooleanSupplier cancelled) {
         if (width < 1 || height < 1 || width > MAX_PIXELS || height > MAX_PIXELS) throw new IllegalArgumentException("Invalid atlas size");
         if (samples != 1 && samples != 4) throw new IllegalArgumentException("Invalid atlas quality");
+        if (!settings.isCampus()) throw new IllegalArgumentException("Not a campus preset");
+        var campus = FileCampus.of(settings.campusPresetId());
         int[] result = new int[width * height];
         for (int z = 0; z < height; z++) {
             checkCancelled(cancelled);
@@ -129,16 +99,7 @@ public final class PlotPreviewRaster {
                 for (int dz = 0; dz < samples; dz++) for (int dx = 0; dx < samples; dx++) {
                     int wx = (int) Math.floor(bounds.minX() + (x + (dx + .5) / samples) * bounds.width() / width);
                     int wz = (int) Math.floor(bounds.minZ() + (z + (dz + .5) / samples) * bounds.depth() / height);
-                    int rgb = switch (settings.roadStyle()) {
-                        case CAMPUS -> LegacyPlannedCampus.previewColorAt(wx, wz);
-                        case CAMPUS_PARK -> ParkPlannedCampus.previewColorAt(wx, wz);
-                        case CAMPUS_COMPACT -> CompactPlannedCampus.previewColorAt(wx, wz);
-                        case CAMPUS_DENSE -> DensePlannedCampus.previewColorAt(wx, wz);
-                        case CAMPUS_WOODLAND -> PlannedCampus.previewColorAt(wx, wz);
-                        case CAMPUS_FACTORY -> FactoryCampus.previewColorAt(wx, wz);
-                        case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).previewColorAt(wx, wz);
-                        default -> throw new IllegalArgumentException("Not a campus preset");
-                    };
+                    int rgb = campus.previewColorAt(wx, wz);
                     red += (rgb >>> 16) & 255; green += (rgb >>> 8) & 255; blue += rgb & 255;
                 }
                 int count = samples * samples;

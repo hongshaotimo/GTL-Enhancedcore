@@ -216,7 +216,8 @@ public final class PatternGeneratorSettings {
     public static boolean includes(List<PatternGeneratorFilter.Material> materials, GenericStack ghost, String tag) {
         if (ghost == null) return true;
         boolean fluid = ghost.what() instanceof AEFluidKey;
-        ResourceLocation tagId = ResourceLocation.tryParse(tag);
+        // The menu and schema use "" for exact matching. In 1.20.1 tryParse("") yields minecraft:.
+        ResourceLocation tagId = tag.isEmpty() ? null : ResourceLocation.tryParse(tag);
         return materials.stream().anyMatch(material -> {
             if (material.fluid() != fluid) return false;
             if (tagId == null) return material.id().equals(ghost.what().getId().toString());

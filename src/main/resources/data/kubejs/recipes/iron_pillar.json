@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "result": {
+    "item": "kubejs:iron_pillar",
+    "count": 2
+  },
+  "pattern": [
+    "I",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "gtceu:iron_plate"
+    }
+  }
+}

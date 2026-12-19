@@ -1,0 +1,5236 @@
+{
+  "schemaVersion": 1,
+  "decisionDate": "2026-11-04",
+  "policySource": "User requested explicit early-production quantities, one maximum-size plot per upgrade family, no module plots, and full-module host envelopes",
+  "dedicatedCopies": {
+    "gtceu:bronze_large_boiler": 4,
+    "gtl_enhancedcore:industrial_steam_platform": 15,
+    "gtceu:electric_blast_furnace": 12,
+    "gtceu:large_greenhouse": 6,
+    "gtl_enhancedcore:basic_ore_processing_plant": 10
+  },
+  "upgradeGroups": [
+    {
+      "id": "gtceu:assembly_line",
+      "memberIds": [
+        "gtceu:assembly_line",
+        "gtceu:advanced_assembly_line"
+      ],
+      "displayNameKey": "gtl_enhancedcore.campus.reservation.assembly_line"
+    },
+    {
+      "id": "gtceu:nano_forge_1",
+      "memberIds": [
+        "gtceu:nano_forge_1",
+        "gtceu:nano_forge_2",
+        "gtceu:nano_forge_3"
+      ],
+      "displayNameKey": "gtl_enhancedcore.campus.reservation.nano_forge"
+    }
+  ],
+  "moduleIds": [
+    "gtceu:assembler_module",
+    "gtceu:resource_collection",
+    "gtceu:suprachronal_assembly_line_module",
+    "gtladditions:astral_convergence_nexus",
+    "gtladditions:catalytic_cascade_array",
+    "gtladditions:dimension_focus_infinity_crafting_array",
+    "gtladditions:garden_of_hermes",
+    "gtladditions:helioflare_power_forge",
+    "gtladditions:heliofluix_melting_core",
+    "gtladditions:heliofusion_exoticizer",
+    "gtladditions:heliophase_leyline_crystallizer",
+    "gtladditions:heliothermal_plasma_fabricator",
+    "gtladditions:magnetorheological_convergence_core",
+    "gtladditions:nebula_reaper",
+    "gtladditions:spacetime_stasis_device",
+    "gtladditions:supratemporal_boosting_engine"
+  ],
+  "fullModuleHosts": {
+    "gtceu:space_elevator": {
+      "size": [
+        35,
+        43,
+        35
+      ],
+      "groundOffset": [
+        17,
+        3,
+        14
+      ],
+      "boundsMinFromController": [
+        -17,
+        -3,
+        -14
+      ],
+      "boundsMaxFromController": [
+        17,
+        39,
+        20
+      ],
+      "hostSize": [
+        35,
+        43,
+        35
+      ],
+      "hostGroundOffset": [
+        17,
+        3,
+        14
+      ],
+      "moduleIds": [
+        "gtceu:assembler_module",
+        "gtceu:resource_collection",
+        "gtladditions:astral_convergence_nexus",
+        "gtladditions:nebula_reaper"
+      ],
+      "declaredMaxModuleCount": 2147483647,
+      "nativeScanSlotCount": 8,
+      "nativeRenderEntryCount": 8,
+      "placements": [
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -3,
+            0,
+            -5
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -4,
+            -3,
+            -5
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            1,
+            -3
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -8,
+            0,
+            0
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -3,
+            -1
+          ],
+          "boundsMaxFromHostController": [
+            -6,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -8,
+            0,
+            6
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -3,
+            5
+          ],
+          "boundsMaxFromHostController": [
+            -6,
+            1,
+            7
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -3,
+            0,
+            11
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -4,
+            -3,
+            9
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            1,
+            11
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            3,
+            0,
+            11
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            9
+          ],
+          "boundsMaxFromHostController": [
+            4,
+            1,
+            11
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            8,
+            0,
+            6
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            6,
+            -3,
+            5
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            7
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            8,
+            0,
+            0
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            6,
+            -3,
+            -1
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            1
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            3,
+            0,
+            -5
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            -5
+          ],
+          "boundsMaxFromHostController": [
+            4,
+            1,
+            -3
+          ]
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [],
+      "sourceClass": "SpaceElevatorMachine",
+      "geometryEvidence": {
+        "patternResource": "runtime:gtceu:space_elevator",
+        "patternSha256": "eef36213b405740d35ac33ff8e5c8b75af7bda96b1d93aba11a2c0d8421e9103",
+        "sourceManifest": "tools/fixtures/planned_campus_runtime_inventory.json",
+        "sourceArtifactSha256": null,
+        "sourceFactory": null
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            -3,
+            0,
+            -5
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -8,
+            0,
+            0
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -8,
+            0,
+            6
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -3,
+            0,
+            11
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            3,
+            0,
+            11
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            8,
+            0,
+            6
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            8,
+            0,
+            0
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            3,
+            0,
+            -5
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        }
+      ],
+      "notes": [
+        "Four supported elevator-module IDs share identical 3x5x3 bounds. Native display alternates the two GTLCore definitions; ADD modules can occupy the same scan positions."
+      ],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    },
+    "gtladditions:space_elevator_mkii": {
+      "size": [
+        89,
+        91,
+        89
+      ],
+      "groundOffset": [
+        44,
+        5,
+        41
+      ],
+      "boundsMinFromController": [
+        -44,
+        -5,
+        -41
+      ],
+      "boundsMaxFromController": [
+        44,
+        85,
+        47
+      ],
+      "hostSize": [
+        89,
+        91,
+        89
+      ],
+      "hostGroundOffset": [
+        44,
+        5,
+        41
+      ],
+      "moduleIds": [
+        "gtceu:assembler_module",
+        "gtceu:resource_collection",
+        "gtladditions:astral_convergence_nexus",
+        "gtladditions:nebula_reaper"
+      ],
+      "declaredMaxModuleCount": 2147483647,
+      "nativeScanSlotCount": 56,
+      "nativeRenderEntryCount": 56,
+      "placements": [
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            4,
+            0,
+            14
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            3,
+            -3,
+            14
+          ],
+          "boundsMaxFromHostController": [
+            5,
+            1,
+            16
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            4,
+            0,
+            -8
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            3,
+            -3,
+            -10
+          ],
+          "boundsMaxFromHostController": [
+            5,
+            1,
+            -8
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -4,
+            0,
+            14
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -5,
+            -3,
+            14
+          ],
+          "boundsMaxFromHostController": [
+            -3,
+            1,
+            16
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -4,
+            0,
+            -8
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -5,
+            -3,
+            -10
+          ],
+          "boundsMaxFromHostController": [
+            -3,
+            1,
+            -8
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            11,
+            0,
+            7
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            11,
+            -3,
+            6
+          ],
+          "boundsMaxFromHostController": [
+            13,
+            1,
+            8
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -11,
+            0,
+            7
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -13,
+            -3,
+            6
+          ],
+          "boundsMaxFromHostController": [
+            -11,
+            1,
+            8
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            11,
+            0,
+            -1
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            11,
+            -3,
+            -2
+          ],
+          "boundsMaxFromHostController": [
+            13,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -11,
+            0,
+            -1
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -13,
+            -3,
+            -2
+          ],
+          "boundsMaxFromHostController": [
+            -11,
+            1,
+            0
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            18,
+            0,
+            11
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            17,
+            -3,
+            9
+          ],
+          "boundsMaxFromHostController": [
+            19,
+            1,
+            11
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            18,
+            0,
+            -5
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            17,
+            -3,
+            -5
+          ],
+          "boundsMaxFromHostController": [
+            19,
+            1,
+            -3
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -18,
+            0,
+            11
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -19,
+            -3,
+            9
+          ],
+          "boundsMaxFromHostController": [
+            -17,
+            1,
+            11
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -18,
+            0,
+            -5
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -19,
+            -3,
+            -5
+          ],
+          "boundsMaxFromHostController": [
+            -17,
+            1,
+            -3
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            8,
+            0,
+            21
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            6,
+            -3,
+            20
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            22
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            8,
+            0,
+            -15
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            6,
+            -3,
+            -16
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            -14
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -8,
+            0,
+            21
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -3,
+            20
+          ],
+          "boundsMaxFromHostController": [
+            -6,
+            1,
+            22
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -8,
+            0,
+            -15
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -3,
+            -16
+          ],
+          "boundsMaxFromHostController": [
+            -6,
+            1,
+            -14
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            1,
+            0,
+            24
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            1,
+            -3,
+            23
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            1,
+            25
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            1,
+            0,
+            -18
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            1,
+            -3,
+            -19
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            1,
+            -17
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -1,
+            0,
+            24
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -3,
+            23
+          ],
+          "boundsMaxFromHostController": [
+            -1,
+            1,
+            25
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -1,
+            0,
+            -18
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -3,
+            -19
+          ],
+          "boundsMaxFromHostController": [
+            -1,
+            1,
+            -17
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            21,
+            0,
+            4
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            21,
+            -3,
+            3
+          ],
+          "boundsMaxFromHostController": [
+            23,
+            1,
+            5
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            21,
+            0,
+            2
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            21,
+            -3,
+            1
+          ],
+          "boundsMaxFromHostController": [
+            23,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -21,
+            0,
+            4
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -23,
+            -3,
+            3
+          ],
+          "boundsMaxFromHostController": [
+            -21,
+            1,
+            5
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -21,
+            0,
+            2
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -23,
+            -3,
+            1
+          ],
+          "boundsMaxFromHostController": [
+            -21,
+            1,
+            3
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            7,
+            0,
+            25
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            5,
+            -3,
+            24
+          ],
+          "boundsMaxFromHostController": [
+            7,
+            1,
+            26
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            7,
+            0,
+            -19
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            5,
+            -3,
+            -20
+          ],
+          "boundsMaxFromHostController": [
+            7,
+            1,
+            -18
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -7,
+            0,
+            25
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -7,
+            -3,
+            24
+          ],
+          "boundsMaxFromHostController": [
+            -5,
+            1,
+            26
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -7,
+            0,
+            -19
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -7,
+            -3,
+            -20
+          ],
+          "boundsMaxFromHostController": [
+            -5,
+            1,
+            -18
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            22,
+            0,
+            10
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            21,
+            -3,
+            8
+          ],
+          "boundsMaxFromHostController": [
+            23,
+            1,
+            10
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            22,
+            0,
+            -4
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            21,
+            -3,
+            -4
+          ],
+          "boundsMaxFromHostController": [
+            23,
+            1,
+            -2
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -22,
+            0,
+            10
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -23,
+            -3,
+            8
+          ],
+          "boundsMaxFromHostController": [
+            -21,
+            1,
+            10
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -22,
+            0,
+            -4
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -23,
+            -3,
+            -4
+          ],
+          "boundsMaxFromHostController": [
+            -21,
+            1,
+            -2
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            26,
+            0,
+            9
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            25,
+            -3,
+            7
+          ],
+          "boundsMaxFromHostController": [
+            27,
+            1,
+            9
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            26,
+            0,
+            -3
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            25,
+            -3,
+            -3
+          ],
+          "boundsMaxFromHostController": [
+            27,
+            1,
+            -1
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -26,
+            0,
+            9
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -27,
+            -3,
+            7
+          ],
+          "boundsMaxFromHostController": [
+            -25,
+            1,
+            9
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -26,
+            0,
+            -3
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -27,
+            -3,
+            -3
+          ],
+          "boundsMaxFromHostController": [
+            -25,
+            1,
+            -1
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            6,
+            0,
+            29
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            4,
+            -3,
+            28
+          ],
+          "boundsMaxFromHostController": [
+            6,
+            1,
+            30
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            6,
+            0,
+            -23
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            4,
+            -3,
+            -24
+          ],
+          "boundsMaxFromHostController": [
+            6,
+            1,
+            -22
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -6,
+            0,
+            29
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -6,
+            -3,
+            28
+          ],
+          "boundsMaxFromHostController": [
+            -4,
+            1,
+            30
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -6,
+            0,
+            -23
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -6,
+            -3,
+            -24
+          ],
+          "boundsMaxFromHostController": [
+            -4,
+            1,
+            -22
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            16,
+            0,
+            22
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            14,
+            -3,
+            21
+          ],
+          "boundsMaxFromHostController": [
+            16,
+            1,
+            23
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            16,
+            0,
+            -16
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            14,
+            -3,
+            -17
+          ],
+          "boundsMaxFromHostController": [
+            16,
+            1,
+            -15
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -16,
+            0,
+            22
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -16,
+            -3,
+            21
+          ],
+          "boundsMaxFromHostController": [
+            -14,
+            1,
+            23
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -16,
+            0,
+            -16
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -16,
+            -3,
+            -17
+          ],
+          "boundsMaxFromHostController": [
+            -14,
+            1,
+            -15
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            19,
+            0,
+            19
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            18,
+            -3,
+            17
+          ],
+          "boundsMaxFromHostController": [
+            20,
+            1,
+            19
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            19,
+            0,
+            -13
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            18,
+            -3,
+            -13
+          ],
+          "boundsMaxFromHostController": [
+            20,
+            1,
+            -11
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -19,
+            0,
+            19
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -20,
+            -3,
+            17
+          ],
+          "boundsMaxFromHostController": [
+            -18,
+            1,
+            19
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -19,
+            0,
+            -13
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -20,
+            -3,
+            -13
+          ],
+          "boundsMaxFromHostController": [
+            -18,
+            1,
+            -11
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            16,
+            0,
+            26
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            14,
+            -3,
+            25
+          ],
+          "boundsMaxFromHostController": [
+            16,
+            1,
+            27
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            16,
+            0,
+            -20
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            2,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            14,
+            -3,
+            -21
+          ],
+          "boundsMaxFromHostController": [
+            16,
+            1,
+            -19
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -16,
+            0,
+            26
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -16,
+            -3,
+            25
+          ],
+          "boundsMaxFromHostController": [
+            -14,
+            1,
+            27
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -16,
+            0,
+            -20
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            0,
+            3,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -16,
+            -3,
+            -21
+          ],
+          "boundsMaxFromHostController": [
+            -14,
+            1,
+            -19
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            23,
+            0,
+            19
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            22,
+            -3,
+            17
+          ],
+          "boundsMaxFromHostController": [
+            24,
+            1,
+            19
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            23,
+            0,
+            -13
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            22,
+            -3,
+            -13
+          ],
+          "boundsMaxFromHostController": [
+            24,
+            1,
+            -11
+          ]
+        },
+        {
+          "id": "gtceu:resource_collection",
+          "controllerOffset": [
+            -23,
+            0,
+            19
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            2
+          ],
+          "boundsMinFromHostController": [
+            -24,
+            -3,
+            17
+          ],
+          "boundsMaxFromHostController": [
+            -22,
+            1,
+            19
+          ]
+        },
+        {
+          "id": "gtceu:assembler_module",
+          "controllerOffset": [
+            -23,
+            0,
+            -13
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            5,
+            3
+          ],
+          "groundOffset": [
+            1,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -24,
+            -3,
+            -13
+          ],
+          "boundsMaxFromHostController": [
+            -22,
+            1,
+            -11
+          ]
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [
+        [
+          20,
+          21
+        ],
+        [
+          22,
+          23
+        ]
+      ],
+      "sourceClass": "SpaceElevatorMKII",
+      "geometryEvidence": {
+        "patternResource": "/assets/gtladditions/structures/multiblock/space_elevator_mkii.bin",
+        "patternSha256": "78c3e7d182a9872590b97ef21dd98a18d4b1ed7c7fcb92daca572b4f60c07b0b",
+        "sourceManifest": "libs/gtladditions-3.3.1Custom.jar",
+        "sourceArtifactSha256": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+        "sourceFactory": "_init_$lambda$105"
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            4,
+            0,
+            14
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            4,
+            0,
+            -8
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -4,
+            0,
+            14
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -4,
+            0,
+            -8
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            11,
+            0,
+            7
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -11,
+            0,
+            7
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            11,
+            0,
+            -1
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -11,
+            0,
+            -1
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            18,
+            0,
+            11
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            18,
+            0,
+            -5
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -18,
+            0,
+            11
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -18,
+            0,
+            -5
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            8,
+            0,
+            21
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            8,
+            0,
+            -15
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -8,
+            0,
+            21
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -8,
+            0,
+            -15
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            1,
+            0,
+            24
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            1,
+            0,
+            -18
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -1,
+            0,
+            24
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -1,
+            0,
+            -18
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            21,
+            0,
+            4
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            21,
+            0,
+            2
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -21,
+            0,
+            4
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -21,
+            0,
+            2
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            7,
+            0,
+            25
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            7,
+            0,
+            -19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -7,
+            0,
+            25
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -7,
+            0,
+            -19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            22,
+            0,
+            10
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            22,
+            0,
+            -4
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -22,
+            0,
+            10
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -22,
+            0,
+            -4
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            26,
+            0,
+            9
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            26,
+            0,
+            -3
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -26,
+            0,
+            9
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -26,
+            0,
+            -3
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            6,
+            0,
+            29
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            6,
+            0,
+            -23
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -6,
+            0,
+            29
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -6,
+            0,
+            -23
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            16,
+            0,
+            22
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            16,
+            0,
+            -16
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -16,
+            0,
+            22
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -16,
+            0,
+            -16
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            19,
+            0,
+            19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            19,
+            0,
+            -13
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -19,
+            0,
+            19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -19,
+            0,
+            -13
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            16,
+            0,
+            26
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            16,
+            0,
+            -20
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -16,
+            0,
+            26
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -16,
+            0,
+            -20
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            23,
+            0,
+            19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            23,
+            0,
+            -13
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        },
+        {
+          "offset": [
+            -23,
+            0,
+            19
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "RESOURCE_COLLECTION"
+        },
+        {
+          "offset": [
+            -23,
+            0,
+            -13
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "ASSEMBLER_MODULE"
+        }
+      ],
+      "notes": [
+        "Four supported elevator-module IDs share identical 3x5x3 bounds. Native display alternates the two GTLCore definitions; ADD modules can occupy the same scan positions."
+      ],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    },
+    "gtladditions:forge_of_the_antichrist": {
+      "size": [
+        127,
+        29,
+        187
+      ],
+      "groundOffset": [
+        63,
+        14,
+        1
+      ],
+      "boundsMinFromController": [
+        -63,
+        -14,
+        -1
+      ],
+      "boundsMaxFromController": [
+        63,
+        14,
+        185
+      ],
+      "hostSize": [
+        127,
+        29,
+        187
+      ],
+      "hostGroundOffset": [
+        63,
+        14,
+        1
+      ],
+      "moduleIds": [
+        "gtladditions:heliofusion_exoticizer",
+        "gtladditions:helioflare_power_forge",
+        "gtladditions:heliofluix_melting_core",
+        "gtladditions:heliothermal_plasma_fabricator",
+        "gtladditions:heliophase_leyline_crystallizer"
+      ],
+      "declaredMaxModuleCount": 2147483647,
+      "nativeScanSlotCount": 16,
+      "nativeRenderEntryCount": 4,
+      "placements": [
+        {
+          "id": "gtladditions:heliothermal_plasma_fabricator",
+          "controllerOffset": [
+            0,
+            14,
+            13
+          ],
+          "frontFacing": "up",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            12,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            2,
+            10
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            14,
+            16
+          ],
+          "layer": 0
+        },
+        {
+          "id": "gtladditions:helioflare_power_forge",
+          "controllerOffset": [
+            -14,
+            0,
+            13
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            0,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -14,
+            -3,
+            10
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            3,
+            16
+          ],
+          "layer": 0
+        },
+        {
+          "id": "gtladditions:heliofusion_exoticizer",
+          "controllerOffset": [
+            0,
+            -14,
+            13
+          ],
+          "frontFacing": "down",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            0,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -14,
+            10
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -2,
+            16
+          ],
+          "layer": 0
+        },
+        {
+          "id": "gtladditions:heliofluix_melting_core",
+          "controllerOffset": [
+            14,
+            0,
+            13
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            12,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            10
+          ],
+          "boundsMaxFromHostController": [
+            14,
+            3,
+            16
+          ],
+          "layer": 0
+        },
+        {
+          "id": "gtladditions:heliophase_leyline_crystallizer",
+          "controllerOffset": [
+            0,
+            14,
+            25
+          ],
+          "frontFacing": "up",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            12,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            2,
+            22
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            14,
+            28
+          ],
+          "layer": 1
+        },
+        {
+          "id": "gtladditions:helioflare_power_forge",
+          "controllerOffset": [
+            -14,
+            0,
+            25
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            0,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -14,
+            -3,
+            22
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            3,
+            28
+          ],
+          "layer": 1
+        },
+        {
+          "id": "gtladditions:heliofusion_exoticizer",
+          "controllerOffset": [
+            0,
+            -14,
+            25
+          ],
+          "frontFacing": "down",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            0,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -14,
+            22
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -2,
+            28
+          ],
+          "layer": 1
+        },
+        {
+          "id": "gtladditions:heliofluix_melting_core",
+          "controllerOffset": [
+            14,
+            0,
+            25
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            12,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            22
+          ],
+          "boundsMaxFromHostController": [
+            14,
+            3,
+            28
+          ],
+          "layer": 1
+        },
+        {
+          "id": "gtladditions:heliothermal_plasma_fabricator",
+          "controllerOffset": [
+            0,
+            14,
+            37
+          ],
+          "frontFacing": "up",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            12,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            2,
+            34
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            14,
+            40
+          ],
+          "layer": 2
+        },
+        {
+          "id": "gtladditions:helioflare_power_forge",
+          "controllerOffset": [
+            -14,
+            0,
+            37
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            0,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -14,
+            -3,
+            34
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            3,
+            40
+          ],
+          "layer": 2
+        },
+        {
+          "id": "gtladditions:heliofusion_exoticizer",
+          "controllerOffset": [
+            0,
+            -14,
+            37
+          ],
+          "frontFacing": "down",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            0,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -14,
+            34
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -2,
+            40
+          ],
+          "layer": 2
+        },
+        {
+          "id": "gtladditions:heliofluix_melting_core",
+          "controllerOffset": [
+            14,
+            0,
+            37
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            12,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            34
+          ],
+          "boundsMaxFromHostController": [
+            14,
+            3,
+            40
+          ],
+          "layer": 2
+        },
+        {
+          "id": "gtladditions:heliothermal_plasma_fabricator",
+          "controllerOffset": [
+            0,
+            14,
+            49
+          ],
+          "frontFacing": "up",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            12,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            2,
+            46
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            14,
+            52
+          ],
+          "layer": 3
+        },
+        {
+          "id": "gtladditions:helioflare_power_forge",
+          "controllerOffset": [
+            -14,
+            0,
+            49
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            0,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -14,
+            -3,
+            46
+          ],
+          "boundsMaxFromHostController": [
+            -2,
+            3,
+            52
+          ],
+          "layer": 3
+        },
+        {
+          "id": "gtladditions:heliofusion_exoticizer",
+          "controllerOffset": [
+            0,
+            -14,
+            49
+          ],
+          "frontFacing": "down",
+          "upwardsFacing": "west",
+          "size": [
+            7,
+            13,
+            7
+          ],
+          "groundOffset": [
+            3,
+            0,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -14,
+            46
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -2,
+            52
+          ],
+          "layer": 3
+        },
+        {
+          "id": "gtladditions:heliofluix_melting_core",
+          "controllerOffset": [
+            14,
+            0,
+            49
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            13,
+            7,
+            7
+          ],
+          "groundOffset": [
+            12,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            2,
+            -3,
+            46
+          ],
+          "boundsMaxFromHostController": [
+            14,
+            3,
+            52
+          ],
+          "layer": 3
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          3
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          5,
+          6
+        ],
+        [
+          6,
+          7
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          11
+        ],
+        [
+          9,
+          10
+        ],
+        [
+          10,
+          11
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          12,
+          15
+        ],
+        [
+          13,
+          14
+        ],
+        [
+          14,
+          15
+        ]
+      ],
+      "sourceClass": "ForgeOfTheAntichrist",
+      "geometryEvidence": {
+        "patternResource": "/assets/gtladditions/structures/multiblock/forge_of_the_antichrist.bin",
+        "patternSha256": "1142a756ce5bd935fcb669283dc12aeb9b227b6e6de012f358e821a7bd8fb8c3",
+        "sourceManifest": "libs/gtladditions-3.3.1Custom.jar",
+        "sourceArtifactSha256": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+        "sourceFactory": "_init_$lambda$67"
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            -13,
+            14,
+            0
+          ],
+          "hostFront": "EAST",
+          "hostUp": "UP",
+          "front": "UP",
+          "up": "NORTH",
+          "definition": "HELIOTHERMAL_PLASMA_FABRICATOR"
+        },
+        {
+          "offset": [
+            -13,
+            0,
+            -14
+          ],
+          "hostFront": "EAST",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "NORTH",
+          "definition": "HELIOFLARE_POWER_FORGE"
+        },
+        {
+          "offset": [
+            -13,
+            -14,
+            0
+          ],
+          "hostFront": "EAST",
+          "hostUp": "UP",
+          "front": "DOWN",
+          "up": "NORTH",
+          "definition": "HELIOFUSION_EXOTICIZER"
+        },
+        {
+          "offset": [
+            -13,
+            0,
+            14
+          ],
+          "hostFront": "EAST",
+          "hostUp": "UP",
+          "front": "SOUTH",
+          "up": "NORTH",
+          "definition": "HELIOFLUIX_MELTING_CORE"
+        }
+      ],
+      "notes": [
+        "All sixteen scan positions are reserved (four radial positions at backward depth 13,25,37,49); native rendering lists only the first four. Five module definitions share one 7x7x13 geometry, so the crystallizer may substitute a slot."
+      ],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    },
+    "gtladditions:recursive_reverse_array": {
+      "size": [
+        67,
+        15,
+        67
+      ],
+      "groundOffset": [
+        33,
+        14,
+        33
+      ],
+      "boundsMinFromController": [
+        -33,
+        -14,
+        -33
+      ],
+      "boundsMaxFromController": [
+        33,
+        0,
+        33
+      ],
+      "hostSize": [
+        63,
+        15,
+        63
+      ],
+      "hostGroundOffset": [
+        31,
+        14,
+        31
+      ],
+      "moduleIds": [
+        "gtladditions:catalytic_cascade_array",
+        "gtladditions:magnetorheological_convergence_core",
+        "gtladditions:spacetime_stasis_device",
+        "gtladditions:supratemporal_boosting_engine"
+      ],
+      "declaredMaxModuleCount": 2147483647,
+      "nativeScanSlotCount": 4,
+      "nativeRenderEntryCount": 4,
+      "placements": [
+        {
+          "id": "gtladditions:catalytic_cascade_array",
+          "controllerOffset": [
+            -33,
+            -7,
+            0
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            19,
+            7,
+            7
+          ],
+          "groundOffset": [
+            0,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            -33,
+            -10,
+            -3
+          ],
+          "boundsMaxFromHostController": [
+            -15,
+            -4,
+            3
+          ]
+        },
+        {
+          "id": "gtladditions:magnetorheological_convergence_core",
+          "controllerOffset": [
+            33,
+            -7,
+            0
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            19,
+            7,
+            7
+          ],
+          "groundOffset": [
+            18,
+            3,
+            3
+          ],
+          "boundsMinFromHostController": [
+            15,
+            -10,
+            -3
+          ],
+          "boundsMaxFromHostController": [
+            33,
+            -4,
+            3
+          ]
+        },
+        {
+          "id": "gtladditions:spacetime_stasis_device",
+          "controllerOffset": [
+            0,
+            -7,
+            -33
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            7,
+            7,
+            19
+          ],
+          "groundOffset": [
+            3,
+            3,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -10,
+            -33
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -4,
+            -15
+          ]
+        },
+        {
+          "id": "gtladditions:supratemporal_boosting_engine",
+          "controllerOffset": [
+            0,
+            -7,
+            33
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            7,
+            7,
+            19
+          ],
+          "groundOffset": [
+            3,
+            3,
+            18
+          ],
+          "boundsMinFromHostController": [
+            -3,
+            -10,
+            15
+          ],
+          "boundsMaxFromHostController": [
+            3,
+            -4,
+            33
+          ]
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [],
+      "sourceClass": "RecursiveReverseArray",
+      "geometryEvidence": {
+        "patternResource": "/assets/gtladditions/structures/multiblock/recursive_reverse_forge.bin",
+        "patternSha256": "445cdb9b30a14eebd732d4e6e43277448cd14f61bbc54bdafd3b8446f2e1eeba",
+        "sourceManifest": "libs/gtladditions-3.3.1Custom.jar",
+        "sourceArtifactSha256": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+        "sourceFactory": "_init_$lambda$71"
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            33,
+            0,
+            7
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "CATALYTIC_CASCADE_ARRAY"
+        },
+        {
+          "offset": [
+            -33,
+            0,
+            7
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "MAGNETORHEOLOGICAL_CONVERGENCE_CORE"
+        },
+        {
+          "offset": [
+            0,
+            33,
+            7
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "UP",
+          "up": "NORTH",
+          "definition": "SPACETIME_STASIS_DEVICE"
+        },
+        {
+          "offset": [
+            0,
+            -33,
+            7
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "DOWN",
+          "up": "NORTH",
+          "definition": "SUPRATEMPORAL_BOOSTING_ENGINE"
+        }
+      ],
+      "notes": [],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    },
+    "gtceu:molecular_assembler_matrix": {
+      "size": [
+        49,
+        41,
+        49
+      ],
+      "groundOffset": [
+        24,
+        20,
+        24
+      ],
+      "boundsMinFromController": [
+        -24,
+        -20,
+        -24
+      ],
+      "boundsMaxFromController": [
+        24,
+        20,
+        24
+      ],
+      "hostSize": [
+        37,
+        19,
+        37
+      ],
+      "hostGroundOffset": [
+        18,
+        9,
+        14
+      ],
+      "moduleIds": [
+        "gtladditions:dimension_focus_infinity_crafting_array"
+      ],
+      "declaredMaxModuleCount": 2147483647,
+      "nativeScanSlotCount": 4,
+      "nativeRenderEntryCount": 1,
+      "placements": [
+        {
+          "id": "gtladditions:dimension_focus_infinity_crafting_array",
+          "controllerOffset": [
+            0,
+            2,
+            -7
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            41,
+            41,
+            41
+          ],
+          "groundOffset": [
+            20,
+            22,
+            9
+          ],
+          "boundsMinFromHostController": [
+            -20,
+            -20,
+            -16
+          ],
+          "boundsMaxFromHostController": [
+            20,
+            20,
+            24
+          ]
+        },
+        {
+          "id": "gtladditions:dimension_focus_infinity_crafting_array",
+          "controllerOffset": [
+            7,
+            2,
+            0
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            41,
+            41,
+            41
+          ],
+          "groundOffset": [
+            31,
+            22,
+            20
+          ],
+          "boundsMinFromHostController": [
+            -24,
+            -20,
+            -20
+          ],
+          "boundsMaxFromHostController": [
+            16,
+            20,
+            20
+          ]
+        },
+        {
+          "id": "gtladditions:dimension_focus_infinity_crafting_array",
+          "controllerOffset": [
+            0,
+            2,
+            7
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            41,
+            41,
+            41
+          ],
+          "groundOffset": [
+            20,
+            22,
+            31
+          ],
+          "boundsMinFromHostController": [
+            -20,
+            -20,
+            -24
+          ],
+          "boundsMaxFromHostController": [
+            20,
+            20,
+            16
+          ]
+        },
+        {
+          "id": "gtladditions:dimension_focus_infinity_crafting_array",
+          "controllerOffset": [
+            -7,
+            2,
+            0
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            41,
+            41,
+            41
+          ],
+          "groundOffset": [
+            9,
+            22,
+            20
+          ],
+          "boundsMinFromHostController": [
+            -16,
+            -20,
+            -20
+          ],
+          "boundsMaxFromHostController": [
+            24,
+            20,
+            20
+          ]
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      "sourceClass": "MolecularAssemblerMultiblockMachine",
+      "geometryEvidence": {
+        "patternResource": "runtime:gtceu:molecular_assembler_matrix",
+        "patternSha256": "0429183b4075f49466663a547445fa4421b484c3d2d1599d1ecfc231bc2e5f24",
+        "sourceManifest": "tools/fixtures/planned_campus_runtime_inventory.json",
+        "sourceArtifactSha256": null,
+        "sourceFactory": null
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            0,
+            2,
+            -7
+          ],
+          "hostFront": "NORTH",
+          "hostUp": "UP",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "DIMENSION_FOCUS_INFINITY_CRAFTING_ARRAY"
+        }
+      ],
+      "notes": [
+        "Four scan positions, no finite getMaxModuleCount override. One native render slot is rotated to the other three cardinal slots. This is a planned union of all native slots, not evidence that all four large ring modules can form simultaneously."
+      ],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    },
+    "gtladditions:biosphere_iii": {
+      "size": [
+        76,
+        29,
+        72
+      ],
+      "groundOffset": [
+        35,
+        2,
+        47
+      ],
+      "boundsMinFromController": [
+        -35,
+        -2,
+        -47
+      ],
+      "boundsMaxFromController": [
+        40,
+        26,
+        24
+      ],
+      "hostSize": [
+        76,
+        29,
+        72
+      ],
+      "hostGroundOffset": [
+        35,
+        2,
+        47
+      ],
+      "moduleIds": [
+        "gtladditions:garden_of_hermes"
+      ],
+      "declaredMaxModuleCount": 8,
+      "nativeScanSlotCount": 8,
+      "nativeRenderEntryCount": 8,
+      "placements": [
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            6,
+            0,
+            -7
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            4,
+            1
+          ],
+          "groundOffset": [
+            1,
+            2,
+            0
+          ],
+          "boundsMinFromHostController": [
+            5,
+            -2,
+            -7
+          ],
+          "boundsMaxFromHostController": [
+            7,
+            1,
+            -7
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            -6,
+            0,
+            -7
+          ],
+          "frontFacing": "north",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            4,
+            1
+          ],
+          "groundOffset": [
+            1,
+            2,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -7,
+            -2,
+            -7
+          ],
+          "boundsMaxFromHostController": [
+            -5,
+            1,
+            -7
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            -8,
+            0,
+            -9
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            1,
+            4,
+            3
+          ],
+          "groundOffset": [
+            0,
+            2,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -2,
+            -10
+          ],
+          "boundsMaxFromHostController": [
+            -8,
+            1,
+            -8
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            8,
+            0,
+            -9
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            1,
+            4,
+            3
+          ],
+          "groundOffset": [
+            0,
+            2,
+            1
+          ],
+          "boundsMinFromHostController": [
+            8,
+            -2,
+            -10
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            -8
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            -8,
+            0,
+            -15
+          ],
+          "frontFacing": "west",
+          "upwardsFacing": "up",
+          "size": [
+            1,
+            4,
+            3
+          ],
+          "groundOffset": [
+            0,
+            2,
+            1
+          ],
+          "boundsMinFromHostController": [
+            -8,
+            -2,
+            -16
+          ],
+          "boundsMaxFromHostController": [
+            -8,
+            1,
+            -14
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            8,
+            0,
+            -15
+          ],
+          "frontFacing": "east",
+          "upwardsFacing": "up",
+          "size": [
+            1,
+            4,
+            3
+          ],
+          "groundOffset": [
+            0,
+            2,
+            1
+          ],
+          "boundsMinFromHostController": [
+            8,
+            -2,
+            -16
+          ],
+          "boundsMaxFromHostController": [
+            8,
+            1,
+            -14
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            -6,
+            0,
+            -17
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            4,
+            1
+          ],
+          "groundOffset": [
+            1,
+            2,
+            0
+          ],
+          "boundsMinFromHostController": [
+            -7,
+            -2,
+            -17
+          ],
+          "boundsMaxFromHostController": [
+            -5,
+            1,
+            -17
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        },
+        {
+          "id": "gtladditions:garden_of_hermes",
+          "controllerOffset": [
+            6,
+            0,
+            -17
+          ],
+          "frontFacing": "south",
+          "upwardsFacing": "up",
+          "size": [
+            3,
+            4,
+            1
+          ],
+          "groundOffset": [
+            1,
+            2,
+            0
+          ],
+          "boundsMinFromHostController": [
+            5,
+            -2,
+            -17
+          ],
+          "boundsMaxFromHostController": [
+            7,
+            1,
+            -17
+          ],
+          "rotationEvidence": "Server scan offset exact; horizontal source-render front retained because normalized renderer front may violate NON_Y_AXIS. No runtime formation claim."
+        }
+      ],
+      "pairwiseModuleAabbOverlaps": [],
+      "sourceClass": "BiosphereIIIController",
+      "geometryEvidence": {
+        "patternResource": "/assets/gtladditions/structures/multiblock/biosphere_iii.bin",
+        "patternSha256": "b895617eebb29a045fa416145733f7ea4f4d844c092f497462f7361548a387ef",
+        "sourceManifest": "libs/gtladditions-3.3.1Custom.jar",
+        "sourceArtifactSha256": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+        "sourceFactory": "_init_$lambda$101"
+      },
+      "sourceRenderEntries": [
+        {
+          "offset": [
+            -6,
+            7,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            6,
+            7,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "NORTH",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            8,
+            9,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            -8,
+            9,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            8,
+            15,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "WEST",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            -8,
+            15,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "EAST",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            6,
+            17,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        },
+        {
+          "offset": [
+            -6,
+            17,
+            0
+          ],
+          "hostFront": "UP",
+          "hostUp": "NORTH",
+          "front": "SOUTH",
+          "up": "UP",
+          "definition": "BIOSPHERE_III_MODULE"
+        }
+      ],
+      "notes": [
+        "The native render reference uses host UP/NORTH; normalization to a NORTH/UP campus host makes four module fronts vertical despite garden_of_hermes NON_Y_AXIS registration. Server helper scan offsets are authoritative. All legal horizontal module orientations fit within the unchanged host AABB; per-slot orientation/formation is not runtime-verified."
+      ],
+      "validationBoundary": "Static bytecode and packaged geometry. AABB overlap includes unconstrained empty cells; it does not prove solid-block collision. No player world or isolated Forge world was opened for this investigation."
+    }
+  },
+  "evidenceSourceSha256": {
+    "libs/gtlcore-1.2.3.2-fix4.jar": "c44b8212b8d3a210eabd36e3efaf7804e78e25fc44d45f7b0fb048453aaaf346",
+    "libs/gtladditions-3.3.1Custom.jar": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+    "libs/gtceu-1.20.1-1.4.4.jar": "e7b5239e1fedd1096f55e9408cf673b01ddbed14c806f0368f02386137289f12",
+    "tools/fixtures/planned_campus_runtime_inventory.json": "bc5073eaf77ae00f3ac76bff3626a28ed0bc4846b1bc736a88d7e93b91d9819f",
+    "src/main/java/com/gtl/enhancedcore/mixin/gtladditions/SuprachronalModuleHostRemovalMixin.java": "9e4c6ee5800e7d60a96abb7b5443bd880b95c1f6de13a8dfec4516f91193032b",
+    "src/main/java/com/gtl/enhancedcore/common/structure/GtlMegastructurePatterns.java": "491be64fd37ae0afee17a809a565e814153961f8915e8bc8979c9cf5bdeab521"
+  },
+  "moduleEvidence": {
+    "modules": [
+      {
+        "id": "gtceu:assembler_module",
+        "hostIds": [
+          "gtceu:space_elevator",
+          "gtladditions:space_elevator_mkii"
+        ],
+        "moduleBaseClass": "SpaceElevatorModuleMachine / AdvancedSpaceElevatorModuleMachine",
+        "status": "live",
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "groundOffset": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtceu:resource_collection",
+        "hostIds": [
+          "gtceu:space_elevator",
+          "gtladditions:space_elevator_mkii"
+        ],
+        "moduleBaseClass": "SpaceElevatorModuleMachine / AdvancedSpaceElevatorModuleMachine",
+        "status": "live",
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "groundOffset": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:astral_convergence_nexus",
+        "hostIds": [
+          "gtceu:space_elevator",
+          "gtladditions:space_elevator_mkii"
+        ],
+        "moduleBaseClass": "SpaceElevatorModuleMachine / AdvancedSpaceElevatorModuleMachine",
+        "status": "live",
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "groundOffset": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:nebula_reaper",
+        "hostIds": [
+          "gtceu:space_elevator",
+          "gtladditions:space_elevator_mkii"
+        ],
+        "moduleBaseClass": "SpaceElevatorModuleMachine / AdvancedSpaceElevatorModuleMachine",
+        "status": "live",
+        "size": [
+          3,
+          5,
+          3
+        ],
+        "groundOffset": [
+          1,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:heliofusion_exoticizer",
+        "hostIds": [
+          "gtladditions:forge_of_the_antichrist"
+        ],
+        "moduleBaseClass": "ForgeOfTheAntichristModuleBase",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          13
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:helioflare_power_forge",
+        "hostIds": [
+          "gtladditions:forge_of_the_antichrist"
+        ],
+        "moduleBaseClass": "ForgeOfTheAntichristModuleBase",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          13
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:heliofluix_melting_core",
+        "hostIds": [
+          "gtladditions:forge_of_the_antichrist"
+        ],
+        "moduleBaseClass": "ForgeOfTheAntichristModuleBase",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          13
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:heliothermal_plasma_fabricator",
+        "hostIds": [
+          "gtladditions:forge_of_the_antichrist"
+        ],
+        "moduleBaseClass": "ForgeOfTheAntichristModuleBase",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          13
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:heliophase_leyline_crystallizer",
+        "hostIds": [
+          "gtladditions:forge_of_the_antichrist"
+        ],
+        "moduleBaseClass": "ForgeOfTheAntichristModuleBase",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          13
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:catalytic_cascade_array",
+        "hostIds": [
+          "gtladditions:recursive_reverse_array"
+        ],
+        "moduleBaseClass": "RRFModuleMachine / RRFWorkableModuleMachine",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          19
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:magnetorheological_convergence_core",
+        "hostIds": [
+          "gtladditions:recursive_reverse_array"
+        ],
+        "moduleBaseClass": "RRFModuleMachine / RRFWorkableModuleMachine",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          19
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:spacetime_stasis_device",
+        "hostIds": [
+          "gtladditions:recursive_reverse_array"
+        ],
+        "moduleBaseClass": "RRFModuleMachine / RRFWorkableModuleMachine",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          19
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:supratemporal_boosting_engine",
+        "hostIds": [
+          "gtladditions:recursive_reverse_array"
+        ],
+        "moduleBaseClass": "RRFModuleMachine / RRFWorkableModuleMachine",
+        "status": "live",
+        "size": [
+          7,
+          7,
+          19
+        ],
+        "groundOffset": [
+          3,
+          3,
+          0
+        ]
+      },
+      {
+        "id": "gtladditions:dimension_focus_infinity_crafting_array",
+        "hostIds": [
+          "gtceu:molecular_assembler_matrix"
+        ],
+        "moduleBaseClass": "DimensionFocusInfinityCraftingArray",
+        "status": "live",
+        "size": [
+          41,
+          41,
+          41
+        ],
+        "groundOffset": [
+          20,
+          22,
+          9
+        ]
+      },
+      {
+        "id": "gtladditions:garden_of_hermes",
+        "hostIds": [
+          "gtladditions:biosphere_iii"
+        ],
+        "moduleBaseClass": "BiosphereIIIModule",
+        "status": "live",
+        "size": [
+          3,
+          4,
+          1
+        ],
+        "groundOffset": [
+          1,
+          2,
+          0
+        ]
+      },
+      {
+        "id": "gtceu:suprachronal_assembly_line_module",
+        "hostIds": [
+          "gtceu:suprachronal_assembly_line"
+        ],
+        "moduleBaseClass": "SuprachronalAssemblyLineModuleMachine",
+        "status": "disabled-by-project-mixin",
+        "size": [
+          3,
+          3,
+          6
+        ],
+        "groundOffset": [
+          1,
+          1,
+          0
+        ]
+      }
+    ],
+    "retiredModules": [
+      "gtladditions:nexus_satellite_factory_mk1",
+      "gtladditions:nexus_satellite_factory_mk2",
+      "gtladditions:nexus_satellite_factory_mk3",
+      "gtladditions:nexus_satellite_factory_mk4"
+    ],
+    "disabledHosts": {
+      "gtceu:suprachronal_assembly_line": {
+        "declaredMaxModuleCount": 0,
+        "nativeScanSlotCount": 0,
+        "reason": "SuprachronalModuleHostRemovalMixin replaces scans/render entries/capacity and rejects module binding"
+      }
+    },
+    "moduleClassHierarchy": [
+      {
+        "name": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SpaceElevatorMachine",
+        "parent": "org/gtlcore/gtlcore/common/machine/multiblock/electric/TierCasingMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtlcore-1.2.3.2-fix4.jar",
+        "sha256": "31b916251f88b4ab85efdd323004314aaa2de1f4d75b50fb05cd1b0d4f2ccce5",
+        "role": "host"
+      },
+      {
+        "name": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SpaceElevatorModuleMachine",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtlcore-1.2.3.2-fix4.jar",
+        "sha256": "64af1ce806dc07dbced5b9909eab69666e0fbf313772d9d760eb1970259ab28a",
+        "role": "module"
+      },
+      {
+        "name": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SuprachronalAssemblyLineMachine",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost"
+        ],
+        "jar": "libs/gtlcore-1.2.3.2-fix4.jar",
+        "sha256": "8d67c12216a7cc5e66f081ae9d1a761d3a0efb9da8b6de7923eb4dccf8d4ed84",
+        "role": "host"
+      },
+      {
+        "name": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SuprachronalAssemblyLineModuleMachine",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtlcore-1.2.3.2-fix4.jar",
+        "sha256": "27d39e1f4ce765da930498203aaa395c23073178e81a92353a4500873ea8af03",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/AdvancedSpaceElevatorModuleMachine",
+        "parent": "com/gtladd/gtladditions/api/machine/multiblock/GTLAddWorkableElectricMultipleRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "1af1158f74c821ce4fcbf592ce6d8520bfe9bf2de7e6cb70b4b65e74cf108c5d",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/DimensionFocusInfinityCraftingArray",
+        "parent": "com/gtladd/gtladditions/api/machine/multiblock/GTLAddWorkableElectricMultipleRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "4d1c3b5095942253dc35fe618f8f1ffbf04717d2c57f71efc56ef39a421b8609",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/ForgeOfTheAntichrist",
+        "parent": "com/gtladd/gtladditions/api/machine/wireless/GTLAddWirelessWorkableElectricMultipleTypeRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gtladd/gtladditions/api/machine/IWirelessBindableSource"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "b60d77e5d015f72271835d932cd352a1b4766275480bacbc60292960b5043e24",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/LightHunterSpaceStation",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gtladd/gtladditions/api/machine/IAstralArrayInteractionMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "f93b88a83591329f38fb5dc846930361c9619c3a6126c3c292933a52f957bf71",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/MolecularAssemblerMultiblockMachine",
+        "parent": "org/gtlcore/gtlcore/api/machine/multiblock/MolecularAssemblerMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "7c189e311491fc137c1d0837297cb75ccdc000341679712f3670498ff44ffd62",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/SpaceElevatorMKII",
+        "parent": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SpaceElevatorMachine",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "ff0eb76364e91fa0feea4ee062b00c5b1e3a836c3b2f711213b527142c82cd34",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/bs/BiosphereIIIController",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/CoilWorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gtladd/gtladditions/api/machine/IWirelessElectricMultiblockMachine",
+          "com/gtladd/gtladditions/api/machine/IThreadModifierMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "209fda7037f07ec0f04a86090b83a493add642f7bba3d716cf0794c8e686ba58",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/bs/BiosphereIIIModule",
+        "parent": "com/gtladd/gtladditions/api/machine/multiblock/GTLAddWorkableElectricMultipleRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "0aea93142e9b0308435cb3f9c46583052e417627f0477d0795274e6fa8a0c292",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "parent": "com/gtladd/gtladditions/api/machine/wireless/GTLAddWirelessWorkableElectricMultipleRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "4c74f29578b6762db18f22c28387791152cd45f014d31c34c81c7f18819a425c",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/HelioFusionExoticizer",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "dcef5e63eeff5ea1ae6d86ef085006d037d9ad1ddf7e3b0ba653cc853a729467",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/HelioflarePowerForge",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "4519efd7b9056cbd326f39c641f2c06b2189549066b353804ea634d12e19b428",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/HeliofluixMeltingCore",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "1482fc98dd379d5b373ad8c1d7f3cb2581dc982121b7d40e4710608d80eb2fb6",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/HeliophaseLeylineCrystallizer",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "9cf9aad86a46bb6cd2656703ae33b526fd4c6eacf45d0b3eccf436f6ebea1590",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/HeliothermalPlasmaFabricator",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/ForgeOfTheAntichristModuleBase",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "fb8b40c032110cd8ec728bfb628dd1786b27242fe790da63e79bfa3f7f7c18be",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/module/LightHunterSpaceStationModuleBase",
+        "parent": "com/gtladd/gtladditions/api/machine/multiblock/GTLAddWorkableElectricMultipleRecipesMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "3cd099ae1dfb95973fa81fd72be98c2bef48c14b29aa727b3449007006e8488b",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/mutable/MutableSuprachronalAssemblyLineMachine",
+        "parent": "org/gtlcore/gtlcore/common/machine/multiblock/electric/SuprachronalAssemblyLineMachine",
+        "interfaces": [
+          "com/gtladd/gtladditions/api/machine/IWirelessThreadModifierParallelMachine"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "05bf674713bd5f3c560124f1d3738d8c87b35ce8bacbe6d845a955166a28e0d2",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/CatalyticCascadeArray",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFModuleMachine",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "dd8615eb051d523933ad266d7d7eb38e4a152b3ac9bcb567f19d2b1dbc699d0d",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/MagnetorheologicalConvergenceCore",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFModuleMachine",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "e8f6f93d99ac6d156156d8760512ce81d6e1003cce85274a1566e225be09f09e",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFModuleMachine",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/MultiblockControllerMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IFancyUIMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/multiblock/IDisplayUIMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "85685eeb515b7aabfbe1483060685eed3f029ac09f6b03787b912a251bf76b3c",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFWorkableModuleMachine",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineModule",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "31d2defe05dbbd32b6d417205b760a4598fa4706b6b0df2477e6b2a0e4afc61d",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RecursiveReverseArray",
+        "parent": "com/gregtechceu/gtceu/api/machine/multiblock/MultiblockControllerMachine",
+        "interfaces": [
+          "org/gtlcore/gtlcore/api/machine/multiblock/IModularMachineHost",
+          "com/gtladd/gtladditions/api/machine/IWirelessBindableTarget",
+          "com/gregtechceu/gtceu/api/machine/feature/IFancyUIMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/multiblock/IDisplayUIMachine",
+          "com/gregtechceu/gtceu/api/machine/feature/IMachineLife"
+        ],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "be970bb9065d4e841715d904b0e7f9c735521b9470d8cbcfd1ee6ee3faaf6a76",
+        "role": "host"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/SpacetimeStasisDevice",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFWorkableModuleMachine",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "cfc4ba082ea1553c18cc910a1ff1336b988fc9e7876e1f3aabc812b153a72c97",
+        "role": "module"
+      },
+      {
+        "name": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/SupratemporalBoostingEngine",
+        "parent": "com/gtladd/gtladditions/common/machine/multiblock/controller/rrf/RRFWorkableModuleMachine",
+        "interfaces": [],
+        "jar": "libs/gtladditions-3.3.1Custom.jar",
+        "sha256": "f671155b689228322755aae6df05af715461019eaadd1c4dfa878bc2f04b0d30",
+        "role": "module"
+      }
+    ],
+    "reaEvidence": [
+      {
+        "path": "_work/campus-reservations-20261104/rea-gtladditions.json",
+        "evidence_id": "ev_9a176c9269d15e9bf6d08d912773603fa365b6fc2133318331400e4e5a250df4",
+        "subject": {
+          "name": "gtladditions-3.3.1Custom.jar",
+          "digest": {
+            "sha256": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501"
+          },
+          "local_path": "C:\\IDEA\\GTL-Enhancedcore\\libs\\gtladditions-3.3.1Custom.jar",
+          "format": "zip",
+          "architecture": null
+        },
+        "limitations": [
+          "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+          "ZIP inventory lists central-directory entries only. Non-entry bytes, including an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences."
+        ],
+        "relationship_coverage": null
+      },
+      {
+        "path": "_work/campus-reservations-20261104/rea-gtlcore.json",
+        "evidence_id": "ev_1d8ff2a438f417e4fa09f5362ef0d8dcc0d3235fe8428a0c0b0e3f699e3e6b0c",
+        "subject": {
+          "name": "gtlcore-1.2.3.2-fix4.jar",
+          "digest": {
+            "sha256": "c44b8212b8d3a210eabd36e3efaf7804e78e25fc44d45f7b0fb048453aaaf346"
+          },
+          "local_path": "C:\\IDEA\\GTL-Enhancedcore\\libs\\gtlcore-1.2.3.2-fix4.jar",
+          "format": "zip",
+          "architecture": null
+        },
+        "limitations": [
+          "Inspection derives bounded static hypotheses and next probes; it does not execute the artifact or claim format-specific semantics.",
+          "ZIP inventory lists central-directory entries only. Non-entry bytes, including an APK Signing Block before the central directory or a ZIP comment after it, are not occurrences."
+        ],
+        "relationship_coverage": null
+      }
+    ],
+    "coverage": {
+      "selectedArchives": 2,
+      "transitiveModuleClassCount": 18,
+      "transitiveHostClassCount": 9,
+      "catalogModuleCount": 16,
+      "retiredModuleCount": 4,
+      "liveHostCount": 6
+    },
+    "notes": [
+      "Declared Integer.MAX_VALUE means the interface does not impose a finite count; native physical scan slot count is reported separately.",
+      "Native slots use controller-relative inclusive world XYZ for north-facing campus hosts. Raw machine geometry remains unmodified.",
+      "The four molecular ring-slot AABBs overlap. Feasibility of simultaneous solid placement is unverified; this reservation is the envelope of all native attachment slots.",
+      "No runtime world, game client, deployment, or version mutation was performed."
+    ]
+  },
+  "retainedMachineIds": [
+    "gtceu:bronze_large_boiler",
+    "gtceu:primitive_void_ore",
+    "gtl_enhancedcore:industrial_steam_platform",
+    "gtceu:electric_blast_furnace",
+    "gtl_enhancedcore:large_furnace",
+    "gtceu:digestion_tank",
+    "gtceu:dissolving_tank",
+    "gtceu:greenhouse",
+    "gtceu:implosion_compressor",
+    "gtceu:pyrolyse_oven",
+    "gtl_enhancedcore:assembling_plus",
+    "gtl_enhancedcore:basic_ore_processing_plant",
+    "gtl_enhancedcore:mixing_plus",
+    "gtl_enhancedcore:processing_plus",
+    "gtl_enhancedcore:separating_plus",
+    "gtl_enhancedcore:universal_joint_factory",
+    "gtceu:cracker",
+    "gtceu:desulfurizer",
+    "gtceu:distillation_tower",
+    "gtceu:evaporation_plant",
+    "gtceu:fishing_ground",
+    "gtceu:fission_reactor",
+    "gtceu:large_chemical_reactor",
+    "gtceu:large_packer",
+    "gtceu:vacuum_drying_furnace",
+    "gtceu:vacuum_freezer",
+    "gtceu:void_miner",
+    "gtceu:alloy_blast_smelter",
+    "gtceu:ev_large_miner",
+    "gtceu:heat_exchanger",
+    "gtceu:large_fragment_world_collection_machine",
+    "gtceu:large_gas_collector",
+    "gtceu:assembly_line",
+    "gtceu:blaze_blast_furnace",
+    "gtceu:cold_ice_freezer",
+    "gtceu:data_bank",
+    "gtceu:dimensionally_transcendent_steam_boiler",
+    "gtceu:large_arc_smelter",
+    "gtceu:large_assembler",
+    "gtceu:large_autoclave",
+    "gtceu:large_brewer",
+    "gtceu:large_centrifuge",
+    "gtceu:large_chemical_bath",
+    "gtceu:large_circuit_assembler",
+    "gtceu:large_cutter",
+    "gtceu:large_distillery",
+    "gtceu:large_electrolyzer",
+    "gtceu:large_electromagnet",
+    "gtceu:large_engraving_laser",
+    "gtceu:large_extractor",
+    "gtceu:large_extruder",
+    "gtceu:large_greenhouse",
+    "gtceu:large_maceration_tower",
+    "gtceu:large_material_press",
+    "gtceu:large_mixer",
+    "gtceu:large_pyrolyse_oven",
+    "gtceu:large_rock_crusher",
+    "gtceu:large_sifting_funnel",
+    "gtceu:large_solidifier",
+    "gtceu:large_wiremill",
+    "gtceu:neutron_activator",
+    "gtl_enhancedcore:hadron_catalytic_refinery",
+    "gtl_enhancedcore:plasma_machine_tool",
+    "gtl_enhancedcore:platinum_refining_matrix",
+    "gtl_enhancedcore:quantum_mass_spectrum_array",
+    "gtl_enhancedcore:superconducting_fusion_assembler",
+    "gtceu:active_transformer",
+    "gtceu:chemical_plant",
+    "gtceu:electric_implosion_compressor",
+    "gtceu:flotation_cell_regulator",
+    "gtceu:isa_mill",
+    "gtceu:luv_compressed_fusion_reactor",
+    "gtceu:luv_fusion_reactor",
+    "gtceu:wood_distillation",
+    "gtl_enhancedcore:lanthanide_refining_hub",
+    "gtceu:high_performance_computation_array",
+    "gtceu:integrated_ore_processor",
+    "gtceu:large_cracker",
+    "gtceu:large_incubator",
+    "gtceu:large_naquadah_reactor",
+    "gtceu:large_void_miner",
+    "gtceu:mega_alloy_blast_smelter",
+    "gtceu:mega_blast_furnace",
+    "gtceu:mega_vacuum_freezer",
+    "gtceu:network_switch",
+    "gtceu:petrochemical_plant",
+    "gtceu:precision_assembler",
+    "gtceu:research_station",
+    "gtceu:super_particle_collider",
+    "gtceu:supercritical_mega_steam_turbine",
+    "gtceu:zpm_compressed_fusion_reactor",
+    "gtceu:zpm_fusion_reactor",
+    "gtl_enhancedcore:neutron_control_factory",
+    "gtl_enhancedcore:void_constrained_mining_field",
+    "gtl_enhancedcore:weather_anchor",
+    "gtladditions:biological_simulation_laboratory",
+    "gtceu:advanced_assembly_line",
+    "gtceu:assembler_module",
+    "gtceu:chemical_distort",
+    "gtceu:circuit_assembly_line",
+    "gtceu:decay_hastener",
+    "gtceu:engraving_laser_plant",
+    "gtceu:nano_forge_1",
+    "gtceu:space_elevator",
+    "gtceu:uv_compressed_fusion_reactor",
+    "gtceu:uv_fusion_reactor",
+    "gtladditions:arcane_cache_vault",
+    "gtceu:component_assembly_line",
+    "gtceu:cooling_tower",
+    "gtceu:hyper_reactor",
+    "gtceu:large_chemical_plant",
+    "gtceu:mage_assembler",
+    "gtceu:matter_fabricator",
+    "gtceu:mega_distillery",
+    "gtceu:molecular_assembler_matrix",
+    "gtceu:pcb_factory",
+    "gtceu:plasma_condenser",
+    "gtceu:stellar_forge",
+    "gtceu:super_blast_smelter",
+    "gtceu:uhv_compressed_fusion_reactor",
+    "gtceu:uhv_fusion_reactor",
+    "gtl_enhancedcore:high_flux_breeder_reactor",
+    "gtl_enhancedcore:star_core_stripper",
+    "gtladditions:biosphere_iii",
+    "gtceu:advanced_infinite_driller",
+    "gtceu:advanced_integrated_ore_processor",
+    "gtceu:aggregation_device",
+    "gtceu:bedrock_drilling_rig",
+    "gtceu:crystalline_infinity",
+    "gtceu:dimensional_focus_engraving_array",
+    "gtceu:field_extruder_factory",
+    "gtceu:holy_separator",
+    "gtceu:magic_manufacturer",
+    "gtceu:mega_canner",
+    "gtceu:mega_extractor",
+    "gtceu:mega_presser",
+    "gtceu:mega_wiremill",
+    "gtceu:nano_forge_2",
+    "gtceu:rare_earth_centrifugal",
+    "gtceu:super_computation",
+    "gtceu:superconducting_electromagnetism",
+    "gtceu:suprachronal_assembly_line",
+    "gtceu:suprachronal_assembly_line_module",
+    "gtceu:uev_compressed_fusion_reactor",
+    "gtceu:uev_fusion_reactor",
+    "gtl_enhancedcore:dragon_field_proliferation_core",
+    "gtl_enhancedcore:hydrothermal_leaching_complex",
+    "gtladditions:primordial_evolution_nexus",
+    "gtceu:advanced_hyper_reactor",
+    "gtceu:advanced_vacuum_drying_furnace",
+    "gtceu:atomic_energy_excitation_plant",
+    "gtceu:dimensionally_transcendent_mixer",
+    "gtceu:dimensionally_transcendent_plasma_forge",
+    "gtceu:dyson_sphere",
+    "gtceu:huge_incubator",
+    "gtceu:mega_fluid_heater",
+    "gtceu:sps_crafting",
+    "gtceu:star_ultimate_material_forge_factory",
+    "gtl_enhancedcore:infinity_singularity_compressor",
+    "gtl_enhancedcore:stellar_confinement_fusion_reactor",
+    "gtladditions:antientropy_condensation_center",
+    "gtladditions:inferno_cleft_smelting_vault",
+    "gtladditions:planetary_ionisation_convergence_tower",
+    "gtladditions:quantum_syphon_matrix",
+    "gtladditions:taixu_turbid_array",
+    "gtceu:a_mass_fabricator",
+    "gtceu:advanced_neutron_activator",
+    "gtceu:advanced_rare_earth_centrifugal",
+    "gtceu:advanced_sps_crafting",
+    "gtceu:annihilate_generator",
+    "gtceu:create_aggregation",
+    "gtceu:dragon_egg_copier",
+    "gtceu:element_copying",
+    "gtceu:mass_fabricator",
+    "gtceu:nano_core",
+    "gtceu:nano_forge_3",
+    "gtceu:qft",
+    "gtceu:space_probe_surface_reception",
+    "gtl_enhancedcore:extreme_reactor",
+    "gtladditions:dimensionally_transcendent_chemical_plant",
+    "gtladditions:macro_atomic_resonant_fragment_stripper",
+    "gtladditions:nebula_reaper",
+    "gtladditions:skeleton_shift_rift_engine",
+    "gtladditions:space_scaling_instrument",
+    "gtladditions:subatomic_transmutatioon_core",
+    "gtladditions:titan_crip_earthbore",
+    "gtceu:space_cosmic_probe_receivers",
+    "gtl_enhancedcore:stellar_vortex_space_station",
+    "gtladditions:draconic_collapse_core",
+    "gtladditions:lucid_etchdreamer",
+    "gtladditions:space_elevator_mkii",
+    "gtceu:create_computation",
+    "gtceu:door_of_create",
+    "gtceu:eye_of_harmony",
+    "gtceu:gravitation_shockburst",
+    "gtceu:simulation_machine",
+    "gtl_enhancedcore:causality_terminal",
+    "gtladditions:apocalyptic_torsion_quantum_matrix",
+    "gtladditions:arcanic_astrograph",
+    "gtladditions:astral_convergence_nexus",
+    "gtladditions:atomic_transmutation_core",
+    "gtladditions:catalytic_cascade_array",
+    "gtladditions:dimension_focus_infinity_crafting_array",
+    "gtladditions:forge_of_the_antichrist",
+    "gtladditions:fuxi_bagua_heaven_forging_furnace",
+    "gtladditions:heart_of_the_universe",
+    "gtladditions:helioflare_power_forge",
+    "gtladditions:heliofluix_melting_core",
+    "gtladditions:heliofusion_exoticizer",
+    "gtladditions:heliophase_leyline_crystallizer",
+    "gtladditions:heliothermal_plasma_fabricator",
+    "gtladditions:magnetorheological_convergence_core",
+    "gtladditions:recursive_reverse_array",
+    "gtladditions:space_infinity_integrated_ore_processor",
+    "gtladditions:spacetime_stasis_device",
+    "gtladditions:supratemporal_boosting_engine",
+    "gtladditions:time_space_distorter"
+  ],
+  "selectionEvidence": {
+    "source": "User attachment 已粘贴的文本.txt, 2026-11-04",
+    "attachmentName": "已粘贴的文本.txt",
+    "attachmentSha256": "0e57ed8a6b6c274ad87f4ee0cbc02fe0bb6f7597f444bd4d8b92e4172034315f",
+    "retainedDefinitions": 219,
+    "meaning": "Strict whitelist for current layout; any listed or unlisted module gets no independent reservation. Full-module host geometry remains based on all native slots."
+  }
+}

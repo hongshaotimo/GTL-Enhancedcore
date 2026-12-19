@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "item": "gtladditions:me_super_pattern_buffer",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "item": "gtladditions:me_super_pattern_buffer_proxy"
+    }
+  ]
+}

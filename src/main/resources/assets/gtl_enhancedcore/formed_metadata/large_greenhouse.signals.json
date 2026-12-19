@@ -1,0 +1,78 @@
+{
+  "revision": "GH-A1",
+  "model_id": "gtl_enhancedcore:large_greenhouse",
+  "gate": "Only when replacement formed + recipe working and enabled + native sky >= 13 + FX on; do not substitute cosmetic light for world sky. Mode1 = only active droplets; withdraw them and the lamp immediately outside actual WORKING. State carries progress only at >=13 sky, valid native input. Optional slot for <=2 tick IDLE visual position continuity.",
+  "maps": "R metal and G rough, B micro-pattern. Vertex R=finish, G=phase, B=lamp or dew group, A=1.",
+  "movement": {
+    "west.carriage": {
+      "mode": 0,
+      "rest": [
+        -5,
+        0,
+        9.95
+      ],
+      "kind": "sweep",
+      "side": -1
+    },
+    "west.rain0": {
+      "mode": 1,
+      "rest": [
+        -5,
+        0,
+        9.95
+      ],
+      "kind": "dew",
+      "side": -1,
+      "bank": 0
+    },
+    "west.rain1": {
+      "mode": 1,
+      "rest": [
+        -5,
+        0,
+        9.95
+      ],
+      "kind": "dew",
+      "side": -1,
+      "bank": 1
+    },
+    "east.carriage": {
+      "mode": 0,
+      "rest": [
+        5,
+        0,
+        2.05
+      ],
+      "kind": "sweep",
+      "side": 1
+    },
+    "east.rain0": {
+      "mode": 1,
+      "rest": [
+        5,
+        0,
+        2.05
+      ],
+      "kind": "dew",
+      "side": 1,
+      "bank": 0
+    },
+    "east.rain1": {
+      "mode": 1,
+      "rest": [
+        5,
+        0,
+        2.05
+      ],
+      "kind": "dew",
+      "side": 1,
+      "bank": 1
+    }
+  },
+  "light": {
+    "Daylight": "0..1",
+    "SiteSky": "north,rear,shoulder,ridge",
+    "SiteBlock": "same channel layout",
+    "ExteriorOnly": "1 when late shaderpack path cannot preserve translucent rendering; excludes shelf hardware"
+  }
+}

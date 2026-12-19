@@ -20,8 +20,10 @@ import com.gregtechceu.gtceu.api.recipe.logic.OCParams;
 import com.gregtechceu.gtceu.api.recipe.logic.OCResult;
 import com.gregtechceu.gtceu.common.data.GTMaterials;
 import com.gregtechceu.gtceu.integration.ae2.slot.ExportOnlyAEFluidList;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtl.enhancedcore.common.recipe.RetryableRecipeLogic;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
@@ -35,6 +37,7 @@ import javax.annotation.Nullable;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
 
 /** Steam-powered processing: 64 parallels, 100-bucket buffer, one bucket per successful start. */
 public class IndustrialSteamPlatformMachine extends WorkableElectricMultiblockMachine {
@@ -472,5 +475,10 @@ public class IndustrialSteamPlatformMachine extends WorkableElectricMultiblockMa
         public RecipeCapability<Long> getCapability() {
             return EURecipeCapability.CAP;
         }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

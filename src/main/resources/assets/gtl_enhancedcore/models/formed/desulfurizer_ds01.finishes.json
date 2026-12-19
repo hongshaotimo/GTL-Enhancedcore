@@ -1,0 +1,285 @@
+{
+  "schema": "DS01-Metal-1",
+  "rgb": "sRGB swatch",
+  "alpha": "integer material ID, NOT coverage",
+  "uv": "tangent planar in blocks",
+  "depth": "opaque / LEQUAL / write depth / no blending",
+  "finishes": [
+    {
+      "id": 1,
+      "name": "iron",
+      "rgb8": [
+        100,
+        117,
+        128
+      ],
+      "metal": 0.79,
+      "roughness": 0.43,
+      "emission": 0
+    },
+    {
+      "id": 2,
+      "name": "gun",
+      "rgb8": [
+        52,
+        70,
+        82
+      ],
+      "metal": 0.77,
+      "roughness": 0.38,
+      "emission": 0
+    },
+    {
+      "id": 3,
+      "name": "soot",
+      "rgb8": [
+        38,
+        51,
+        59
+      ],
+      "metal": 0.48,
+      "roughness": 0.47,
+      "emission": 0
+    },
+    {
+      "id": 4,
+      "name": "charcoal",
+      "rgb8": [
+        41,
+        50,
+        36
+      ],
+      "metal": 0.43,
+      "roughness": 0.58,
+      "emission": 0
+    },
+    {
+      "id": 5,
+      "name": "cast",
+      "rgb8": [
+        83,
+        100,
+        105
+      ],
+      "metal": 0.72,
+      "roughness": 0.47,
+      "emission": 0
+    },
+    {
+      "id": 6,
+      "name": "nickel",
+      "rgb8": [
+        179,
+        193,
+        196
+      ],
+      "metal": 0.85,
+      "roughness": 0.32,
+      "emission": 0
+    },
+    {
+      "id": 7,
+      "name": "bevel",
+      "rgb8": [
+        212,
+        222,
+        218
+      ],
+      "metal": 0.87,
+      "roughness": 0.285,
+      "emission": 0
+    },
+    {
+      "id": 8,
+      "name": "zinc",
+      "rgb8": [
+        139,
+        159,
+        157
+      ],
+      "metal": 0.71,
+      "roughness": 0.38,
+      "emission": 0
+    },
+    {
+      "id": 9,
+      "name": "cobalt",
+      "rgb8": [
+        54,
+        93,
+        100
+      ],
+      "metal": 0.65,
+      "roughness": 0.35,
+      "emission": 0
+    },
+    {
+      "id": 10,
+      "name": "petrol",
+      "rgb8": [
+        71,
+        126,
+        131
+      ],
+      "metal": 0.65,
+      "roughness": 0.32,
+      "emission": 0
+    },
+    {
+      "id": 11,
+      "name": "ivory",
+      "rgb8": [
+        219,
+        218,
+        210
+      ],
+      "metal": 0.53,
+      "roughness": 0.35,
+      "emission": 0
+    },
+    {
+      "id": 12,
+      "name": "brass",
+      "rgb8": [
+        183,
+        149,
+        84
+      ],
+      "metal": 0.81,
+      "roughness": 0.35,
+      "emission": 0
+    },
+    {
+      "id": 13,
+      "name": "gold",
+      "rgb8": [
+        227,
+        191,
+        109
+      ],
+      "metal": 0.81,
+      "roughness": 0.32,
+      "emission": 0
+    },
+    {
+      "id": 14,
+      "name": "oxide",
+      "rgb8": [
+        163,
+        102,
+        62
+      ],
+      "metal": 0.75,
+      "roughness": 0.37,
+      "emission": 0
+    },
+    {
+      "id": 15,
+      "name": "hazard",
+      "rgb8": [
+        197,
+        154,
+        55
+      ],
+      "metal": 0.49,
+      "roughness": 0.46,
+      "emission": 0
+    },
+    {
+      "id": 16,
+      "name": "sage",
+      "rgb8": [
+        119,
+        140,
+        105
+      ],
+      "metal": 0.65,
+      "roughness": 0.42,
+      "emission": 0
+    },
+    {
+      "id": 17,
+      "name": "dust",
+      "rgb8": [
+        173,
+        152,
+        73
+      ],
+      "metal": 0.59,
+      "roughness": 0.43,
+      "emission": 0
+    },
+    {
+      "id": 18,
+      "name": "amber",
+      "rgb8": [
+        250,
+        216,
+        133
+      ],
+      "metal": 0.24,
+      "roughness": 0.27,
+      "emission": 1.62
+    },
+    {
+      "id": 19,
+      "name": "warm",
+      "rgb8": [
+        255,
+        228,
+        146
+      ],
+      "metal": 0.14,
+      "roughness": 0.25,
+      "emission": 3.04
+    },
+    {
+      "id": 20,
+      "name": "ion",
+      "rgb8": [
+        156,
+        227,
+        211
+      ],
+      "metal": 0.22,
+      "roughness": 0.26,
+      "emission": 1.62
+    },
+    {
+      "id": 21,
+      "name": "mint",
+      "rgb8": [
+        177,
+        245,
+        222
+      ],
+      "metal": 0.1,
+      "roughness": 0.25,
+      "emission": 2.32
+    },
+    {
+      "id": 22,
+      "name": "pin",
+      "rgb8": [
+        247,
+        241,
+        165
+      ],
+      "metal": 0.1,
+      "roughness": 0.27,
+      "emission": 3.5
+    },
+    {
+      "id": 23,
+      "name": "lime",
+      "rgb8": [
+        181,
+        206,
+        136
+      ],
+      "metal": 0.22,
+      "roughness": 0.32,
+      "emission": 0.4
+    }
+  ]
+}

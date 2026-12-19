@@ -24,6 +24,8 @@ public final class GalaxyLinks {
         return result;
     }
     public static boolean allowed(WorkableElectricMultiblockMachine machine) {
+        if (machine instanceof com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine nano)
+            return nano.terminalOperational() && com.gtl.enhancedcore.common.structure.NanoForgeSeriesPattern.terminalGalaxyConfigured();
         return machine != null && com.gtl.enhancedcore.common.config.GalaxyConnectionConfig.allows(machine.getDefinition().getId());
     }
     public static boolean installed(WorkableElectricMultiblockMachine machine) {
@@ -58,7 +60,7 @@ public final class GalaxyLinks {
     public static boolean unlimited(WorkableElectricMultiblockMachine machine) {
         var station = linkedStation(machine);
         return connectionProvidesUnlimitedCapacity(station != null, hasThreadModifierHatch(machine),
-                station == null ? 0 : station.getAstralArrayCount());
+                station == null ? 0 : station.installedArrays());
     }
     public static int connectionThreads(boolean linkActive, boolean hasThreadModifierHatch, int arrays, int original) {
         if (!linkActive) return original;
@@ -68,7 +70,7 @@ public final class GalaxyLinks {
     public static int threads(WorkableElectricMultiblockMachine machine, int original) {
         var station = linkedStation(machine);
         return connectionThreads(station != null, hasThreadModifierHatch(machine),
-                station == null ? 0 : station.getAstralArrayCount(), original);
+                station == null ? 0 : station.installedArrays(), original);
     }
     /** GTLCore's batch trait has 64 native threads plus the actual Omega grant. */
     public static int nativeMultipleRecipeThreads(WorkableElectricMultiblockMachine machine) {

@@ -1,0 +1,104 @@
+{
+  "fission_reactor": {
+    "namespace": "gtceu",
+    "originalSize": [
+      9,
+      9,
+      9
+    ],
+    "sourceSize": [
+      17,
+      14,
+      13
+    ],
+    "size": [
+      17,
+      14,
+      13
+    ],
+    "sourceController": [
+      8,
+      1,
+      2
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      8,
+      1,
+      10
+    ],
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "J": {
+        "mode": "air"
+      },
+      "~": {
+        "mode": "original",
+        "sample": [
+          8,
+          0,
+          4
+        ]
+      },
+      "A": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtlcore:fission_reactor_casing",
+        "fallback": "gtlcore:fission_reactor_casing"
+      },
+      "B": {
+        "mode": "original",
+        "sample": [
+          0,
+          1,
+          1
+        ]
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          1
+        ]
+      },
+      "Q": {
+        "mode": "literal",
+        "block": "gtlcore:fission_reactor_casing",
+        "properties": {}
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      }
+    },
+    "counts": {
+      " ": 1687,
+      "D": 287,
+      "J": 106,
+      "A": 189,
+      "Q": 285,
+      "B": 196,
+      "C": 343,
+      "~": 1
+    },
+    "hatches": [
+      "A"
+    ],
+    "controller": "~",
+    "diamondOreMarkers": 189,
+    "hatchFallback": "gtlcore:fission_reactor_casing",
+    "sourceSchematic": "SchemTool/input/fission_reactor.schem"
+  }
+}

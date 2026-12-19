@@ -33,5 +33,5 @@ public final class CausalityMachineRenderer extends WorkableCasingMachineRendere
 
     @Override public boolean hasTESR(BlockEntity entity) { return true; }
     @Override public boolean isGlobalRenderer(BlockEntity entity) { return true; }
-    @Override public int getViewDistance() { return 768; }
+    @Override public int getViewDistance() { return com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(360); }
 }

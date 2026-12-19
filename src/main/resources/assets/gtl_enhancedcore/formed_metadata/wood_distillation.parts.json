@@ -1,0 +1,1076 @@
+[
+ {
+  "name": "Ascent.retort.seat",
+  "mesh": 0,
+  "triangle_start": 0,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.retort.lip",
+  "mesh": 0,
+  "triangle_start": 320,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.retort.swage",
+  "mesh": 0,
+  "triangle_start": 640,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.retort.stud.0",
+  "mesh": 0,
+  "triangle_start": 960,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.1",
+  "mesh": 0,
+  "triangle_start": 1008,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.2",
+  "mesh": 0,
+  "triangle_start": 1056,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.3",
+  "mesh": 0,
+  "triangle_start": 1104,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.4",
+  "mesh": 0,
+  "triangle_start": 1152,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.5",
+  "mesh": 0,
+  "triangle_start": 1200,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.6",
+  "mesh": 0,
+  "triangle_start": 1248,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.retort.stud.7",
+  "mesh": 0,
+  "triangle_start": 1296,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.seat",
+  "mesh": 0,
+  "triangle_start": 1344,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.fractionator.lip",
+  "mesh": 0,
+  "triangle_start": 1664,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.fractionator.swage",
+  "mesh": 0,
+  "triangle_start": 1984,
+  "triangle_count": 320
+ },
+ {
+  "name": "Ascent.fractionator.stud.0",
+  "mesh": 0,
+  "triangle_start": 2304,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.1",
+  "mesh": 0,
+  "triangle_start": 2352,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.2",
+  "mesh": 0,
+  "triangle_start": 2400,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.3",
+  "mesh": 0,
+  "triangle_start": 2448,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.4",
+  "mesh": 0,
+  "triangle_start": 2496,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.5",
+  "mesh": 0,
+  "triangle_start": 2544,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.6",
+  "mesh": 0,
+  "triangle_start": 2592,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.fractionator.stud.7",
+  "mesh": 0,
+  "triangle_start": 2640,
+  "triangle_count": 48
+ },
+ {
+  "name": "Ascent.sealedTube",
+  "mesh": 0,
+  "triangle_start": 2688,
+  "triangle_count": 2752
+ },
+ {
+  "name": "Exchange.fromFractionator.seat",
+  "mesh": 0,
+  "triangle_start": 5440,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.fromFractionator.lip",
+  "mesh": 0,
+  "triangle_start": 5760,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.fromFractionator.swage",
+  "mesh": 0,
+  "triangle_start": 6080,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.0",
+  "mesh": 0,
+  "triangle_start": 6400,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.1",
+  "mesh": 0,
+  "triangle_start": 6448,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.2",
+  "mesh": 0,
+  "triangle_start": 6496,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.3",
+  "mesh": 0,
+  "triangle_start": 6544,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.4",
+  "mesh": 0,
+  "triangle_start": 6592,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.5",
+  "mesh": 0,
+  "triangle_start": 6640,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.6",
+  "mesh": 0,
+  "triangle_start": 6688,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.fromFractionator.stud.7",
+  "mesh": 0,
+  "triangle_start": 6736,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.seat",
+  "mesh": 0,
+  "triangle_start": 6784,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.toCooler.lip",
+  "mesh": 0,
+  "triangle_start": 7104,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.toCooler.swage",
+  "mesh": 0,
+  "triangle_start": 7424,
+  "triangle_count": 320
+ },
+ {
+  "name": "Exchange.toCooler.stud.0",
+  "mesh": 0,
+  "triangle_start": 7744,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.1",
+  "mesh": 0,
+  "triangle_start": 7792,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.2",
+  "mesh": 0,
+  "triangle_start": 7840,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.3",
+  "mesh": 0,
+  "triangle_start": 7888,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.4",
+  "mesh": 0,
+  "triangle_start": 7936,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.5",
+  "mesh": 0,
+  "triangle_start": 7984,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.6",
+  "mesh": 0,
+  "triangle_start": 8032,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.toCooler.stud.7",
+  "mesh": 0,
+  "triangle_start": 8080,
+  "triangle_count": 48
+ },
+ {
+  "name": "Exchange.sideTube",
+  "mesh": 0,
+  "triangle_start": 8128,
+  "triangle_count": 1288
+ },
+ {
+  "name": "Retort.0.backplate",
+  "mesh": 0,
+  "triangle_start": 9416,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.guide.0",
+  "mesh": 0,
+  "triangle_start": 9480,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.wearstrip.0",
+  "mesh": 0,
+  "triangle_start": 9544,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.pin.0.0",
+  "mesh": 0,
+  "triangle_start": 9608,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.0.pin.0.1",
+  "mesh": 0,
+  "triangle_start": 9656,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.0.guide.1",
+  "mesh": 0,
+  "triangle_start": 9704,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.wearstrip.1",
+  "mesh": 0,
+  "triangle_start": 9768,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.pin.1.0",
+  "mesh": 0,
+  "triangle_start": 9832,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.0.pin.1.1",
+  "mesh": 0,
+  "triangle_start": 9880,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.0.bridge.0",
+  "mesh": 0,
+  "triangle_start": 9928,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.bridge.1",
+  "mesh": 0,
+  "triangle_start": 9992,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.backplate",
+  "mesh": 0,
+  "triangle_start": 10056,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.guide.0",
+  "mesh": 0,
+  "triangle_start": 10120,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.wearstrip.0",
+  "mesh": 0,
+  "triangle_start": 10184,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.pin.0.0",
+  "mesh": 0,
+  "triangle_start": 10248,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.pin.0.1",
+  "mesh": 0,
+  "triangle_start": 10296,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.guide.1",
+  "mesh": 0,
+  "triangle_start": 10344,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.wearstrip.1",
+  "mesh": 0,
+  "triangle_start": 10408,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.pin.1.0",
+  "mesh": 0,
+  "triangle_start": 10472,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.pin.1.1",
+  "mesh": 0,
+  "triangle_start": 10520,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.bridge.0",
+  "mesh": 0,
+  "triangle_start": 10568,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.bridge.1",
+  "mesh": 0,
+  "triangle_start": 10632,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.gaugeFoot",
+  "mesh": 0,
+  "triangle_start": 10696,
+  "triangle_count": 320
+ },
+ {
+  "name": "Column.rim",
+  "mesh": 0,
+  "triangle_start": 11016,
+  "triangle_count": 480
+ },
+ {
+  "name": "Column.face",
+  "mesh": 0,
+  "triangle_start": 11496,
+  "triangle_count": 320
+ },
+ {
+  "name": "Column.index.00",
+  "mesh": 0,
+  "triangle_start": 11816,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.01",
+  "mesh": 0,
+  "triangle_start": 11880,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.02",
+  "mesh": 0,
+  "triangle_start": 11944,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.03",
+  "mesh": 0,
+  "triangle_start": 12008,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.04",
+  "mesh": 0,
+  "triangle_start": 12072,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.05",
+  "mesh": 0,
+  "triangle_start": 12136,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.06",
+  "mesh": 0,
+  "triangle_start": 12200,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.07",
+  "mesh": 0,
+  "triangle_start": 12264,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.08",
+  "mesh": 0,
+  "triangle_start": 12328,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.09",
+  "mesh": 0,
+  "triangle_start": 12392,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.10",
+  "mesh": 0,
+  "triangle_start": 12456,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.11",
+  "mesh": 0,
+  "triangle_start": 12520,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.12",
+  "mesh": 0,
+  "triangle_start": 12584,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.13",
+  "mesh": 0,
+  "triangle_start": 12648,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.index.14",
+  "mesh": 0,
+  "triangle_start": 12712,
+  "triangle_count": 64
+ },
+ {
+  "name": "Column.stud",
+  "mesh": 0,
+  "triangle_start": 12776,
+  "triangle_count": 192
+ },
+ {
+  "name": "Cooler.armLower.seat",
+  "mesh": 0,
+  "triangle_start": 12968,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armLower.lip",
+  "mesh": 0,
+  "triangle_start": 13288,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armLower.swage",
+  "mesh": 0,
+  "triangle_start": 13608,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armLower.stud.0",
+  "mesh": 0,
+  "triangle_start": 13928,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.1",
+  "mesh": 0,
+  "triangle_start": 13976,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.2",
+  "mesh": 0,
+  "triangle_start": 14024,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.3",
+  "mesh": 0,
+  "triangle_start": 14072,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.4",
+  "mesh": 0,
+  "triangle_start": 14120,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.5",
+  "mesh": 0,
+  "triangle_start": 14168,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.6",
+  "mesh": 0,
+  "triangle_start": 14216,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armLower.stud.7",
+  "mesh": 0,
+  "triangle_start": 14264,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.seat",
+  "mesh": 0,
+  "triangle_start": 14312,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armUpper.lip",
+  "mesh": 0,
+  "triangle_start": 14632,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armUpper.swage",
+  "mesh": 0,
+  "triangle_start": 14952,
+  "triangle_count": 320
+ },
+ {
+  "name": "Cooler.armUpper.stud.0",
+  "mesh": 0,
+  "triangle_start": 15272,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.1",
+  "mesh": 0,
+  "triangle_start": 15320,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.2",
+  "mesh": 0,
+  "triangle_start": 15368,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.3",
+  "mesh": 0,
+  "triangle_start": 15416,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.4",
+  "mesh": 0,
+  "triangle_start": 15464,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.5",
+  "mesh": 0,
+  "triangle_start": 15512,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.6",
+  "mesh": 0,
+  "triangle_start": 15560,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.armUpper.stud.7",
+  "mesh": 0,
+  "triangle_start": 15608,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.bentDown",
+  "mesh": 0,
+  "triangle_start": 15656,
+  "triangle_count": 1176
+ },
+ {
+  "name": "Cooler.bentUp",
+  "mesh": 0,
+  "triangle_start": 16832,
+  "triangle_count": 1176
+ },
+ {
+  "name": "Cooler.stopHead.0",
+  "mesh": 0,
+  "triangle_start": 18008,
+  "triangle_count": 384
+ },
+ {
+  "name": "Cooler.stopHead.1",
+  "mesh": 0,
+  "triangle_start": 18392,
+  "triangle_count": 384
+ },
+ {
+  "name": "Cooler.collar.0",
+  "mesh": 0,
+  "triangle_start": 18776,
+  "triangle_count": 528
+ },
+ {
+  "name": "Cooler.collar.1",
+  "mesh": 0,
+  "triangle_start": 19304,
+  "triangle_count": 528
+ },
+ {
+  "name": "Cooler.collar.2",
+  "mesh": 0,
+  "triangle_start": 19832,
+  "triangle_count": 528
+ },
+ {
+  "name": "Cooler.collar.3",
+  "mesh": 0,
+  "triangle_start": 20360,
+  "triangle_count": 528
+ },
+ {
+  "name": "Cooler.clampYoke.0",
+  "mesh": 0,
+  "triangle_start": 20888,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallShoe.0.0",
+  "mesh": 0,
+  "triangle_start": 20952,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.0.0",
+  "mesh": 0,
+  "triangle_start": 21016,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.wallShoe.0.1",
+  "mesh": 0,
+  "triangle_start": 21064,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.0.1",
+  "mesh": 0,
+  "triangle_start": 21128,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.clampYoke.1",
+  "mesh": 0,
+  "triangle_start": 21176,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallShoe.1.0",
+  "mesh": 0,
+  "triangle_start": 21240,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.1.0",
+  "mesh": 0,
+  "triangle_start": 21304,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.wallShoe.1.1",
+  "mesh": 0,
+  "triangle_start": 21352,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.1.1",
+  "mesh": 0,
+  "triangle_start": 21416,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.clampYoke.2",
+  "mesh": 0,
+  "triangle_start": 21464,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallShoe.2.0",
+  "mesh": 0,
+  "triangle_start": 21528,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.2.0",
+  "mesh": 0,
+  "triangle_start": 21592,
+  "triangle_count": 48
+ },
+ {
+  "name": "Cooler.wallShoe.2.1",
+  "mesh": 0,
+  "triangle_start": 21640,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.wallBolt.2.1",
+  "mesh": 0,
+  "triangle_start": 21704,
+  "triangle_count": 48
+ },
+ {
+  "name": "Feed.access",
+  "mesh": 0,
+  "triangle_start": 21752,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.label",
+  "mesh": 0,
+  "triangle_start": 21816,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.slot.0",
+  "mesh": 0,
+  "triangle_start": 21880,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.slot.1",
+  "mesh": 0,
+  "triangle_start": 21944,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.slot.2",
+  "mesh": 0,
+  "triangle_start": 22008,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.slot.3",
+  "mesh": 0,
+  "triangle_start": 22072,
+  "triangle_count": 64
+ },
+ {
+  "name": "Feed.slot.4",
+  "mesh": 0,
+  "triangle_start": 22136,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.access",
+  "mesh": 0,
+  "triangle_start": 22200,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.label",
+  "mesh": 0,
+  "triangle_start": 22264,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.slot.0",
+  "mesh": 0,
+  "triangle_start": 22328,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.slot.1",
+  "mesh": 0,
+  "triangle_start": 22392,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.slot.2",
+  "mesh": 0,
+  "triangle_start": 22456,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.slot.3",
+  "mesh": 0,
+  "triangle_start": 22520,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.slot.4",
+  "mesh": 0,
+  "triangle_start": 22584,
+  "triangle_count": 64
+ },
+ {
+  "name": "Recovery.boltline.30",
+  "mesh": 0,
+  "triangle_start": 22648,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.slide",
+  "mesh": 1,
+  "triangle_start": 0,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.bar",
+  "mesh": 1,
+  "triangle_start": 64,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.handle.0",
+  "mesh": 1,
+  "triangle_start": 128,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.0.handle.1",
+  "mesh": 1,
+  "triangle_start": 176,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.slide",
+  "mesh": 1,
+  "triangle_start": 224,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.bar",
+  "mesh": 1,
+  "triangle_start": 288,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.handle.0",
+  "mesh": 1,
+  "triangle_start": 352,
+  "triangle_count": 48
+ },
+ {
+  "name": "Retort.1.handle.1",
+  "mesh": 1,
+  "triangle_start": 400,
+  "triangle_count": 48
+ },
+ {
+  "name": "Column.pointer",
+  "mesh": 2,
+  "triangle_start": 0,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.0",
+  "mesh": 3,
+  "triangle_start": 0,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.1",
+  "mesh": 3,
+  "triangle_start": 64,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.2",
+  "mesh": 3,
+  "triangle_start": 128,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.3",
+  "mesh": 3,
+  "triangle_start": 192,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.4",
+  "mesh": 3,
+  "triangle_start": 256,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.5",
+  "mesh": 3,
+  "triangle_start": 320,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.6",
+  "mesh": 3,
+  "triangle_start": 384,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.0.heatPath.7",
+  "mesh": 3,
+  "triangle_start": 448,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.0",
+  "mesh": 3,
+  "triangle_start": 512,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.1",
+  "mesh": 3,
+  "triangle_start": 576,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.2",
+  "mesh": 3,
+  "triangle_start": 640,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.3",
+  "mesh": 3,
+  "triangle_start": 704,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.4",
+  "mesh": 3,
+  "triangle_start": 768,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.5",
+  "mesh": 3,
+  "triangle_start": 832,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.6",
+  "mesh": 3,
+  "triangle_start": 896,
+  "triangle_count": 64
+ },
+ {
+  "name": "Retort.1.heatPath.7",
+  "mesh": 3,
+  "triangle_start": 960,
+  "triangle_count": 64
+ },
+ {
+  "name": "Cooler.catchLens",
+  "mesh": 3,
+  "triangle_start": 1024,
+  "triangle_count": 352
+ },
+ {
+  "name": "Cooler.condensate.0",
+  "mesh": 3,
+  "triangle_start": 1376,
+  "triangle_count": 1064
+ },
+ {
+  "name": "Cooler.condensate.1",
+  "mesh": 3,
+  "triangle_start": 2440,
+  "triangle_count": 1064
+ },
+ {
+  "name": "Cooler.condensate.2",
+  "mesh": 3,
+  "triangle_start": 3504,
+  "triangle_count": 1064
+ },
+ {
+  "name": "Cooler.sightGlass.0",
+  "mesh": 4,
+  "triangle_start": 0,
+  "triangle_count": 552
+ },
+ {
+  "name": "Cooler.sightGlass.1",
+  "mesh": 4,
+  "triangle_start": 552,
+  "triangle_count": 552
+ },
+ {
+  "name": "Cooler.sightGlass.2",
+  "mesh": 4,
+  "triangle_start": 1104,
+  "triangle_count": 552
+ }
+]

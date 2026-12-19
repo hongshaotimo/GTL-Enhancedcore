@@ -1,0 +1,209 @@
+{
+  "id": "gtl_enhancedcore:fission_reactor",
+  "machineId": "gtceu:fission_reactor",
+  "revision": "FR-M1",
+  "origin": "controller block center",
+  "axes": "signals in source XYZ (-Z front); SHM binary xyz = (-x,y,-z) for OrbitalModel glbBasis; CTV1 uses source XYZ",
+  "gate": "Working + enabled + formed + FX only; bridge enabled IDLE batch gap <= 3 ticks; WAITING, disable or unform clear clock immediately",
+  "lighting": {
+    "SiteSky": "0..1 per sector: front,rear,shoulders,roof",
+    "SiteBlock": "0..1 in same order",
+    "Daylight": "0..1, sky attenuation, separate from Exposure"
+  },
+  "mask": {
+    "disabled": -1,
+    "formed": 0,
+    "run": 1
+  },
+  "motion": {
+    "F.pointer": {
+      "origin": [
+        0.0,
+        10.0,
+        -0.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "kind": "needle",
+      "sign": 1,
+      "amp": 1
+    },
+    "F.flow-1.rotation": {
+      "origin": [
+        -3.0,
+        9.46,
+        -0.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "kind": "rotor",
+      "sign": -1,
+      "amp": 1
+    },
+    "F.flow1.rotation": {
+      "origin": [
+        3.0,
+        9.46,
+        -0.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "kind": "rotor",
+      "sign": 1,
+      "amp": 1
+    },
+    "R.pointer": {
+      "origin": [
+        0.0,
+        10.0,
+        8.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "kind": "needle",
+      "sign": 1,
+      "amp": 1
+    },
+    "R.flow-1.rotation": {
+      "origin": [
+        -3.0,
+        9.46,
+        8.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "kind": "rotor",
+      "sign": -1,
+      "amp": 1
+    },
+    "R.flow1.rotation": {
+      "origin": [
+        3.0,
+        9.46,
+        8.5
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "kind": "rotor",
+      "sign": 1,
+      "amp": 1
+    }
+  },
+  "materials": [
+    {
+      "key": "oxide",
+      "base": "#343f49",
+      "metal": 0.76,
+      "roughness": 0.36
+    },
+    {
+      "key": "nickel",
+      "base": "#adc0cb",
+      "metal": 0.86,
+      "roughness": 0.27
+    },
+    {
+      "key": "tin",
+      "base": "#d1c6ae",
+      "metal": 0.85,
+      "roughness": 0.3
+    },
+    {
+      "key": "copper",
+      "base": "#bd6337",
+      "metal": 0.85,
+      "roughness": 0.33
+    },
+    {
+      "key": "gunmetal",
+      "base": "#526576",
+      "metal": 0.84,
+      "roughness": 0.32
+    },
+    {
+      "key": "gasket",
+      "base": "#1b252e",
+      "metal": 0.22,
+      "roughness": 0.58
+    },
+    {
+      "key": "saffron",
+      "base": "#ec7e26",
+      "metal": 0.43,
+      "roughness": 0.33
+    },
+    {
+      "key": "bronze",
+      "base": "#d69b4a",
+      "metal": 0.85,
+      "roughness": 0.31
+    },
+    {
+      "key": "ivory",
+      "base": "#efd9a5",
+      "metal": 0.48,
+      "roughness": 0.38
+    },
+    {
+      "key": "dial",
+      "base": "#102634",
+      "metal": 0.46,
+      "roughness": 0.35
+    },
+    {
+      "key": "signal",
+      "base": "#305268",
+      "metal": 0.42,
+      "roughness": 0.29
+    },
+    {
+      "key": "return",
+      "base": "#7a441e",
+      "metal": 0.44,
+      "roughness": 0.31
+    },
+    {
+      "key": "lacquer",
+      "base": "#214b51",
+      "metal": 0.57,
+      "roughness": 0.34
+    },
+    {
+      "key": "palladium",
+      "base": "#71838b",
+      "metal": 0.92,
+      "roughness": 0.25
+    },
+    {
+      "key": "chrome",
+      "base": "#cfd9de",
+      "metal": 0.94,
+      "roughness": 0.21
+    },
+    {
+      "key": "rubber",
+      "base": "#27292a",
+      "metal": 0.12,
+      "roughness": 0.68
+    }
+  ],
+  "attribute": "normalized RGBA: R=finish ID/255, G=phase, B=signal group/255, A=1"
+}

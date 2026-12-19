@@ -53,6 +53,7 @@ public final class AssemblyManagerItem extends Item {
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.usage").withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.mirror_usage").withStyle(ChatFormatting.WHITE));
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.markers").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.range").withStyle(ChatFormatting.WHITE));
         tooltip.add(com.gtl.enhancedcore.common.util.PlayerTooltipStyles.rainbow(
                 com.gtl.enhancedcore.common.util.TooltipPolicy.CREDIT_KEY));
     }

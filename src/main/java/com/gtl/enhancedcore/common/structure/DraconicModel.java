@@ -37,6 +37,10 @@ public final class DraconicModel {
             return at(machine, front, up, flipped, 0, -33);
         }
 
+        public static Placement ofPatternOrigin(MultiblockControllerMachine machine) {
+            return at(machine, machine.getFrontFacing(), machine.getUpwardsFacing(), machine.isFlipped(), 0, 0);
+        }
+
         static Placement at(MultiblockControllerMachine machine, Direction front, Direction up, boolean flipped,
                             int height, int forward) {
             var pattern = (BlockPatternAccessor) machine.getPattern();

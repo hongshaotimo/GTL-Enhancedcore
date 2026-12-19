@@ -28,7 +28,10 @@ final class StellarForgeRegression {
                     "Cycle did not repeat at nine seconds");
         }
         check(StellarForgeCycle.stride(220)>StellarForgeCycle.stride(20),"Distant density not reduced");
-        check(StellarForgeCycle.visibility(320)==0,"Effect exceeds render distance");
+        check(com.gtl.enhancedcore.common.structure.MachineViewRange.intersects(20,0,0,323,-47,417,47),
+                "Field edge within view beyond old 320-block center cutoff");
+        check(!com.gtl.enhancedcore.common.structure.MachineViewRange.intersects(8,0,0,323,-47,417,47),
+                "Field entirely outside a short view");
         check(StellarForgePaths.ARCS.size()==6 && StellarForgePaths.FEEDS.size()==4,"Wrong arc/feed count");
         var endpoints=List.of(new Vector3f(22,-8,0),new Vector3f(0,-8,22),new Vector3f(-22,-8,0),new Vector3f(0,-8,-22));
         for(int i=0;i<4;i++) check(StellarForgePaths.FEEDS.get(i).getLast().equals(endpoints.get(i)),"Forge stream endpoint changed");

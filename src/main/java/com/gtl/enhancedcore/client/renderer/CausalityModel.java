@@ -1,30 +1,23 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.common.machine.CausalityTerminalMachine;
-import com.mojang.blaze3d.platform.GlStateManager;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
-import org.lwjgl.system.MemoryUtil;
 
-import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.zip.GZIPInputStream;
 
 /** CT-1 SHM1 clips. Indexed geometry and tracks are shared by every placement. */
 final class CausalityModel {
     private static final String ROOT = "/assets/gtl_enhancedcore/models/formed/causality_terminal";
-    static final CausalityModel INSTANCE = new CausalityModel();
     private final int period;
     private final float framesPerTick, cutoff;
     private final Clip base;
@@ -35,79 +28,48 @@ final class CausalityModel {
     private final Quaternionf rotation = new Quaternionf(), next = new Quaternionf();
     private final float[] glMatrix = new float[16];
 
-    private record Clip(Mesh[] meshes, int fixed, Node[] nodes) {}
+    private record Clip(ShmMesh[] meshes, int fixed, Node[] nodes) {}
     private record Node(int parent, int mesh, int mode, int tag, float[] t, float[] r, float[] s, Matrix4f world) {}
     private record Result(Clip clip, int ticks, float[] scales, Vector3f pivot) {}
 
-    private record Mesh(int vao, int indices, Vector3f min, Vector3f max) {
-        void draw() {
-            GlStateManager._glBindVertexArray(vao);
-            GL11.glDrawElements(GL11.GL_TRIANGLES,indices,GL11.GL_UNSIGNED_INT,0L);
-        }
-    }
-
-    private CausalityModel() {
+    CausalityModel(MachineUpload<?> assets) throws IOException {
         try (var reader = new InputStreamReader(getClass().getResourceAsStream(ROOT+".timeline.json"), StandardCharsets.UTF_8)) {
             var timeline = JsonParser.parseReader(reader).getAsJsonObject();
             var settings = timeline.getAsJsonObject("base");
             period = settings.get("samples").getAsInt()-1;
             framesPerTick = settings.get("fps").getAsFloat()/timeline.get("ticks_per_second").getAsInt();
             cutoff = timeline.get("scale_cutoff").getAsFloat();
-            base = load("",period+1);
+            base = load(assets, "",period+1);
             var results = timeline.getAsJsonObject("result");
-            failure = loadResult(results,"failure");
-            success = loadResult(results,"success");
-        } catch (IOException e) { throw new UncheckedIOException(e); }
+            failure = loadResult(assets, results,"failure");
+            success = loadResult(assets, results,"success");
+        }
     }
 
-    private Result loadResult(JsonObject results,String name) throws IOException {
+    private Result loadResult(MachineUpload<?> assets, JsonObject results,String name) throws IOException {
         var section = results.getAsJsonObject(name);
         var values = section.getAsJsonArray("base_scales");
         float[] scales = new float[values.size()];
         for (int i=0;i<scales.length;i++) scales[i]=values.get(i).getAsFloat();
         var p = section.getAsJsonArray("pivot");
-        return new Result(load("_"+name,scales.length),section.get("ticks").getAsInt(),scales,
+        return new Result(load(assets, "_"+name,scales.length),section.get("ticks").getAsInt(),scales,
                 new Vector3f(p.get(0).getAsFloat(),p.get(1).getAsFloat(),p.get(2).getAsFloat()));
     }
 
-    private Clip load(String suffix,int samples) throws IOException {
+    private Clip load(MachineUpload<?> assets, String suffix,int samples) throws IOException {
         try (var resource = getClass().getResourceAsStream(ROOT+suffix+".bin.gz");
-             var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(resource)))) {
+             var in = PackedShm.open(resource)) {
             if (in.readInt()!=0x53484d31) throw new IOException("Invalid CT-1 model: "+suffix);
-            var meshes = new Mesh[in.readUnsignedShort()];
+            var meshes = new ShmMesh[in.readUnsignedShort()];
             int fixed = in.readUnsignedShort();
             var nodes = new Node[in.readUnsignedShort()];
-            for (int i=0;i<meshes.length;i++) {
-                int vertices=in.readInt(), indices=in.readInt();
-                var lo=new Vector3f(in.readFloat(),in.readFloat(),in.readFloat());
-                var hi=new Vector3f(in.readFloat(),in.readFloat(),in.readFloat());
-                int vao=GlStateManager._glGenVertexArrays();
-                GlStateManager._glBindVertexArray(vao);
-                upload(in,GL15.GL_ARRAY_BUFFER,vertices*28);
-                upload(in,GL15.GL_ELEMENT_ARRAY_BUFFER,indices*4);
-                GL20.glVertexAttribPointer(0,3,GL11.GL_FLOAT,false,28,0L);
-                GL20.glVertexAttribPointer(1,2,GL11.GL_FLOAT,false,28,12L);
-                GL20.glVertexAttribPointer(2,4,GL11.GL_UNSIGNED_BYTE,true,28,20L);
-                GL20.glVertexAttribPointer(3,3,GL11.GL_BYTE,true,28,24L);
-                for (int attrib=0;attrib<4;attrib++) GL20.glEnableVertexAttribArray(attrib);
-                meshes[i]=new Mesh(vao,indices,lo,hi);
-            }
+            for (int i=0;i<meshes.length;i++) meshes[i] = ShmMesh.read(in, assets);
             for (int i=0;i<nodes.length;i++) {
                 nodes[i]=new Node(in.readShort(),in.readShort(),in.readUnsignedByte(),in.readUnsignedByte(),
                         track(in,3,samples),track(in,4,samples),track(in,3,samples),new Matrix4f());
             }
             return new Clip(meshes,fixed,nodes);
         }
-    }
-
-    private static void upload(DataInputStream in,int target,int size) throws IOException {
-        var bytes = MemoryUtil.memAlloc(size);
-        try {
-            bytes.put(in.readNBytes(size)).flip();
-            if (bytes.remaining()!=size) throw new IOException("Truncated CT-1 mesh");
-            GlStateManager._glBindBuffer(target,GL15.glGenBuffers());
-            GL15.glBufferData(target,bytes,GL15.GL_STATIC_DRAW);
-        } finally { MemoryUtil.memFree(bytes); }
     }
 
     private static float[] track(DataInputStream in,int width,int samples) throws IOException {
@@ -123,7 +85,7 @@ final class CausalityModel {
         matrix(uniform,identity);
         for (int i=0;i<base.fixed;i++) {
             var mesh=base.meshes[i];
-            if (frustum.testAab(mesh.min,mesh.max)) mesh.draw();
+            if (frustum.testAab(mesh.min(),mesh.max())) mesh.draw();
         }
         Result result = kind==CausalityTerminalMachine.REJECTED ? failure : kind==CausalityTerminalMachine.ESTABLISHED ? success : null;
         long age=time-verdictTick;
@@ -164,7 +126,7 @@ final class CausalityModel {
             world.getScale(scale);
             if (Math.min(scale.x,Math.min(scale.y,scale.z))<cutoff) continue;
             var mesh=part.meshes[node.mesh];
-            world.transformAab(mesh.min,mesh.max,min,max);
+            world.transformAab(mesh.min(),mesh.max(),min,max);
             if (!frustum.testAab(min,max)) continue;
             matrix(uniform,world);
             mesh.draw();

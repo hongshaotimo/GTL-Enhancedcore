@@ -1,0 +1,41 @@
+{
+  "phase_period_ticks": 1440,
+  "hardware_period_ticks": 480,
+  "rate": 20,
+  "hold_after_last_activity_ticks": 12,
+  "rise_ticks": {
+    "drive": 6,
+    "compression": 12
+  },
+  "fall_ticks": {
+    "drive": 24,
+    "compression": 36
+  },
+  "population": "saturate(log2(arrays + 1) / 24), 48 tick full-scale slew",
+  "active_when": "working || isRunningAstralCompression()",
+  "clear_all": "not loaded, not formed, quality 0, level change, removal",
+  "clock_reset_on_stop": false,
+  "quality": {
+    "0": "hardware and author blocks; Effects=0; skip all optics",
+    "1": "reduced sector",
+    "2": "full"
+  },
+  "reduced_skip_tags": [
+    0,
+    1,
+    20,
+    21,
+    41,
+    48,
+    49,
+    53,
+    54
+  ],
+  "lighting": "linear HDR; depth-write hardware + solid planets, depth test for all; alpha ONE/ONE_MINUS_SRC_ALPHA, additive ONE/ONE; convert output once",
+  "batches": [
+    "hardware",
+    "solid",
+    "alpha",
+    "add"
+  ]
+}

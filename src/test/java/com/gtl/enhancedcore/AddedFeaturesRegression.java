@@ -47,6 +47,41 @@ final class AddedFeaturesRegression {
                         && resonator.contains("amperageForTier(tier) * GENERATION_MULTIPLIER"),
                 "Every end-crystal resonator generates twice its previous EU/t"); checks++;
 
+        var common = Path.of("src/main/java/com/gtl/enhancedcore/common");
+        var wireless = Files.readString(common.resolve("registration/WirelessMachineRegistration.java"));
+        check(wireless.split("toLowerCase\\(Locale\\.ROOT\\)", -1).length == 3,
+                "Tier-generated wireless IDs must not depend on the JVM default locale"); checks++;
+        var charger = Files.readString(common.resolve("machine/WirelessChargerMachine.java"));
+        for (String machine : java.util.List.of(resonator, charger)) {
+            check(machine.contains("player instanceof ServerPlayer") && !machine.contains(".players()"),
+                    "An unowned wireless machine cannot use a nearby player's account"); checks++;
+        }
+        check(resonator.indexOf("subscribeServerTick(") > resonator.indexOf("void onLoad()")
+                        && resonator.contains("energySubscription.unsubscribe()"),
+                "A reloaded resonator must restore its tick subscription"); checks++;
+        check(resonator.replace("\r", "").contains("@Persisted\n    private int wirelessFlushTicks;")
+                        && charger.replace("\r", "").contains("@Persisted\n    private int scanTimer;"),
+                "The settlement phase must survive the same save as the pending EU"); checks++;
+        var diagnostics = Files.readString(common.resolve("recipe/MachineDiagnostics.java"));
+        int multiblockGuard = diagnostics.indexOf("if (!(machine instanceof WorkableMultiblockMachine");
+        for (String type : java.util.List.of("EndCrystalResonatorMachine", "WirelessChargerMachine")) {
+            int branch = diagnostics.indexOf("machine instanceof " + type);
+            check(branch >= 0 && branch < multiblockGuard,
+                    "Single-block wireless diagnostics must run before the multiblock guard: " + type); checks++;
+        }
+
+        var terminal = Files.readString(common.resolve("machine/CausalityTerminalMachine.java"));
+        String run = terminal.substring(terminal.indexOf("private void runTick()"), terminal.indexOf("private void cancelRun()"));
+        int finished = run.indexOf("progress >= runTicks()");
+        int powerCheck = run.indexOf("energyContainer.getEnergyStored()");
+        check(finished >= 0 && finished < powerCheck && run.substring(finished, powerCheck).contains("tryFinish();"),
+                "CT-1 must retry paid output before checking or debiting power"); checks++;
+        check(run.contains("long paid = this.energyContainer.removeEnergy(eut);")
+                        && run.contains("if (paid != eut)")
+                        && run.indexOf("if (paid != eut)") < run.indexOf("this.progress++;")
+                        && run.contains("if (paid > 0) this.energyContainer.addEnergy(paid);"),
+                "CT-1 must honor the actual positive debit and refund only a partial transfer"); checks++;
+
         String maintenance = Files.readString(Path.of(
                 "src/main/java/com/gtl/enhancedcore/common/machine/hatch/AdaptiveMaintenanceHatchMachine.java"));
         check(maintenance.contains("CleanroomType.CLEANROOM")

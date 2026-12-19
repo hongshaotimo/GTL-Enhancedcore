@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.gtlcore.client;
 
+import com.gtl.enhancedcore.client.preview.FormedMachinePreview;
+import com.lowdragmc.lowdraglib.gui.widget.SceneWidget;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import net.minecraft.network.chat.Component;
 import org.gtlcore.gtlcore.client.preview.PreviewControls;
@@ -15,12 +17,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(value = PreviewControls.class, remap = false)
 public abstract class PreviewFootprintInfoMixin {
     @Shadow public abstract PreviewHeight.Dimensions dimensions();
+    @Shadow public abstract SceneWidget scene();
+    @Shadow public abstract int controllerHeight();
 
     @Inject(method = "heightText()Lnet/minecraft/network/chat/Component;",
             at = @At("RETURN"), cancellable = true, require = 1)
     private void enhanced$includeFootprint(CallbackInfoReturnable<Component> cir) {
         // Native compact rendering wraps this component; fullscreen also uses it in the info tooltip.
-        cir.setReturnValue(cir.getReturnValue().copy().append("\n").append(enhanced$footprint()));
+        var rendered = scene().getRenderer();
+        int clearance = rendered instanceof FormedMachinePreview.SceneAccess model ? model.enhanced$modelClearance() : -1;
+        var height = clearance > controllerHeight() && clearance >= 0
+                ? Component.translatable("gtl_enhancedcore.jei.model_clearance", clearance) : cir.getReturnValue();
+        cir.setReturnValue(height.copy().append("\n").append(enhanced$footprint()));
     }
 
     @ModifyExpressionValue(method = "drawInfo(Lnet/minecraft/client/gui/GuiGraphics;)V",

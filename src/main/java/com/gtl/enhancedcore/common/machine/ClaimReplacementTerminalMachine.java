@@ -760,27 +760,29 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
 
     @Override
     public Widget createUIWidget() {
-        WidgetGroup group = new WidgetGroup(0, 0, 176, 160);
-        group.addWidget(new ImageWidget(4, 4, 168, 152, GuiTextures.BACKGROUND_INVERSE));
-        group.addWidget(new LabelWidget(10, 12,
+        // GT adds 94 px and a 16 px title above the centered panel: (240 - 112 - 94) / 2 = 17.
+        WidgetGroup group = new WidgetGroup(0, 0, 176, 112);
+        group.addWidget(new ImageWidget(4, 4, 168, 104, GuiTextures.BACKGROUND_INVERSE));
+        group.addWidget(new LabelWidget(10, 10,
                 Component.translatable("gtl_enhancedcore.claim_replacement.slot_replacement").getString()));
-        group.addWidget(new PhantomSlotWidget(this.replacementSlot, 0, 118, 10)
+        group.addWidget(new PhantomSlotWidget(this.replacementSlot, 0, 118, 6)
                 .setBackgroundTexture(GuiTextures.SLOT)
                 .setChangeListener(this::templateChanged));
-        group.addWidget(new LabelWidget(10, 36,
+        group.addWidget(new LabelWidget(10, 30,
                 Component.translatable("gtl_enhancedcore.claim_replacement.slot_target").getString()));
-        group.addWidget(new PhantomSlotWidget(this.targetSlot, 0, 118, 34)
+        group.addWidget(new PhantomSlotWidget(this.targetSlot, 0, 118, 26)
                 .setBackgroundTexture(GuiTextures.SLOT)
                 .setChangeListener(this::templateChanged));
-        var status = new LabelWidget(10, 60, this::getStatusText);
+        var status = new ImageWidget(10, 46, 152, 10,
+                new TextTexture(this::getStatusText).setWidth(152).setType(TextTexture.TextType.ROLL));
         status.setClientSideWidget();
         group.addWidget(status);
         var detail = new TextTexture(() -> this.resultKey.isEmpty() ? "" :
                 Component.translatable("gtl_enhancedcore.claim_replacement." + this.resultKey).getString())
                 .setWidth(152).setType(TextTexture.TextType.ROLL);
-        group.addWidget(new ImageWidget(10, 73, 152, 12, detail));
+        group.addWidget(new ImageWidget(10, 57, 152, 10, detail));
 
-        group.addWidget(new ButtonWidget(10, 92, 74, 18,
+        group.addWidget(new ButtonWidget(10, 68, 74, 18,
                 new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON,
                         new TextTexture(Component.translatable("gtl_enhancedcore.claim_replacement.detect").getString())}),
                 cd -> sendAction(C2SClaimReplacementPacket.MODE_DETECT)));
@@ -790,7 +792,7 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         if (!canReplace) {
             replaceText.setColor(ChatFormatting.GRAY.getColor());
         }
-        ButtonWidget replaceButton = new ButtonWidget(92, 92, 74, 18,
+        ButtonWidget replaceButton = new ButtonWidget(92, 68, 74, 18,
                 new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON, replaceText}),
                 cd -> sendAction(C2SClaimReplacementPacket.MODE_REPLACE));
         if (!canReplace) {
@@ -799,44 +801,44 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         }
         group.addWidget(replaceButton);
 
-        TextTexture aeText = new TextTexture(modePrefix());
+        TextTexture aeText = new TextTexture(modePrefix()).setWidth(70);
         if (!this.aeMode) {
             aeText.setColor(ChatFormatting.GRAY.getColor());
         }
-        ButtonWidget aeButton = new ButtonWidget(10, 116, 74, 18,
+        ButtonWidget aeButton = new ButtonWidget(10, 88, 74, 18,
                 new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON, aeText}),
                         cd -> sendAction(C2SClaimReplacementPacket.MODE_TOGGLE_AE));
         group.addWidget(aeButton);
 
-        // 每 tick 刷新按钮状态（替换按钮灰色/亮色、AE 模式标签）
+        // Reuse the current textures until a server-synchronized state changes.
         group.addWidget(new WidgetGroup(0, 0, 0, 0) {
+            private boolean shownCan = canReplace;
+            private boolean shownMode = ClaimReplacementTerminalMachine.this.aeMode;
+
             @Override
             public void updateScreen() {
                 if (!LDLib.isRemote() || ClaimReplacementTerminalMachine.this.getLevel() == null) {
                     return;
                 }
                 boolean can = ClaimReplacementTerminalMachine.this.detected && ClaimReplacementTerminalMachine.this.totalCount > 0;
-                TextTexture rt = new TextTexture(Component.translatable("gtl_enhancedcore.claim_replacement.replace").getString());
-                if (!can) {
-                    rt.setColor(ChatFormatting.GRAY.getColor());
-                    replaceButton.setHoverTooltips(List.of(Component.translatable("gtl_enhancedcore.claim_replacement.replace_disabled_tip")));
-                } else {
-                    replaceButton.setHoverTooltips(List.of());
+                if (shownCan != can) {
+                    shownCan = can;
+                    var label = new TextTexture(Component.translatable("gtl_enhancedcore.claim_replacement.replace").getString());
+                    if (!can) label.setColor(ChatFormatting.GRAY.getColor());
+                    replaceButton.setHoverTooltips(can ? List.of() : List.of(
+                            Component.translatable("gtl_enhancedcore.claim_replacement.replace_disabled_tip")));
+                    replaceButton.setButtonTexture(new GuiTextureGroup(GuiTextures.BUTTON, label));
                 }
-                replaceButton.setButtonTexture(new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON, rt}));
-
-                String aeLabel = Component.translatable(ClaimReplacementTerminalMachine.this.aeMode
-                        ? "gtl_enhancedcore.claim_replacement.mode_ae"
-                        : "gtl_enhancedcore.claim_replacement.mode_backpack").getString();
-                TextTexture at = new TextTexture(aeLabel).setWidth(70);
-                if (!ClaimReplacementTerminalMachine.this.aeMode) {
-                    at.setColor(ChatFormatting.GRAY.getColor());
+                if (shownMode != ClaimReplacementTerminalMachine.this.aeMode) {
+                    shownMode = ClaimReplacementTerminalMachine.this.aeMode;
+                    var label = new TextTexture(modePrefix()).setWidth(70);
+                    if (!shownMode) label.setColor(ChatFormatting.GRAY.getColor());
+                    aeButton.setButtonTexture(new GuiTextureGroup(GuiTextures.BUTTON, label));
                 }
-                aeButton.setButtonTexture(new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON, at}));
             }
         });
 
-        group.addWidget(new ButtonWidget(92, 116, 74, 18,
+        group.addWidget(new ButtonWidget(92, 88, 74, 18,
                 new GuiTextureGroup(new IGuiTexture[]{GuiTextures.BUTTON,
                         new TextTexture(Component.translatable("gtl_enhancedcore.claim_replacement.stop").getString())}),
                 cd -> sendAction(C2SClaimReplacementPacket.MODE_STOP)));

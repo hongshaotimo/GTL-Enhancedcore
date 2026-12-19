@@ -38,7 +38,7 @@ public final class GalaxyClientChecks {
             check(directory.startsWith(Path.of("C:/IDEA/GTL-Enhancedcore/_work/stellar-fixes-20261020/runtime")),"Task-owned runtime directory");
             check(Files.isRegularFile(directory.resolve("galaxy.marker")),"Explicit isolation marker");
             check(mc.level==null && mc.getSingleplayerServer()==null,"No world opened");
-            retirement();
+            subspace();
             registrations();
             transformed();
             List<String> failures=new ArrayList<>();
@@ -62,19 +62,12 @@ public final class GalaxyClientChecks {
     private void group(String name,Checked action,List<String> failures) {
         try { action.run(); } catch(Throwable error) { failures.add(name+": "+error);error.printStackTrace(); }
     }
-    private void retirement() {
-        for(String path:List.of("light_hunter_space_station","nexus_satellite_factory_mk1","nexus_satellite_factory_mk2","nexus_satellite_factory_mk3","nexus_satellite_factory_mk4")) {
-            var id=new ResourceLocation("gtladditions",path);
-            var definition=(MultiblockMachineDefinition)GTRegistries.MACHINES.get(id);
-            check(definition!=null,"Retired ID remains registered: "+path);
-            var pattern=((BlockPatternAccessor)definition.getPatternFactory().get()).gtlEnhancedcore$getBlockMatches();
-            check(pattern.length==1 && pattern[0].length==1 && pattern[0][0].length==2,"Retired pattern occupies two cells: "+path);
-            check(definition.getMatchingShapes().isEmpty(),"Retired preview is empty: "+path);
-            var probe=MultiblockMachineDefinition.createDefinition(id);
-            probe.setBlockSupplier(definition::getBlock);
-            probe.setPatternFactory(()->{throw new AssertionError("Retired original pattern supplier invoked");});
-            probe.setShapes(()->{throw new AssertionError("Retired original preview supplier invoked");});
-            check(probe.getPatternFactory().get()!=null && probe.getMatchingShapes().isEmpty(),"Original suppliers discarded before evaluation: "+path);
+    private void subspace() {
+        for (String path : List.of(AddHubFixture.registeredPath(), "nexus_satellite_factory_mk1",
+                "nexus_satellite_factory_mk2", "nexus_satellite_factory_mk3", "nexus_satellite_factory_mk4")) {
+            var id = new ResourceLocation("gtladditions", path);
+            var definition = (MultiblockMachineDefinition) GTRegistries.MACHINES.get(id);
+            check(definition != null && definition.getPatternFactory().get() != null, "Subspace structure: " + path);
         }
     }
     private void registrations() {
@@ -123,10 +116,11 @@ public final class GalaxyClientChecks {
                 "com.gtladd.gtladditions.api.machine.wireless.GTLAddWirelessCoilWorkableElectricMultipleRecipesMultiblockMachine",
                 "com.gtladd.gtladditions.api.machine.wireless.GTLAddWirelessCoilWorkableElectricParallelHatchMultipleRecipesMachine",
                 "com.gtladd.gtladditions.api.machine.wireless.GTLAddWirelessWorkableElectricParallelHatchMultipleRecipesMachine",
-                "com.gtladd.gtladditions.common.machine.multiblock.MultiBlockMachine$28$1",
-                "com.gtladd.gtladditions.common.machine.multiblock.MultiBlockMachine$32$1",
+                "com.gtladd.gtladditions.common.machine.multiblock.MultiBlockMachine$33$1",
+                "com.gtladd.gtladditions.common.machine.multiblock.MultiBlockMachine$37$1",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.AdvancedSpaceElevatorModuleMachine",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.ApocalypticTorsionQuantumMatrix",
+                "com.gtladd.gtladditions.common.machine.multiblock.controller.ApocalypticWarpQuantumMatrix",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.BiologicalSimulationLaboratory",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.DimensionFocusInfinityCraftingArray",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.HeartOfTheUniverse",
@@ -141,8 +135,7 @@ public final class GalaxyClientChecks {
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.MutablePCBFactoryMachine",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.MutableSuprachronalAssemblyLineMachine",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.MutableTierCasingMachine",
-                "com.gtladd.gtladditions.common.modify.MutableMultiBlockModify$setOtherMutable$3$1",
-                "com.gtladd.gtladditions.common.modify.MutableMultiBlockModify$setOtherMutable$7$1",
+                "com.gtladd.gtladditions.common.modify.MutableMultiBlockModify$setOtherMutable$6$1",
                 "org.gtlcore.gtlcore.api.machine.multiblock.CoilWorkableElectricMultipleRecipesMachine",
                 "org.gtlcore.gtlcore.common.machine.multiblock.electric.CoilWorkableElectricMultipleRecipesMultiblockMachine",
                 "org.gtlcore.gtlcore.common.machine.multiblock.electric.WorkableElectricMultipleRecipesMachine",
@@ -154,9 +147,11 @@ public final class GalaxyClientChecks {
                 "com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic",
                 "com.gtladd.gtladditions.api.machine.logic.MutableRecipesLogic",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.ApocalypticTorsionQuantumMatrix$Companion$ApocalypticTorsionQuantumMatrixLogic",
+                "com.gtladd.gtladditions.api.machine.logic.ApocalypticMatrixRecipeLogic",
+                "com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalRecipeLogic",
                 "com.gtladd.gtladditions.common.machine.multiblock.controller.HeartOfTheUniverse$Companion$HeartOfTheUniverseLogic",
-                "com.gtladd.gtladditions.common.machine.multiblock.controller.OreProcessorMachine$Companion$OreProcessorRecipeLogic",
-                "com.gtladd.gtladditions.common.machine.multiblock.controller.TaixuTurbidArray$Companion$TaixuTurbidArrayLogic")) {
+                "com.gtladd.gtladditions.common.machine.multiblock.controller.TaixuTurbidArray$Companion$TaixuTurbidArrayLogic",
+                "com.gtladd.gtladditions.common.machine.multiblock.controller.OreProcessorMachine$Companion$OreProcessorRecipeLogic")) {
             Class<?> type=Class.forName(name,false,GalaxyClientChecks.class.getClassLoader());
             check(Arrays.stream(type.getMethods()).anyMatch(m->m.getName().contains("galaxy$threads")) || threadMixinInHierarchy(type),"Capacity override transformed or delegates to enhanced base: "+type.getName());
         }

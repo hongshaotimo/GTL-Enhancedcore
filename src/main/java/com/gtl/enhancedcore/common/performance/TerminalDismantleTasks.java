@@ -59,7 +59,8 @@ public final class TerminalDismantleTasks {
     public static void submit(AdvancedBlockPattern pattern, IMultiController controller, Player player,
             AutoBuildSetting setting) {
         if (!(player instanceof ServerPlayer serverPlayer) || !(player.level() instanceof ServerLevel level)) return;
-        if (active != null && (active.player == player || active.controller == controller)) {
+        if (TerminalBuildTasks.busy(player, controller)
+                || (active != null && (active.player == player || active.controller == controller))) {
             message(player, "busy");
             return;
         }
@@ -171,9 +172,13 @@ public final class TerminalDismantleTasks {
     }
 
     public static boolean busy(Player player) {
+        return busy(player, null);
+    }
+
+    static boolean busy(Player player, IMultiController controller) {
         if (!(player instanceof ServerPlayer)) return false;
-        if (active != null && active.player == player) return true;
-        for (Job job : JOBS) if (job.player == player) return true;
+        if (active != null && (active.player == player || active.controller == controller)) return true;
+        for (Job job : JOBS) if (job.player == player || job.controller == controller) return true;
         return false;
     }
 

@@ -5,6 +5,8 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
+import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
+import com.gtl.enhancedcore.common.structure.AssemblyLineK1;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.function.Supplier;
@@ -43,19 +45,20 @@ public abstract class AssemblyLinePatternBufferMixin {
         String path = self.getId().getPath();
         boolean isAssemblyLine = "assembly_line".equals(path);
         boolean isCircuitAssemblyLine = "circuit_assembly_line".equals(path);
-        if (!isAssemblyLine && !isCircuitAssemblyLine) {
-            return;
-        }
-        Supplier<BlockPattern> original = supplier;
-        ((MultiblockMachineDefinitionAccessor) (Object) self).gtlEnhancedcore$setPatternFactory(com.google.common.base.Suppliers.memoize(() -> {
-            BlockPattern pattern = copyPattern(original.get());
-            if (isAssemblyLine) {
-                patchAssemblyLinePattern(pattern);
-            } else {
-                patchCircuitAssemblyLinePattern(pattern);
-            }
-            return pattern;
-        }));
+        var settings = MachineOverrideConfig.current();
+        boolean replace = isAssemblyLine && settings.replaceOriginalStructures();
+        boolean enhance = settings.enhanceOriginalMachines();
+        if (!replace && !(enhance && (isAssemblyLine || isCircuitAssemblyLine))) return;
+        Supplier<BlockPattern> patched = com.google.common.base.Suppliers.memoize(() -> {
+            BlockPattern source = supplier.get();
+            if (!enhance || replace && !AssemblyLineK1.nativeLayout(source)) return source;
+            BlockPattern copy = copyPattern(source);
+            if (isAssemblyLine) patchAssemblyLinePattern(copy);
+            else patchCircuitAssemblyLinePattern(copy);
+            return copy;
+        });
+        ((MultiblockMachineDefinitionAccessor) (Object) self).gtlEnhancedcore$setPatternFactory(
+                replace ? AssemblyLineK1.select(patched) : patched);
         ci.cancel();
     }
 

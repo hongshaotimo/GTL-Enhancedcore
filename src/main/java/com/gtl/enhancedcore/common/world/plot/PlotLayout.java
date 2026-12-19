@@ -40,7 +40,7 @@ public final class PlotLayout {
             case GARDEN -> edge < border || (edge >= border + width && edge < border * 2 + width)
                     ? Cell.BORDER : edge < border + width ? Cell.ROAD : Cell.GROUND;
             case AVENUE -> edge < width ? Cell.ROAD : edge < width + border ? Cell.BORDER : Cell.GROUND;
-            case CAMPUS, CAMPUS_PARK, CAMPUS_COMPACT, CAMPUS_DENSE, CAMPUS_WOODLAND, CAMPUS_FACTORY, CAMPUS_FILE -> Cell.GROUND;
+            case CAMPUS_FILE -> Cell.GROUND;
         };
         if (base != Cell.ROAD || settings.lineStyle() == PlotSettings.LineStyle.NONE) return base;
         int inset = settings.roadStyle() == PlotSettings.RoadStyle.GARDEN ? border : 0;
@@ -115,16 +115,7 @@ public final class PlotLayout {
     }
 
     public static String surfaceBlock(PlotSettings settings, int worldX, int worldZ) {
-        if (settings.isCampus()) return switch (settings.roadStyle()) {
-            case CAMPUS -> LegacyPlannedCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_PARK -> ParkPlannedCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_COMPACT -> CompactPlannedCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_DENSE -> DensePlannedCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_WOODLAND -> PlannedCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_FACTORY -> FactoryCampus.surfaceBlock(settings, worldX, worldZ);
-            case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId()).surfaceBlock(settings, worldX, worldZ);
-            default -> throw new IllegalStateException("Not a campus preset");
-        };
+        if (settings.isCampus()) return FileCampus.of(settings.campusPresetId()).surfaceBlock(settings, worldX, worldZ);
         return switch (surfaceAt(settings, worldX, worldZ)) {
             case GROUND -> settings.groundBlock();
             case PLOT_EDGE -> settings.plotEdgeBlock();
@@ -141,9 +132,8 @@ public final class PlotLayout {
 
     static Column column(PlotSettings settings, int x, int z) {
         boolean campus = settings.isCampus();
-        FileCampus file = settings.roadStyle() == PlotSettings.RoadStyle.CAMPUS_FILE
-                ? FileCampus.of(settings.campusPresetId()) : null;
-        return new Column(settings, x, z, file, campus, !campus || campusTerrain(settings, x, z, file),
+        FileCampus file = campus ? FileCampus.of(settings.campusPresetId()) : null;
+        return new Column(settings, x, z, file, campus, !campus || file.hasTerrain(x, z),
                 file != null && file.authoritativeTerrain());
     }
 
@@ -154,16 +144,7 @@ public final class PlotLayout {
             if (y < settings.bedrockY()) return "minecraft:air";
             if (y > settings.surfaceY()) {
                 if (!campus) return "minecraft:air";
-                String above = switch (settings.roadStyle()) {
-                    case CAMPUS -> LegacyPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_PARK -> ParkPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_COMPACT -> CompactPlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_DENSE -> DensePlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_WOODLAND -> PlannedCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_FACTORY -> FactoryCampus.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_FILE -> file.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
-                    default -> throw new IllegalStateException("Not a campus preset");
-                };
+                String above = file.blockAboveAt(settings, worldX, y - settings.surfaceY(), worldZ);
                 return above == null ? "minecraft:air" : above;
             }
             if (y == settings.bedrockY()) return "minecraft:bedrock";
@@ -172,33 +153,11 @@ public final class PlotLayout {
             if (campus) {
                 String service = authoredTerrain ? null : campusFoundationAt(worldX, y - settings.surfaceY(), worldZ);
                 if (service != null) return service;
-                String facing = switch (settings.roadStyle()) {
-                    case CAMPUS -> LegacyPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_PARK -> ParkPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_COMPACT -> CompactPlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_DENSE -> DensePlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_WOODLAND -> PlannedCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_FACTORY -> FactoryCampus.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    case CAMPUS_FILE -> file.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
-                    default -> throw new IllegalStateException("Not a campus preset");
-                };
+                String facing = file.foundationBlockAt(worldX, y - settings.surfaceY(), worldZ);
                 if (facing != null) return facing;
             }
             return settings.groundBlock();
         }
-    }
-
-    private static boolean campusTerrain(PlotSettings settings, int x, int z, FileCampus file) {
-        return switch (settings.roadStyle()) {
-            case CAMPUS -> LegacyPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_PARK -> ParkPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_COMPACT -> CompactPlannedCampus.hasTerrain(x, z);
-            case CAMPUS_DENSE -> DensePlannedCampus.hasTerrain(x, z);
-            case CAMPUS_WOODLAND -> PlannedCampus.hasTerrain(x, z);
-            case CAMPUS_FACTORY -> FactoryCampus.hasTerrain(x, z);
-            case CAMPUS_FILE -> file.hasTerrain(x, z);
-            default -> false;
-        };
     }
 
     /** Empty decorative cable galleries below the AE promenade; players fit their own network. */

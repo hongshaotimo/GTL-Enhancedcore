@@ -1,0 +1,1268 @@
+{
+  "id": "gtl_enhancedcore:star_core_stripper",
+  "fps": 24,
+  "samples": 193,
+  "ticks": 160,
+  "nodes": [
+    {
+      "index": 0,
+      "mesh": 0,
+      "name": "主控 · 铱柜与工作踏板",
+      "vertices": 31376,
+      "triangles": 17320,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 1,
+      "mesh": 1,
+      "name": "主极 · 一级套筒",
+      "vertices": 2400,
+      "triangles": 1880,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 2,
+      "mesh": 1,
+      "name": "主极 · 一级套筒 02",
+      "vertices": 2400,
+      "triangles": 1880,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 3,
+      "mesh": 1,
+      "name": "主极 · 一级套筒 03",
+      "vertices": 2400,
+      "triangles": 1880,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 4,
+      "mesh": 1,
+      "name": "主极 · 一级套筒 04",
+      "vertices": 2400,
+      "triangles": 1880,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 5,
+      "mesh": 2,
+      "name": "主极 · 分相吸口",
+      "vertices": 10624,
+      "triangles": 5936,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 6,
+      "mesh": 2,
+      "name": "主极 · 分相吸口 02",
+      "vertices": 10624,
+      "triangles": 5936,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 7,
+      "mesh": 2,
+      "name": "主极 · 分相吸口 03",
+      "vertices": 10624,
+      "triangles": 5936,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 8,
+      "mesh": 2,
+      "name": "主极 · 分相吸口 04",
+      "vertices": 10624,
+      "triangles": 5936,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 9,
+      "mesh": 3,
+      "name": "主极 · 导轨、压缸与回水弯",
+      "vertices": 20004,
+      "triangles": 12384,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 10,
+      "mesh": 3,
+      "name": "主极 · 导轨、压缸与回水弯 02",
+      "vertices": 20004,
+      "triangles": 12384,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 11,
+      "mesh": 3,
+      "name": "主极 · 导轨、压缸与回水弯 03",
+      "vertices": 20004,
+      "triangles": 12384,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 12,
+      "mesh": 3,
+      "name": "主极 · 导轨、压缸与回水弯 04",
+      "vertices": 20004,
+      "triangles": 12384,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 13,
+      "mesh": 4,
+      "name": "伴生矿 · 岩屑簇 00",
+      "vertices": 912,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 14,
+      "mesh": 5,
+      "name": "伴生矿 · 岩屑簇 01",
+      "vertices": 904,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 15,
+      "mesh": 6,
+      "name": "伴生矿 · 岩屑簇 02",
+      "vertices": 924,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 16,
+      "mesh": 7,
+      "name": "伴生矿 · 岩屑簇 03",
+      "vertices": 928,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 17,
+      "mesh": 8,
+      "name": "伴生矿 · 岩屑簇 04",
+      "vertices": 928,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 18,
+      "mesh": 9,
+      "name": "伴生矿 · 岩屑簇 05",
+      "vertices": 922,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 19,
+      "mesh": 10,
+      "name": "伴生矿 · 岩屑簇 06",
+      "vertices": 908,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 20,
+      "mesh": 11,
+      "name": "伴生矿 · 岩屑簇 07",
+      "vertices": 912,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 21,
+      "mesh": 12,
+      "name": "伴生矿 · 岩屑簇 08",
+      "vertices": 930,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 22,
+      "mesh": 13,
+      "name": "伴生矿 · 岩屑簇 09",
+      "vertices": 902,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 23,
+      "mesh": 14,
+      "name": "伴生矿 · 岩屑簇 10",
+      "vertices": 914,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 24,
+      "mesh": 15,
+      "name": "伴生矿 · 岩屑簇 11",
+      "vertices": 920,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 25,
+      "mesh": 16,
+      "name": "伴生矿 · 岩屑簇 12",
+      "vertices": 928,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 26,
+      "mesh": 17,
+      "name": "伴生矿 · 岩屑簇 13",
+      "vertices": 920,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 27,
+      "mesh": 18,
+      "name": "伴生矿 · 岩屑簇 14",
+      "vertices": 936,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 28,
+      "mesh": 19,
+      "name": "伴生矿 · 岩屑簇 15",
+      "vertices": 916,
+      "triangles": 504,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 29,
+      "mesh": 20,
+      "name": "入料台 · 轴向脉冲座",
+      "vertices": 8000,
+      "triangles": 4428,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 30,
+      "mesh": 21,
+      "name": "内幔 · 熔带 L",
+      "vertices": 28616,
+      "triangles": 22800,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 31,
+      "mesh": 22,
+      "name": "内幔 · 熔带 R",
+      "vertices": 28516,
+      "triangles": 22800,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 32,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 33,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 02",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 34,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 03",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 35,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 04",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 36,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 05",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 37,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 06",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 38,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 07",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 39,
+      "mesh": 23,
+      "name": "内膛 · 分段护唇 08",
+      "vertices": 4092,
+      "triangles": 3376,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 40,
+      "mesh": 24,
+      "name": "外壳 · 矿床 L",
+      "vertices": 42570,
+      "triangles": 17632,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 41,
+      "mesh": 25,
+      "name": "外壳 · 矿床 R",
+      "vertices": 42572,
+      "triangles": 17632,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 42,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 43,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 02",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 44,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 03",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 45,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 04",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 46,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 05",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 47,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 06",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 48,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 07",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 49,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 08",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 50,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 09",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 51,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 10",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 52,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 11",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 53,
+      "mesh": 26,
+      "name": "尾部 · 对流旁通 12",
+      "vertices": 3392,
+      "triangles": 2248,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 54,
+      "mesh": 27,
+      "name": "尾部 · 直列排热与中继总管",
+      "vertices": 36088,
+      "triangles": 24056,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 55,
+      "mesh": 28,
+      "name": "岩盖 · 基性岩 L",
+      "vertices": 42272,
+      "triangles": 16720,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 56,
+      "mesh": 29,
+      "name": "岩盖 · 基性岩 R",
+      "vertices": 42272,
+      "triangles": 16720,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 57,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 58,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 02",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 59,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 03",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 60,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 04",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 61,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 05",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 62,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 06",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 63,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 07",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 64,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 08",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 65,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 09",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 66,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 10",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 67,
+      "mesh": 30,
+      "name": "承压闩 · 双键锁座 11",
+      "vertices": 6992,
+      "triangles": 3920,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 68,
+      "mesh": 31,
+      "name": "散射域",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 69,
+      "mesh": 32,
+      "name": "散射域.001",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 70,
+      "mesh": 33,
+      "name": "散射域.002",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 71,
+      "mesh": 34,
+      "name": "散射域.003",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 72,
+      "mesh": 35,
+      "name": "散射域.004",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 73,
+      "mesh": 36,
+      "name": "散射域.005",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 74,
+      "mesh": 37,
+      "name": "散射域.006",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 75,
+      "mesh": 38,
+      "name": "散射域.007",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 76,
+      "mesh": 39,
+      "name": "散射域.008",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 77,
+      "mesh": 40,
+      "name": "散射域.009",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 78,
+      "mesh": 41,
+      "name": "散射域.010",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 79,
+      "mesh": 42,
+      "name": "散射域.011",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 80,
+      "mesh": 43,
+      "name": "散射域.012",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 81,
+      "mesh": 44,
+      "name": "斜极 · 四瓣导向极片",
+      "vertices": 896,
+      "triangles": 480,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 82,
+      "mesh": 44,
+      "name": "斜极 · 四瓣导向极片 02",
+      "vertices": 896,
+      "triangles": 480,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 83,
+      "mesh": 44,
+      "name": "斜极 · 四瓣导向极片 03",
+      "vertices": 896,
+      "triangles": 480,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 84,
+      "mesh": 44,
+      "name": "斜极 · 四瓣导向极片 04",
+      "vertices": 896,
+      "triangles": 480,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 85,
+      "mesh": 45,
+      "name": "斜极 · 四路选矿束",
+      "vertices": 1792,
+      "triangles": 2842,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 86,
+      "mesh": 45,
+      "name": "斜极 · 四路选矿束 02",
+      "vertices": 1792,
+      "triangles": 2842,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 87,
+      "mesh": 45,
+      "name": "斜极 · 四路选矿束 03",
+      "vertices": 1792,
+      "triangles": 2842,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 88,
+      "mesh": 45,
+      "name": "斜极 · 四路选矿束 04",
+      "vertices": 1792,
+      "triangles": 2842,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 89,
+      "mesh": 46,
+      "name": "斜极 · 选矿喷枪",
+      "vertices": 9876,
+      "triangles": 5788,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 90,
+      "mesh": 46,
+      "name": "斜极 · 选矿喷枪 02",
+      "vertices": 9876,
+      "triangles": 5788,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 91,
+      "mesh": 46,
+      "name": "斜极 · 选矿喷枪 03",
+      "vertices": 9876,
+      "triangles": 5788,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 92,
+      "mesh": 46,
+      "name": "斜极 · 选矿喷枪 04",
+      "vertices": 9876,
+      "triangles": 5788,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 93,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 94,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 02",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 95,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 03",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 96,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 04",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 97,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 05",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 98,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 06",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 99,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 07",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 100,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 08",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 101,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 09",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 102,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 10",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 103,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 11",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 104,
+      "mesh": 47,
+      "name": "水冷窗 · 换热翅片 12",
+      "vertices": 5496,
+      "triangles": 3252,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 105,
+      "mesh": 48,
+      "name": "熔渣 · 溅射",
+      "vertices": 4336,
+      "triangles": 2996,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 106,
+      "mesh": 48,
+      "name": "熔渣 · 溅射 02",
+      "vertices": 4336,
+      "triangles": 2996,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 107,
+      "mesh": 48,
+      "name": "熔渣 · 溅射 03",
+      "vertices": 4336,
+      "triangles": 2996,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 108,
+      "mesh": 48,
+      "name": "熔渣 · 溅射 04",
+      "vertices": 4336,
+      "triangles": 2996,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 109,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 110,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 02",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 111,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 03",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 112,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 04",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 113,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 05",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 114,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 06",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 115,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 07",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 116,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 08",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 117,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 09",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 118,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 10",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 119,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 11",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 120,
+      "mesh": 49,
+      "name": "舱侧 · 纵列泄压百叶 12",
+      "vertices": 4528,
+      "triangles": 2456,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 121,
+      "mesh": 50,
+      "name": "轻相 · 电离捕集",
+      "vertices": 2568,
+      "triangles": 4032,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 122,
+      "mesh": 50,
+      "name": "轻相 · 电离捕集 02",
+      "vertices": 2568,
+      "triangles": 4032,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 123,
+      "mesh": 51,
+      "name": "重相 · 熔体磁流",
+      "vertices": 6855,
+      "triangles": 11020,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 124,
+      "mesh": 51,
+      "name": "重相 · 熔体磁流 02",
+      "vertices": 6855,
+      "triangles": 11020,
+      "mode": 1,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 125,
+      "mesh": 52,
+      "name": "高压金属核",
+      "vertices": 14784,
+      "triangles": 14556,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    }
+  ]
+}

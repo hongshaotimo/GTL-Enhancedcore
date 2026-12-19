@@ -10,6 +10,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gtl.enhancedcore.common.machine.CausalityTerminalMachine;
+import com.gtl.enhancedcore.common.machine.EndCrystalResonatorMachine;
 import com.gtl.enhancedcore.common.machine.IndustrialSteamPlatformMachine;
 import com.gtl.enhancedcore.common.machine.WeatherAnchorMachine;
 import com.gtl.enhancedcore.common.machine.WirelessChargerMachine;
@@ -41,6 +42,9 @@ public final class MachineDiagnostics {
     }
 
     public static List<Component> currentDetails(MetaMachine machine) {
+        if (machine instanceof WirelessChargerMachine charger) return singleton(charger.getDiagnostic());
+        if (machine instanceof EndCrystalResonatorMachine resonator && resonator.getUserId() == null)
+            return List.of(text("wireless_owner"));
         if (!(machine instanceof WorkableMultiblockMachine workable)) return List.of();
         if (!workable.isFormed()) return List.of(Component.translatable("gtceu.multiblock.invalid_structure"));
         var logic = workable.getRecipeLogic();
@@ -48,7 +52,6 @@ public final class MachineDiagnostics {
         if (logic instanceof IvRecipeLogic iv && !iv.isWorkingEnabled() && iv.getDiagnosticReason() != null)
             return List.of(iv.getDiagnosticReason());
         if (!logic.isWorkingEnabled()) return List.of(text("paused"));
-        if (machine instanceof WirelessChargerMachine charger) return singleton(charger.getDiagnostic());
         if (machine instanceof WeatherAnchorMachine weather) {
             if (weather.isAnchoring()) return List.of();
             return weather.getSelectedModes() == 0 ? List.of(text("weather_anchor.no_target")) : List.of(text("power"));

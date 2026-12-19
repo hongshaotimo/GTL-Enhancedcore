@@ -7,7 +7,7 @@ import java.util.Set;
 
 final class GalaxyConnectionCapacityRegression {
     static int run() throws Exception {
-        int capacityChecks = 0;
+        int capacityChecks = torsionOverrides();
         for (boolean isolated : new boolean[]{false, true}) {
             check(GalaxyLinks.temporaryNativeModeAllowed(isolated) == !isolated,
                     "native stellar mode is available outside explicit IV isolation");
@@ -62,7 +62,12 @@ final class GalaxyConnectionCapacityRegression {
         check(GalaxyConnectionConfig.defaults().contains("gtceu:mage_assembler")
                 && !GalaxyConnectionConfig.defaults().contains("gtceu:primitive_blast_furnace"),
                 "default scope follows enhanced support instead of every machine");
-        check(GalaxyConnectionConfig.defaults().size() == 56, "complete explicit supported default scope");
+        // The universal joint factory joined the original 56 targets. Pin the namespace split as well.
+        var defaults = GalaxyConnectionConfig.defaults();
+        check(defaults.size() == 57 && defaults.stream().filter(id -> id.startsWith("gtceu:")).count() == 29
+                        && defaults.stream().filter(id -> id.startsWith("gtladditions:")).count() == 7
+                        && defaults.stream().filter(id -> id.startsWith("gtl_enhancedcore:")).count() == 21,
+                "complete explicit supported default scope including the universal joint factory");
         check(GalaxyConnectionConfig.defaults().containsAll(Set.of(
                 "gtl_enhancedcore:universal_joint_factory", "gtl_enhancedcore:industrial_steam_platform", "gtl_enhancedcore:causality_terminal",
                 "gtl_enhancedcore:infinity_singularity_compressor", "gtl_enhancedcore:platinum_refining_matrix",
@@ -88,6 +93,38 @@ final class GalaxyConnectionCapacityRegression {
             }
         } finally { Files.deleteIfExists(file); Files.delete(file.getParent()); }
         return 18 + capacityChecks;
+    }
+
+    /** Both ADD variants still ship two distinct matrix controllers. The Torsion
+     * controller owns both getters; its logic does not delegate through the Warp hook. */
+    private static int torsionOverrides() throws Exception {
+        String matrix = "com.gtladd.gtladditions.common.machine.multiblock.controller.ApocalypticTorsionQuantumMatrix";
+        String[] classes = {matrix, matrix + "$Companion$ApocalypticTorsionQuantumMatrixLogic"};
+        String[] methods = {"getMaxParallel", "getMultipleThreads"};
+        String[] mixins = {"GalaxyMachineCapacityMixin", "GalaxyThreadCapacityMixin"};
+        var root = java.nio.file.Path.of("src/main/java/com/gtl/enhancedcore/mixin/gtladditions");
+        try (var jar = new java.util.zip.ZipFile(UpstreamPreviewContractRegression.implementationJar("gtladditions-").toFile())) {
+            for (int i = 0; i < classes.length; ++i) {
+                var name = classes[i];
+                var slot = jar.getEntry(name.replace('.', '/') + ".class");
+                check(slot != null, "Installed matrix implementation: " + name);
+                var type = new org.objectweb.asm.tree.ClassNode();
+                try (var stream = jar.getInputStream(slot)) {
+                    new org.objectweb.asm.ClassReader(stream).accept(type, org.objectweb.asm.ClassReader.SKIP_DEBUG);
+                }
+                String getter = methods[i];
+                var found = type.methods.stream().filter(m -> getter.equals(m.name) && "()I".equals(m.desc))
+                        .findFirst().orElseThrow(() -> new AssertionError("Missing getter " + name + "." + getter));
+                for (var op : found.instructions) {
+                    if (op instanceof org.objectweb.asm.tree.MethodInsnNode call)
+                        check(!getter.equals(call.name) || !"()I".equals(call.desc),
+                                "Do not double grant capacity on a delegating getter: " + name);
+                }
+                String hooks = Files.readString(root.resolve(mixins[i] + ".java"));
+                check(hooks.contains("\"" + name + "\""), "Capacity coverage for " + name);
+            }
+        }
+        return 4;
     }
 
     private static void check(boolean valid, String message) {

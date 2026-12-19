@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.mixin.gtceu;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyEngineSupport;
+import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import java.util.function.Supplier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
@@ -20,7 +21,8 @@ public abstract class GalaxyMageEnginePatternMixin {
         var original = cir.getReturnValue();
         if (galaxy$rawFactory != original) {
             galaxy$rawFactory = original;
-            galaxy$engineFactory = com.google.common.base.Suppliers.memoize(() -> GalaxyEngineSupport.addMageEngine(original.get()));
+            galaxy$engineFactory = StructurePatterns.inheritReplacement(original,
+                    com.google.common.base.Suppliers.memoize(() -> GalaxyEngineSupport.addMageEngine(original.get())));
         }
         cir.setReturnValue(galaxy$engineFactory);
     }

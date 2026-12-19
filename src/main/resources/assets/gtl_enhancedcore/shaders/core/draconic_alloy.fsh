@@ -1,4 +1,5 @@
 #version 150
+#moj_import <gtl_enhancedcore:machine_finish.glsl>
 
 uniform sampler2D Sampler0; // bare casing
 uniform sampler2D Sampler1; // packed local block and sky light
@@ -7,6 +8,7 @@ uniform vec2 Conduit; // shared breathing envelope, traveling phase
 uniform float SkyExposure;
 uniform float ProbeScale;
 uniform vec4 FaceShade; // x, z, up, down
+in vec3 observer;
 in vec2 uv;
 in vec3 framePosition;
 in vec3 worldOffset;
@@ -35,7 +37,11 @@ void main() {
             * mix(0.54, 2.40, material.r) * mix(vec3(0.91, 0.94, 1.0), vec3(1.0), material.r);
     float core = sin(3.141593 * material.b);
     vec3 glass = mix(vec3(0.050, 0.010, 0.017), vec3(0.116, 0.023, 0.034), core);
-    vec3 casing = mix(metal, glass, material.a) * ambientLight() * shade;
+    float rough = mix(0.51, 0.29, material.r);
+    vec2 span = max(abs(dFdx(uv)), abs(dFdy(uv))) * vec2(textureSize(Sampler0, 0));
+    float mip = log2(max(1.0, max(span.x, span.y)));
+    vec3 alloy = machinePlate(metal, n, normalize(observer), 0.78, rough, mip, shade);
+    vec3 casing = mix(alloy, glass * shade, material.a) * ambientLight();
 
     // One continuous spatial wave covers the shell, all planes of the rotating rings, and the aperture streams.
     float distanceInMachine = (0.61 * length(framePosition) + dot(framePosition, vec3(0.29, 0.34, -0.24))) / 70.0;

@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.client.renderer;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.client.plot.CampusFacing;
 import com.gtl.enhancedcore.common.gui.GuiStyle;
 import com.gtl.enhancedcore.common.world.campus.CampusDeviceBlocks;
 import com.gtl.enhancedcore.common.world.campus.VirtualMarkerBlockEntity;
@@ -92,7 +93,7 @@ public final class VirtualMarkerRenderer implements BlockEntityRenderer<VirtualM
             seenGuiScale = guiScale;
         }
         Label label = getLabel(new LabelKey(marker.machineId(), marker.displayNameKey(), marker.width(),
-                marker.height(), marker.depth()));
+                marker.height(), marker.depth(), marker.frontFacing(), marker.upwardsFacing()));
         if (label == null) return;
         pose.pushPose();
         pose.translate(0.5, 1.35, 0.5);
@@ -165,6 +166,7 @@ public final class VirtualMarkerRenderer implements BlockEntityRenderer<VirtualM
         List<FormattedCharSequence> detail = new ArrayList<>();
         detail.addAll(font.split(Component.translatable("gtl_enhancedcore.campus.marker.dimensions",
                 key.width(), key.height(), key.depth()), width));
+        if (!key.front().isEmpty()) detail.addAll(font.split(CampusFacing.label(key.front(), key.up()), width));
         detail.addAll(font.split(Component.translatable("gtl_enhancedcore.campus.marker.place_controller"), width));
         return new Label(centered(lines), centered(detail));
     }
@@ -178,7 +180,8 @@ public final class VirtualMarkerRenderer implements BlockEntityRenderer<VirtualM
         return MAX_DISTANCE;
     }
 
-    private record LabelKey(String machineId, String displayNameKey, int width, int height, int depth) {}
+    private record LabelKey(String machineId, String displayNameKey, int width, int height, int depth,
+                            String front, String up) {}
     private record Label(List<Line> title, List<Line> detail) {}
     private record Line(FormattedCharSequence text, float left) {}
 }

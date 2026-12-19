@@ -20,6 +20,7 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
+import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
@@ -42,7 +43,13 @@ public final class GtlMegastructurePatterns {
         var manifest = new JsonObject();
         for (String name : new String[]{"manifest.json", "upgrades.json", "upgrades_20260927.json",
                 "lucid_etchdreamer.json", "super_particle_collider.json", "upgrades_20261013.json",
-                "upgrades_20261102.json", "draconic_collapse_core.json"}) {
+                "upgrades_20261102.json", "draconic_collapse_core.json",
+                "dimensionally_transcendent_steam_boiler.json", "alloy_blast_smelter.json",
+                "fission_reactor.json", "large_pyrolyse_oven.json",
+                "large_fragment_world_collection_machine.json", "large_gas_collector.json",
+                "large_greenhouse.json", "fishing_ground.json", "chemical_plant.json",
+                "mega_alloy_blast_smelter.json", "mega_blast_furnace.json", "decay_hastener.json",
+                "electric_implosion_compressor.json"}) {
             try (var input = GtlMegastructurePatterns.class.getResourceAsStream(ROOT + name)) {
                 if (input == null) throw new IOException("Missing GTL structure manifest: " + name);
                 var entries = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -109,6 +116,10 @@ public final class GtlMegastructurePatterns {
     }
 
     public static Supplier<BlockPattern> wrapFactory(ResourceLocation id, Supplier<BlockPattern> source) {
+        return wrapFactory(source, pattern -> replace(id, pattern));
+    }
+
+    static Supplier<BlockPattern> wrapFactory(Supplier<BlockPattern> source, Function<BlockPattern, BlockPattern> selector) {
         // Upstream addons wrap the previous factory to patch its original predicates.
         // Only the outermost consumer may replace geometry; raw and replaced caches
         // remain separate even if a factory was queried before another addon wrapped it.
@@ -122,7 +133,7 @@ public final class GtlMegastructurePatterns {
                 else FACTORY_DEPTH.set(depth);
             }
         });
-        Supplier<BlockPattern> replaced = Suppliers.memoize(() -> replace(id, raw.get()));
+        Supplier<BlockPattern> replaced = Suppliers.memoize(() -> selector.apply(raw.get()));
         return () -> FACTORY_DEPTH.get() == 0 ? replaced.get() : raw.get();
     }
 

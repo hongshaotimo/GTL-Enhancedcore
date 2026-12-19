@@ -22,6 +22,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BlockReplacementTransaction {
@@ -31,11 +32,35 @@ public final class BlockReplacementTransaction {
 
     private BlockReplacementTransaction() {}
 
+    /** Observe writes performed by other code while a terminal placement awaits Forge approval.
+     * Only the server thread that owns this provisional placement can report such a change. */
+    public static void terminalBlockChanged(ServerLevel level, BlockPos pos) {
+        Capture capture = ACTIVE.get();
+        if (capture != null && capture.level == level && capture.approving && capture.positions.contains(pos)) {
+            if (capture.edited == null) capture.edited = new HashSet<>();
+            capture.edited.add(pos.immutable());
+        }
+    }
+
     public static Result replace(ServerLevel level, ServerPlayer player, BlockPos position, BlockState replacement,
                                  ItemStack material, BooleanSupplier charge) {
+        return commit(level, player, position, replacement, material, charge, null, null);
+    }
+
+    /** Run BlockItem.place or a state-only update inside the same Forge capture/commit boundary.
+     * The caller supplies a detached item and debits live storage only after placement approval. */
+    public static Result place(ServerLevel level, ServerPlayer player, BlockPos position, BlockState expected,
+                               BooleanSupplier action, Predicate<BlockPos> allowed, BooleanSupplier charge) {
+        return commit(level, player, position, expected, ItemStack.EMPTY, charge, action, allowed);
+    }
+
+    private static Result commit(ServerLevel level, ServerPlayer player, BlockPos position, BlockState replacement,
+                                 ItemStack material, BooleanSupplier charge, BooleanSupplier action,
+                                 Predicate<BlockPos> allowed) {
         if (!level.getServer().isSameThread() || !level.isLoaded(position)
                 || level.captureBlockSnapshots || level.restoringBlockSnapshots || ACTIVE.get() != null)
             return Result.FAILED;
+        if (allowed != null && !allowed.test(position)) return Result.CANCELED;
         BlockSnapshot original;
         try {
             original = BlockSnapshot.create(level.dimension(), level, position, 3);
@@ -47,23 +72,40 @@ public final class BlockReplacementTransaction {
         Capture capture = new Capture(level, position, snapshotStart);
         List<BlockSnapshot> snapshots = null;
         boolean committed = false;
-        boolean deferredInitializer = replacement.getBlock() instanceof WitherSkullBlock;
+        boolean deferredInitializer = action == null && replacement.getBlock() instanceof WitherSkullBlock;
         ACTIVE.set(capture);
         try {
             level.captureBlockSnapshots = true;
-            if (!level.setBlock(position, replacement, 3)) return Result.FAILED;
-            // Match BlockItem.place: restore item-carried BE data before setPlacedBy, including its OP check.
-            BlockItem.updateCustomBlockEntityTag(level, player, position, material);
-            if (!deferredInitializer) replacement.getBlock().setPlacedBy(level, position, replacement, player, material.copyWithCount(1));
+            if (action != null) {
+                if (!action.getAsBoolean()) return Result.FAILED;
+            } else {
+                if (!level.setBlock(position, replacement, 3)) return Result.FAILED;
+                // Match BlockItem.place: restore item-carried BE data before setPlacedBy, including its OP check.
+                BlockItem.updateCustomBlockEntityTag(level, player, position, material);
+                if (!deferredInitializer) replacement.getBlock().setPlacedBy(level, position, replacement, player, material.copyWithCount(1));
+            }
             level.captureBlockSnapshots = false;
             snapshots = captured(level, snapshotStart, original);
             for (BlockSnapshot snapshot : snapshots) capture.positions.add(snapshot.getPos());
             if (level.capturedBlockSnapshots.size() > snapshotStart)
                 level.capturedBlockSnapshots.subList(snapshotStart, level.capturedBlockSnapshots.size()).clear();
+            if (allowed != null) {
+                capture.approving = true;
+                for (BlockSnapshot snapshot : snapshots) {
+                    if (!snapshot.getPos().equals(position) && !allowed.test(snapshot.getPos())) return Result.CANCELED;
+                }
+            }
             boolean canceled = snapshots.size() > 1
                     ? ForgeEventFactory.onMultiBlockPlace(player, snapshots, Direction.UP)
                     : ForgeEventFactory.onBlockPlace(player, original, Direction.UP);
             if (canceled) return Result.CANCELED;
+            if (allowed != null) {
+                for (BlockSnapshot snapshot : snapshots) {
+                    if (!allowed.test(snapshot.getPos())) return Result.CANCELED;
+                }
+                if (capture.edited != null) return Result.CANCELED;
+                capture.approving = false;
+            }
             if (level.getBlockState(position).getBlock() != replacement.getBlock()) return Result.FAILED;
             if (!charge.getAsBoolean()) return Result.INSUFFICIENT;
             committed = true;
@@ -94,17 +136,21 @@ public final class BlockReplacementTransaction {
             }
             return warned ? Result.PLACED_WITH_WARNING : Result.PLACED;
         } catch (RuntimeException failure) {
+            if (action != null && !committed) throw failure; // do not continue a build after an uncertain debit
             GTLEnhancedcore.LOGGER.warn("Replacement transaction failed at {}", position, failure);
             return committed ? Result.PLACED_WITH_WARNING : Result.FAILED;
         } finally {
             level.captureBlockSnapshots = false;
+            capture.approving = false;
             try {
-                if (!committed) {
+                if (!committed && (action == null || snapshots != null || level.capturedBlockSnapshots.size() > snapshotStart)) {
                     level.restoringBlockSnapshots = true;
                     if (snapshots == null) snapshots = captured(level, snapshotStart, original);
                     for (int index = snapshots.size() - 1; index >= 0; index--) {
+                        var snapshot = snapshots.get(index);
+                        if (capture.edited != null && capture.edited.contains(snapshot.getPos())) continue;
                         try {
-                            if (!snapshots.get(index).restore(true, false))
+                            if (!snapshot.restore(true, false))
                                 GTLEnhancedcore.LOGGER.error("Replacement rollback rejected at {}", snapshots.get(index).getPos());
                         } catch (RuntimeException failure) {
                             GTLEnhancedcore.LOGGER.error("Replacement rollback failed at {}", snapshots.get(index).getPos(), failure);
@@ -149,6 +195,10 @@ public final class BlockReplacementTransaction {
     }
 
     private static List<BlockSnapshot> captured(ServerLevel level, int start, BlockSnapshot original) {
+        if (level.capturedBlockSnapshots.size() == start + 1) {
+            var only = level.capturedBlockSnapshots.get(start);
+            if (only.getPos().equals(original.getPos())) return List.of(only);
+        }
         List<BlockSnapshot> snapshots = new ArrayList<>(level.capturedBlockSnapshots.subList(start, level.capturedBlockSnapshots.size()));
         if (snapshots.stream().noneMatch(snapshot -> snapshot.getPos().equals(original.getPos()))) snapshots.add(original);
         return snapshots;
@@ -157,7 +207,7 @@ public final class BlockReplacementTransaction {
     @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
     public static void capturePendingDrop(EntityJoinLevelEvent event) {
         Capture capture = ACTIVE.get();
-        if (capture != null && !event.isCanceled() && event.getLevel() == capture.level
+        if (capture != null && !capture.approving && !event.isCanceled() && event.getLevel() == capture.level
                 && event.getEntity() instanceof ItemEntity item && capture.owns(item.blockPosition())) {
             capture.drops.add(item);
             event.setCanceled(true);
@@ -169,6 +219,8 @@ public final class BlockReplacementTransaction {
         private final int snapshotStart;
         private final Set<BlockPos> positions = new HashSet<>();
         private final List<ItemEntity> drops = new ArrayList<>();
+        private Set<BlockPos> edited;
+        private boolean approving;
 
         private Capture(ServerLevel level, BlockPos position, int snapshotStart) {
             this.level = level;

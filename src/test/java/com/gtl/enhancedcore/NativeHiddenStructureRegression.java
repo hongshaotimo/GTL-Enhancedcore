@@ -16,7 +16,7 @@ public final class NativeHiddenStructureRegression {
         assertions = 0;
         Path fixtures = Path.of("src/test/resources/native-hidden-structures");
         var manifest = JsonParser.parseString(Files.readString(Path.of(
-                "src/main/resources/data/gtl_enhancedcore/structures/hollow/native.json"))).getAsJsonObject();
+                "src/test/resources/native-hidden-structures/native.json"))).getAsJsonObject();
         var machines = manifest.getAsJsonObject("machines");
         check(machines.keySet().equals(Set.of("gtceu:huge_incubator", "gtceu:gravitation_shockburst")),
                 "native cell exemptions never target ADD controllers");
@@ -53,17 +53,8 @@ public final class NativeHiddenStructureRegression {
             removed += cells.size();
         }
         check(removed == 0, "Retired module cell exemptions are no longer loaded");
-        String helper = Files.readString(Path.of(
-                "src/main/java/com/gtl/enhancedcore/common/structure/NativeHiddenStructureCells.java"));
-        for (String contract : Set.of("predicate.isController", "predicate.isAny()", "target predicate unexpectedly any",
-                "actual.equals(expected)",
-                "original.aisleRepetitions", "Predicates.any()", "matches.length != depth")) {
-            check(helper.contains(contract), "Native guard: " + contract);
-        }
-        String integration = Files.readString(Path.of(
-                "src/main/java/com/gtl/enhancedcore/common/structure/NativeIsolationPatterns.java"));
-        check(integration.contains("if (!AddStructureOwnership.owns(id)) NativeHiddenStructureCells.apply(id, original, matches)"),
-                "Native geometry exemptions are applied to the isolation copy before it is built");
+        check(!Files.exists(Path.of("src/main/resources/data/gtl_enhancedcore/structures/hollow/native.json")),
+                "Reviewed native geometry must not enable a per-machine exemption table at runtime");
         return assertions;
     }
 

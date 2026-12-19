@@ -1,0 +1,159 @@
+{
+  "id": "gtladditions:heliofluix_melting_core",
+  "revision": "FA-1",
+  "frames": 288,
+  "samples": 289,
+  "ticks": 240,
+  "fps": 24,
+  "mesh_count": 5,
+  "fixed": 2,
+  "dynamic_records": 3,
+  "triangles": 11480,
+  "shader_seconds": 12,
+  "shader_ticks": 240,
+  "origin_schem": [
+    7,
+    7,
+    7
+  ],
+  "placement": [
+    0,
+    7,
+    -7
+  ],
+  "color_bytes": [
+    "emission",
+    "cavity_visibility",
+    "hearth_visibility",
+    "atlas_index_or_trace_code"
+  ],
+  "quality_0": "Physical parts only. No optical surface, emission or GPU ribbons. Poses continue to sample the same clock.",
+  "drive": "3 second stroke, active hold until the next rest, latched phase for short pulse. Independent halo clock.",
+  "layers": {
+    "0": "Opaque hardware. Parts[32] by glUniformMatrix4fv",
+    "1": "Culled optical boundary. Actual gl_FragDepth, premultiplied alpha.",
+    "2": "Ritual cube at event transform, opaque pass.",
+    "3": "Procedural strips, premultiplied additive pass, depth-test on, depth-write off."
+  },
+  "shader_inputs": [
+    "forge_of_the_antichrist",
+    "forge_of_the_antichrist_granules",
+    "forge_of_the_antichrist_current"
+  ],
+  "ribbons": {
+    "11": 24,
+    "13": 32
+  },
+  "nodes": [
+    {
+      "index": 0,
+      "name": "H20_Saddle",
+      "role": "structure",
+      "vertices": 1625,
+      "triangles": 928,
+      "bounds": [
+        -4.826499938964844,
+        -3.4760000705718994,
+        2.124000072479248,
+        4.826499938964844,
+        -0.9599999785423279,
+        7.473499774932861
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 1,
+      "name": "H21_Penstock",
+      "role": "structure",
+      "vertices": 16760,
+      "triangles": 7472,
+      "bounds": [
+        -4.32928991317749,
+        -2.4730000495910645,
+        -3.2899999618530273,
+        4.32928991317749,
+        9.390000343322754,
+        3.3429999351501465
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "name": "H22_Runner",
+      "role": "drive",
+      "vertices": 1507,
+      "triangles": 708,
+      "bounds": [
+        -3.051506519317627,
+        -3.1074626445770264,
+        -0.210999995470047,
+        3.069000005722046,
+        3.008653163909912,
+        1.2345000505447388
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 3,
+      "name": "H23_Runner",
+      "role": "drive",
+      "vertices": 1464,
+      "triangles": 708,
+      "bounds": [
+        -3.051506519317627,
+        -3.008653163909912,
+        -1.937999963760376,
+        3.069000005722046,
+        3.1074626445770264,
+        -0.4925000071525574
+      ],
+      "mode": 0,
+      "tag": 0,
+      "samples": [
+        1,
+        289,
+        1
+      ]
+    },
+    {
+      "index": 4,
+      "name": "Y04_Impact",
+      "role": "stream",
+      "vertices": 1776,
+      "triangles": 1664,
+      "bounds": [
+        -3.4800000190734863,
+        -0.824999988079071,
+        -0.550000011920929,
+        3.4800000190734863,
+        10.350000381469727,
+        1.9500000476837158
+      ],
+      "mode": 3,
+      "tag": 3,
+      "samples": [
+        1,
+        1,
+        1
+      ]
+    }
+  ]
+}

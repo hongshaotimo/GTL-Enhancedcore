@@ -108,11 +108,15 @@ public final class IvMachineScope {
                 && (com.gtl.enhancedcore.common.config.MachineOverrideConfig.current().enhanceOriginalMachines()
                 && nativeTarget(electric.getDefinition().getId()));
     }
+    public static boolean addConcurrent(com.gregtechceu.gtceu.api.machine.trait.RecipeLogic logic) {
+        return logic instanceof com.gtladd.gtladditions.api.machine.logic.concurrent.IConcurrentRecipeLogic concurrent
+                && concurrent.isConcurrentEnabled();
+    }
     public static boolean crossRecipeEnabled(WorkableMultiblockMachine machine) {
         if (machine == null) return false;
         var access = (IvNativeAccess) machine.getRecipeLogic();
         if (machine.isRemote()) return access.iv$crossRecipeEnabled();
-        boolean enabled = IvBuffers.targetController(machine)
+        boolean enabled = IvBuffers.targetController(machine) && !addConcurrent(machine.getRecipeLogic())
                 && IvBuffers.collect(machine).stream().anyMatch(IvBuffers::isolated);
         access.iv$syncMode(enabled);
         return enabled;

@@ -24,6 +24,7 @@ import com.gtl.enhancedcore.common.data.machines.multiblock.MVWirelessChargerStr
 import com.gtl.enhancedcore.common.data.machines.multiblock.OrePlantStructure.OrePlantStructure;
 import com.gtl.enhancedcore.common.data.machines.multiblock.IvsijiantaoStructure.IvsijiantaoStructure;
 import com.gtl.enhancedcore.common.data.machines.multiblock.ZzkzgcStructure.ZzkzgcStructure;
+import com.gtl.enhancedcore.common.structure.FourthBatchPatterns;
 import com.gtl.enhancedcore.common.data.machines.multiblock.QdysStructure.QdysStructure;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -219,7 +220,12 @@ public final class GTLStructures {
     // 2026-09-05 用户要求：ZPM 消声仓必须（A 位 PartAbility.MUFFLER setMinGlobalLimited(1)）；取消维护仓需求（不含 MAINTENANCE）；
     // 仓室位替换方块为 gtlcore:process_machine_casing。不开放并行控制仓/激光仓（用户历史确认）。
     public static BlockPattern neutronControlFactory(MultiblockMachineDefinition def) {
-        return ZzkzgcStructure.create()
+        var builder = FourthBatchPatterns.neutronSelected()
+                ? FourthBatchPatterns.neutronBuilder()
+                    .where('S', block("gtceu:clean_machine_casing"))
+                    .where('K', block("gtceu:solid_machine_casing"))
+                : ZzkzgcStructure.create();
+        return builder
                 .where('C', controller(def))
                 .where('A', Predicates.blocks(GTMachines.MUFFLER_HATCH[GTValues.ZPM].getBlock()).setPreviewCount(1).setMinGlobalLimited(1).setMaxGlobalLimited(1))
                 .where('B', block("gtlcore:process_machine_casing"))
@@ -271,16 +277,13 @@ public final class GTLStructures {
                         .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setPreviewCount(1).setMaxGlobalLimited(4))
                         .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1).setMaxGlobalLimited(4)))
                 .where('A', block("gtlcore:iridium_casing"))
-                .where('B', block("gtceu:fusion_casing_mk3"))
-                .where('D', block("gtceu:fusion_coil"))
-                .where('E', block("gtlcore:naquadah_alloy_casing"))
-                .where('F', block("gtceu:tungstensteel_pipe_casing"))
-                .where('G', block("gtceu:fusion_glass"))
-                .where('I', block("gtceu:white_lamp"))
-                .where('J', block("gtceu:cyan_lamp"))
-                .where('K', block("gtceu:orange_lamp"))
-                .where('L', block("gtceu:yellow_lamp"))
-                .where(' ', Predicates.any())
+                .where('W', block("gtceu:clean_machine_casing"))
+                .where('D', block("gtceu:inert_machine_casing"))
+                .where('T', block("gtceu:watertight_casing"))
+                .where('H', block("kubejs:iron_pillar"))
+                .where('L', block("kubejs:glowing_iron_pillar"))
+                .where('M', block("kubejs:marked_iron_pillar"))
+                .where('.', Predicates.air())
                 .build();
     }
 
@@ -433,7 +436,7 @@ public final class GTLStructures {
                         // 2026-09-25 用户要求：为龙式场约束增殖核心补上 Ω-天球分歧引擎（THREAD_MODIFIER）仓室位。
                         // 与大型熔炉同款写法（ProcessingMachineRegistration 第 59 行）；上限 1 个，与包内 23 处用法一致。
                         .or(Predicates.abilities(GTLAddPartAbility.INSTANCE.getTHREAD_MODIFIER()).setPreviewCount(1).setMaxGlobalLimited(1)))
-                .where(' ', Predicates.any())
+                .where('.', Predicates.air())
                 .build();
     }
 
@@ -447,7 +450,7 @@ public final class GTLStructures {
                         .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1))
                         .or(Predicates.abilities(PartAbility.IMPORT_ITEMS).setPreviewCount(1))
                         .or(Predicates.abilities(PartAbility.EXPORT_ITEMS).setPreviewCount(1)))
-                .where(' ', Predicates.any())
+                .where('.', Predicates.air())
                 .build();
     }
 

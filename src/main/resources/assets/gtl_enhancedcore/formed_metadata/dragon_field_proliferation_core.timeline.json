@@ -1,0 +1,238 @@
+{
+  "id": "gtl_enhancedcore:dragon_field_proliferation_core",
+  "fps": 24,
+  "samples": 193,
+  "ticks": 160,
+  "nodes": [
+    {
+      "index": 0,
+      "mesh": 0,
+      "name": "东翼 · 五片光脉晶膜",
+      "vertices": 24510,
+      "triangles": 41160,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 1,
+      "mesh": 1,
+      "name": "东翼 · 包边与张弦锚扣",
+      "vertices": 48556,
+      "triangles": 33800,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 2,
+      "mesh": 2,
+      "name": "东翼 · 外置脊轨、爪尖与承重铰座",
+      "vertices": 114618,
+      "triangles": 76188,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 3,
+      "mesh": 3,
+      "name": "双叉磁极、沉降喉与仓面压框",
+      "vertices": 33248,
+      "triangles": 24736,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 4,
+      "mesh": 4,
+      "name": "双路分流阀、分级供流与阶梯散热栅",
+      "vertices": 112080,
+      "triangles": 71936,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 5,
+      "mesh": 5,
+      "name": "西翼 · 五片光脉晶膜",
+      "vertices": 24510,
+      "triangles": 41160,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 6,
+      "mesh": 6,
+      "name": "西翼 · 包边与张弦锚扣",
+      "vertices": 48556,
+      "triangles": 33800,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 7,
+      "mesh": 7,
+      "name": "西翼 · 外置脊轨、爪尖与承重铰座",
+      "vertices": 114618,
+      "triangles": 76188,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 8,
+      "mesh": 8,
+      "name": "东翼 · 分段回流",
+      "vertices": 7176,
+      "triangles": 6968,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 9,
+      "mesh": 9,
+      "name": "子晶 · 00",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 10,
+      "mesh": 10,
+      "name": "子晶 · 01",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 11,
+      "mesh": 11,
+      "name": "子晶 · 02",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 12,
+      "mesh": 12,
+      "name": "子晶 · 03",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 13,
+      "mesh": 13,
+      "name": "子晶 · 04",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 14,
+      "mesh": 14,
+      "name": "子晶 · 05",
+      "vertices": 182,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 15,
+      "mesh": 15,
+      "name": "异种母晶 · 棱相旋转",
+      "vertices": 186,
+      "triangles": 80,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 16,
+      "mesh": 16,
+      "name": "弯月极间 · 异种粒子束",
+      "vertices": 6888,
+      "triangles": 6664,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 17,
+      "mesh": 17,
+      "name": "散射域",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 0,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 18,
+      "mesh": 18,
+      "name": "散射域.001",
+      "vertices": 768,
+      "triangles": 716,
+      "mode": 0,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 19,
+      "mesh": 19,
+      "name": "极靴回流",
+      "vertices": 2208,
+      "triangles": 2144,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 20,
+      "mesh": 20,
+      "name": "沉降与回收",
+      "vertices": 4620,
+      "triangles": 4444,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 21,
+      "mesh": 21,
+      "name": "翼肘引流管",
+      "vertices": 2016,
+      "triangles": 1944,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 22,
+      "mesh": 22,
+      "name": "西翼 · 分段回流",
+      "vertices": 7176,
+      "triangles": 6968,
+      "mode": 0,
+      "tag": 2,
+      "layer": 2
+    }
+  ]
+}

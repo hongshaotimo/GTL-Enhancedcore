@@ -1,0 +1,151 @@
+{
+  "id": "gtl_enhancedcore:large_greenhouse",
+  "machineId": "gtceu:large_greenhouse",
+  "revision": "GH-A1",
+  "frames": 192,
+  "samples": 193,
+  "ticks": 160,
+  "fps": 24,
+  "mesh_count": 15,
+  "fixed": 9,
+  "dynamic_records": 6,
+  "triangles": 14766,
+  "vertices": 31778,
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "west.rail",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 224,
+      "triangles": 96,
+      "parts": 2
+    },
+    {
+      "mesh": 1,
+      "name": "west.stays",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 480,
+      "triangles": 224,
+      "parts": 12
+    },
+    {
+      "mesh": 2,
+      "name": "nursery_R",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 8880,
+      "triangles": 4176,
+      "parts": 84
+    },
+    {
+      "mesh": 3,
+      "name": "forecourt_R",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1480,
+      "triangles": 696,
+      "parts": 14
+    },
+    {
+      "mesh": 4,
+      "name": "east.rail",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 224,
+      "triangles": 96,
+      "parts": 2
+    },
+    {
+      "mesh": 5,
+      "name": "east.stays",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 480,
+      "triangles": 224,
+      "parts": 12
+    },
+    {
+      "mesh": 6,
+      "name": "nursery_L",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 8880,
+      "triangles": 4176,
+      "parts": 84
+    },
+    {
+      "mesh": 7,
+      "name": "forecourt_L",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1480,
+      "triangles": 696,
+      "parts": 14
+    },
+    {
+      "mesh": 8,
+      "name": "north_badge",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 194,
+      "triangles": 86,
+      "parts": 2
+    },
+    {
+      "mesh": 9,
+      "name": "west.carriage",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1812,
+      "triangles": 852,
+      "parts": 10
+    },
+    {
+      "mesh": 10,
+      "name": "west.rain0",
+      "mode": 1,
+      "tag": 0,
+      "vertices": 1458,
+      "triangles": 648,
+      "parts": 9
+    },
+    {
+      "mesh": 11,
+      "name": "west.rain1",
+      "mode": 1,
+      "tag": 0,
+      "vertices": 1458,
+      "triangles": 648,
+      "parts": 9
+    },
+    {
+      "mesh": 12,
+      "name": "east.carriage",
+      "mode": 0,
+      "tag": 0,
+      "vertices": 1812,
+      "triangles": 852,
+      "parts": 10
+    },
+    {
+      "mesh": 13,
+      "name": "east.rain0",
+      "mode": 1,
+      "tag": 0,
+      "vertices": 1458,
+      "triangles": 648,
+      "parts": 9
+    },
+    {
+      "mesh": 14,
+      "name": "east.rain1",
+      "mode": 1,
+      "tag": 0,
+      "vertices": 1458,
+      "triangles": 648,
+      "parts": 9
+    }
+  ]
+}

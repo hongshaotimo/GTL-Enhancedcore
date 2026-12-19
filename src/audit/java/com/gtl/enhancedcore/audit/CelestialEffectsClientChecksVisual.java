@@ -8,9 +8,9 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
-import com.gtl.enhancedcore.client.renderer.celestial.CelestialVfxRenderer;
+import com.gtl.enhancedcore.client.renderer.HarmonyRenderer;
 import com.gtl.enhancedcore.common.structure.CelestialEffectAnchors;
-import com.gtl.enhancedcore.common.structure.CelestialEffectSizing;
+import com.gtl.enhancedcore.common.structure.HarmonyShell;
 import com.lowdragmc.lowdraglib.utils.DummyWorld;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -104,10 +104,10 @@ public final class CelestialEffectsClientChecksVisual {
             var frames = new ArrayList<LinkedHashMap<String, Object>>();
             for (String angle : List.of("front", "diagonal", "near", "close")) {
                 var camera = center.add(switch (angle) {
-                    case "front" -> new Vec3(0, 0, 100);
+                    case "front" -> new Vec3(0, 0, eye ? 276 : 100);
                     case "near" -> new Vec3(43, 18, 43);
                     case "close" -> new Vec3(12, 8, 12);
-                    default -> new Vec3(68, 37, 58);
+                    default -> eye ? new Vec3(190, 105, 170) : new Vec3(68, 37, 58);
                 });
                 var hashes = new java.util.HashSet<Long>();
                 for (long time : TIMES) {
@@ -117,7 +117,7 @@ public final class CelestialEffectsClientChecksVisual {
                         // Match the direct production shader: global model-view * parent BER pose.
                         // The fixture global matrix is identity; lookAt must be applied exactly once.
                         var fieldView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(view)
-                                .translate((float) center.x, (float) center.y, (float) center.z).scale(CelestialEffectSizing.EYE_SCALE);
+                                .translate((float) center.x, (float) center.y, (float) center.z).mul(HarmonyShell.placement(machine).basis().scale(-1, 1, -1));
                         var origin = fieldView.transformPosition(new Vector3f());
                         require(Math.abs(origin.x) < 1E-4 && Math.abs(origin.y) < 1E-4
                                         && Math.abs(origin.z + camera.distanceTo(center)) < 1E-4,
@@ -138,11 +138,9 @@ public final class CelestialEffectsClientChecksVisual {
                     RenderSystem.enableCull();
                     var buffers = mc.renderBuffers().bufferSource();
                     if (eye) {
-                        // The title screen has no scene frame. The Core BER anchor is checked separately.
-                        pose.translate(center.x, center.y, center.z);
-                        float scale = CelestialEffectSizing.EYE_SCALE;
-                        pose.scale(scale, scale, scale);
-                        CelestialVfxRenderer.eye(time + .25F, pose, buffers);
+                        var basis = HarmonyShell.placement(machine).basis().scale(-1, 1, -1);
+                        var frameView = new Matrix4f(view).translate(center.toVector3f()).mul(basis);
+                        HarmonyRenderer.draw(frameView, basis, RenderSystem.getProjectionMatrix(), 1, time, .25F, 1, 2);
                     } else {
                         renderer.render(entity, .25F, pose, buffers, 0xF000F0, 0);
                         buffers.endBatch();

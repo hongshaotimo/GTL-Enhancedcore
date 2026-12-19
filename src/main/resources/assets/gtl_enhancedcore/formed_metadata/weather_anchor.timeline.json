@@ -1,0 +1,553 @@
+{
+  "id": "gtl_enhancedcore:weather_anchor",
+  "revision": "WA-1",
+  "format": "SHM1",
+  "fps": 24,
+  "ticks": 160,
+  "frames": 192,
+  "samples": 193,
+  "hold_inclusive": [
+    62,
+    110
+  ],
+  "mesh_count": 50,
+  "fixed": 12,
+  "dynamic_records": 38,
+  "states": {
+    "0": "idle",
+    "1": "day",
+    "2": "night",
+    "4": "clear",
+    "8": "rain",
+    "16": "thunder",
+    "5": "day-clear",
+    "6": "night-clear",
+    "9": "day-rain",
+    "10": "night-rain",
+    "17": "day-thunder",
+    "18": "night-thunder"
+  },
+  "selection": "formed ? (isAnchoring && valid ? getSelectedModes() : 0) : hidden",
+  "visibility": "mode == 0 || (mask != 0 && (mode == 32 || (mode & mask) != 0))",
+  "frame": "idle=0, active=((gameTime % 160)+partial)*1.2, wrap at 192",
+  "tags": {
+    "0": "opaque, depth write",
+    "1": "cloud over, source-alpha one-minus-source-alpha",
+    "2": "trails additive",
+    "3": "light scatter additive",
+    "4": "shafts additive",
+    "5..7": "lightning additive"
+  },
+  "skip_scale_below": 0.00174,
+  "textures": [
+    "textures/weather_anchor.png",
+    "textures/weather_anchor_cloud.png"
+  ],
+  "stages": [
+    "WeatherMask",
+    "WeatherFrame",
+    "WeatherPass"
+  ],
+  "objects": [
+    {
+      "index": 0,
+      "mesh": 0,
+      "name": "Approach | terminal roof & service access",
+      "vertices": 1512,
+      "triangles": 840,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 1,
+      "mesh": 1,
+      "name": "Arbor | openwork stays & bearing",
+      "vertices": 14784,
+      "triangles": 10980,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 2,
+      "mesh": 2,
+      "name": "Collector | radial contacts",
+      "vertices": 29360,
+      "triangles": 23968,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 3,
+      "mesh": 3,
+      "name": "Collector | scalloped bowl",
+      "vertices": 26928,
+      "triangles": 23152,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 4,
+      "mesh": 4,
+      "name": "Foundation | return columns, tie rails, anchor screws",
+      "vertices": 35072,
+      "triangles": 24256,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 5,
+      "mesh": 5,
+      "name": "Interface | flush hood & insulated feeds",
+      "vertices": 16080,
+      "triangles": 8896,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 6,
+      "mesh": 6,
+      "name": "Interface | recessed lower grille",
+      "vertices": 13736,
+      "triangles": 7944,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 7,
+      "mesh": 7,
+      "name": "Meridian | 120 divisions",
+      "vertices": 48896,
+      "triangles": 36216,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 8,
+      "mesh": 8,
+      "name": "Telescope | pivots & vents",
+      "vertices": 27936,
+      "triangles": 21552,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 9,
+      "mesh": 9,
+      "name": "Twin lightning vanes 1",
+      "vertices": 15052,
+      "triangles": 13448,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 10,
+      "mesh": 10,
+      "name": "Twin lightning vanes -1",
+      "vertices": 15052,
+      "triangles": 13448,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 11,
+      "mesh": 11,
+      "name": "Zenith | suspended nozzle & conductor",
+      "vertices": 12214,
+      "triangles": 11780,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 12,
+      "mesh": 12,
+      "name": "Clear | sunbreak",
+      "vertices": 1664,
+      "triangles": 1144,
+      "mode": 4,
+      "tag": 4,
+      "layer": 4
+    },
+    {
+      "index": 13,
+      "mesh": 13,
+      "name": "Condensation | 4",
+      "vertices": 12780,
+      "triangles": 12540,
+      "mode": 4,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 14,
+      "mesh": 14,
+      "name": "Condensation | 24",
+      "vertices": 16188,
+      "triangles": 15884,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 15,
+      "mesh": 15,
+      "name": "Condensation | 32",
+      "vertices": 5112,
+      "triangles": 5016,
+      "mode": 32,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 16,
+      "mesh": 16,
+      "name": "Corona | 1",
+      "vertices": 896,
+      "triangles": 836,
+      "mode": 1,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 17,
+      "mesh": 17,
+      "name": "Corona | 2",
+      "vertices": 896,
+      "triangles": 836,
+      "mode": 2,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 18,
+      "mesh": 18,
+      "name": "Day | heliostat 1000",
+      "vertices": 8128,
+      "triangles": 6900,
+      "mode": 1,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 19,
+      "mesh": 19,
+      "name": "Dust | 4",
+      "vertices": 6048,
+      "triangles": 3780,
+      "mode": 4,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 20,
+      "mesh": 20,
+      "name": "Dust | 32",
+      "vertices": 3872,
+      "triangles": 2420,
+      "mode": 32,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 21,
+      "mesh": 21,
+      "name": "Escapement | 12 teeth",
+      "vertices": 10176,
+      "triangles": 8352,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 22,
+      "mesh": 22,
+      "name": "Escapement | drive",
+      "vertices": 5184,
+      "triangles": 2880,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 23,
+      "mesh": 23,
+      "name": "Escapement | hand 0",
+      "vertices": 748,
+      "triangles": 476,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 24,
+      "mesh": 24,
+      "name": "Escapement | hand 1",
+      "vertices": 732,
+      "triangles": 476,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 25,
+      "mesh": 25,
+      "name": "Lightning | fork 0",
+      "vertices": 10400,
+      "triangles": 9868,
+      "mode": 16,
+      "tag": 5,
+      "layer": 5
+    },
+    {
+      "index": 26,
+      "mesh": 26,
+      "name": "Lightning | fork 1",
+      "vertices": 10400,
+      "triangles": 9868,
+      "mode": 16,
+      "tag": 6,
+      "layer": 6
+    },
+    {
+      "index": 27,
+      "mesh": 27,
+      "name": "Lightning | fork 2",
+      "vertices": 10400,
+      "triangles": 9868,
+      "mode": 16,
+      "tag": 7,
+      "layer": 7
+    },
+    {
+      "index": 28,
+      "mesh": 28,
+      "name": "Night | lunar phase 13000",
+      "vertices": 4576,
+      "triangles": 3960,
+      "mode": 2,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 29,
+      "mesh": 29,
+      "name": "Nimbus | optical volume",
+      "vertices": 4352,
+      "triangles": 4220,
+      "mode": 24,
+      "tag": 1,
+      "layer": 1
+    },
+    {
+      "index": 30,
+      "mesh": 30,
+      "name": "Phase | suspended balance",
+      "vertices": 768,
+      "triangles": 552,
+      "mode": 32,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 31,
+      "mesh": 31,
+      "name": "Rain | 00",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 32,
+      "mesh": 32,
+      "name": "Rain | 01",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 33,
+      "mesh": 33,
+      "name": "Rain | 02",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 34,
+      "mesh": 34,
+      "name": "Rain | 03",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 35,
+      "mesh": 35,
+      "name": "Rain | 04",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 36,
+      "mesh": 36,
+      "name": "Rain | 05",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 37,
+      "mesh": 37,
+      "name": "Rain | 06",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 38,
+      "mesh": 38,
+      "name": "Rain | 07",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 39,
+      "mesh": 39,
+      "name": "Rain | 08",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 40,
+      "mesh": 40,
+      "name": "Rain | 09",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 41,
+      "mesh": 41,
+      "name": "Rain | 10",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 42,
+      "mesh": 42,
+      "name": "Rain | 11",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 43,
+      "mesh": 43,
+      "name": "Rain | 12",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 44,
+      "mesh": 44,
+      "name": "Rain | 13",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 45,
+      "mesh": 45,
+      "name": "Rain | 14",
+      "vertices": 960,
+      "triangles": 624,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 46,
+      "mesh": 46,
+      "name": "Rain | mist rings",
+      "vertices": 23968,
+      "triangles": 21828,
+      "mode": 24,
+      "tag": 2,
+      "layer": 2
+    },
+    {
+      "index": 47,
+      "mesh": 47,
+      "name": "Scattering | 6.1",
+      "vertices": 896,
+      "triangles": 836,
+      "mode": 32,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 48,
+      "mesh": 48,
+      "name": "Scattering | 12.61",
+      "vertices": 896,
+      "triangles": 836,
+      "mode": 32,
+      "tag": 3,
+      "layer": 3
+    },
+    {
+      "index": 49,
+      "mesh": 49,
+      "name": "Scattering | 19.68",
+      "vertices": 896,
+      "triangles": 836,
+      "mode": 32,
+      "tag": 3,
+      "layer": 3
+    }
+  ]
+}

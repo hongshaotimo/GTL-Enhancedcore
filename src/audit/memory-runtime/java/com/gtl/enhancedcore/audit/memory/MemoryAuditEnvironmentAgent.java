@@ -12,14 +12,16 @@ import jdk.internal.org.objectweb.asm.Opcodes;
 /** Audit-process-only environment isolation and optional observations; does not edit a game library. */
 public final class MemoryAuditEnvironmentAgent {
     public static void premain(String arguments, Instrumentation instrumentation) {
-        if (!Boolean.getBoolean("gtl.enhancedcore.memoryAudit")) {
-            throw new IllegalStateException("The memory environment agent requires an explicit audit flag");
+        boolean memory = Boolean.getBoolean("gtl.enhancedcore.memoryAudit");
+        boolean preview = Boolean.getBoolean("gtl.enhancedcore.hiddenPreviewWindow");
+        if (memory == preview) {
+            throw new IllegalStateException("Select exactly one isolated environment: memory audit or hidden preview");
         }
         instrumentation.addTransformer(new ClassFileTransformer() {
             @Override
             public byte[] transform(ClassLoader loader, String name, Class<?> type,
                     ProtectionDomain domain, byte[] bytes) {
-                boolean recipeTick = !Boolean.getBoolean("gtl.enhancedcore.memoryAuditProductionTicks")
+                boolean recipeTick = memory && !Boolean.getBoolean("gtl.enhancedcore.memoryAuditProductionTicks")
                         && (name.startsWith("com/gtl/enhancedcore/common/recipe/")
                         || name.equals("com/gregtechceu/gtceu/api/machine/trait/RecipeLogic")
                         || name.startsWith("org/gtlcore/gtlcore/common/machine/trait/")
@@ -36,7 +38,7 @@ public final class MemoryAuditEnvironmentAgent {
                     public MethodVisitor visitMethod(int access, String method, String descriptor,
                             String signature, String[] exceptions) {
                         MethodVisitor visitor = super.visitMethod(access, method, descriptor, signature, exceptions);
-                        if (glfw && Boolean.getBoolean("gtl.enhancedcore.ftbClaimAudit")
+                        if (memory && glfw && Boolean.getBoolean("gtl.enhancedcore.ftbClaimAudit")
                                 && (method.equals("glfwGetMouseButton") || method.equals("glfwGetKey"))
                                 && descriptor.equals("(JI)I")) {
                             visitor.visitCode();

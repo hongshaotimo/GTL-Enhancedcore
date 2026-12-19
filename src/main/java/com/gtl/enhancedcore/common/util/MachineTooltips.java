@@ -1,6 +1,10 @@
 package com.gtl.enhancedcore.common.util;
 
+import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gtl.enhancedcore.common.config.GalaxyConnectionConfig;
+import com.gtl.enhancedcore.common.machine.galaxy.GalaxyEngineSupport;
+import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -20,6 +24,8 @@ import net.minecraftforge.fml.loading.FMLEnvironment;
 
 public final class MachineTooltips {
     private static final Component SOURCE = Component.translatable(TooltipPolicy.SOURCE_KEY);
+    private static final String STRUCTURE_SOURCE = "tooltip.gtlcore.structure.source";
+    private static final String STRUCTURE_MOD = "tooltip.gtl_enhancedcore.credit";
 
     private MachineTooltips() {}
 
@@ -110,6 +116,54 @@ public final class MachineTooltips {
 
     public static boolean containsKey(Component component, String key) {
         return containsMatchingKey(component, key::equals);
+    }
+
+    /** Resolve the installed factory at use time: addons may capture the builder before registration finishes. */
+    public static void appendDefinitionPolicy(MultiblockMachineDefinition definition,
+                                              BiConsumer<ItemStack, List<Component>> original,
+                                              ItemStack stack, List<Component> lines) {
+        int start = lines.size();
+        appendGalaxyCapability(original, stack, lines, GalaxyConnectionConfig.allows(definition.getId()),
+                () -> GalaxyEngineSupport.supports(definition));
+        if (StructurePatterns.usesReplacement(definition)) reconcileStructureSource(lines, start);
+    }
+
+    // The upstream language key owns the label, punctuation and colour. Replace only its argument.
+    // Never mutate a shared component or treat machine authorship as structure authorship.
+    private static void reconcileStructureSource(List<Component> lines, int start) {
+        boolean found = false;
+        for (int i = start; i < lines.size(); i++) {
+            var row = lines.get(i);
+            if (!(row.getContents() instanceof TranslatableContents text) || !STRUCTURE_SOURCE.equals(text.getKey()))
+                continue;
+            if (found) {
+                lines.remove(i--);
+                continue;
+            }
+            found = true;
+            var replacement = Component.translatableWithFallback(STRUCTURE_SOURCE, text.getFallback(),
+                    Component.translatable(STRUCTURE_MOD)).setStyle(row.getStyle());
+            row.getSiblings().forEach(replacement::append);
+            lines.set(i, replacement);
+        }
+        if (found) return;
+        int index = start;
+        while (index < lines.size() && !structureSourceBoundary(lines.get(index))) index++;
+        lines.add(index, Component.translatable(STRUCTURE_SOURCE, Component.translatable(STRUCTURE_MOD)));
+    }
+
+    private static boolean structureSourceBoundary(Component row) {
+        if (row.getContents() instanceof TranslatableContents text) {
+            String key = text.getKey();
+            return key.startsWith("gtceu.machine.available_recipe_map_") || key.equals(TooltipPolicy.RECIPE_HEADER)
+                    || key.equals(TooltipPolicy.RECIPE_GROUP) || key.equals(TooltipPolicy.SOURCE_KEY)
+                    || key.equals("gtlcore.registry.add") || key.equals("gtlcore.registry.modify")
+                    || key.equals("gui.gtladditions.add") || key.equals("gui.gtladditions.modify");
+        }
+        // ADD also emits its translated footer as a rainbow literal. Use it only as an insertion point.
+        String value = row.getString();
+        return value.indexOf('\u00a7') >= 0
+                && Component.translatable("gui.gtladditions.add").getString().equals(ChatFormatting.stripFormatting(value));
     }
 
     /** Preserve the selected builder's existing rows and place an animated policy row before attribution. */

@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "stages": [
+    "luv",
+    "zpm",
+    "uv",
+    "uhv",
+    "uev"
+  ],
+  "ordinary": [
+    {
+      "items": [
+        [
+          "gtceu:superconducting_coil",
+          1
+        ],
+        [
+          "#gtceu:circuits/zpm",
+          4
+        ],
+        [
+          "@plate_double:plutonium_241",
+          1
+        ],
+        [
+          "@plate_double:osmiridium",
+          1
+        ],
+        [
+          "gtceu:iv_field_generator",
+          2
+        ],
+        [
+          "gtceu:uhpic_chip",
+          64
+        ],
+        [
+          "@wire_single:indium_tin_barium_titanium_cuprate",
+          32
+        ]
+      ],
+      "source": "GTCEu AssemblyLineLoader, FUSION_REACTOR[6]"
+    },
+    {
+      "items": [
+        [
+          "gtceu:fusion_coil",
+          1
+        ],
+        [
+          "#gtceu:circuits/uv",
+          4
+        ],
+        [
+          "@plate_double:naquadria",
+          1
+        ],
+        [
+          "@plate_double:europium",
+          1
+        ],
+        [
+          "gtceu:luv_field_generator",
+          2
+        ],
+        [
+          "gtceu:uhpic_chip",
+          96
+        ],
+        [
+          "@wire_single:uranium_rhodium_dinaquadide",
+          32
+        ]
+      ],
+      "source": "GTCEu AssemblyLineLoader, FUSION_REACTOR[7]"
+    },
+    {
+      "items": [
+        [
+          "gtceu:fusion_coil",
+          1
+        ],
+        [
+          "#gtceu:circuits/uhv",
+          4
+        ],
+        [
+          "gtceu:quantum_star",
+          1
+        ],
+        [
+          "@plate_double:americium",
+          1
+        ],
+        [
+          "gtceu:zpm_field_generator",
+          2
+        ],
+        [
+          "gtceu:uhpic_chip",
+          128
+        ],
+        [
+          "@wire_single:enriched_naquadah_trinium_europium_duranide",
+          32
+        ]
+      ],
+      "source": "GTCEu AssemblyLineLoader, FUSION_REACTOR[8]"
+    },
+    {
+      "items": [
+        [
+          "gtlcore:advanced_fusion_coil",
+          1
+        ],
+        [
+          "#gtceu:circuits/uev",
+          4
+        ],
+        [
+          "gtceu:gravi_star",
+          1
+        ],
+        [
+          "gtceu:double_orichalcum_plate",
+          1
+        ],
+        [
+          "gtceu:uv_field_generator",
+          2
+        ],
+        [
+          "kubejs:nm_chip",
+          64
+        ],
+        [
+          "gtceu:ruthenium_trinium_americium_neutronate_single_wire",
+          32
+        ]
+      ],
+      "source": "GTLCore C2AssemblyLineRecipes, gtceu:uhv_fusion_reactor"
+    },
+    {
+      "items": [
+        [
+          "gtlcore:fusion_coil_mk2",
+          1
+        ],
+        [
+          "#gtceu:circuits/uiv",
+          4
+        ],
+        [
+          "kubejs:unstable_star",
+          1
+        ],
+        [
+          "gtceu:double_seaborgium_plate",
+          1
+        ],
+        [
+          "gtceu:uhv_field_generator",
+          2
+        ],
+        [
+          "kubejs:nm_chip",
+          128
+        ],
+        [
+          "gtceu:enderite_single_wire",
+          32
+        ]
+      ],
+      "source": "GTLCore C2AssemblyLineRecipes, gtceu:uev_fusion_reactor"
+    }
+  ],
+  "compressed": [
+    {
+      "items": [
+        [
+          "gtlcore:improved_superconductor_coil",
+          1
+        ],
+        [
+          "kubejs:hui_circuit_1",
+          16
+        ],
+        [
+          "gtceu:double_osmiridium_plate",
+          16
+        ]
+      ],
+      "source": "GTLCore C2PrecisionAssemblerRecipes, matching ordinary reactor expanded to its own full table",
+      "expandedOrdinaryInput": 1
+    },
+    {
+      "items": [
+        [
+          "gtlcore:compressed_fusion_coil",
+          1
+        ],
+        [
+          "kubejs:hui_circuit_2",
+          16
+        ],
+        [
+          "gtceu:double_europium_plate",
+          16
+        ]
+      ],
+      "source": "GTLCore C2PrecisionAssemblerRecipes, matching ordinary reactor expanded to its own full table",
+      "expandedOrdinaryInput": 1
+    },
+    {
+      "items": [
+        [
+          "gtlcore:advanced_compressed_fusion_coil",
+          1
+        ],
+        [
+          "kubejs:hui_circuit_3",
+          16
+        ],
+        [
+          "gtceu:double_americium_plate",
+          16
+        ]
+      ],
+      "source": "GTLCore C2PrecisionAssemblerRecipes, matching ordinary reactor expanded to its own full table",
+      "expandedOrdinaryInput": 1
+    },
+    {
+      "items": [
+        [
+          "gtlcore:compressed_fusion_coil_mk2_prototype",
+          1
+        ],
+        [
+          "kubejs:hui_circuit_4",
+          16
+        ],
+        [
+          "gtceu:double_orichalcum_plate",
+          16
+        ]
+      ],
+      "source": "GTLCore C2PrecisionAssemblerRecipes, matching ordinary reactor expanded to its own full table",
+      "expandedOrdinaryInput": 1
+    },
+    {
+      "items": [
+        [
+          "gtlcore:compressed_fusion_coil_mk2",
+          1
+        ],
+        [
+          "kubejs:hui_circuit_5",
+          16
+        ],
+        [
+          "gtceu:double_seaborgium_plate",
+          16
+        ]
+      ],
+      "source": "GTLCore C2PrecisionAssemblerRecipes, matching ordinary reactor expanded to its own full table",
+      "expandedOrdinaryInput": 1
+    }
+  ],
+  "notes": [
+    "Tier I values describe original manufacturing. Direct ADD payment applies only to II\u2013V.",
+    "No extra fabricated token, proof, research submission or manufactured precursor is paid at the upgrade button.",
+    "Normal precision assembly, research and Stellar keep the original endpoint, via a non-placeable full-cost control core when they consume an ordinary machine item."
+  ]
+}

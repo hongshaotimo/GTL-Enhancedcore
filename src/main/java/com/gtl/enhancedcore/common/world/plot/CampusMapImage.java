@@ -36,12 +36,6 @@ public final class CampusMapImage {
     /** Samples only authored terrain data. The caller initializes its campus plan before background capture. */
     public static CampusMapImage capture(PlotSettings settings, PlannedCampus.Bounds bounds) {
         IntBinaryOperator sampler = switch (settings.roadStyle()) {
-            case CAMPUS -> LegacyPlannedCampus::previewColorAt;
-            case CAMPUS_PARK -> ParkPlannedCampus::previewColorAt;
-            case CAMPUS_COMPACT -> CompactPlannedCampus::previewColorAt;
-            case CAMPUS_DENSE -> DensePlannedCampus::previewColorAt;
-            case CAMPUS_WOODLAND -> PlannedCampus::previewColorAt;
-            case CAMPUS_FACTORY -> FactoryCampus::previewColorAt;
             case CAMPUS_FILE -> FileCampus.of(settings.campusPresetId())::previewColorAt;
             default -> throw new IllegalArgumentException("Not a campus preset");
         };

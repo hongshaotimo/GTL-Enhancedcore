@@ -94,6 +94,27 @@ public final class PatternGeneratorChecks {
         try { write.accept(buffer); widget.handleClientAction(id, buffer); }
         finally { buffer.release(); }
     }
+    private static void fill(PatternGeneratorWidget widget) throws Exception {
+        int revision = (int) field(widget, "revision");
+        action(widget, 110, buffer -> buffer.writeVarInt(revision));
+    }
+    private static void ghost(PatternGeneratorWidget widget, String id, GenericStack stack) {
+        var slot = (PatternGeneratorGhostWidget) widget.getFirstWidgetById(
+                java.util.regex.Pattern.compile(java.util.regex.Pattern.quote("pattern_generator." + id)));
+        check(slot != null, "Registered filter slot: " + id);
+        var packet = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            packet.writeNbt(stack == null ? null : GenericStack.writeTag(stack));
+            slot.handleClientAction(0, packet);
+            check(!packet.isReadable(), "Filter slot consumes the complete update: " + id);
+        } finally { packet.release(); }
+    }
+    private static void inputTag(PatternGeneratorWidget widget, int index, String value) {
+        action(widget, 112, b -> {
+            b.writeBoolean(true); b.writeBoolean(false); b.writeVarInt(index); b.writeUtf(value, 256);
+        });
+    }
+
     private static void white(PatternGeneratorWidget widget) {
         white(widget, "minecraft:apple", "minecraft:amethyst_shard");
     }
@@ -207,7 +228,7 @@ public final class PatternGeneratorChecks {
             } finally { tenColumns.release(); }
             action(previewMenu, 111, b -> b.writeVarInt(3));
 
-            action(widget, 110, buffer -> {});
+            fill(widget);
             check(PatternGeneratorSettings.load(player.getMainHandItem()).transferArmed, "Fill button arms this tool");
             transferInventories(player, saved);
 
@@ -229,12 +250,13 @@ public final class PatternGeneratorChecks {
             level.setBlock(chestPos, Blocks.CHEST.defaultBlockState(), 3);
             var chest = (ChestBlockEntity) level.getBlockEntity(chestPos);
             chest.clearContent();
-            action(widget, 110, buffer -> {});
+            fill(widget);
             begin(player, chestPos);
             check(PatternGeneratorTransfer.available(player, saved.generatorId) == 0, "Fill moves generated drops from the ground");
             check(patterns(chest) == 3, "All three dropped patterns arrive once in the chest");
             for (int slot = 0; slot < chest.getContainerSize(); slot++) if (!chest.getItem(slot).isEmpty()) metadata(chest.getItem(slot), player);
             GTLEnhancedcore.LOGGER.info("[PATTERN_GENERATOR] FREE_GENERATION blank_cost=0 existing_patterns_kept=true mode=true author=true overflow_drops=3 ground_transfer=3");
+            directFill(player);
             batchesAndToolIdentity(player);
             pagesTagsAndPresets(player);
             return checks;
@@ -259,6 +281,41 @@ public final class PatternGeneratorChecks {
         check(PatternQuickUploadMetadata.readRecipeTypeIds(pattern).contains(GTRecipeTypes.BENDER_RECIPES.registryName), "Generated pattern retains its actual machine mode");
         var author = PatternEncoderMetadata.readEncoder(pattern).orElseThrow();
         check(author.id().equals(player.getUUID()) && author.name().equals(player.getName().getString()), "Pattern retains generating player's UUID and name");
+    }
+
+    private static void directFill(AuditPlayer player) throws Exception {
+        player.getInventory().clearContent();
+        var settings = new PatternGeneratorSettings();
+        settings.machine = item("gtceu:mv_bender");
+        var widget = widget(player, settings);
+        var tool = player.getMainHandItem();
+        int stale = (int) field(widget, "revision") - 1;
+        action(widget, 110, b -> b.writeVarInt(stale));
+        check(!PatternGeneratorSettings.load(tool).transferArmed, "Stale fill request cannot queue a new selection");
+        fill(widget);
+        var saved = PatternGeneratorSettings.load(tool);
+        check(saved.transferArmed && saved.transferRecipes.size() == 3
+                        && PatternGeneratorTransfer.available(player, saved.generatorId) == 0,
+                "Direct fill persists a three-recipe queue without first generating inventory items");
+        BlockPos pos = new BlockPos(9002, 80, 4);
+        player.serverLevel().setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
+        var chest = (ChestBlockEntity) player.serverLevel().getBlockEntity(pos);
+        for (int i = 0; i < 26; i++) chest.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        begin(player, pos);
+        var partial = PatternGeneratorSettings.load(tool);
+        check(patterns(chest) == 1 && partial.transferRecipes.equals(saved.transferRecipes.subList(1, 3))
+                        && partial.transferArmed, "Only the first accepted recipe is removed from the queue");
+        begin(player, pos);
+        check(patterns(chest) == 1 && PatternGeneratorSettings.load(tool).transferRecipes.equals(partial.transferRecipes),
+                "Retry against a full target retains the exact remaining queue");
+        chest.setItem(0, ItemStack.EMPTY); chest.setItem(1, ItemStack.EMPTY);
+        var reloaded = ItemStack.of(tool.save(new CompoundTag()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, reloaded);
+        begin(player, pos);
+        var completed = PatternGeneratorSettings.load(reloaded);
+        check(patterns(chest) == 3 && !completed.transferArmed && completed.transferRecipes.isEmpty()
+                        && completed.transferConfiguration.isEmpty(), "Reopened tool completes and disarms exactly once");
+        for (int slot : new int[]{0, 1, 26}) metadata(chest.getItem(slot), player);
     }
 
     private static void batchesAndToolIdentity(AuditPlayer player) throws Exception {
@@ -294,7 +351,7 @@ public final class PatternGeneratorChecks {
         player.serverLevel().setBlock(pos, Blocks.CHEST.defaultBlockState(), 3);
         var chest = (ChestBlockEntity) player.serverLevel().getBlockEntity(pos);
         chest.clearContent();
-        action(resumed, 110, buffer -> {});
+        fill(resumed);
         begin(player, pos);
         check(patterns(chest) == 8 && PatternGeneratorTransfer.available(player, settings.generatorId) == 9,
                 "First fill update moves eight actual sources");
@@ -385,6 +442,9 @@ public final class PatternGeneratorChecks {
     }
 
     private static void settingsAndGhosts() {
+        var details = new java.util.LinkedHashMap<String, Boolean>();
+        ItemScopeChecks.filters(details);
+        details.forEach((name, passed) -> check(passed, "Live registry filter: " + name));
         var tool = GTLEnhancedcoreItems.PATTERN_GENERATOR.asStack();
         var settings = new PatternGeneratorSettings();
         settings.generatorId = UUID.randomUUID(); settings.transferArmed = true; settings.circuit = 32;
@@ -484,9 +544,25 @@ public final class PatternGeneratorChecks {
         var bad = config.copy(); bad.putString("recipeType", "gtceu:assembler");
         action(widget, 114, b -> { b.writeVarInt(8); b.writeNbt(bad); b.writeVarInt(1); b.writeUtf(selectedIds.getFirst(), 256); });
         check(((PatternGeneratorSettings) field(widget, "settings")).recipeType.equals("gtceu:bender"), "Machine cannot import an unsupported recipe mode");
-        var include = PatternGeneratorWidget.class.getDeclaredMethod("setInclude", boolean.class, GenericStack.class); include.setAccessible(true);
-        include.invoke(widget, true, new GenericStack(AEItemKey.of(Items.APPLE), 1));
+        ghost(widget, "input_include.0", new GenericStack(AEItemKey.of(Items.APPLE), 1));
         check((int) field(widget, "count") == 0, "Include ghost and text filters must both match");
+        var carrot = new GenericStack(AEItemKey.of(Items.GOLDEN_CARROT), 1);
+        ghost(widget, "input_include.6", carrot);
+        check((int) field(widget, "count") == 151, "Exact include in the seventh slot participates in OR");
+        ghost(widget, "output_black.6", new GenericStack(AEItemKey.of(Items.EMERALD), 1));
+        check((int) field(widget, "count") == 0, "Exact output exclusion wins over selected input");
+        ghost(widget, "output_black.6", null);
+        check((int) field(widget, "count") == 151, "Clearing only the exclusion restores all matching rows");
+        ghost(widget, "input_include.6", new GenericStack(AEItemKey.of(Items.IRON_INGOT), 1));
+        inputTag(widget, 6, "forge:ingots");
+        check("forge:ingots".equals(PatternGeneratorSettings.load(player.getMainHandItem()).inputTag[6]),
+                "Selecting a real tag through the widget persists the slot-specific value");
+        inputTag(widget, 6, "minecraft:water");
+        check(applied.inputTag[6].isEmpty(), "An unrelated fluid tag is rejected by the menu");
+        inputTag(widget, 6, "forge:ingots");
+        ghost(widget, "input_include.6", carrot);
+        check(applied.inputTag[6].isEmpty() && (int) field(widget, "count") == 151,
+                "A replacement ghost clears the old tag and returns to exact filtering");
         action(widget, 104, b -> {});
         check(applied.inputInclude[0] == null && applied.inputTag[0].isEmpty(), "Clear filters resets both ghost inclusion and its tag");
         GTLEnhancedcore.LOGGER.info("[PATTERN_GENERATOR] PAGES_TAGS_PRESETS columns=1-10 rows=15 defaults=45 exact_subset=2 missing=1 identity_safe=true");
@@ -507,7 +583,14 @@ public final class PatternGeneratorChecks {
         check(described.circuit() == 32, "Preview reads programmed circuit NBT");
         check(described.encodedInputs().stream().anyMatch(input -> input.what().equals(AEItemKey.of(Items.APPLE)) && input.amount() == itemAmount), "Item counts above int range remain exact");
         check(described.encodedInputs().stream().anyMatch(input -> input.what().equals(AEFluidKey.of(Fluids.WATER)) && input.amount() == fluidAmount), "Fluid counts above int range remain exact");
-        var encoded = PatternGeneratorRecipes.encode(described, player);
+        boolean rejected = false;
+        try { PatternGeneratorRecipes.encode(described, player); }
+        catch (IllegalArgumentException expected) { rejected = true; }
+        check(rejected, "The production encoder rejects altered copies, even with a live recipe ID");
+        metadata(PatternGeneratorRecipes.encode(PatternGeneratorRecipes.describe(recipe), player), player);
+        // Exercise the AE codec with long quantities separately, never substituting a copy in RecipeManager.
+        var encoded = PatternDetailsHelper.encodeProcessingPattern(described.encodedInputs().toArray(GenericStack[]::new),
+                described.encodedOutputs().toArray(GenericStack[]::new));
         var decoded = PatternDetailsHelper.decodePattern(encoded, player.level());
         check(decoded != null && Arrays.stream(decoded.getInputs()).anyMatch(input -> Arrays.stream(input.getPossibleInputs())
                 .anyMatch(stack -> stack.what().equals(AEItemKey.of(Items.APPLE)) && stack.amount() * input.getMultiplier() == itemAmount)),

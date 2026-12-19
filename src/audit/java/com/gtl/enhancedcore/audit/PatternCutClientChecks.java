@@ -10,7 +10,9 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gtl.enhancedcore.client.patterncut.PatternCutClient;
 import com.gtl.enhancedcore.client.patterncut.PatternCutScreen;
+import com.gtl.enhancedcore.common.patterncut.PatternCutPaste;
 import com.gtl.enhancedcore.common.patterncut.PatternCutService;
+import com.gtl.enhancedcore.common.patterncut.PatternCutStore;
 import com.lowdragmc.lowdraglib.side.fluid.FluidStack;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -28,6 +30,9 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -168,6 +173,7 @@ public final class PatternCutClientChecks {
                             var tag = player.getItemInHand(HAND).getTagElement("GT.Behaviours");
                             require(tag == null || !tag.contains("cut"), "Held tool contains no full cut payload");
                             for (var pos : List.of(FIRST, SECOND, BETA)) require(patternCount(buffer(player, pos)) == 0 && shared(buffer(player, pos), 0, 0, 0), "Cut clears patterns and shared materials at " + pos);
+                            checkPayloads(player, entries);
                             evidence.put("recordIds", entries.stream().map(e -> e.id().toString()).toList());
                         } catch (Exception failure) { throw new RuntimeException(failure); }
                     }); next(7);
@@ -265,6 +271,74 @@ public final class PatternCutClientChecks {
     }
     private static ItemStack pattern(net.minecraft.world.item.Item input, net.minecraft.world.item.Item output) {
         return PatternDetailsHelper.encodeProcessingPattern(new GenericStack[]{new GenericStack(AEItemKey.of(new ItemStack(input)), 1)}, new GenericStack[]{new GenericStack(AEItemKey.of(new ItemStack(output)), 1)});
+    }
+    private void checkPayloads(ServerPlayer player, List<PatternCutStore.Entry> entries) throws Exception {
+        var target = buffer(player, EMPTY);
+        var store = PatternCutService.store(player);
+        var first = entries.getFirst();
+        var good = store.read(first.id());
+        var second = store.read(entries.get(1).id());
+        require(PatternCutPaste.prepare(target, List.of(good, second)).ready(), "Same-name records merge in simulation");
+        var legacy = good.copy();
+        var pattern = legacy.getList("patterns", Tag.TAG_COMPOUND).getCompound(0);
+        pattern.remove("catalystItems");
+        pattern.remove("catalystFluids");
+        legacy.remove("sharedCircuitInventory");
+        legacy.remove("sharedCatalystInventory");
+        var empty = new ListTag();
+        empty.add(new CompoundTag());
+        var zero = new CompoundTag();
+        zero.putString("FluidName", "minecraft:empty");
+        zero.putLong("Amount", 0);
+        empty.add(zero);
+        legacy.put("sharedCatalystTank", empty);
+        require(PatternCutPaste.prepare(target, legacy).ready(), "Legacy empty tanks and absent optional storage remain usable");
+
+        String main = "gtladditions:light_hunter_space_station";
+        String sub = "gtladditions:subspace_corridor_nexus_industrial_array";
+        String absent = ForgeRegistries.ITEMS.containsKey(new ResourceLocation(main)) ? sub : main;
+        require(!ForgeRegistries.ITEMS.containsKey(new ResourceLocation(absent)), "Missing other-branch ID " + absent);
+        reject(target, good, p -> item(p, "sharedCatalystInventory").putString("id", absent), "missing other-branch item");
+        reject(target, good, p -> item(p, "sharedCircuitInventory").remove("id"), "missing circuit ID");
+        reject(target, good, p -> item(p, "sharedCatalystInventory").putInt("Count", 257), "non-round-trippable item count");
+        reject(target, good, p -> p.getCompound("sharedCatalystInventory").putString("Items", "bad"), "bad items list");
+        reject(target, good, p -> p.putString("patterns", "bad"), "wrong pattern list type");
+        reject(target, good, p -> p.remove("patterns"), "missing pattern list");
+        reject(target, good, p -> p.getList("patterns", Tag.TAG_COMPOUND).getCompound(0).remove("pattern"), "missing pattern stack");
+        reject(target, good, p -> p.getList("patterns", Tag.TAG_COMPOUND).getCompound(0)
+                .putString("catalystItems", "bad"), "wrong per-slot item storage type");
+        reject(target, good, p -> p.getList("patterns", Tag.TAG_COMPOUND).getCompound(0)
+                .getCompound("catalystFluids").putString("tanks", "bad"), "wrong per-slot tank list");
+        reject(target, good, p -> fluid(p).putString("FluidName", "gtl_enhancedcore:missing_test_fluid"), "unregistered fluid");
+        reject(target, good, p -> fluid(p).putString("FluidName", "BAD ID"), "malformed fluid ID");
+        reject(target, good, p -> fluid(p).remove("FluidName"), "missing fluid ID");
+        reject(target, good, p -> fluid(p).remove("Amount"), "missing fluid amount");
+        reject(target, good, p -> fluid(p).putLong("Amount", -1), "negative fluid amount");
+
+        // A non-existent sentinel follows the wrong count so even a regressed guard cannot claim the test records.
+        var mismatch = new PatternCutStore.Entry(first.id(), first.name(), first.dimension(), first.source(),
+                first.patterns() + 1, first.created());
+        var sentinel = new PatternCutStore.Entry(new java.util.UUID(0, 0), "", "", BlockPos.ZERO, 1, 0);
+        var paste = PatternCutService.class.getDeclaredMethod("pasteGroup", ServerPlayer.class, InteractionHand.class,
+                List.class, MEPatternBufferPartMachine.class);
+        paste.setAccessible(true);
+        var reason = (Component) paste.invoke(null, player, HAND, List.of(mismatch, sentinel), target);
+        require(PatternCutService.text("paste_failed").equals(reason), "Index and payload count mismatch blocks the group");
+        require(patternCount(target) == 0 && shared(target, 0, 0, 0)
+                        && entries.equals(store.list()) && good.equals(store.read(first.id())),
+                "Cancelled and rejected simulations leave target and source files unchanged");
+    }
+    private static CompoundTag item(CompoundTag p, String key) {
+        return p.getCompound(key).getList("Items", Tag.TAG_COMPOUND).getCompound(0);
+    }
+    private static CompoundTag fluid(CompoundTag p) {
+        return p.getList("sharedCatalystTank", Tag.TAG_COMPOUND).getCompound(0);
+    }
+    private void reject(MEPatternBufferPartMachine target, CompoundTag good, Consumer<CompoundTag> modify, String label) {
+        var bad = good.copy();
+        modify.accept(bad);
+        var plan = PatternCutPaste.prepare(target, List.of(good, bad));
+        require(!plan.ready() && "gtl_enhancedcore.pattern_cut.paste_failed".equals(plan.reason()), "Reject group: " + label);
     }
     private static void seed(ServerPlayer player, BlockPos pos, ItemStack pattern, int diamonds, int circuits, int water) {
         var buffer = buffer(player, pos); buffer.getPatternInventory().setStackInSlot(0, pattern);

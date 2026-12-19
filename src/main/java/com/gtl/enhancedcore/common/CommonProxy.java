@@ -19,6 +19,9 @@ public final class CommonProxy {
             com.gtl.enhancedcore.common.builder.BuilderWire.register();
             com.gtl.enhancedcore.network.RemoteProviderPackets.register();
             com.gtl.enhancedcore.common.world.plotinfo.PlotWorldInfoNetwork.register();
+            com.gtl.enhancedcore.common.structure.GateNet.register();
+            com.gtl.enhancedcore.common.structure.ThroneNet.register();
+            com.gtl.enhancedcore.common.structure.ShellBridge.register();
             com.gtl.enhancedcore.common.world.personalplot.PersonalPlotNetwork.register();
             com.gtl.enhancedcore.common.world.campus.CampusTeleportNetwork.register();
             com.gtl.enhancedcore.common.assembly.AssemblyManagerNetwork.register();

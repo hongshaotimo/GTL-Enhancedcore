@@ -1,0 +1,14 @@
+{
+  "target": "gtceu:desulfurizer",
+  "shape": "gtl_enhancedcore:structures/desulfurizer_ds01.pattern.gz",
+  "mesh": "gtl_enhancedcore:models/formed/desulfurizer_ds01",
+  "shader": "gtl_enhancedcore:desulfurizer_ds01",
+  "clock": {
+    "period_ticks": 100,
+    "fps": 24,
+    "stop_catchup": 4,
+    "entry": "server paid progress; de-duplicate multiple machines per world tick",
+    "disable": "freeze frame zero, no mode1, gain 0",
+    "clear": "unform/unload/swap/failed resource"
+  }
+}

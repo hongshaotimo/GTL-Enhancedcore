@@ -44,8 +44,8 @@ public abstract class MapRegionPackedImageMixin {
             return;
         }
 
-        short[] heights = height.clone(), light = waterLightAndBiome.clone();
-        int[] leaves = foliage.clone(), grassColors = grass.clone(), waterColors = water.clone();
+        short[] heights = java.util.Arrays.copyOf(height, height.length), light = java.util.Arrays.copyOf(waterLightAndBiome, waterLightAndBiome.length);
+        int[] leaves = java.util.Arrays.copyOf(foliage, foliage.length), grassColors = java.util.Arrays.copyOf(grass, grass.length), waterColors = java.util.Arrays.copyOf(water, water.length);
         FTBChunksClient.MAP_EXECUTOR.execute(() -> {
             try {
                 if (enhanced$writeImages == null) {

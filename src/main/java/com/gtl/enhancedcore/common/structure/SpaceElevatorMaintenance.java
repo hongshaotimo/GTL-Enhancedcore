@@ -4,7 +4,6 @@ import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
-import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -21,28 +20,15 @@ public final class SpaceElevatorMaintenance {
     }
 
     public static BlockPattern forbidden(BlockPattern original) {
-        var access = (BlockPatternAccessor) original;
-        var matches = access.gtlEnhancedcore$getBlockMatches().clone();
         Map<SimplePredicate, SimplePredicate> parts = new IdentityHashMap<>();
-        Map<TraceabilityPredicate, TraceabilityPredicate> rules = new IdentityHashMap<>();
-        for (int z = 0; z < matches.length; z++) {
-            matches[z] = matches[z].clone();
-            for (int y = 0; y < matches[z].length; y++) {
-                matches[z][y] = matches[z][y].clone();
-                for (int x = 0; x < matches[z][y].length; x++) {
-                    matches[z][y][x] = rules.computeIfAbsent(matches[z][y][x], rule -> {
-                        var copy = new TraceabilityPredicate(rule);
-                        copy.common.replaceAll(part -> parts.computeIfAbsent(part, SpaceElevatorMaintenance::withoutMaintenance));
-                        copy.limited.replaceAll(part -> parts.computeIfAbsent(part, SpaceElevatorMaintenance::withoutMaintenance));
-                        copy.common.removeIf(part -> part == null);
-                        copy.limited.removeIf(part -> part == null);
-                        return copy;
-                    });
-                }
-            }
-        }
-        return new BlockPattern(matches, original.structureDir, original.aisleRepetitions,
-                access.enhanced$getCenterOffset().clone());
+        return ResourcePatternRows.remap(original, rule -> {
+            var copy = new TraceabilityPredicate(rule);
+            copy.common.replaceAll(part -> parts.computeIfAbsent(part, SpaceElevatorMaintenance::withoutMaintenance));
+            copy.limited.replaceAll(part -> parts.computeIfAbsent(part, SpaceElevatorMaintenance::withoutMaintenance));
+            copy.common.removeIf(part -> part == null);
+            copy.limited.removeIf(part -> part == null);
+            return copy;
+        });
     }
 
     private static SimplePredicate withoutMaintenance(SimplePredicate part) {

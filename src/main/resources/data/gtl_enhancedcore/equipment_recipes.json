@@ -2,6 +2,32 @@
   "schema": 1,
   "recipes": [
     {
+      "output": "compressed_fusion_reactor_series",
+      "tier": "iv",
+      "method": "assembler",
+      "duration": 40,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:fusion_compressed_core_luv",
+          "count": 1
+        }
+      ],
+      "fluids": []
+    },
+    {
+      "output": "fusion_reactor_series",
+      "tier": "iv",
+      "method": "assembler",
+      "duration": 40,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:fusion_ordinary_core_luv",
+          "count": 1
+        }
+      ],
+      "fluids": []
+    },
+    {
       "output": "multiblock_builder",
       "tier": "iv",
       "method": "crafting",
@@ -2036,7 +2062,7 @@
       "duration": 7200,
       "ingredients": [
         {
-          "item": "gtceu:uev_fusion_reactor",
+          "item": "gtl_enhancedcore:fusion_ordinary_core_uev",
           "count": 4
         },
         {

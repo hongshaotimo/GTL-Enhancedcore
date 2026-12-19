@@ -83,11 +83,11 @@ public final class UpgradeProgressionChecks {
         }
     }
 
-    public static void checkLightHunterRecipes(MinecraftServer server) {
+    public static void checkSubspaceRecipes(MinecraftServer server) {
         var mainframe = Registries.getItemStack("kubejs:suprachronal_mainframe_complex", 1);
         require(!mainframe.isEmpty(), "Creative mainframe not registered");
         var items = ItemRecipeCapability.CAP;
-        for (String name : List.of("light_hunter_space_station", "nexus_satellite_factory_mk1",
+        for (String name : List.of(AddHubFixture.registeredPath(), "nexus_satellite_factory_mk1",
                 "nexus_satellite_factory_mk2", "nexus_satellite_factory_mk3", "nexus_satellite_factory_mk4")) {
             var controller = Registries.getItemStack("gtladditions:" + name, 1);
             require(!controller.isEmpty(), name + " not registered");

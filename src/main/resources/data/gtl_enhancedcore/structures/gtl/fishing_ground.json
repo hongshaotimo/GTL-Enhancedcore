@@ -1,0 +1,62 @@
+{
+  "fishing_ground": {
+    "namespace": "gtceu",
+    "originalSize": [
+      9,
+      3,
+      9
+    ],
+    "bindings": {
+      "C": {
+        "mode": "original",
+        "sample": [
+          8,
+          0,
+          4
+        ]
+      },
+      "A": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          0
+        ]
+      },
+      "X": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtlcore:aluminium_bronze_casing",
+        "fallback": "gtlcore:aluminium_bronze_casing",
+        "retainCasing": true
+      },
+      "F": {
+        "mode": "literal",
+        "block": "gtlcore:aluminium_bronze_casing",
+        "properties": {}
+      },
+      "B": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:tempered_glass",
+        "properties": {}
+      },
+      "W": {
+        "mode": "original",
+        "sample": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

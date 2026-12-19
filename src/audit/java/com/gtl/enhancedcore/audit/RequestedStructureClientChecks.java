@@ -37,11 +37,11 @@ public final class RequestedStructureClientChecks {
     private static final List<String> IDS = List.of(
             "gtl_enhancedcore:stellar_confinement_fusion_reactor",
             "gtceu:advanced_sps_crafting", "gtceu:super_particle_collider", "gtceu:huge_incubator", "gtceu:eye_of_harmony",
-            "gtladditions:fuxi_bagua_heaven_forging_furnace", "gtladditions:space_infinity_integrated_ore_processor",
+            "gtladditions:fuxi_bagua_heaven_forging_furnace",
+            "gtladditions:space_infinity_integrated_ore_processor",
             "gtl_enhancedcore:stellar_vortex_space_station", "gtl_enhancedcore:lanthanide_refining_hub");
     private static final List<String> ADD_BLUEPRINTS = List.of(
             "gtladditions:antientropy_condensation_center",
-            "gtladditions:arcanic_astrograph",
             "gtladditions:lucid_etchdreamer",
             "gtladditions:macro_atomic_resonant_fragment_stripper",
             "gtladditions:quantum_syphon_matrix",
@@ -176,10 +176,6 @@ public final class RequestedStructureClientChecks {
         }
         check(controllers == 1, id + " preview contains exactly one actual controller block");
         if (name.equals("lucid_etchdreamer")) check(nulls >= counts.get(' '), id + " unconstrained cells remain sparse");
-        if (name.equals("arcanic_astrograph")) {
-            Class.forName("com.gtladd.gtladditions.client.render.machine.ArcanicAstrographStarRenderer", false,
-                    RequestedStructureClientChecks.class.getClassLoader());
-        }
         int controllerPredicates = 0;
         for (var plane : grid) for (var row : plane) for (var predicate : row)
             if (predicate.isController) controllerPredicates++;

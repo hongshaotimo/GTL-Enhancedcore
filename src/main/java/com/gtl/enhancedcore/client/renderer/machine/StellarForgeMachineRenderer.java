@@ -45,12 +45,11 @@ public final class StellarForgeMachineRenderer extends WorkableCasingMachineRend
         double[] center = offset(machine,0,30,-106);
         var world = Vec3.atCenterOf(entity.getBlockPos()).add(center[0],center[1],center[2]);
         double distance = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition().distanceTo(world);
-        if (distance >= 320) return;
         var x = vector(offset(machine,1,0,0)); var y = vector(offset(machine,0,1,0)); var z = vector(offset(machine,0,0,1));
         double seconds = (entity.getLevel().getGameTime()+partial)/20.0;
         StellarForgeRenderer.render(StellarForgeFrame.view(pose.last().pose(),x,y,z),seconds,distance);
     }
     @Override public boolean hasTESR(BlockEntity entity) { return true; }
     @Override public boolean isGlobalRenderer(BlockEntity entity) { return true; }
-    @Override public int getViewDistance() { return 448; }
+    @Override public int getViewDistance() { return com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(160); }
 }

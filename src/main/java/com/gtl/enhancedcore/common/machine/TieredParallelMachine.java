@@ -5,10 +5,13 @@ import com.gregtechceu.gtceu.api.capability.IParallelHatch;
 import com.gtl.enhancedcore.common.recipe.iv.IvRecipeLogic;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtladd.gtladditions.api.machine.multiblock.GTLAddWorkableElectricParallelHatchMultipleRecipesMachine;
 import com.gtl.enhancedcore.common.recipe.iv.IvCancellation;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
+import net.minecraft.world.entity.player.Player;
 
 
 /**
@@ -138,4 +141,8 @@ public class TieredParallelMachine extends GTLAddWorkableElectricParallelHatchMu
         }
     }
 
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
+    }
 }

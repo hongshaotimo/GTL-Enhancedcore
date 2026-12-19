@@ -64,6 +64,23 @@ final class GridRecipePaymentRegression {
         check(GridRecipePayment.availableAsLong(GridEnergyInputs.findIn(List.of(aggregate)).gridEnergyAvailable())
                         == 8_000_000_000L,
                 "Grid preflight reads the account balance instead of the aggregate's local hatch cache");
+        var loop = new Branch();
+        var nested = new Branch();
+        var first = new Grid(BigInteger.TEN);
+        var second = new Grid(BigInteger.TEN);
+        loop.children = List.of(loop, first, nested, second);
+        nested.children = List.of(loop, first, second);
+        check(GridEnergyInputs.findIn(List.of(loop, first, nested)) == first,
+                "Nested and cyclic views deduplicate by identity, preserving first encounter on ties");
+        check(first.reads == 1 && second.reads == 1, "Each connected leaf is read once per selection");
+        second.unbounded = true;
+        check(GridEnergyInputs.findIn(List.of(loop)) == second,
+                "Unbounded power still wins an exact tie");
+        first.balance = BigInteger.valueOf(12);
+        check(GridEnergyInputs.findIn(List.of(loop)) == first,
+                "A higher current balance always wins the next query");
+        loop.children = List.of(second);
+        check(GridEnergyInputs.findIn(List.of(loop)) == second, "A replaced view cannot retain its old leaves");
         return assertions;
     }
 
@@ -95,15 +112,23 @@ final class GridRecipePaymentRegression {
         return null;
     }
 
-    private static final class Grid implements GridEnergyRecipeInput, com.gregtechceu.gtceu.api.capability.IEnergyContainer {
+    private static final class Branch extends Grid implements EnergyContainerListView {
+        private List<Grid> children = List.of();
+        private Branch() { super(BigInteger.ZERO); }
+        @Override public List<Grid> enhancedcore$energyContainers() { return children; }
+    }
+
+    private static class Grid implements GridEnergyRecipeInput, com.gregtechceu.gtceu.api.capability.IEnergyContainer {
         private BigInteger balance;
         private int transfers;
-        private boolean rejectTransfer;
+        private boolean rejectTransfer, unbounded;
+        private int reads;
 
         private Grid(BigInteger balance) { this.balance = balance; }
 
         @Override public boolean gridEnergyConnected() { return true; }
-        @Override public BigInteger gridEnergyAvailable() { return balance; }
+        @Override public BigInteger gridEnergyAvailable() { reads++; return balance; }
+        @Override public boolean gridEnergyUnboundedPower() { return unbounded; }
         @Override public boolean gridEnergyTransfer(BigInteger delta) {
             transfers++;
             if (rejectTransfer || balance.add(delta).signum() < 0) return false;

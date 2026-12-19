@@ -9,6 +9,7 @@ import com.gtl.enhancedcore.mixin.gtlcore.PatternCutBufferAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 
@@ -52,6 +53,7 @@ public final class PatternCutPaste {
             hadPatterns |= !buffer.getPatternInventory().getStackInSlot(i).isEmpty();
         for (CompoundTag payload : payloads) {
             ListTag incoming = payload.getList("patterns", Tag.TAG_COMPOUND);
+            if (incoming.isEmpty()) return failed("paste_failed");
             for (int i = 0; i < incoming.size(); i++) {
                 while (next < buffer.getPatternInventory().getSlots()
                         && (!buffer.getPatternInventory().getStackInSlot(next).isEmpty()
@@ -59,13 +61,18 @@ public final class PatternCutPaste {
                         || hasFluids(access.enhancedcore$cutFluids()[next]))) next++;
                 if (next >= buffer.getPatternInventory().getSlots()) return failed("no_capacity");
                 CompoundTag entry = incoming.getCompound(i);
-                ItemStack pattern = ItemStack.of(entry.getCompound("pattern"));
+                ItemStack pattern = readItem(entry.getCompound("pattern"));
                 if (pattern.isEmpty()) return failed("paste_failed");
                 ItemStackTransfer items = itemCopy(access.enhancedcore$cutItems()[next]);
                 FluidTransferList fluids = fluidCopy(access.enhancedcore$cutFluids()[next]);
-                if (!mergeItems(items, entry.getCompound("catalystItems"))
-                        || !mergeFluids(fluids, entry.getCompound("catalystFluids").getList("tanks", Tag.TAG_COMPOUND)))
-                    return failed("merge_capacity");
+                Merge result = mergeItems(items, entry, "catalystItems");
+                if (result != Merge.OK) return failed(result.reason);
+                if (entry.contains("catalystFluids") && !entry.contains("catalystFluids", Tag.TAG_COMPOUND))
+                    return failed("paste_failed");
+                CompoundTag fluidTag = entry.getCompound("catalystFluids");
+                if (!fluidTag.isEmpty() && !fluidTag.contains("tanks")) return failed("paste_failed");
+                result = mergeFluids(fluids, fluidTag, "tanks");
+                if (result != Merge.OK) return failed(result.reason);
                 slots.add(new Slot(next++, pattern, entry.getByte("cacheCount"), items, fluids));
             }
         }
@@ -73,10 +80,12 @@ public final class PatternCutPaste {
         var circuits = itemCopy(buffer.getSharedCircuitInventory().storage);
         var tanks = fluidCopy(buffer.getSharedCatalystTank());
         for (CompoundTag payload : payloads) {
-            if (!mergeItems(sharedItems, payload.getCompound("sharedCatalystInventory"))
-                    || !mergeItems(circuits, payload.getCompound("sharedCircuitInventory"))
-                    || !mergeFluids(tanks, payload.getList("sharedCatalystTank", Tag.TAG_COMPOUND)))
-                return failed("merge_capacity");
+            Merge result = mergeItems(sharedItems, payload, "sharedCatalystInventory");
+            if (result != Merge.OK) return failed(result.reason);
+            result = mergeItems(circuits, payload, "sharedCircuitInventory");
+            if (result != Merge.OK) return failed(result.reason);
+            result = mergeFluids(tanks, payload, "sharedCatalystTank");
+            if (result != Merge.OK) return failed(result.reason);
         }
         boolean inheritName = !hadPatterns && buffer.getCustomName().isBlank();
         String sourceName = payloads.isEmpty() ? "" : payloads.getFirst().getString("name");
@@ -123,7 +132,7 @@ public final class PatternCutPaste {
             @Override public int getSlotLimit(int slot) { return original.getSlotLimit(slot); }
             @Override public boolean isItemValid(int slot, ItemStack stack) { return original.isItemValid(slot, stack); }
         };
-        copy.deserializeNBT(original.serializeNBT());
+        copyItems(original, copy);
         return copy;
     }
 
@@ -138,32 +147,78 @@ public final class PatternCutPaste {
         return new FluidTransferList(copies);
     }
 
-    private static boolean mergeItems(ItemStackTransfer target, CompoundTag tag) {
+    private enum Merge {
+        OK(null), FULL("merge_capacity"), INVALID("paste_failed");
+        final String reason;
+        Merge(String reason) { this.reason = reason; }
+    }
+
+    // NBT getters silently turn a list of the wrong type into an empty list.
+    private static boolean compoundList(CompoundTag parent, String key) {
+        return parent.get(key) instanceof ListTag list
+                && (list.isEmpty() || list.getElementType() == Tag.TAG_COMPOUND);
+    }
+
+    private static boolean integer(CompoundTag saved, String key) {
+        int type = saved.getTagType(key);
+        return type >= Tag.TAG_BYTE && type <= Tag.TAG_LONG;
+    }
+
+    private static ItemStack readItem(CompoundTag saved) {
+        if (!integer(saved, "Count") || saved.getLong("Count") <= 0) return ItemStack.EMPTY;
+        if (saved.contains("tag") && !saved.contains("tag", Tag.TAG_COMPOUND)) return ItemStack.EMPTY;
+        ItemStack stack = ItemStack.of(saved);
+        return stack.getCount() == saved.getLong("Count") ? stack : ItemStack.EMPTY;
+    }
+
+    private static Merge mergeItems(ItemStackTransfer target, CompoundTag parent, String key) {
+        if (!parent.contains(key)) return Merge.OK; // Older cuts may omit unused inventories.
+        if (!(parent.get(key) instanceof CompoundTag tag)) return Merge.INVALID;
+        if (tag.isEmpty()) return Merge.OK;
+        if (!compoundList(tag, "Items")) return Merge.INVALID;
         ListTag items = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < items.size(); i++) {
-            ItemStack remainder = ItemStack.of(items.getCompound(i));
+            // ItemStackTransfer only serializes occupied slots. A missing registry ID must
+            // block the entire group before takeAll, not silently consume this entry.
+            ItemStack remainder = readItem(items.getCompound(i));
+            if (remainder.isEmpty()) return Merge.INVALID;
             // Fill compatible stacks before using empty slots.
             for (int pass = 0; pass < 2 && !remainder.isEmpty(); pass++)
                 for (int slot = 0; slot < target.getSlots() && !remainder.isEmpty(); slot++)
                     if (target.getStackInSlot(slot).isEmpty() == (pass == 1))
                         remainder = target.insertItem(slot, remainder, false, false);
-            if (!remainder.isEmpty()) return false;
+            if (!remainder.isEmpty()) return Merge.FULL;
         }
-        return true;
+        return Merge.OK;
     }
 
-    private static boolean mergeFluids(FluidTransferList target, ListTag tanks) {
+    private static Merge mergeFluids(FluidTransferList target, CompoundTag parent, String key) {
+        if (!parent.contains(key)) return Merge.OK;
+        if (!compoundList(parent, key)) return Merge.INVALID;
+        ListTag tanks = parent.getList(key, Tag.TAG_COMPOUND);
         for (int i = 0; i < tanks.size(); i++) {
-            FluidStack remainder = FluidStack.loadFromTag(tanks.getCompound(i));
+            CompoundTag saved = tanks.getCompound(i);
+            // Unlike item slots, empty fluid tanks are serialized, including in legacy cuts.
+            if (saved.isEmpty()) continue;
+            if (saved.contains("Tag") && !saved.contains("Tag", Tag.TAG_COMPOUND)) return Merge.INVALID;
+            if (!saved.contains("Amount") && saved.getString("FluidName").equals("minecraft:empty")) continue;
+            if (!integer(saved, "Amount")) return Merge.INVALID;
+            long amount = saved.getLong("Amount");
+            if (amount == 0 && !saved.contains("FluidName")) continue;
+            ResourceLocation id = ResourceLocation.tryParse(saved.getString("FluidName"));
+            if (id == null || id.getPath().isEmpty() || amount < 0) return Merge.INVALID;
+            if (amount == 0) continue;
+            FluidStack remainder = FluidStack.loadFromTag(saved);
+            if (remainder.isEmpty() || remainder.getAmount() != amount) return Merge.INVALID;
             for (int pass = 0; pass < 2 && !remainder.isEmpty(); pass++)
                 for (int tank = 0; tank < target.getTanks() && !remainder.isEmpty(); tank++)
                     if (target.getFluidInTank(tank).isEmpty() == (pass == 1)) {
                         long inserted = target.fill(tank, remainder, false, false);
                         remainder = remainder.copy(remainder.getAmount() - inserted);
                     }
-            if (!remainder.isEmpty()) return false;
+            if (!remainder.isEmpty()) return Merge.FULL;
         }
-        return true;
+        return Merge.OK;
     }
 
     private static void copyItems(ItemStackTransfer source, ItemStackTransfer target) {

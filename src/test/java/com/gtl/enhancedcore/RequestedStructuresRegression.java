@@ -9,6 +9,11 @@ import java.util.Map;
 final class RequestedStructuresRegression {
     private static int checks;
     static int run() throws Exception {
+        int result = runReviewed();
+        return result + RequestedStructureBatchRegression.run();
+    }
+    static int runReviewed() throws Exception {
+        checks = 0;
         Path javaRoot = Path.of("src/main/java/com/gtl/enhancedcore");
         String definitions = Files.readString(javaRoot.resolve("common/registration/SpecialMachineRegistration.java"));
         String dragon = method(definitions, "registerDragonFieldProliferationCore");
@@ -19,6 +24,7 @@ final class RequestedStructuresRegression {
         String machine = Files.readString(javaRoot.resolve("common/machine/BasicOreProcessingPlantMachine.java"));
         check(machine.contains("BASE_THREADS = 1") && machine.contains("THREADS_PER_TIER = 4"), "ore plant gains four threads per tier");
         Path root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
+        var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json"))).getAsJsonObject().getAsJsonObject("resources");
         var manifests = JsonParser.parseString(Files.readString(root.resolve("gtl/manifest.json"))).getAsJsonObject();
         for (var target : Map.of("mega_extractor", 174, "advanced_vacuum_drying_furnace", 58).entrySet()) {
             String name = target.getKey();
@@ -29,6 +35,8 @@ final class RequestedStructuresRegression {
                     : "gtceu:high_power_casing";
             check(spec.getAsJsonObject("bindings").getAsJsonObject("#").get("fallback").getAsString().equals(fallback),
                     name + " requested empty port casing");
+            var review = hollow.getAsJsonObject("/data/gtl_enhancedcore/structures/gtl/" + name + ".pattern.gz");
+            check(!review.has("optimizedResource") && review.get("removed").getAsInt() == 0, name + " cannot load stale deletion mask");
         }
         var targets = Map.of("dragon_field_proliferation_core", new int[]{252,108,120,24},
                 "high_flux_breeder_reactor", new int[]{47,55,48,112});
@@ -38,7 +46,12 @@ final class RequestedStructuresRegression {
             int[] expected = target.getValue();
             for (int i=0;i<3;i++) check(spec.getAsJsonArray("size").get(i).getAsInt() == expected[i], name + " reviewed dimension");
             check(spec.get("diamondOreMarkers").getAsInt() == expected[3], name + " reviewed marker count");
-            check(spec.get("sourceRevision").getAsString().equals("user-request-20261027"), name + " current source revision");
+            boolean isDragon = name.equals("dragon_field_proliferation_core");
+            check(spec.get("sourceRevision").getAsString().equals(isDragon ? "DF-3" : "user-request-20261027"), name + " current source revision");
+            if (isDragon) {
+                check(spec.get("sourceSha256").getAsString().equals("34665a41a7f7686fdf3ff4be82992d7c633798a2530a3b9837e6435e5a88fe03"), "dragon DF-3 reviewed schematic");
+                check(spec.get("hatchFallback").getAsString().equals("gtlcore:dragon_strength_tritanium_casing"), "dragon DF-3 hatch fallback");
+            }
             var digest = java.security.MessageDigest.getInstance("SHA-256");
             check(java.util.HexFormat.of().formatHex(digest.digest(Files.readAllBytes(Path.of(spec.get("sourceSchematic").getAsString()))))
                     .equals(spec.get("sourceSha256").getAsString()), name + " exact source schematic");
@@ -52,7 +65,6 @@ final class RequestedStructuresRegression {
             check(counts.keySet().equals(spec.getAsJsonObject("bindings").keySet()), name + " complete used palette");
             for (var count : counts.entrySet()) check(spec.getAsJsonObject("counts").get(count.getKey()).getAsInt()==count.getValue(), name + " exact palette counts");
         }
-        checks += RequestedStructureBatchRegression.run();
         return checks;
     }
     private static String method(String source, String name) {

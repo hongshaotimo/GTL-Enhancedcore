@@ -1,0 +1,134 @@
+{
+  "large_greenhouse": {
+    "namespace": "gtceu",
+    "originalSize": [
+      9,
+      10,
+      9
+    ],
+    "size": [
+      17,
+      10,
+      16
+    ],
+    "sourceSize": [
+      17,
+      10,
+      16
+    ],
+    "sourceController": [
+      8,
+      1,
+      3
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      8,
+      1,
+      12
+    ],
+    "bindings": {
+      "Q": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:treated_wood_planks",
+        "properties": {}
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "N": {
+        "mode": "literal",
+        "block": "gtceu:green_studs",
+        "properties": {}
+      },
+      " ": {
+        "mode": "any"
+      },
+      "J": {
+        "mode": "air"
+      },
+      "~": {
+        "mode": "original",
+        "sample": [
+          8,
+          1,
+          4
+        ]
+      },
+      "A": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtceu:clean_machine_casing",
+        "fallback": "gtceu:clean_machine_casing"
+      },
+      "B": {
+        "mode": "original",
+        "sample": [
+          0,
+          2,
+          1
+        ]
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          0,
+          2,
+          4
+        ]
+      },
+      "P": {
+        "mode": "original",
+        "sample": [
+          1,
+          8,
+          1
+        ]
+      },
+      "F": {
+        "mode": "original",
+        "sample": [
+          1,
+          9,
+          1
+        ]
+      }
+    },
+    "hatchFallback": "gtceu:clean_machine_casing",
+    "controller": "~",
+    "hatches": [
+      "A"
+    ],
+    "counts": {
+      " ": 899,
+      "D": 102,
+      "A": 200,
+      "Q": 95,
+      "B": 378,
+      "C": 73,
+      "F": 55,
+      "T": 68,
+      "J": 791,
+      "P": 30,
+      "N": 28,
+      "~": 1
+    },
+    "diamondOreMarkers": 200,
+    "sourceSchematic": "SchemTool/input/large_greenhouse.schem"
+  }
+}

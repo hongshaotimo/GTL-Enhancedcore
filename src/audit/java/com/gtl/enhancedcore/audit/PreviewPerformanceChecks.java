@@ -51,10 +51,16 @@ public final class PreviewPerformanceChecks {
             lazy.ensureLoaded();
             require(!lazy.isReady() && ((Number) PreviewPreparation.snapshot(lazy).get("built")).intValue() == 0,
                     "Visible preview starts without constructing any MBPattern or virtual controller", checks);
-            int slices = drain(lazy);
+            PreviewPreparation.advance(lazy, PreviewPreparation.FRAME_BUDGET_NANOS);
+            Object shell = pendingShell(lazy);
+            require(((PatternPreviewWidget) shell).widgets.isEmpty(), "Preparing a page allocates no scene or controls", checks);
+            int slices = 1 + drain(lazy);
             PatternPreviewWidget ready = delegate(lazy);
+            require(ready != shell && ((PatternPreviewWidget) shell).widgets.isEmpty()
+                            && !ready.getPreviewControls().scene().getCore().isEmpty(),
+                    "Only the final visible widget constructs a scene and receives the formed positions", checks);
             Object[] actual = patterns(ready);
-            require(slices >= 8, "First page crosses separate geometry, populate, matcher and material stage boundaries", checks);
+            require(slices >= 4, "First page separates shell, preparation, native matching and material stages", checks);
             require(actual.length == variants && actual[0] != null
                             && java.util.Arrays.stream(actual).filter(java.util.Objects::nonNull).count() == 1,
                     "First visible variant alone has an MBPattern; unopened variants remain unconstructed", checks);
@@ -136,7 +142,12 @@ public final class PreviewPerformanceChecks {
                 new Class<?>[]{IRecipeLayoutBuilder.class}, (proxy, method, args) -> slot[0]);
         var add = LazyMultiblockPreviewWidget.class.getDeclaredMethod("addIndexedMaterials", IRecipeLayoutBuilder.class, MultiblockMachineDefinition.class);
         add.setAccessible(true);
+        int generation = org.gtlcore.gtlcore.client.preview.PreviewScenes.generation();
+        var cached = org.gtlcore.gtlcore.client.preview.PreviewShapeCache.get(definition);
         add.invoke(null, builder, definition);
+        require(generation == org.gtlcore.gtlcore.client.preview.PreviewScenes.generation()
+                        && cached != null && cached == org.gtlcore.gtlcore.client.preview.PreviewShapeCache.get(definition),
+                "Read-only material lookup preserves the cached furnace variants and current preview meshes", checks);
         require(!indexed.isEmpty() && indexed.stream().allMatch(stack -> !stack.isEmpty()),
                 "Real shape material-index path supplies JEI input stacks without building additional pages", checks);
         for (int i = 0; i < indexed.size(); i++) for (int j = i + 1; j < indexed.size(); j++)
@@ -375,6 +386,12 @@ public final class PreviewPerformanceChecks {
         @Override public void render(net.minecraft.client.gui.GuiGraphics graphics, int x, int y, float partial) {
             super.render(graphics, -100, -100, partial);
         }
+    }
+
+    private static Object pendingShell(LazyMultiblockPreviewWidget lazy) throws Exception {
+        var pages = ((Map<?, ?>) field(PreviewPreparation.class, "PAGES").get(null)).get(lazy);
+        var build = field(pages.getClass(), "build").get(pages);
+        return field(build.getClass(), "shell").get(build);
     }
 
     private static int drain(LazyMultiblockPreviewWidget lazy) {

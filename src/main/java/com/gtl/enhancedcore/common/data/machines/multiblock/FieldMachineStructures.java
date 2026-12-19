@@ -16,14 +16,11 @@ public final class FieldMachineStructures {
         return StructurePatterns.start("/data/gtl_enhancedcore/structures/weather_anchor.pattern.gz")
                 .where('C', Predicates.controller(Predicates.blocks(new IMachineBlock[]{definition.get()})))
                 .where('H', requiredBlock("gtceu:high_power_casing"))
-                .where('B', requiredBlock("gtceu:laminated_glass"))
-                .where('D', requiredBlock("gtceu:computer_casing"))
-                .where('J', requiredBlock("gtceu:hssg_coil_block"))
-                .where('L', requiredBlock("minecraft:sea_lantern"))
+                .where('R', requiredBlock("gtceu:robust_machine_casing"))
                 .where('X', requiredBlock("gtceu:high_power_casing")
                         .or(Predicates.abilities(PartAbility.INPUT_ENERGY).setPreviewCount(2).setMaxGlobalLimited(2))
                         .or(Predicates.abilities(PartAbility.INPUT_LASER).setPreviewCount(0).setMaxGlobalLimited(1)))
-                .where(' ', Predicates.any())
+                .where('.', Predicates.air())
                 .build();
     }
 

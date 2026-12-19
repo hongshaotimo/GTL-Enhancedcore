@@ -5,13 +5,15 @@ import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
+import com.gtladd.gtladditions.client.gui.StructureTierPreview;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.lowdragmc.lowdraglib.gui.util.ClickData;
 import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet;
+import org.gtlcore.gtlcore.client.preview.PreviewBlockPosHash;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
@@ -32,18 +34,19 @@ public final class PreviewPreparation {
     private static final int CHECK_INTERVAL = 256;
     private static final Map<LazyMultiblockPreviewWidget, Pages> PAGES = new IdentityHashMap<>();
     private static final Map<Object, Pages> OWNERS = new IdentityHashMap<>();
-    private static Scope scope;
+    private static Pages attachingPage;
+    private static PatternPreviewWidget matchingShell;
     private static int layoutRevision;
     private static boolean layoutRefresh;
 
     private PreviewPreparation() {}
 
-    /** Only our preparation shell and completed wrapper use this alternative to native CACHE.computeIfAbsent. */
+    /** Only the staged widget being attached may publish the prepared array. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static Object patterns(Map cache, Object definition, Function nativeFactory, Object widget) {
-        if (scope == null) return cache.computeIfAbsent(definition, nativeFactory);
-        if (scope.shell) return ((PreviewPageAccess) widget).enhanced$newPatterns(0);
-        Object[] patterns = scope.pages.patterns;
+        if (attachingPage == null || attachingPage.definition != definition)
+            return cache.computeIfAbsent(definition, nativeFactory);
+        Object[] patterns = attachingPage.patterns;
         cache.put(definition, patterns);
         return patterns;
     }
@@ -60,6 +63,7 @@ public final class PreviewPreparation {
         if (pages == null || pages.failed || pages.requested < 0) return;
         long deadline = System.nanoTime() + Math.max(1, budgetNanos);
         try {
+            boolean canForm = FormedMachinePreview.prepare(pages.definition.getId());
             if (pages.build == null) {
                 long started = System.nanoTime();
                 pages.build = new Build(pages, shell(pages));
@@ -68,13 +72,25 @@ public final class PreviewPreparation {
                 return;
             }
             Build build = pages.build;
-            String phase = build.phase.name();
-            long started = System.nanoTime();
-            boolean finished = build.step(deadline);
-            pages.phaseNanos.merge(phase, System.nanoTime() - started, Long::sum);
-            if (!finished) return;
+            if (build.phase == Phase.MATCH && !canForm) {
+                // Native formation installs the mask once. Yield, never sleep or join a decode.
+                // Failed assets return true immediately. A stalled provider must not block JEI forever.
+                long now = System.nanoTime();
+                if (build.maskWait == 0) build.maskWait = now;
+                if (now - build.maskWait < 15_000_000_000L) return;
+            }
+            do {
+                Phase phase = build.phase;
+                long started = System.nanoTime();
+                boolean finished = build.step(deadline);
+                long end = System.nanoTime();
+                pages.phaseNanos.merge(phase.name(), end - started, Long::sum);
+                pages.maxStepNanos.merge(phase.name(), end - started, Math::max);
+                if (finished) break;
+                // Keep native matches and callbacks on a separate frame, including the retry path.
+                if (end >= deadline || build.phase == Phase.MATCH || phase == Phase.MATCH || build.phase == Phase.ATTACH) return;
+            } while (true);
             pages.build = null;
-            disposeShell(build.shell);
             int selected = pages.requested;
             if (build.result == null) {
                 // Native initializePattern filters controller-less shapes. Discover them only when visited.
@@ -96,9 +112,11 @@ public final class PreviewPreparation {
             }
             if (pages.widget == null) {
                 long attaching = System.nanoTime();
-                scope = new Scope(pages, false);
+                // Keep the normal constructor: addon controls are installed at its return after setupScene.
+                Pages previous = attachingPage;
+                attachingPage = pages;
                 try { pages.widget = PatternPreviewWidget.getPatternWidget(pages.definition); }
-                finally { scope = null; }
+                finally { attachingPage = previous; }
                 OWNERS.put(pages.widget, pages);
                 wrapper.installReady(pages.widget);
                 pages.phaseNanos.merge("ATTACH_AND_NATIVE_SLOTS", System.nanoTime() - attaching, Long::sum);
@@ -161,7 +179,13 @@ public final class PreviewPreparation {
         result.put("requested", pages.requested);
         result.put("phase", pages.build == null ? "IDLE" : pages.build.phase.name());
         result.put("failed", pages.failed);
+        // Subset of SHELL_AND_SHAPES, not an additional phase.
+        result.put("shapeLookupNanos", pages.shapeLookupNanos);
+        result.put("indexedGeometry", pages.indexed);
+        result.put("indexBytes", PreviewGeometry.weight());
+        result.put("slicedMatches", pages.slicedMatches);
         result.put("phaseNanos", Map.copyOf(pages.phaseNanos));
+        result.put("maxStepNanos", Map.copyOf(pages.maxStepNanos));
         return result;
     }
 
@@ -173,34 +197,52 @@ public final class PreviewPreparation {
     private static void markLayoutChanged() { layoutRevision++; layoutRefresh = true; }
 
     private static PatternPreviewWidget shell(Pages pages) {
-        scope = new Scope(pages, true);
-        PatternPreviewWidget shell;
-        try { shell = PatternPreviewWidget.getPatternWidget(pages.definition); }
-        finally { scope = null; }
+        // Core's JEI factory defers SceneWidget, controls and native slots until ensurePreview().
+        // Matching only needs a scratch helper; leave it without a renderer on every variant.
+        PatternPreviewWidget shell = PatternPreviewWidget.forJei(pages.definition);
         if (pages.patterns == null) {
-            pages.shapes.addAll(pages.definition.getMatchingShapes().stream().filter(java.util.Objects::nonNull).toList());
+            long started = System.nanoTime();
+            var indexed = PreviewGeometry.lookup(pages.definition);
+            // A deferred tier selection is a single-use view. Never replace or cache it as the full machine.
+            boolean tierArt = com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(pages.definition.getId());
+            var cut = indexed == null && !tierArt ? null : StructureTierPreview.INSTANCE.takeCut(pages.definition);
+            pages.deferredCut = cut != null;
+            if (indexed != null && cut == null) {
+                pages.shapes.addAll(indexed);
+                pages.indexed = true;
+            } else {
+                var shapes = cut != null ? cut : pages.definition.getMatchingShapes();
+                for (var shape : shapes) if (shape != null) pages.shapes.add(PreviewGeometry.Page.nativePage(shape));
+            }
+            pages.shapeLookupNanos = System.nanoTime() - started;
             pages.patterns = ((PreviewPageAccess) shell).enhanced$newPatterns(pages.shapes.size());
         }
         return shell;
     }
 
-    private static void disposeShell(PatternPreviewWidget shell) {
-        LazyMultiblockPreviewWidget.releaseScene(shell);
-        shell.clearAllWidgets();
+    public static boolean preparingWithoutScene(Object widget) {
+        return matchingShell == widget;
     }
 
-    private record Scope(Pages pages, boolean shell) {}
+    public static boolean isDeferredCut(Object widget) {
+        var pages=OWNERS.get(widget);
+        return pages!=null ? pages.deferredCut : attachingPage!=null && attachingPage.deferredCut;
+    }
 
     private static final class Pages {
         final LazyMultiblockPreviewWidget wrapper;
         final MultiblockMachineDefinition definition;
-        final List<MultiblockShapeInfo> shapes = new ArrayList<>();
+        final List<PreviewGeometry.Page> shapes = new ArrayList<>();
         final Map<String, Long> phaseNanos = new LinkedHashMap<>();
+        final Map<String, Long> maxStepNanos = new LinkedHashMap<>();
         Object[] patterns;
         PatternPreviewWidget widget;
         Build build;
         int requested = 0;
         int built;
+        int slicedMatches;
+        long shapeLookupNanos;
+        boolean indexed, deferredCut;
         boolean failed;
         Pages(LazyMultiblockPreviewWidget wrapper, MultiblockMachineDefinition definition) {
             this.wrapper = wrapper;
@@ -209,7 +251,7 @@ public final class PreviewPreparation {
     }
 
     private enum Phase { SCAN, POPULATE, MATCH, PREDICATES, MATERIALS, MODULES, MERGE_MODULES,
-        RESTORE_HOST, FINISH }
+        RESTORE_HOST, FINISH, ATTACH }
 
     private static final class Build {
         final Pages pages;
@@ -217,14 +259,20 @@ public final class PreviewPreparation {
         final PreviewPageAccess access;
         final TrackedDummyWorld world;
         final BlockPos region;
-        final BlockInfo[][][] blocks;
-        final Map<BlockPos, BlockInfo> blockMap = new Object2ObjectOpenHashMap<>();
-        final Map<BlockPos, BlockInfo> hostBlocks = new Object2ObjectOpenHashMap<>();
-        final Set<BlockPos> moduleBlocks = new ObjectOpenHashSet<>();
-        final Map<BlockPos, TraceabilityPredicate> predicates = new Object2ObjectOpenHashMap<>();
+        final PreviewGeometry.Page geometry;
+        int runIndex, positionIndex;
+        PreviewSliceMatcher matcher;
+        // Vec3i's polynomial hash has long collision chains on structures wider than 31 blocks.
+        // Use the same packed-coordinate strategy as the upstream preview world.
+        final Map<BlockPos, BlockInfo> blockMap;
+        // Native module initialization only asks whether the current point belongs to the host.
+        // Index just the overlap, not a second copy of every block in the preview.
+        final Map<BlockPos, BlockInfo> hostOverlaps = new Object2ObjectOpenCustomHashMap<>(PreviewBlockPosHash.INSTANCE);
+        final Set<BlockPos> moduleBlocks = new ObjectOpenCustomHashSet<>(PreviewBlockPosHash.INSTANCE);
+        Map<BlockPos, TraceabilityPredicate> predicates = new Object2ObjectOpenCustomHashMap<>(PreviewBlockPosHash.INSTANCE);
         final Map<Object, Object> parts = new Object2ObjectOpenHashMap<>();
-        final Set<BlockPos> modulePositions = new ObjectOpenHashSet<>();
-        final Map<BlockPos, AEItemKey> materialKeys = new LinkedHashMap<>();
+        final Set<BlockPos> modulePositions = new ObjectOpenCustomHashSet<>(PreviewBlockPosHash.INSTANCE);
+        Map<BlockPos, AEItemKey> materialKeys;
         final List<IMultiController> modules = new ArrayList<>();
         Iterator<ModuleRenderInfo> moduleLayouts;
         BlockPos hostPosition;
@@ -235,6 +283,7 @@ public final class PreviewPreparation {
         Iterator<Map.Entry<BlockPos, BlockInfo>> entries;
         Iterator<Map.Entry<BlockPos, TraceabilityPredicate>> predicateEntries;
         int x, y, z, moduleIndex;
+        long maskWait;
         Phase phase = Phase.SCAN;
         Object result;
 
@@ -244,7 +293,21 @@ public final class PreviewPreparation {
             access = (PreviewPageAccess) shell;
             world = access.enhanced$previewWorld();
             region = access.enhanced$nextRegion();
-            blocks = pages.shapes.isEmpty() ? new BlockInfo[0][][] : pages.shapes.get(pages.requested).getBlocks();
+            geometry = pages.shapes.isEmpty() ? null : pages.shapes.get(pages.requested);
+            blockMap = new Object2ObjectOpenCustomHashMap<>(geometry == null ? 0 : geometry.visible(), PreviewBlockPosHash.INSTANCE);
+        }
+
+        private void addCell(BlockInfo info, int x, int y, int z) {
+            BlockPos position = region.offset(x, y, z);
+            var entity = access.enhanced$previewController(info, position);
+            if (entity instanceof IMachineBlockEntity holder
+                    && holder.getMetaMachine() instanceof IMultiController multi
+                    && multi.self().getDefinition() == pages.definition) {
+                holder.getSelf().setLevel(world);
+                controller = multi;
+                controllerInShape = new BlockPos(x, y, z);
+            }
+            blockMap.put(position, access.enhanced$plainBlock(info.getBlockState()));
         }
 
         @SuppressWarnings("unchecked")
@@ -252,21 +315,31 @@ public final class PreviewPreparation {
             int work = 0;
             switch (phase) {
                 case SCAN -> {
-                    while (x < blocks.length) {
-                        if (y == blocks[x].length) { x++; y = 0; z = 0; continue; }
-                        if (z == blocks[x][y].length) { y++; z = 0; continue; }
-                        BlockInfo info = blocks[x][y][z];
-                        if (info != null) {
-                            BlockPos position = region.offset(x, y, z);
-                            var entity = access.enhanced$previewController(info, position);
-                            if (entity instanceof IMachineBlockEntity holder
-                                    && holder.getMetaMachine() instanceof IMultiController multi
-                                    && multi.self().getDefinition() == pages.definition) {
-                                holder.getSelf().setLevel(world);
-                                controller = multi;
-                                controllerInShape = new BlockPos(x, y, z);
+                    if (geometry == null) return true;
+                    var blocks = geometry.source();
+                    if (blocks == null) {
+                        while (runIndex < geometry.runs().size()) {
+                            long run = geometry.runs().get(runIndex);
+                            var info = geometry.palette()[(int) run];
+                            int end = (int) (run >>> 32);
+                            if (info != null && !EmptyPreviewCells.empty(info)) {
+                                while (positionIndex < end) {
+                                    int xy = positionIndex / geometry.depth();
+                                    addCell(info, xy / geometry.height(), xy % geometry.height(), positionIndex % geometry.depth());
+                                    positionIndex++;
+                                    if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
+                                }
                             }
-                            blockMap.put(position, access.enhanced$plainBlock(info.getBlockState()));
+                            positionIndex = end;
+                            runIndex++;
+                            if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
+                        }
+                    } else while (x < blocks.length) {
+                        if (blocks[x] == null || y == blocks[x].length) { x++; y = 0; z = 0; continue; }
+                        if (blocks[x][y] == null || z == blocks[x][y].length) { y++; z = 0; continue; }
+                        BlockInfo info = blocks[x][y][z];
+                        if (info != null && !EmptyPreviewCells.empty(info)) {
+                            addCell(info, x, y, z);
                         }
                         z++;
                         if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
@@ -279,17 +352,36 @@ public final class PreviewPreparation {
                     while (entries.hasNext()) {
                         var entry = entries.next();
                         world.addBlock(entry.getKey(), entry.getValue());
-                        hostBlocks.put(entry.getKey(), entry.getValue());
                         if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
                     }
                     phase = Phase.MATCH;
                 }
                 case MATCH -> {
-                    world.setInnerBlockEntity(controller.self().holder.getSelf());
-                    // The installed matcher and formation callbacks are one indivisible operation.
-                    access.enhanced$formPreview(blockMap.keySet(), controller);
+                    if (matcher == null) {
+                        world.setInnerBlockEntity(controller.self().holder.getSelf());
+                        matcher = PreviewSliceMatcher.begin(controller, blockMap.size());
+                    }
+                    if (matcher != null && !matcher.advance(deadline)) return false;
+                    boolean sliced = matcher != null && matcher.matched();
+                    if (sliced) {
+                        pages.slicedMatches++;
+                        org.gtlcore.gtlcore.api.gui.preview.PreviewBuildTiming.formController(controller);
+                    } else {
+                        PatternPreviewWidget previous = matchingShell;
+                        matchingShell = shell;
+                        try { access.enhanced$formPreview(blockMap.keySet(), controller); }
+                        finally { matchingShell = previous; }
+                    }
+                    matcher = null;
                     Map<BlockPos, TraceabilityPredicate> matched = controller.getMultiblockState().getMatchContext().get("predicates");
-                    predicateEntries = matched == null ? java.util.Collections.emptyIterator() : matched.entrySet().iterator();
+                    // The staged match owns its map. Only module merging requires a writable copy.
+                    if (sliced && matched != null && !(controller instanceof IModularMachineHost<?>)) {
+                        predicates = matched;
+                        predicateEntries = java.util.Collections.emptyIterator();
+                    } else {
+                        if (matched != null) predicates = new Object2ObjectOpenCustomHashMap<>(matched.size(), PreviewBlockPosHash.INSTANCE);
+                        predicateEntries = matched == null ? java.util.Collections.emptyIterator() : matched.entrySet().iterator();
+                    }
                     phase = Phase.PREDICATES;
                 }
                 case PREDICATES -> {
@@ -299,6 +391,7 @@ public final class PreviewPreparation {
                         if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
                     }
                     entries = blockMap.entrySet().iterator();
+                    materialKeys = new Object2ObjectOpenCustomHashMap<>(blockMap.size(), PreviewBlockPosHash.INSTANCE);
                     phase = Phase.MATERIALS;
                 }
                 case MATERIALS -> {
@@ -322,7 +415,7 @@ public final class PreviewPreparation {
                         }
                         return false;
                     }
-                    entries = hostBlocks.entrySet().iterator();
+                    entries = hostOverlaps.entrySet().iterator();
                     phase = Phase.RESTORE_HOST;
                 }
                 case RESTORE_HOST -> {
@@ -330,7 +423,11 @@ public final class PreviewPreparation {
                     if (controller instanceof IModularMachineHost<?>) {
                         while (entries.hasNext()) {
                             var entry = entries.next();
-                            if (!modulePositions.contains(entry.getKey())) world.addBlock(entry.getKey(), entry.getValue());
+                            if (!modulePositions.contains(entry.getKey())) {
+                                // TrackedDummyWorld.addBlock ignores air, so clear a covered air cell explicitly.
+                                if (EmptyPreviewCells.empty(entry.getValue())) world.removeBlock(entry.getKey());
+                                else world.addBlock(entry.getKey(), entry.getValue());
+                            }
                             if (++work % CHECK_INTERVAL == 0 && System.nanoTime() >= deadline) return false;
                         }
                     }
@@ -338,15 +435,19 @@ public final class PreviewPreparation {
                 }
                 case FINISH -> {
                     result = access.enhanced$finishPattern(blockMap, moduleBlocks, controller, predicates, parts, materialKeys);
-                    return true;
+                    // Sorting and preparing native slots are separate, non-interruptible pieces.
+                    phase = Phase.ATTACH;
                 }
+                case ATTACH -> { return true; }
             }
             return false;
         }
 
         private boolean stepModules(IModularMachineHost<?> host, long deadline) {
             if (moduleLayouts == null) {
-                var layouts = host.getModulesForRendering();
+                // One immutable snapshot per preparation, including across frame boundaries.
+                // Dynamic hosts are queried again on the next preview, never cached by controller class.
+                var layouts = List.copyOf(host.getModulesForRendering());
                 if (layouts.isEmpty()) return true;
                 hostPosition = region.offset(controllerInShape);
                 if (world.getBlockEntity(hostPosition) instanceof IMachineBlockEntity holder
@@ -364,10 +465,13 @@ public final class PreviewPreparation {
                     var definition = layout.moduleDefinition();
                     var shapes = definition.getMatchingShapes();
                     if (shapes.isEmpty()) continue;
-                    var module = access.enhanced$initializeModule(definition, shapes.get(0),
-                            hostPosition.offset(layout.calculateModuleOffset(hostFront, hostUp)),
-                            layout.calculateModuleFront(hostFront, hostUp), layout.calculateModuleUp(hostFront, hostUp),
-                            blockMap, hostBlocks, moduleBlocks);
+                    var origin = hostPosition.offset(layout.calculateModuleOffset(hostFront, hostUp));
+                    var front = layout.calculateModuleFront(hostFront, hostUp);
+                    var up = layout.calculateModuleUp(hostFront, hostUp);
+                    var shape = EmptyPreviewCells.module(definition, shapes.get(0), origin, front, up,
+                            layout.flipped(), world, geometry, region, blockMap, hostOverlaps);
+                    var module = access.enhanced$initializeModule(definition, shape, origin, front, up, layout.flipped(),
+                            blockMap, hostOverlaps, moduleBlocks);
                     if (module != null) modules.add(module);
                 } catch (Exception failure) {
                     com.gregtechceu.gtceu.GTCEu.LOGGER.warn("Failed to render module in pattern preview", failure);
@@ -379,15 +483,12 @@ public final class PreviewPreparation {
 
         void cancel() {
             // Every position belongs to this newly allocated preview region; completed pages keep their own regions.
-            for (BlockPos position : blockMap.keySet()) {
-                world.removeBlock(position);
-                world.blockEntities.remove(position);
-            }
+            for (BlockPos position : blockMap.keySet()) world.removeBlock(position);
+            for (BlockPos position : hostOverlaps.keySet()) world.removeBlock(position);
             for (IMultiController module : modules) PreviewPatternMemory.releaseState(module.getMultiblockState());
             if (controller != null) PreviewPatternMemory.releaseState(controller.getMultiblockState());
-            blockMap.clear(); hostBlocks.clear(); predicates.clear(); parts.clear(); moduleBlocks.clear();
-            materialKeys.clear();
-            disposeShell(shell);
+            blockMap.clear(); hostOverlaps.clear(); predicates.clear(); parts.clear(); moduleBlocks.clear();
+            if (materialKeys != null) materialKeys.clear();
         }
     }
 }

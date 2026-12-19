@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "result": {
+    "item": "kubejs:disabled_rocket_tier_4",
+    "count": 1
+  },
+  "ingredients": [
+    {
+      "item": "kubejs:disabled_rocket_tier_3"
+    }
+  ]
+}

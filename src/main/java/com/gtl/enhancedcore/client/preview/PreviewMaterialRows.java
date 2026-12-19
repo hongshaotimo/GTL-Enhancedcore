@@ -9,7 +9,6 @@ import com.lowdragmc.lowdraglib.gui.widget.ImageWidget;
 import com.lowdragmc.lowdraglib.gui.widget.SlotWidget;
 import com.lowdragmc.lowdraglib.jei.IngredientIO;
 import com.lowdragmc.lowdraglib.utils.CycleItemStackHandler;
-import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -19,8 +18,6 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.Level;
 
 public final class PreviewMaterialRows {
     private PreviewMaterialRows() {}
@@ -53,16 +50,6 @@ public final class PreviewMaterialRows {
             simple.getCandidates().stream().filter(stack -> !stack.isEmpty()).map(AEItemKey::of).forEach(result::add);
         }
         return result;
-    }
-
-    /** 山海：shared by the budgeted preparation phase and the native fallback. */
-    public static AEItemKey material(Level level, BlockPos pos, BlockInfo info) {
-        var state = info.getBlockState();
-        var stack = state.getBlock().getCloneItemStack(level, pos, state);
-        if (stack.isEmpty() && !state.getFluidState().isEmpty()) {
-            stack = state.getFluidState().getType().getBucket().getDefaultInstance();
-        }
-        return stack.isEmpty() ? null : AEItemKey.of(stack);
     }
 
     public static String countLabel(int minimum, int maximum) {
@@ -137,16 +124,28 @@ public final class PreviewMaterialRows {
         candidates.setVisible(false);
         candidates.setActive(false);
         slots.clear();
-        var amounts = new LinkedHashMap<Material, Integer>();
-        var optionsByPredicate = new LinkedHashMap<TraceabilityPredicate, LinkedHashMap<AEItemKey, List<AEItemKey>>>();
+        // Reuse the material and counter across cells with the same predicate and item, including NBT.
+        var counts = new LinkedHashMap<Material, int[]>();
+        var byPredicate = new java.util.IdentityHashMap<TraceabilityPredicate, LinkedHashMap<AEItemKey, int[]>>();
+        var controller = pattern.enhanced$controllerPosition();
         pattern.enhanced$materials().forEach((pos, item) -> {
             var predicate = pattern.enhanced$predicates().get(pos);
-            var options = optionsByPredicate.computeIfAbsent(predicate, key -> new LinkedHashMap<>())
-                    .computeIfAbsent(item, key -> alternatives(predicate, key));
-            int section = pos.equals(pattern.enhanced$controllerPosition()) ? 0 : options.size() > 1 ? 1 : 2;
-            var material = new Material(item, options, section);
-            amounts.merge(material, 1, Integer::sum);
+            if (pos.equals(controller)) {
+                counts.computeIfAbsent(new Material(item, alternatives(predicate, item), 0), ignored -> new int[1])[0]++;
+                return;
+            }
+            var items = byPredicate.computeIfAbsent(predicate, key -> new LinkedHashMap<>());
+            var count = items.get(item);
+            if (count == null) {
+                var options = alternatives(predicate, item);
+                var material = new Material(item, options, options.size() > 1 ? 1 : 2);
+                count = counts.computeIfAbsent(material, ignored -> new int[1]);
+                items.put(item, count);
+            }
+            count[0]++;
         });
+        var amounts = new LinkedHashMap<Material, Integer>();
+        counts.forEach((material, count) -> amounts.put(material, count[0]));
         var entries = new ArrayList<>(amounts.entrySet());
         entries.sort(Comparator.comparingInt(entry -> entry.getKey().section()));
         var requirements = new LinkedHashMap<Material, String>();

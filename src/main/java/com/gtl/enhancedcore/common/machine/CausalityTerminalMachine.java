@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.machine;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtl.enhancedcore.common.recipe.MachineRecipeIO;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeHandler;
@@ -23,6 +24,8 @@ import com.lowdragmc.lowdraglib.gui.widget.Widget;
 import com.lowdragmc.lowdraglib.gui.widget.WidgetGroup;
 
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
 import net.minecraft.ChatFormatting;
 import com.lowdragmc.lowdraglib.misc.ItemStackTransfer;
@@ -42,6 +45,7 @@ import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -264,13 +268,24 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
             return;
         }
         if (!this.pendingOutput.isEmpty()) {
+            // A full output bus can outlast the power supply. A completed roll is already paid.
+            if (this.progress >= runTicks()) {
+                tryFinish();
+                return;
+            }
             long eut = eut();
             if (this.energyContainer == null || this.energyContainer.getEnergyStored() < eut) {
                 cancelRun();
                 return;
             }
-            this.energyContainer.removeEnergy(eut);
-            this.progress = Math.min(runTicks(), this.progress + 1);
+            long paid = this.energyContainer.removeEnergy(eut);
+            if (paid != eut) {
+                // IEnergyContainer.removeEnergy returns the positive quantity actually removed.
+                if (paid > 0) this.energyContainer.addEnergy(paid);
+                cancelRun();
+                return;
+            }
+            this.progress++;
             this.markDirty();
             if (this.progress >= runTicks()) tryFinish();
             return;
@@ -315,7 +330,7 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
         return this.getRecipeType().recipeBuilder(GTLEnhancedcore.id("causality_transfer")).duration(1).buildRawRecipe();
     }
 
-    /** 运行结束：把输出塞进输出仓；塞不下就等下一 tick（持续耗电）。 */
+    /** 运行已付清：堵仓时仅重试剩余产物，不再扣电或重新抽签。 */
     private void tryFinish() {
         if (!this.pendingSuccess) {
             cancelRun();
@@ -361,12 +376,12 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
     }
 
     public Component getDiagnostic() {
+        if (this.progress >= runTicks()) return MachineDiagnostics.text("output");
         if (this.energyContainer == null || this.energyContainer.getEnergyStored() < eut()) {
-            return com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("power");
+            return MachineDiagnostics.text("power");
         }
-        if (this.progress >= runTicks()) return com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text("output");
         if (!this.pendingOutput.isEmpty()) return null;
-        return com.gtl.enhancedcore.common.recipe.MachineDiagnostics.text(
+        return MachineDiagnostics.text(
                 this.mappings.isEmpty() ? "mapping" : "sample");
     }
 
@@ -378,6 +393,8 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
         } else if (!this.recipeLogic.isWorkingEnabled()) {
             textList.add(Component.translatable("gui.gtl_enhancedcore.causality_terminal.disabled")
                     .withStyle(ChatFormatting.RED));
+        } else if (this.progress >= runTicks()) {
+            textList.add(MachineDiagnostics.text("output").copy().withStyle(ChatFormatting.YELLOW));
         } else if (this.progress > 0) {
             int percent = getProgressPercent();
             int remainingSeconds = Math.max(0, runTicks() - this.progress) / 20;
@@ -454,5 +471,10 @@ public class CausalityTerminalMachine extends WorkableElectricMultiblockMachine 
         @Override
         public void attachTooltips(TooltipsPanel tooltipsPanel) {
         }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

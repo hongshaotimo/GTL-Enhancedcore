@@ -2,8 +2,11 @@ package com.gtl.enhancedcore.common.machine;
 
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic;
 import com.gtladd.gtladditions.api.machine.multiblock.GTLAddWorkableElectricParallelHatchMultipleRecipesMachine;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 临界增殖反应堆（UHV）：走 GTLAdditions 官方跨配方并行体系，非本模组 IV 隔离订单。
@@ -51,5 +54,10 @@ public final class HighFluxBreederReactorMachine extends GTLAddWorkableElectricP
             long total = (long) CROSS_RECIPE_THREADS + Math.max(0, getMachine().getAdditionalThread());
             return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, total));
         }
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
     }
 }

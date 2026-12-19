@@ -28,6 +28,8 @@ import com.gregtechceu.gtceu.api.machine.trait.NotifiableItemStackHandler;
 import com.gregtechceu.gtceu.integration.ae2.machine.feature.IGridConnectedMachine;
 import com.gregtechceu.gtceu.integration.ae2.machine.trait.GridNodeHolder;
 import com.gtl.enhancedcore.common.gui.PagedInventoryWidget;
+import com.gtl.enhancedcore.common.gui.TitledMachineUIWidget;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import com.lowdragmc.lowdraglib.gui.texture.IGuiTexture;
 import com.lowdragmc.lowdraglib.gui.texture.ResourceTexture;
 import com.lowdragmc.lowdraglib.gui.widget.Widget;
@@ -336,6 +338,11 @@ IStorageProvider {
         this.clearInventory(this.machineStorage.storage);
         this.invalidateCellCache();
         IStorageProvider.requestUpdate(this.getMainNode());
+    }
+
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMachineUIWidget.create(this, player);
     }
 
     public Widget createUIWidget() {

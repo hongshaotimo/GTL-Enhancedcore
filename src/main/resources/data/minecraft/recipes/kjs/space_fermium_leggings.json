@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "result": {
+    "item": "kubejs:space_fermium_leggings",
+    "count": 1
+  },
+  "template": {
+    "item": "gtceu:quarktech_leggings"
+  },
+  "base": {
+    "item": "kubejs:fermium_leggings"
+  },
+  "addition": {
+    "item": "gtceu:luv_fluid_regulator"
+  }
+}

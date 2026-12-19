@@ -1,0 +1,116 @@
+{
+  "revision": "DTSB-X2R",
+  "states": [
+    "off",
+    "standby",
+    "running"
+  ],
+  "phase_keys": 193,
+  "receivers": [
+    {
+      "center": [
+        44.5,
+        12.86,
+        28.37
+      ],
+      "station": 0,
+      "height": 10,
+      "amplitude": 1.129,
+      "phase": 0.0,
+      "inner_face": 2.302,
+      "half": 2.18,
+      "pair": [
+        "jaw1.L.travel",
+        "jaw1.R.travel"
+      ],
+      "node": "beam1.volume"
+    },
+    {
+      "center": [
+        47.5,
+        20.86,
+        29.37
+      ],
+      "station": 1,
+      "height": 18,
+      "amplitude": 1.08,
+      "phase": 0.109,
+      "inner_face": 2.302,
+      "half": 2.18,
+      "pair": [
+        "jaw2.L.travel",
+        "jaw2.R.travel"
+      ],
+      "node": "beam2.volume"
+    },
+    {
+      "center": [
+        40.5,
+        28.86,
+        32.37
+      ],
+      "station": 2,
+      "height": 26,
+      "amplitude": 1.035,
+      "phase": 0.218,
+      "inner_face": 2.302,
+      "half": 2.18,
+      "pair": [
+        "jaw3.L.travel",
+        "jaw3.R.travel"
+      ],
+      "node": "beam3.volume"
+    },
+    {
+      "center": [
+        42.5,
+        36.86,
+        34.37
+      ],
+      "station": 3,
+      "height": 34,
+      "amplitude": 0.944,
+      "phase": 0.327,
+      "inner_face": 2.302,
+      "half": 2.18,
+      "pair": [
+        "jaw4.L.travel",
+        "jaw4.R.travel"
+      ],
+      "node": "beam4.volume"
+    },
+    {
+      "center": [
+        43.5,
+        45.25,
+        40.37
+      ],
+      "station": 4,
+      "height": 42,
+      "amplitude": 0.803,
+      "phase": 0.436,
+      "inner_face": 2.302,
+      "half": 2.18,
+      "pair": [
+        "jaw5.L.travel",
+        "jaw5.R.travel"
+      ],
+      "node": "beam5.volume"
+    }
+  ],
+  "outer_trim": {
+    "slot": 12,
+    "clock": "Age in authored frames",
+    "mode": "standby-cold scan, running-steady"
+  },
+  "emitters": {
+    "slot": 13,
+    "mode": "cold standby, low amber active"
+  },
+  "optics": {
+    "slot": 14,
+    "mode": "flow in pass 2 only",
+    "depth_write": false,
+    "physical_collision": false
+  }
+}

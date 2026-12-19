@@ -1,40 +1,17 @@
 package com.gtl.enhancedcore.client.renderer.machine;
 
-import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gregtechceu.gtceu.client.renderer.machine.WorkableCasingMachineRenderer;
-import com.gtl.enhancedcore.client.renderer.ImpulseRenderer;
-import com.gtl.enhancedcore.common.machine.InfinitySingularityCompressorMachine;
-import com.gtl.enhancedcore.common.structure.ImpulseShell;
-import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import org.joml.Matrix4f;
 
 /** Original controller casing and overlays. The world model is drawn by GiantMachinePass. */
 public final class NeutronStarInfinityRenderer extends WorkableCasingMachineRenderer {
     public NeutronStarInfinityRenderer() {
         super(new ResourceLocation("ae2", "block/mysterious_cube_core"),
                 com.gregtechceu.gtceu.GTCEu.id("block/multiblock/fusion_reactor"));
-    }
-
-    @Override
-    public void render(BlockEntity entity, float partial, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (!(entity.getLevel() instanceof TrackedDummyWorld) || !ImpulseShell.enabled()
-                || !(entity instanceof IMachineBlockEntity holder)
-                || !(holder.getMetaMachine() instanceof InfinitySingularityCompressorMachine machine) || !machine.isFormed()) return;
-        var placement = ImpulseShell.placement(machine);
-        var delta = placement.origin().subtract(entity.getBlockPos());
-        var basis = placement.basis().scale(-1, 1, -1);
-        // LDLib stores the scene camera separately. The TESR pose only places the controller.
-        var frame = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose.last().pose())
-                .translate(delta.getX() + .5f, delta.getY() + .5f, delta.getZ() + .5f).mul(basis);
-        ImpulseRenderer.preview(frame, basis, RenderSystem.getProjectionMatrix(), partial);
     }
 
     static double[] toActualRelativeOffset(BlockPattern pattern, double x, double y, double z,
@@ -123,5 +100,5 @@ public final class NeutronStarInfinityRenderer extends WorkableCasingMachineRend
 
     @Override public boolean hasTESR(BlockEntity entity) { return true; }
     @Override public boolean isGlobalRenderer(BlockEntity entity) { return true; }
-    @Override public int getViewDistance() { return 768; }
+    @Override public int getViewDistance() { return com.gtl.enhancedcore.client.renderer.MachineView.controllerDistance(320); }
 }

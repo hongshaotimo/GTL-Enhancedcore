@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore;
 
 import com.google.gson.JsonParser;
+import com.gtl.enhancedcore.common.recipe.C2RecipeDelta;
 import com.gtl.enhancedcore.common.recipe.EquipmentRecipeCatalog;
 import com.gtl.enhancedcore.common.recipe.PlantResearchMigration;
 import java.nio.file.Files;
@@ -42,6 +43,21 @@ public final class EquipmentRecipesRegression {
         require(EquipmentRecipeCatalog.requiresEquipmentRecipe("pattern_generator")
                         && EquipmentRecipeCatalog.requiresEquipmentRecipe("unlisted_equipment"),
                 "Ordinary and future equipment still require recipes"); checked++;
+        // These registrations are outside the machine families listed in registration-baseline.json.
+        var common = Path.of("src/main/java/com/gtl/enhancedcore/common");
+        var items = Files.readString(common.resolve("data/GTLEnhancedcoreItems.java"));
+        var builder = Files.readString(common.resolve("builder/BuilderRegistration.java"));
+        var parts = Files.readString(common.resolve("registration/PartMachineRegistration.java"));
+        for (String output : Set.of("multiblock_builder", "neutron_array_hatch", "assembly_manager", "portable_central_teleporter")) {
+            boolean registered = switch (output) {
+                case "multiblock_builder" -> builder.contains(".block(\"" + output + "\",");
+                case "neutron_array_hatch" -> parts.contains(".machine(\"" + output + "\",");
+                default -> items.contains(".item(\"" + output + "\",");
+            };
+            require(registered && EquipmentRecipeCatalog.requiresEquipmentRecipe(output),
+                    "Equipment must be registered and obtainable: " + output); checked++;
+            expected.add(output);
+        }
         expected.removeIf(output -> !EquipmentRecipeCatalog.requiresEquipmentRecipe(output));
         require(byOutput.keySet().equals(expected), "Every recipe-required registered item needs exactly one acquisition recipe"); checked++;
         var upgradedCircuits = java.util.Map.of(
@@ -61,11 +77,22 @@ public final class EquipmentRecipesRegression {
                     // 允许同阶段前置：MV 无线充能器的配方电压为 LV，其前置 lv_wireless_charger 同为 LV
                     //（2026-09-22 用户指定「配方电压改成 LV」）。真正的约束是不允许前置阶段高于本配方，
                     // 也不允许自引用，否则会出现阶段倒挂或循环依赖。
-                    require(prerequisite != null && prerequisite.tier() <= recipe.tier(),
+                    require(prerequisite != null && prerequisite != recipe && prerequisite.tier() <= recipe.tier(),
                             "No self/forward dependency for " + recipe.output()); checked++;
                 }
             }
-            if (!recipe.method().equals("crafting")) {
+            if (recipe.output().equals("neutron_array_hatch")) {
+                // Tier I consumes the factory itself. Its four specified parts replace the generic circuit cost.
+                var partsRequired = Set.of(
+                        new EquipmentRecipeCatalog.Ingredient("gtl_enhancedcore:neutron_control_factory", false, 1),
+                        new EquipmentRecipeCatalog.Ingredient("gtceu:zpm_machine_hull", false, 1),
+                        new EquipmentRecipeCatalog.Ingredient("gtceu:zpm_field_generator", false, 2),
+                        new EquipmentRecipeCatalog.Ingredient("gtceu:zpm_emitter", false, 4));
+                require(recipe.method().equals("assembler") && EquipmentRecipeCatalog.TIERS.get(recipe.tier()).equals("zpm")
+                                && recipe.fluids().isEmpty() && recipe.ingredients().size() == partsRequired.size()
+                                && Set.copyOf(recipe.ingredients()).equals(partsRequired),
+                        "Tier I neutron array hatch requires the exact ZPM assembly bill"); checked++;
+            } else if (!recipe.method().equals("crafting")) {
                 require(recipe.ingredients().stream().anyMatch(ingredient -> ingredient.id().equals(
                         "gtceu:circuits/" + EquipmentRecipeCatalog.TIERS.get(recipe.tier()))), "Own-tier circuits required: " + recipe.output()); checked++;
             }
@@ -126,6 +153,31 @@ public final class EquipmentRecipesRegression {
                 "Targeted migration neither scans nor inserts absent recipes"); checked++;
         require(recipes.get("gtceu:research_station/1_x_gtceu_processing_plant").equals(migrated),
                 "Targeted migration retains the existing result"); checked++;
+        // The grid sample changes, but already-written data modules keep their original 1x_gtceu_ key.
+        var predecessors = java.util.Map.of("uhv", "uv", "uev", "uhv", "uiv", "uev",
+                "uxv", "uiv", "opv", "uxv", "max", "opv");
+        for (var pair : predecessors.entrySet()) {
+            for (String side : Set.of("input", "output")) {
+                String suffix = "_energy_" + side + "_hatch";
+                String owner = "gtceu:assembly_line/" + pair.getKey() + suffix;
+                String study = "1x_gtceu_" + pair.getValue() + suffix;
+                require(("gtceu:" + pair.getValue() + suffix).equals(C2RecipeDelta.hatchResearchSample(owner, study)),
+                        "C2 study must select the exact old sample " + owner); checked++;
+                for (String wrong : Set.of(study.replace("1x_", "2x_"), study.replace("gtceu_", "gtmadvancedhatch_"),
+                        study.replace(side, side.equals("input") ? "output" : "input"),
+                        "1x_gtceu_" + pair.getKey() + suffix, study + "_4a")) {
+                    require(C2RecipeDelta.hatchResearchSample(owner, wrong) == null,
+                            "Do not retarget a different study on " + owner); checked++;
+                }
+                for (String wrong : Set.of(owner.replace("assembly_line/", "assembler/"),
+                        owner.replace("gtceu:", "gtladditions:"), owner + "_4a")) {
+                    require(C2RecipeDelta.hatchResearchSample(wrong, study) == null,
+                            "Do not retarget a different owner " + wrong); checked++;
+                }
+            }
+        }
+        require(C2RecipeDelta.hatchResearchSample("gtceu:assembly_line/energy_hatch_uv",
+                "1x_gtceu_zpm_energy_input_hatch") == null, "Do not rewrite non-C2 energy hatch samples"); checked++;
         return checked;
     }
 

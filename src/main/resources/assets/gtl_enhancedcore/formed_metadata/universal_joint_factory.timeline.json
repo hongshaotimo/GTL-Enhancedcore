@@ -1,0 +1,218 @@
+{
+  "id": "gtl_enhancedcore:universal_joint_factory",
+  "fps": 24,
+  "samples": 193,
+  "ticks": 160,
+  "nodes": [
+    {
+      "index": 0,
+      "mesh": 0,
+      "name": "主控面与检修廊",
+      "vertices": 38288,
+      "triangles": 20688,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 1,
+      "mesh": 1,
+      "name": "传送辊与压机导轨 1",
+      "vertices": 56736,
+      "triangles": 37544,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 2,
+      "mesh": 2,
+      "name": "传送辊与压机导轨 -1",
+      "vertices": 56736,
+      "triangles": 37544,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 3,
+      "mesh": 3,
+      "name": "山墙窗与檐口 1",
+      "vertices": 45088,
+      "triangles": 27032,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 4,
+      "mesh": 4,
+      "name": "山墙窗与檐口 -1",
+      "vertices": 45088,
+      "triangles": 27032,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 5,
+      "mesh": 5,
+      "name": "伸缩导筒 0",
+      "vertices": 1456,
+      "triangles": 1336,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 6,
+      "mesh": 6,
+      "name": "伸缩导筒 1",
+      "vertices": 1456,
+      "triangles": 1336,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 7,
+      "mesh": 7,
+      "name": "伸缩导筒 2",
+      "vertices": 1456,
+      "triangles": 1336,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 8,
+      "mesh": 8,
+      "name": "伸缩导筒 3",
+      "vertices": 1456,
+      "triangles": 1336,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 9,
+      "mesh": 9,
+      "name": "冲模 0",
+      "vertices": 1248,
+      "triangles": 648,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 10,
+      "mesh": 10,
+      "name": "冲模 1",
+      "vertices": 1248,
+      "triangles": 648,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 11,
+      "mesh": 11,
+      "name": "冲模 2",
+      "vertices": 1248,
+      "triangles": 648,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 12,
+      "mesh": 12,
+      "name": "冲模 3",
+      "vertices": 1248,
+      "triangles": 648,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 13,
+      "mesh": 13,
+      "name": "叶轮 14 20",
+      "vertices": 2226,
+      "triangles": 1680,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 14,
+      "mesh": 14,
+      "name": "叶轮 14 -20",
+      "vertices": 2226,
+      "triangles": 1680,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 15,
+      "mesh": 15,
+      "name": "叶轮 -14 20",
+      "vertices": 2226,
+      "triangles": 1680,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 16,
+      "mesh": 16,
+      "name": "叶轮 -14 -20",
+      "vertices": 2226,
+      "triangles": 1680,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 17,
+      "mesh": 17,
+      "name": "送料托盘 0",
+      "vertices": 784,
+      "triangles": 420,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 18,
+      "mesh": 18,
+      "name": "送料托盘 1",
+      "vertices": 784,
+      "triangles": 420,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 19,
+      "mesh": 19,
+      "name": "送料托盘 2",
+      "vertices": 784,
+      "triangles": 420,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    },
+    {
+      "index": 20,
+      "mesh": 20,
+      "name": "送料托盘 3",
+      "vertices": 784,
+      "triangles": 420,
+      "mode": 0,
+      "tag": 0,
+      "layer": 0
+    }
+  ]
+}

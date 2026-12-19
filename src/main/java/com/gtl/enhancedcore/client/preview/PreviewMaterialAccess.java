@@ -12,8 +12,6 @@ public interface PreviewMaterialAccess {
     BlockPos enhanced$controllerPosition();
     Set<AEItemKey> enhanced$candidates(TraceabilityPredicate predicate);
     Set<BlockPos> enhanced$replaceablePositions();
-    void enhanced$cacheMaterials(Map<BlockPos, AEItemKey> materials,
-            Map<TraceabilityPredicate, Set<AEItemKey>> candidates, Set<BlockPos> replaceable);
 
     interface Rows {
         void enhanced$layoutRows(int width, int height);

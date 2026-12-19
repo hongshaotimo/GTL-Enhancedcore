@@ -1,0 +1,227 @@
+{
+  "schema": "WDT-1",
+  "machine": "gtceu:wood_distillation",
+  "format": "SHM1",
+  "rotations": "native ALL, use real controller transform",
+  "anchor_absolute": [
+    22.5,
+    2.5,
+    2.5
+  ],
+  "mesh_order": [
+    {
+      "group": "fixed",
+      "vertices": 41674,
+      "indices": 68136,
+      "triangles": 22712,
+      "bounds": [
+        [
+          -15.195,
+          0.7334999999999998,
+          4.055999999999999
+        ],
+        [
+          17.064999999999998,
+          23.82,
+          26.79
+        ]
+      ]
+    },
+    {
+      "group": "inspection-shutter",
+      "vertices": 800,
+      "indices": 1344,
+      "triangles": 448,
+      "bounds": [
+        [
+          -14.32,
+          4.731,
+          5.695500000000001
+        ],
+        [
+          -4.68,
+          6.366999999999999,
+          6.0855
+        ]
+      ]
+    },
+    {
+      "group": "gauge-pointer",
+      "vertices": 114,
+      "indices": 192,
+      "triangles": 64,
+      "bounds": [
+        [
+          -0.030000000000001137,
+          0.11899999999999977,
+          -0.024499999999999744
+        ],
+        [
+          0.030000000000001137,
+          0.7010000000000005,
+          0.024499999999999744
+        ]
+      ]
+    },
+    {
+      "group": "hot-indicators-and-condensate",
+      "vertices": 9090,
+      "indices": 13704,
+      "triangles": 4568,
+      "bounds": [
+        [
+          -14.162999999999998,
+          4.977999999999999,
+          6.139999999999999
+        ],
+        [
+          16.548000000000002,
+          19.387,
+          17.118000000000002
+        ]
+      ]
+    },
+    {
+      "group": "quartz-walls",
+      "vertices": 2772,
+      "indices": 4968,
+      "triangles": 1656,
+      "bounds": [
+        [
+          15.295000000000002,
+          9.341,
+          15.866643517720671
+        ],
+        [
+          16.705,
+          19.15,
+          17.27335648227933
+        ]
+      ]
+    }
+  ],
+  "nodes": [
+    "gate shutters +Y",
+    "column indicator Z",
+    "operating light and condensate",
+    "quartz sight wall"
+  ],
+  "mode": "groups 0,1,2 opaque formed; 3 opaque working; 4 depth-tested transparent glass, drawn last; no depth writes in 4",
+  "visual_clock": {
+    "samples_including_endpoint": 145,
+    "period_ticks_full_load": 110,
+    "hold_ticks": 18,
+    "ramp_ticks": 12,
+    "fall_ticks": 16,
+    "threshold": 0.12,
+    "idle_y": 0,
+    "idle_needle_radians": -0.7330382858376184,
+    "time": "phase = (phase + load/110) mod 1; blend moving poses from rest by load; working group only if load larger than threshold",
+    "draw_and_clear": "formed && observer && clear space before any layer; reset on unload, close, obstruct or unform; effects disabled keeps hardware and glass, idle pose"
+  },
+  "materials": [
+    [
+      "Forged iron bearing",
+      "44494a",
+      0.75,
+      0.43
+    ],
+    [
+      "Blasted stainless",
+      "85949c",
+      0.81,
+      0.38
+    ],
+    [
+      "Nickel finish",
+      "d1dad9",
+      0.89,
+      0.255
+    ],
+    [
+      "Passivated shell",
+      "709596",
+      0.82,
+      0.305
+    ],
+    [
+      "Thermal copper",
+      "b07d54",
+      0.84,
+      0.325
+    ],
+    [
+      "Oxide belt",
+      "784c3a",
+      0.68,
+      0.38
+    ],
+    [
+      "Brazed brass",
+      "c99b60",
+      0.87,
+      0.3
+    ],
+    [
+      "Warm refractory",
+      "56493f",
+      0.2,
+      0.67
+    ],
+    [
+      "Grit & graphite",
+      "323638",
+      0.58,
+      0.49
+    ],
+    [
+      "Amber warning",
+      "d59944",
+      0.47,
+      0.36
+    ],
+    [
+      "Cold seal",
+      "506c7b",
+      0.81,
+      0.28
+    ],
+    [
+      "Porcelain gauge mark",
+      "d8d2ba",
+      0.3,
+      0.5
+    ],
+    [
+      "Heated amber view",
+      "ffad45",
+      0.31,
+      0.27
+    ],
+    [
+      "Condensate teal",
+      "6fdacc",
+      0.18,
+      0.27
+    ],
+    [
+      "Quartz observer wall",
+      "b5e1df",
+      0.04,
+      0.24
+    ],
+    [
+      "Valve gasket",
+      "272c30",
+      0.16,
+      0.56
+    ]
+  ],
+  "vertex_rgba8": "R material 0..15; G metallicity; B roughness; A visual material flag 12,13,14",
+  "gauge_pivot_absolute": [
+    23.5,
+    24.5,
+    21.39
+  ],
+  "sha256": "e1c8929f22065d3e9cd7761298da45a133a8b4d29ebfe9bd0cf5477d5f3b947b"
+}

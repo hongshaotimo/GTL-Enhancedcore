@@ -33,6 +33,7 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
     private static final ResourceLocation ATLAS = GTLEnhancedcore.id("textures/gui/builder_forms.png");
     private static final BuilderMotion.Form[] FORMS = BuilderMotion.Form.values();
     private static final int MAIN_Y = 67, LIST_Y = 101, NET_Y = 48, FOOT = 195;
+    private static final int LIST_PITCH = 17, NET_PITCH = 28;
     private enum Panel { MAIN, FORMS, NETWORKS }
     private Panel panel = Panel.MAIN;
     private BuilderWire.View view;
@@ -94,10 +95,11 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         boolean missing = !view.rows().isEmpty() && view.rows().get(0).button() < 0;
         draw(g, missing ? text("list.missing") : text("list.targets", view.totalTargets()), 12, 89, 276, SOFT);
         well(g, 10, 99, 290, 189, 0xffe0e7eb);
+        int hovered = rowAt(x, y, false, view.rows().size());
         for (int i = 0; i < view.rows().size(); i++) {
             var row = view.rows().get(i);
-            int yy = LIST_Y + i * 17;
-            row(g, yy, 16, i, row.selected(), !busy && row.button() >= 0 && within(x, y, 12, yy, 276, 16));
+            int yy = LIST_Y + i * LIST_PITCH;
+            row(g, yy, LIST_PITCH - 1, i, row.selected(), !busy && row.button() >= 0 && hovered == i);
             int right = Math.min(100, font.width(row.detail()));
             draw(g, row.label(), 17, yy + 4, 262 - right, INK);
             draw(g, row.detail(), 283 - right, yy + 4, right, missing ? 0xff834528 : SOFT);
@@ -118,11 +120,20 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         return 0;
     }
 
+    /** Rows have a one-pixel gutter. Hover, tooltip and actions must all exclude that pixel. */
+    private static int rowAt(int x, int y, boolean network, int count) {
+        int top = network ? NET_Y : LIST_Y;
+        int pitch = network ? NET_PITCH : LIST_PITCH;
+        if (!within(x, y, 12, top, 276, count * pitch)) return -1;
+        int offset = y - top;
+        return offset % pitch == pitch - 1 ? -1 : offset / pitch;
+    }
+
     private void gallery(GuiGraphics g, int x, int y) {
         draw(g, text("forms.current", formName(view.form())), 12, 27, 274, SOFT);
         for (int i = 0; i < FORMS.length; i++) {
             int xx = cardX(i), yy = cardY(i);
-            boolean selected = view.form() == i + 1, hovered = within(x, y, xx, yy, 92, 34);
+            boolean selected = view.form() == i + 1, hovered = !busy() && within(x, y, xx, yy, 92, 34);
             well(g, xx, yy, xx+92, yy+34, selected ? 0xffabd2e3 : hovered ? 0xffd5e9ef : 0xffe3eaee);
             g.fill(xx+3, yy+3, xx+38, yy+31, 0xff253546);
             g.blit(ATLAS, xx+5, yy+5, 32, 24, (float)(i % 3 * 64), (float)(i / 3 * 48), 64, 48, 192, 192);
@@ -141,17 +152,19 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         well(g, 10, NET_Y-2, 290, 190, 0xffe0e7eb);
         if (networks == null) return;
         if (networks.entries().isEmpty()) g.drawWordWrap(font, text("me.empty"), 17, 65, 260, SOFT);
+        boolean editable = !busy();
+        int hovered = rowAt(x, y, true, networks.entries().size());
         for (int i = 0; i < networks.entries().size(); i++) {
             var net = networks.entries().get(i);
-            int yy = NET_Y + i*28;
-            row(g, yy, 27, i, net.id().equals(networks.bound()), within(x,y,12,yy,276,27));
+            int yy = NET_Y + i * NET_PITCH;
+            row(g, yy, NET_PITCH - 1, i, net.id().equals(networks.bound()), editable && hovered == i);
             draw(g, Component.literal(net.name()), 17, yy+4, 205, INK);
             draw(g, Component.literal(net.location()), 17, yy+15, 266, SOFT);
             var state = text(net.online() ? "me.online" : "me.offline");
             draw(g, state, 283-font.width(state), yy+4, 60, net.online() ? 0xff1b6849 : SOFT);
         }
-        button(g, 10, FOOT, 97, 18, text("me.clear"), networks.bound() != null, x, y);
-        button(g, 111, FOOT, 75, 18, text("me.refresh"), true, x, y);
+        button(g, 10, FOOT, 97, 18, text("me.clear"), editable && networks.bound() != null, x, y);
+        button(g, 111, FOOT, 75, 18, text("me.refresh"), editable, x, y);
         pages(g, x, y, networks.page(), networks.pages());
     }
 
@@ -160,9 +173,10 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         if (selected) g.fill(12, y, 14, y+height, ACCENT);
     }
     private void pages(GuiGraphics g, int x, int y, int page, int pages) {
-        if (pages == 1) return;
-        iconButton(g, 198, FOOT, 3, 3, page > 0, x, y);
-        iconButton(g, 272, FOOT, 2, 3, page + 1 < pages, x, y);
+        if (pages <= 1) return;
+        boolean enabled = panel != Panel.NETWORKS || !busy();
+        iconButton(g, 198, FOOT, 3, 3, enabled && page > 0, x, y);
+        iconButton(g, 272, FOOT, 2, 3, enabled && page + 1 < pages, x, y);
         g.drawCenteredString(font, text("pages", page + 1, pages), 244, FOOT+5, INK);
     }
 
@@ -185,11 +199,13 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
             return;
         }
         if (panel == Panel.NETWORKS) {
-            if (networks != null && within(xx, yy, 12, NET_Y, 276, networks.entries().size()*28)) {
-                var n = networks.entries().get((yy-NET_Y)/28);
+            if (networks == null) return;
+            int index = rowAt(xx, yy, true, networks.entries().size());
+            if (index >= 0) {
+                var n = networks.entries().get(index);
                 g.renderComponentTooltip(font, List.of(Component.literal(n.name()), Component.literal(n.location()),
-                        text(n.online() ? "me.pick_online" : "me.pick_offline")), x, y);
-            } else if (networks != null && within(xx, yy, 12, 27, 276, 15)) g.renderTooltip(font, text("me.current", networks.selection()), x, y);
+                        busy() ? view.status() : text(n.online() ? "me.pick_online" : "me.pick_offline")), x, y);
+            } else if (within(xx, yy, 12, 27, 276, 15)) g.renderTooltip(font, text("me.current", networks.selection()), x, y);
             return;
         }
         Component tip = null;
@@ -202,8 +218,10 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         else if (within(xx, yy, 272, MAIN_Y, 18, 18)) tip = text("recover", view.recover());
         else if (within(xx, yy, 111, MAIN_Y, 99, 18)) tip = text("tempo_tip");
         else if (within(xx, yy, 10, 41, 280, 22)) tip = view.status();
-        else if (within(xx, yy, 12, LIST_Y, 276, view.rows().size()*17)) {
-            var r = view.rows().get((yy-LIST_Y) / 17);
+        else {
+            int index = rowAt(xx, yy, false, view.rows().size());
+            if (index < 0) return;
+            var r = view.rows().get(index);
             g.renderComponentTooltip(font, List.of(r.label(), r.detail()), x, y);
             return;
         }
@@ -226,8 +244,8 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         if (panel == Panel.NETWORKS) {
             if (within(xx, yy, 222, 7, 68, 18)) panel = Panel.MAIN;
             else if (networks != null && !busy()) {
-                int row = (yy-NET_Y)/28;
-                if (within(xx, yy, 12, NET_Y, 276, networks.entries().size()*28))
+                int row = rowAt(xx, yy, true, networks.entries().size());
+                if (row >= 0)
                     BuilderWire.bindNetwork(menu.containerId, networks.entries().get(row).id());
                 else if (within(xx, yy, 10, FOOT, 97, 18) && networks.bound() != null) send(ME_CLEAR);
                 else if (within(xx, yy, 111, FOOT, 75, 18)) send(ME_REFRESH);
@@ -248,21 +266,31 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         else if (within(xx, yy, 84, FOOT, 60, 18) && canPlay()) action = RUN;
         else if (within(xx, yy, 148, FOOT, 46, 18) && canCancel()) action = CANCEL;
         else if (pageClick(xx, yy, view.page(), view.pages(), PREV, NEXT)) return true;
-        else if (!busy() && within(xx, yy, 12, LIST_Y, 276, view.rows().size()*17)) action = view.rows().get((yy-LIST_Y)/17).button();
+        else if (!busy()) {
+            int row = rowAt(xx, yy, false, view.rows().size());
+            if (row >= 0) action = view.rows().get(row).button();
+        }
         if (action < 0) return super.mouseClicked(x, y, button);
         send(action); return true;
     }
 
     private boolean pageClick(int x, int y, int page, int pages, int prev, int next) {
-        if (within(x, y, 198, FOOT, 18, 18) && page > 0) { send(prev); return true; }
-        if (within(x, y, 272, FOOT, 18, 18) && page+1 < pages) { send(next); return true; }
-        return false;
+        int step = pageStep(x, y, page, pages);
+        if (step == 0) return false;
+        send(step < 0 ? prev : next);
+        return true;
+    }
+
+    private static int pageStep(int x, int y, int page, int pages) {
+        if (page > 0 && within(x, y, 198, FOOT, 18, 18)) return -1;
+        if (page + 1 < pages && within(x, y, 272, FOOT, 18, 18)) return 1;
+        return 0;
     }
 
     @Override public boolean mouseScrolled(double x, double y, double scroll) {
         if (view != null && panel != Panel.FORMS && within((int)(x-leftPos),(int)(y-topPos),10,panel == Panel.MAIN ? LIST_Y : NET_Y,280,panel == Panel.MAIN ? 85 : 140)) {
             boolean net = panel == Panel.NETWORKS;
-            if (net && networks == null) return true;
+            if (net && (networks == null || busy())) return true;
             int page = net ? networks.page() : view.page(), pages = net ? networks.pages() : view.pages();
             if (scroll > 0 && page > 0) send(net ? ME_PREV : PREV);
             if (scroll < 0 && page+1 < pages) send(net ? ME_NEXT : NEXT);

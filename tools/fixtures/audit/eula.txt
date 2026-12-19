@@ -1,0 +1,2 @@
+# User explicitly agreed on 2026-09-25 for isolated local verification.
+eula=true

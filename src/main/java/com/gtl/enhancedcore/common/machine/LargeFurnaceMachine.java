@@ -5,14 +5,17 @@ import com.gtl.enhancedcore.common.recipe.ThreadLimitedRecipeLogic;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
+import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
 import com.gtladd.gtladditions.api.machine.feature.IThreadModifierPart;
 import com.gtladd.gtladditions.api.machine.multiblock.GTLAddWorkableElectricParallelHatchMultipleRecipesMachine;
+import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 
 import org.gtlcore.gtlcore.common.data.GTLRecipeModifiers;
 
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * 大型电炉 —— 11×12×10 多方块，使用 GTCEu FURNACE_RECIPES。
@@ -124,4 +127,8 @@ public class LargeFurnaceMachine extends GTLAddWorkableElectricParallelHatchMult
         return Component.translatable("tooltip.gtl_enhancedcore.credit");
     }
 
+    @Override
+    public ModularUI createUI(Player player) {
+        return TitledMultiblockUIWidget.create(this, player);
+    }
 }
