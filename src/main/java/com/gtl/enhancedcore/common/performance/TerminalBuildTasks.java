@@ -42,14 +42,19 @@ public final class TerminalBuildTasks {
     public static boolean tracking() { return tracking; }
 
     public static void changed(ServerLevel level, BlockPos pos, BlockState state) {
+        changed(level, pos, null, state);
+    }
+
+    public static void changed(ServerLevel level, BlockPos pos, BlockState previous, BlockState state) {
         if (!level.getServer().isSameThread()) {
             var immutable = pos.immutable();
             level.getServer().execute(() -> changed(level, immutable, state));
             return;
         }
-        if (active != null && active.level == level) active.changed(pos, state);
-        if (!JOBS.isEmpty()) for (var job : JOBS) if (job.level == level) job.changed(pos, state);
-        if (!RESUMES.isEmpty() && RESUMES.removeIf(saved -> saved.changed(level, pos))) updateTracking();
+        boolean tickFlagOnly = TerminalBuildFaces.tickFlagOnly(previous, state) && level.getBlockState(pos) == state;
+        if (active != null && active.level == level) active.changed(pos, state, tickFlagOnly);
+        if (!JOBS.isEmpty()) for (var job : JOBS) if (job.level == level) job.changed(pos, state, tickFlagOnly);
+        if (!tickFlagOnly && !RESUMES.isEmpty() && RESUMES.removeIf(saved -> saved.changed(level, pos))) updateTracking();
     }
 
     private static void updateTracking() { tracking = active != null || !JOBS.isEmpty() || !RESUMES.isEmpty(); }

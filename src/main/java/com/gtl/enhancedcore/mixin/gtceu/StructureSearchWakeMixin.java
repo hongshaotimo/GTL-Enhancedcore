@@ -20,10 +20,9 @@ public abstract class StructureSearchWakeMixin {
     private void enhancedcore$wakeUnfinishedStructure(BlockPos pos, LevelChunk chunk, BlockState oldState,
             BlockState state, int flags, int recursionLeft, CallbackInfo ci) {
         if ((Object) this instanceof ServerLevel level && oldState != state) {
-            if (TerminalBuildTasks.tracking()) {
-                BlockReplacementTransaction.terminalBlockChanged(level, pos);
-                TerminalBuildTasks.changed(level, pos, state);
-            }
+            if (TerminalBuildTasks.tracking()
+                    && !BlockReplacementTransaction.terminalBlockChanged(level, pos, oldState, state))
+                TerminalBuildTasks.changed(level, pos, oldState, state);
             StructureSearchScheduler.watches(level).blockChanged(pos.getX(), pos.getY(), pos.getZ());
             if (level.getServer().isSameThread())
                 com.gtl.enhancedcore.common.structure.DraconicVolumes.of(level).visualPartChanged(pos, oldState, state);

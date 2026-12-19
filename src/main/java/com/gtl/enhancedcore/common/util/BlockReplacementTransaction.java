@@ -34,12 +34,23 @@ public final class BlockReplacementTransaction {
 
     /** Observe writes performed by other code while a terminal placement awaits Forge approval.
      * Only the server thread that owns this provisional placement can report such a change. */
-    public static void terminalBlockChanged(ServerLevel level, BlockPos pos) {
+    public static boolean terminalBlockChanged(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
         Capture capture = ACTIVE.get();
-        if (capture != null && capture.level == level && capture.approving && capture.positions.contains(pos)) {
+        if (capture == null || capture.level != level) return false;
+        if (capture.approving && capture.positions.contains(pos)) {
             if (capture.edited == null) capture.edited = new HashSet<>();
             capture.edited.add(pos.immutable());
+            return false; // a Forge listener's edit is not part of our transaction
         }
+        var rollback = capture.rollback;
+        if (rollback != null && level.restoringBlockSnapshots && rollback.pos.equals(pos)
+                && rollback.before == before && rollback.after == after && level.getBlockState(pos) == after) {
+            // Consume this exact restore's notification before its neighbour callbacks.
+            // No blanket ignore for the rollback phase, this position, or the entire job.
+            capture.rollback = null;
+            return true;
+        }
+        return false;
     }
 
     public static Result replace(ServerLevel level, ServerPlayer player, BlockPos position, BlockState replacement,
@@ -149,11 +160,22 @@ public final class BlockReplacementTransaction {
                     for (int index = snapshots.size() - 1; index >= 0; index--) {
                         var snapshot = snapshots.get(index);
                         if (capture.edited != null && capture.edited.contains(snapshot.getPos())) continue;
+                        var pos = snapshot.getPos();
+                        var before = level.getBlockState(pos);
+                        var after = snapshot.getReplacedBlock();
+                        capture.rollback = new RollbackNotice(pos.immutable(), before, after);
                         try {
                             if (!snapshot.restore(true, false))
-                                GTLEnhancedcore.LOGGER.error("Replacement rollback rejected at {}", snapshots.get(index).getPos());
+                                GTLEnhancedcore.LOGGER.error("Replacement rollback rejected at {}", pos);
                         } catch (RuntimeException failure) {
-                            GTLEnhancedcore.LOGGER.error("Replacement rollback failed at {}", snapshots.get(index).getPos(), failure);
+                            GTLEnhancedcore.LOGGER.error("Replacement rollback failed at {}", pos, failure);
+                        } finally {
+                            capture.rollback = null;
+                            // A failed or intercepted restore may leave a persistent edit.
+                            // Do not let the owning or any queued build use stale limits.
+                            if (com.gtl.enhancedcore.common.performance.TerminalBuildTasks.tracking()
+                                    && level.getBlockState(pos) != after)
+                                com.gtl.enhancedcore.common.performance.TerminalBuildTasks.changed(level, pos, level.getBlockState(pos));
                         }
                     }
                 }
@@ -214,6 +236,8 @@ public final class BlockReplacementTransaction {
         }
     }
 
+    private record RollbackNotice(BlockPos pos, BlockState before, BlockState after) {}
+
     private static final class Capture {
         private final ServerLevel level;
         private final int snapshotStart;
@@ -221,6 +245,7 @@ public final class BlockReplacementTransaction {
         private final List<ItemEntity> drops = new ArrayList<>();
         private Set<BlockPos> edited;
         private boolean approving;
+        private RollbackNotice rollback;
 
         private Capture(ServerLevel level, BlockPos position, int snapshotStart) {
             this.level = level;

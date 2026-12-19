@@ -1,127 +1,89 @@
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.FileSystems;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
-import java.nio.file.attribute.BasicFileAttributeView;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.zip.ZipEntry;
+import java.io.*;
+import java.nio.file.*;
+import java.util.*;
 import java.util.zip.ZipFile;
+import javax.imageio.ImageIO;
 
-/** Finish the remapped, unsigned production JAR. Never recompress unrelated entries.
- * Keep reviewed encodings separate from byte-identical changes to the outer ZIP method. */
+/** Only replaces verified entries in a private copy of the remapped production archive. */
 public final class StoreTextures {
-    private static final String PREFIX = "assets/gtl_enhancedcore/textures/";
-
-    private record Entry(long size, long crc, int method) {}
-    private record Pending(Path file, String hash) {}
-
-    private static String hash(InputStream input) throws IOException {
-        try (input) {
-            var sha = MessageDigest.getInstance("SHA-256");
-            var bytes = new byte[65536];
-            for (int count; (count = input.read(bytes)) != -1;) sha.update(bytes, 0, count);
-            return HexFormat.of().formatHex(sha.digest());
-        } catch (NoSuchAlgorithmException impossible) {
-            throw new AssertionError(impossible);
-        }
-    }
-
-    private static Map<String, Entry> inventory(ZipFile jar) throws IOException {
-        var entries = new LinkedHashMap<String, Entry>();
-        var zip = jar.entries();
-        while (zip.hasMoreElements()) {
-            var e = zip.nextElement();
-            if (e.getName().matches("(?i)META-INF/[^/]+\\.(SF|RSA|DSA|EC)"))
-                throw new IOException("Texture packing must precede signing");
-            if (entries.put(e.getName(), new Entry(e.getSize(), e.getCrc(), e.getMethod())) != null)
-                throw new IOException("Duplicate production entry: " + e.getName());
-        }
-        return entries;
-    }
+    private static final String PREFIX = "assets/gtl_enhancedcore/";
+    private static final String TRUST = "data/gtl_enhancedcore/packed-meshes.sha256";
+    private record Job(String source, String destination, Path blob, String digest) {}
 
     public static void main(String[] args) throws IOException {
-        if (args.length != 4) throw new IllegalArgumentException("StoreTextures <jar> <textures> <generated> <profiles.tsv>");
-        var archive = Path.of(args[0]);
-        if (Files.isSymbolicLink(archive) || !archive.getFileName().toString().endsWith(".jar"))
-            throw new IOException("Expected a direct Gradle output jar");
-        var jobs = new LinkedHashMap<String, Pending>();
-        Map<String, Entry> before;
+        ImageIO.setUseCache(false);
+        Path archive = Path.of(args[0]), cache = Path.of(args[1]);
+        var jobs = new LinkedHashMap<String,Job>();
+        var trusted = new TreeSet<String>();
+        var entries = new HashSet<String>();
         try (var jar = new ZipFile(archive.toFile())) {
-            before = inventory(jar);
-            for (String line : Files.readAllLines(Path.of(args[3]))) {
-                String[] f = line.split("\t", -1);
-                if (f.length != 4 || !f[0].matches("[a-z0-9_]+\\.png"))
-                    throw new IOException("Invalid profile");
+            jar.stream().forEach(e -> {
+                if (e.getName().matches("(?i)META-INF/[^/]+\\.(RSA|DSA|EC|SF)"))
+                    throw new IllegalStateException("Signed archive cannot be repacked");
+                if (!e.isDirectory() && !entries.add(e.getName())) throw new IllegalStateException("Duplicate entry");
+            });
+            for (String row : Files.readAllLines(Path.of(args[2]))) {
+                String[] f = row.split("\t");
+                if (f.length != 5 || !f[0].matches("(textures/[a-z0-9_]+\\.png|models/formed/[a-z0-9_]+\\.bin\\.gz)")
+                        || !f[3].matches("[0-9a-f]{64}")) throw new IOException("Invalid packing manifest");
                 String name = PREFIX + f[0];
+                String output = name.replace(".png", ".webp");
+                var file = cache.resolve(f[3]);
                 var entry = jar.getEntry(name);
-                Path source = Path.of(args[1]).resolve(f[0]);
-                if (Files.isRegularFile(source) != (entry != null)) throw new IOException("Stale texture: " + name);
-                if (entry == null) continue;
-                String raw = hash(Files.newInputStream(source)), current = hash(jar.getInputStream(entry));
-                if (!raw.equals(f[1])) {
-                    if (!raw.equals(current)) throw new IOException("Unreviewed texture changed: " + name);
-                    continue;
+                if (entry == null || !f[2].equals(PackTextures.hash(jar.getInputStream(entry)))
+                        || !f[4].equals(PackTextures.hash(Files.newInputStream(file)))
+                        || jobs.containsKey(name) || !output.equals(name) && jar.getEntry(output) != null)
+                    throw new IOException("Source or cache mismatch: " + name);
+                try (var stream = jar.getInputStream(entry)) {
+                    if (name.endsWith(".png")) PackTextures.verifyPng(stream, file, Integer.parseInt(f[1]));
+                    else trusted.add(PackTextures.verifyMesh(stream, file));
+                } catch (Exception e) {
+                    throw new IOException("Java decoder failed for " + name, e);
                 }
-                if (current.equals(f[3]) && entry.getMethod() == ZipEntry.STORED) continue;
-                Path generated = Path.of(args[2]).resolve(f[0]);
-                if (!(raw.equals(current) || current.equals(f[3])) || !hash(Files.newInputStream(generated)).equals(f[3]))
-                    throw new IOException("Stale packed asset: " + name);
-                jobs.put(name, new Pending(generated, f[3]));
-            }
-            // Only direct, large PNGs whose *outer* DEFLATE expanded. Do not touch
-            // texture contents, paths or metadata sidecars. Never replace a modded
-            // payload with source data based solely on its path, CRC or size.
-            for (String name : before.keySet()) {
-                if (jobs.containsKey(name) || !name.startsWith(PREFIX)) continue;
-                var entry = jar.getEntry(name);
-                if (entry.getMethod() != ZipEntry.DEFLATED || entry.getSize() < (1L << 20)
-                        || entry.getCompressedSize() <= entry.getSize()) continue;
-                String leaf = name.substring(PREFIX.length());
-                if (!leaf.matches("[a-z0-9_]+\\.png")) continue;
-                Path source = Path.of(args[1]).resolve(leaf);
-                if (!Files.isRegularFile(source) || Files.isSymbolicLink(source)) continue;
-                String original = hash(jar.getInputStream(entry));
-                if (original.equals(hash(Files.newInputStream(source)))) {
-                    jobs.put(name, new Pending(source, original));
-                }
+                jobs.put(name, new Job(name, output, file, f[4]));
+                entries.remove(name);
+                entries.add(output);
             }
         }
-        if (jobs.isEmpty()) return;
-        Path stage = Files.createTempFile(archive.getParent(), "textures-", ".tmp");
+        Path stage = Files.createTempFile(archive.getParent(), "asset-stage-", ".tmp");
         try {
             Files.copy(archive, stage, StandardCopyOption.REPLACE_EXISTING);
-            try (var zip = FileSystems.newFileSystem(stage, Map.of("compressionMethod", "STORED", "useTempFile", "true"))) {
-                for (var item : jobs.entrySet()) {
-                    var path = zip.getPath("/" + item.getKey());
-                    var time = Files.getLastModifiedTime(path);
-                    Files.copy(item.getValue().file, path, StandardCopyOption.REPLACE_EXISTING);
-                    Files.getFileAttributeView(path, BasicFileAttributeView.class).setTimes(time, time, time);
-                }
-            }
-            try (var jar = new ZipFile(stage.toFile())) {
-                var after = inventory(jar);
-                if (!before.keySet().equals(after.keySet())) throw new IOException("Production entry set changed");
-                for (String name : before.keySet()) {
-                    Pending pending = jobs.get(name);
-                    if (pending == null) {
-                        if (!before.get(name).equals(after.get(name))) throw new IOException("Unrelated entry changed: " + name);
-                    } else if (after.get(name).method != ZipEntry.STORED
-                            || !hash(jar.getInputStream(jar.getEntry(name))).equals(pending.hash)) {
-                        throw new IOException("Texture JAR validation failed: " + name);
+            try (var fs = FileSystems.newFileSystem(stage, Map.of("compressionMethod","STORED","useTempFile","true"))) {
+                for (var job : jobs.values()) {
+                    var original = fs.getPath("/" + job.source);
+                    var target = fs.getPath("/" + job.destination);
+                    var timestamp = Files.getLastModifiedTime(original);
+                    Files.copy(job.blob, target, StandardCopyOption.REPLACE_EXISTING);
+                    Files.setLastModifiedTime(target, timestamp);
+                    if (!target.equals(original)) {
+                        // Resource.metadata() looks up the suffix of the resource actually opened.
+                        // Keep .png.mcmeta for PNG overrides and mirror it for the bundled fallback.
+                        var metadata = fs.getPath("/" + job.source + ".mcmeta");
+                        if (Files.isRegularFile(metadata)) {
+                            var copy = fs.getPath("/" + job.destination + ".mcmeta");
+                            Files.copy(metadata, copy, StandardCopyOption.COPY_ATTRIBUTES);
+                            entries.add(job.destination + ".mcmeta");
+                        }
+                        Files.delete(original); // staging ZIP entry only
                     }
                 }
+                var path = fs.getPath("/" + TRUST);
+                Files.writeString(path, String.join("\n", trusted) + "\n", StandardOpenOption.CREATE_NEW);
+                Files.setLastModifiedTime(path, Files.getLastModifiedTime(fs.getPath("/META-INF/mods.toml")));
+                entries.add(TRUST);
+            }
+            try (var jar = new ZipFile(stage.toFile())) {
+                for (var e : Collections.list(jar.entries()))
+                    if (!e.isDirectory() && !entries.remove(e.getName())) throw new IOException("Unexpected " + e.getName());
+                if (!entries.isEmpty()) throw new IOException("Missing entries " + entries);
+                for (var job : jobs.values())
+                    if (!job.digest.equals(PackTextures.hash(jar.getInputStream(jar.getEntry(job.destination)))))
+                        throw new IOException("Packed bytes changed: " + job.destination);
             }
             Files.move(stage, archive, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-            System.out.println("Stored " + jobs.size() + " verified texture streams");
         } finally {
             Files.deleteIfExists(stage);
         }
+        System.out.println("Verified " + jobs.size() + " packed resources, " + trusted.size() + " unique Zstd frames");
     }
 }
-

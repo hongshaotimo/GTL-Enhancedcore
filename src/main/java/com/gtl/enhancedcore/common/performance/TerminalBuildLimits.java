@@ -278,6 +278,19 @@ final class TerminalBuildLimits {
         inTransaction = paying = false;
     }
 
+    /** The tick subscription bit is not a block placement. Recheck the native finite predicate
+     * anyway, so an unusual state-dependent predicate cannot keep a stale count. */
+    boolean unchangedTickMask(BlockPos pos, BlockState live) {
+        int id = index(pos.asLong());
+        if (id < 0) return true;
+        if (invalidated != null) return false;
+        var page = page(id);
+        int at = id & PAGE_MASK;
+        var pending = inTransaction && paying ? staged.get(id) : null;
+        long expected = pending != null ? pending.mask : page.present[at];
+        return observe(pos, groups.get(page.group[at]), live) == expected;
+    }
+
     void changed(long pos, BlockState state) {
         int id = index(pos);
         if (id < 0) return;

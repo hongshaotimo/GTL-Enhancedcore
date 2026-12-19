@@ -1,0 +1,7 @@
+Unmodified runtime libraries distributed as Forge Jar-in-Jar dependencies.
+Apache License, Version 2.0 (see LICENSE-2.0.txt).
+
+org.glavo:webp:0.2.0 (Copyright 2026 Glavo)
+https://repo.maven.apache.org/maven2/org/glavo/webp/0.2.0/
+io.airlift:aircompressor:0.27 (Airlift project)
+https://repo.maven.apache.org/maven2/io/airlift/aircompressor/0.27/

@@ -57,8 +57,21 @@ def _blocks(stream):
         yield row
 
 
+def _mesh_stream(data):
+    stream = GzipFile(fileobj=BytesIO(data))
+    if stream.peek(4)[:4] != b'SHZ1':
+        return stream
+    import zstandard
+    with stream:
+        stream.read(4)
+        frame = stream.read((16 << 20) + 1)
+    if len(frame) > 16 << 20 or zstandard.get_frame_parameters(frame).window_size > 8 << 20:
+        raise ValueError('Oversize packed mesh')
+    return zstandard.ZstdDecompressor().stream_reader(frame)
+
+
 def decode_shm(data):
-    with GzipFile(fileobj=BytesIO(data)) as stream:
+    with _mesh_stream(data) as stream:
         magic = _read(stream, 4)
         if magic == b'SHM1':
             return magic + stream.read()
@@ -67,25 +80,38 @@ def decode_shm(data):
         return b''.join(_blocks(stream))
 
 
+def packed_name(jar, name):
+    if name.startswith('assets/gtl_enhancedcore/textures/') and name.endswith('.png'):
+        webp = name[:-4] + '.webp'
+        if webp in jar.NameToInfo:
+            if name in jar.NameToInfo:
+                raise ValueError('Duplicate PNG and WebP: ' + name)
+            return webp
+    return name
+
+
 def matches_resource(name, packaged, source):
-    """Only allow byte identity, the five audited PNG stream pairs, or exact SHM1 recovery."""
+    """Check reviewed grades in decoded RGBA, and require exact recovery of SHM1."""
     if packaged == source:
         return True
     if name.startswith('assets/gtl_enhancedcore/textures/') and name.endswith('.png'):
+        from PIL import Image
         profiles = Path(__file__).resolve().parents[1] / 'src/pack/texture-streams.tsv'
-        # Review pins both byte streams. The build additionally reconstructs every RGB(A)
-        # byte and checks the sample digest; don't allow generic re-encodes or flipped alpha.
-        pairs = [line.split('\t') for line in profiles.read_text(encoding='utf-8').splitlines()]
-        if len(pairs) != 5 or any(len(row) != 4 for row in pairs) or len({row[0] for row in pairs}) != 5:
-            raise ValueError('Invalid texture-streams.tsv')
-        return any(name == 'assets/gtl_enhancedcore/textures/' + filename
-                   and source[:33] == packaged[:33] and source[-12:] == packaged[-12:]
-                   and sha256(source).hexdigest() == authored
-                   and sha256(packaged).hexdigest() == encoded
-                   for filename, authored, _, encoded in pairs)
+        rows = [line.split('\t') for line in profiles.read_text(encoding='utf-8').splitlines()]
+        match = [int(e) for leaf,e,pin in rows if name == 'assets/gtl_enhancedcore/textures/' + leaf
+                 and sha256(source).hexdigest() == pin]
+        if len(match) != 1 or match[0] not in (0, 1, 2) or packaged[8:16] != b'WEBPVP8L':
+            return False
+        with Image.open(BytesIO(source)) as src, Image.open(BytesIO(packaged)) as dst:
+            if src.size != dst.size or dst.n_frames != 1:
+                return False
+            step = 2 * match[0] + 1
+            palette = [round(c / step) * step for c in range(256)]
+            expected = src.convert('RGBA').point(3 * palette + list(range(256)))
+            return dst.convert('RGBA').tobytes() == expected.tobytes()
     if not name.startswith(ROOT) or not name.endswith('.bin.gz'):
         return False
-    with GzipFile(fileobj=BytesIO(packaged)) as new, GzipFile(fileobj=BytesIO(source)) as old:
+    with _mesh_stream(packaged) as new, GzipFile(fileobj=BytesIO(source)) as old:
         if _read(new, 4) != b'SHP1' or old.peek(4)[:4] != b'SHM1':
             return False
         for block in _blocks(new):

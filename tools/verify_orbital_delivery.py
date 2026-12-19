@@ -11,9 +11,9 @@ import struct
 import zipfile
 
 if __package__:
-    from .packed_shm import decode_shm, matches_resource
+    from .packed_shm import decode_shm, matches_resource, packed_name
 else:
-    from packed_shm import decode_shm, matches_resource
+    from packed_shm import decode_shm, matches_resource, packed_name
 
 PROFILES = {
     'star_core_stripper': ('star_core_stripper', 486, 17059, 111, 34),
@@ -120,10 +120,10 @@ def check(jar, root, approved=None):
         entries = set()
         for path, digest in final['runtime'].items():
             entry = path.replace('/models/formed/', '/formed_metadata/') if path.endswith(('.timeline.json', '.anchors.json')) else path
-            need(entry not in used and jar.namelist().count(entry) == 1, entry + ' duplicate or missing')
+            need(entry not in used and jar.namelist().count(packed_name(jar, entry)) == 1, entry + ' duplicate or missing')
             source = (folder / 'runtime' / path).read_bytes()
             need(index[entry] == digest == sha(source), 'Original delivery mismatch: ' + entry)
-            packed = jar.read(entry)
+            packed = jar.read(packed_name(jar, entry))
             if approved is not None and entry in approved:
                 revision_row = approved[entry]
                 need(entry.startswith(ASSETS + 'shaders/') and revision_row['before'] == digest

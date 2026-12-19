@@ -56,7 +56,20 @@ repositories {
     maven { url = "https://repo.spongepowered.org/repository/maven-public/" }
 }
 
+// Same pinned JVM decoders for production, the isolated build tools and offline builds.
+def codecDir = file("gradle/asset-codecs")
+def codecHashes = [
+    "webp-0.2.0.jar": "3f644c53bec98c7129e3461b947ca918525ea888f151bd226785fb98db75c8d9",
+    "aircompressor-0.27.jar": "fdbef3137a28f63bb0cb93487803080ede746a4ec3d421e36c6f0c305c35e5e4"
+]
+def codecs = files(codecHashes.collect { name, expected ->
+    def lib = new File(codecDir, name)
+    if (MessageDigest.getInstance("SHA-256").digest(lib.bytes).encodeHex().toString() != expected)
+        throw new GradleException("Wrong decoder: " + name)
+    lib
+})
 dependencies {
+    implementation codecs
     minecraft "net.minecraftforge:forge:1.20.1-47.3.7"
     def localDependencies = new groovy.json.JsonSlurper().parse(file("gradle/local-dependencies.json"))
     localDependencies.each { scope, names ->
@@ -93,6 +106,15 @@ tasks.register("verifyLocalDependencies") {
 tasks.named("compileJava") { dependsOn("verifyLocalDependencies") }
 
 jar {
+    from(codecs) { into "META-INF/jarjar" }
+    from(codecDir) {
+        include "metadata.json"
+        into "META-INF/jarjar"
+    }
+    from(codecDir) {
+        include "*.txt"
+        into "META-INF/asset-codecs"
+    }
     manifest {
         attributes([
             "Specification-Title": "GTL-Enhancedcore",
@@ -193,13 +215,13 @@ def packedShm = layout.buildDirectory.dir("generated/packedShm")
 def packingClasses = layout.buildDirectory.dir("classes/meshPacking")
 def compileMeshPacker = tasks.register("compileMeshPacker", JavaCompile) {
     source("src/pack/java/PackMeshes.java", "src/main/java/com/gtl/enhancedcore/common/structure/PackedShm.java")
-    classpath = files()
+    classpath = codecs
     destinationDirectory = packingClasses
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 def packMeshes = tasks.register("packMeshes", JavaExec) {
     dependsOn compileMeshPacker
-    classpath = files(packingClasses)
+    classpath = files(packingClasses) + codecs
     mainClass = "PackMeshes"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = "96m"
@@ -221,44 +243,45 @@ processResources {
     }
 }
 
-// Post-remap only: ForgeGradle rewrites the ZIP during reobfuscation. Keep the
-// authoring tree and dev classpath untouched. Neither tool ships in the mod.
+// Keep authored PNGs on the dev classpath. Pack the production jar after Forge remaps it.
 def textureSource = file("src/main/resources/assets/gtl_enhancedcore/textures")
 def textureProfiles = file("src/pack/texture-streams.tsv")
-def textureOutput = layout.buildDirectory.dir("generated/packedTextures")
+// A changed transport or grade must start from the original entries, even on an incremental build.
+tasks.named("jar", Jar) {
+    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/java/PackTextures.java",
+            "src/pack/java/StoreTextures.java", "src/pack/requirements.txt")
+}
+def assetManifest = layout.buildDirectory.file("generated/gradedAssets.tsv")
+def assetCache = file(".gradle/graded-assets")
 def textureClasses = layout.buildDirectory.dir("classes/texturePacking")
 def packLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 def compileTexturePacker = tasks.register("compileTexturePacker", JavaCompile) {
     source("src/pack/java/PackTextures.java", "src/pack/java/StoreTextures.java")
-    classpath = files()
+    classpath = codecs
     destinationDirectory = textureClasses
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
 }
-def packTextures = tasks.register("packTextures", JavaExec) {
-    dependsOn compileTexturePacker
-    classpath = files(textureClasses)
-    mainClass = "PackTextures"
-    javaLauncher = packLauncher
-    maxHeapSize = "224m"
-    jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1"
-    inputs.file(textureProfiles)
+def packTextures = tasks.register("packTextures", Exec) {
+    dependsOn packMeshes
+    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/requirements.txt", packedShm)
     inputs.files(fileTree(textureSource) { include "*.png" }).withPathSensitivity(PathSensitivity.RELATIVE)
-    outputs.dir(textureOutput)
-    args textureSource.absolutePath, textureOutput.get().asFile.absolutePath, textureProfiles.absolutePath
+    outputs.file(assetManifest)
+    // Recheck the content-addressed cache even after an external cache cleanup.
+    outputs.upToDateWhen { false }
+    commandLine "python", "-B", "src/pack/grade_assets.py", packedShm.get().asFile, assetManifest.get().asFile
 }
 def productionArchive = tasks.named("jar", Jar).flatMap { it.archiveFile }
 tasks.matching { it.name == "reobfJar" }.configureEach {
-    dependsOn packTextures
-    inputs.files(textureClasses, textureProfiles, textureOutput).withPathSensitivity(PathSensitivity.RELATIVE)
+    dependsOn packTextures, compileTexturePacker
+    inputs.files(textureClasses, textureProfiles, assetManifest, codecs).withPathSensitivity(PathSensitivity.RELATIVE)
     doLast {
         project.javaexec {
             executable = packLauncher.get().executablePath.asFile.absolutePath
-            classpath = files(textureClasses)
+            classpath = files(textureClasses) + codecs
             mainClass = "StoreTextures"
-            maxHeapSize = "160m"
-            jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=1"
-            args productionArchive.get().asFile.absolutePath, textureSource.absolutePath,
-                    textureOutput.get().asFile.absolutePath, textureProfiles.absolutePath
+            maxHeapSize = "768m"
+            jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=2"
+            args productionArchive.get().asFile, assetCache, assetManifest.get().asFile
         }
     }
 }

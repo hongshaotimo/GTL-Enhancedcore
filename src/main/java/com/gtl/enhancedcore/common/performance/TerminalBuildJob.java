@@ -329,7 +329,8 @@ final class TerminalBuildJob {
         }
     }
 
-    void changed(BlockPos pos, BlockState state) {
+    void changed(BlockPos pos, BlockState state, boolean tickFlagOnly) {
+        if (tickFlagOnly && limits.unchangedTickMask(pos, state)) return;
         long key = pos.asLong();
         limits.changed(key, state);
         faces.changed(key);
@@ -367,11 +368,14 @@ final class TerminalBuildJob {
         waitingSince = -1;
         faces.advance();
         if (!faces.owns(change, level)) return true;
-        var target = orient(pos, change.before());
-        if (target != change.before()) {
+        var current = level.getBlockState(pos);
+        var target = orient(pos, current);
+        if (target != current) {
             finishingFacing = change;
             try {
-                var result = commit(pos, target, () -> change.current(level) && level.setBlock(pos, target, 3), () -> true, false);
+                var result = commit(pos, target,
+                        () -> change.current(level) && level.getBlockState(pos) == current && level.setBlock(pos, target, 3),
+                        () -> true, false);
                 if (result == Result.CANCELED && finishingFacing != null && faces.owns(change, level)) faces.add(change);
             } finally {
                 finishingFacing = null;

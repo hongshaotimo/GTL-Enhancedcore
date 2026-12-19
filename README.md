@@ -35,13 +35,13 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 
 ## 构建
 
-需要 JDK 21。依赖 JAR 不入库，请按 `gradle/local-dependencies.json` 自行放入 `libs/`（构建时会校验，缺失直接报错）。Oculus 1.8.0 仅用于编译光影适配，不随核心打包。Windows 执行：
+需要 JDK 21 和 Python 3.12。首次构建前用 `python -m pip install -r src/pack/requirements.txt` 安装打包工具。按 `gradle/local-dependencies.json` 将游戏模组依赖放入 `libs/`。Oculus 只用于编译光影适配。Windows 构建命令如下。
 
 ```powershell
 .\build.bat --no-pause --offline --deploy
 ```
 
-产物位于 `build/libs/`；构建包含离线 `regressionTest`。
+产物位于 `build/libs/`，默认构建包含离线 `regressionTest`。构建会自动分级压缩巨构贴图并无损封装模型，保留源文件。两套 Java 解码库由 `gradle/asset-codecs/` 随核心内置，玩家无需另装。详见[分级压缩](docs/api/性能与预览.md#巨构资源分级压缩)。
 
 源码入口：`src/main/java`；资源和 Mixin：`src/main/resources`；离线回归：`src/test`；隔离审计：`src/audit`。
 

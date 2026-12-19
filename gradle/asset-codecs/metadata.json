@@ -1,0 +1,28 @@
+{
+  "jars": [
+    {
+      "identifier": {
+        "group": "io.airlift",
+        "artifact": "aircompressor"
+      },
+      "version": {
+        "range": "[0.27]",
+        "artifactVersion": "0.27"
+      },
+      "path": "META-INF/jarjar/aircompressor-0.27.jar",
+      "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "org.glavo",
+        "artifact": "webp"
+      },
+      "version": {
+        "range": "[0.2.0]",
+        "artifactVersion": "0.2.0"
+      },
+      "path": "META-INF/jarjar/webp-0.2.0.jar",
+      "isObfuscated": false
+    }
+  ]
+}

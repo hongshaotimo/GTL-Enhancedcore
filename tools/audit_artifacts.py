@@ -10,9 +10,9 @@ import struct
 import zipfile
 
 if __package__:
-    from .packed_shm import matches_resource, verify_pose_companions
+    from .packed_shm import matches_resource, packed_name, verify_pose_companions
 else:
-    from packed_shm import matches_resource, verify_pose_companions
+    from packed_shm import matches_resource, packed_name, verify_pose_companions
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -204,7 +204,10 @@ def main():
         for path in (ROOT/'src/main/resources').rglob('*'):
             if path.is_file() and path.suffix in {'.gz', '.png', '.obj', '.mtl', '.json', '.mcmeta', '.vsh', '.fsh', '.glsl', '.cfg'}:
                 name = path.relative_to(ROOT/'src/main/resources').as_posix()
-                assert matches_resource(name, jar.read(name), path.read_bytes()), f'Packaged resource mismatch: {name}'
+                entry = packed_name(jar, name)
+                assert matches_resource(name, jar.read(entry), path.read_bytes()), f'Packaged resource mismatch: {name}'
+                if entry != name and name + '.mcmeta' in jar.NameToInfo:
+                    assert jar.read(entry + '.mcmeta') == jar.read(name + '.mcmeta'), f'Texture metadata mismatch: {entry}'
         pose_count = verify_pose_companions(jar, ROOT/'src/main/resources')
     if args.resources_only:
         print(f"Verified namespace, languages, resources and {pose_count} pose streams: {artifact.name}")

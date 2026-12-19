@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.resources.metadata.texture.TextureMetadataSection;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.ResourceProvider;
+import org.glavo.webp.WebPImageReader;
 import org.lwjgl.glfw.GLFW;
 import org.lwjgl.opengl.GL;
 import org.lwjgl.opengl.GLCapabilities;
@@ -104,7 +105,11 @@ final class MachineTexture implements AutoCloseable {
     }
 
     MachineTexture(ResourceProvider provider, Spec spec, Fingerprint previous) throws IOException {
-        var resource = provider.getResourceOrThrow(spec.file);
+        // Keep the public PNG name for resource packs. Only the bundled fallback uses VP8L.
+        var override = provider.getResource(spec.file);
+        boolean packed = override.isEmpty();
+        var resource = packed ? provider.getResourceOrThrow(
+                spec.file.withPath(path -> path.replace(".png", ".webp"))) : override.get();
         var metadata = spec.width == 0 && spec.mipLevels == 0
                 ? resource.metadata().getSection(TextureMetadataSection.SERIALIZER).orElse(null) : null;
         linear = spec.mipLevels != 0 || metadata != null && metadata.isBlur();
@@ -125,20 +130,46 @@ final class MachineTexture implements AutoCloseable {
         NativeImage decoded = null;
         // Guard the native decoder before allocating RGBA pixels. A single override is bounded at 128 MiB.
         try (var in = new DataInputStream(new BufferedInputStream(new DigestInputStream(resource.open(), hash), 32768))) {
-            in.mark(24);
-            if (in.readLong() != 0x89504e470d0a1a0aL || in.readInt() != 13 || in.readInt() != 0x49484452)
-                throw new IOException("Not a PNG: " + spec.file);
-            width = in.readInt();
-            height = in.readInt();
+            in.mark(32);
+            if (packed) {
+                if (in.readInt() != 0x52494646) throw new IOException("Expected RIFF: " + spec.file);
+                int size = Integer.reverseBytes(in.readInt());
+                if (size < 18 || size > 48 << 20 || in.readLong() != 0x574542505650384cL)
+                    throw new IOException("Expected single lossless WebP: " + spec.file);
+                int length = Integer.reverseBytes(in.readInt());
+                if (length < 5 || 12L + length + (length & 1) != size || in.readUnsignedByte() != 0x2f)
+                    throw new IOException("Invalid VP8L chunk: " + spec.file);
+                int dimensions = Integer.reverseBytes(in.readInt());
+                width = (dimensions & 16383) + 1;
+                height = ((dimensions >>> 14) & 16383) + 1;
+                if (width > 4096 || height > 4096) throw new IOException("Oversize VP8L: " + spec.file);
+            } else {
+                if (in.readLong() != 0x89504e470d0a1a0aL || in.readInt() != 13 || in.readInt() != 0x49484452)
+                    throw new IOException("Not a PNG: " + spec.file);
+                width = in.readInt();
+                height = in.readInt();
+            }
             if (width <= 0 || height <= 0 || width > 16384 || height > 16384 || (long) width * height > 32L << 20
                     || spec.width != 0 && (spec.width != width || spec.height != height))
                 throw new IOException("Invalid dimensions " + width + "x" + height + " for " + spec.file);
             in.reset();
             // Digest below mark/reset: every byte is hashed once on the ordinary decode.
             // Keep ownership until EOF even when the decoder closes early.
-            decoded = NativeImage.read(NativeImage.Format.RGBA, new FilterInputStream(in) {
+            var shield = new FilterInputStream(in) {
                 @Override public void close() {}
-            });
+            };
+            if (packed) {
+                try (var reader = WebPImageReader.open(shield)) {
+                    if (reader.isAnimated() || reader.isLossy() || reader.getWidth() != width || reader.getHeight() != height)
+                        throw new IOException("Unexpected WebP frame: " + spec.file);
+                    var pixels = reader.readNextFrame().getArgbPixels();
+                    decoded = new NativeImage(width, height, false);
+                    for (int y = 0; y < height; y++) for (int x = 0; x < width; x++) {
+                        int argb = pixels.get();
+                        decoded.setPixelRGBA(x, y, (argb & 0xff00ff00) | ((argb & 255) << 16) | ((argb >>> 16) & 255));
+                    }
+                }
+            } else decoded = NativeImage.read(NativeImage.Format.RGBA, shield);
             in.transferTo(OutputStream.nullOutputStream());
         } catch (IOException | RuntimeException | Error error) {
             if (decoded != null) decoded.close();

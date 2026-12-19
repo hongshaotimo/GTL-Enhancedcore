@@ -1,6 +1,8 @@
 package com.gtl.enhancedcore.common.structure;
 
+import io.airlift.compress.zstd.ZstdInputStream;
 import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -8,7 +10,11 @@ import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Objects;
+import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -19,6 +25,7 @@ import java.util.zip.GZIPInputStream;
  */
 public final class PackedShm extends InputStream {
     private static final int MAGIC = 0x53485031; // SHP1 inside gzip
+    private static final int ZSTD = 0x53485a31; // SHZ1: gzip containing a verified Zstd frame of SHP1
     private static final int BLOCK = 16_384;
     private static final VarHandle WORD = MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
     private final DataInputStream in;
@@ -28,6 +35,31 @@ public final class PackedShm extends InputStream {
 
     private PackedShm(DataInputStream in) { this.in = in; }
 
+    // Zstd is for our own build output only. Resource packs can still supply SHM1 or SHP1.
+    private static final class Bundled {
+        static final Set<String> FRAMES = frames();
+        private static Set<String> frames() {
+            try (var in = PackedShm.class.getResourceAsStream("/data/gtl_enhancedcore/packed-meshes.sha256")) {
+                if (in == null) return Set.of();
+                return Set.copyOf(new String(in.readAllBytes(), java.nio.charset.StandardCharsets.US_ASCII).lines().toList());
+            } catch (IOException e) {
+                return Set.of();
+            }
+        }
+        static InputStream open(DataInputStream input) throws IOException {
+            byte[] bytes = input.readNBytes((16 << 20) + 1);
+            input.close();
+            try {
+                if (bytes.length > (16 << 20) ||
+                        !FRAMES.contains(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))))
+                    throw new IOException("Unrecognized compressed model");
+            } catch (NoSuchAlgorithmException impossible) {
+                throw new AssertionError(impossible);
+            }
+            return new ZstdInputStream(new ByteArrayInputStream(bytes));
+        }
+    }
+
     /** Takes ownership of the supplied resource stream, even if header validation fails. */
     public static DataInputStream open(InputStream source) throws IOException {
         if (source == null) throw new FileNotFoundException("Missing compressed model resource");
@@ -36,10 +68,17 @@ public final class PackedShm extends InputStream {
             owned = new GZIPInputStream(source, 32768);
             var data = new DataInputStream(new BufferedInputStream(owned, 32768));
             data.mark(4);
-            if (data.readInt() == MAGIC) return new DataInputStream(new PackedShm(data));
+            int magic = data.readInt();
+            if (magic == ZSTD) {
+                owned = Bundled.open(data);
+                data = new DataInputStream(new BufferedInputStream(owned, 32768));
+                magic = data.readInt();
+                if (magic != MAGIC) throw new IOException("Invalid SHZ1 payload");
+            }
+            if (magic == MAGIC) return new DataInputStream(new PackedShm(data));
             data.reset();
             return data;
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | LinkageError e) {
             try { owned.close(); } catch (IOException close) { e.addSuppressed(close); }
             throw e;
         }

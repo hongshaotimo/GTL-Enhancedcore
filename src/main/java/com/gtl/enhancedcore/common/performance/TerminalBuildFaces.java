@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.performance;
 
+import com.gregtechceu.gtceu.api.block.BlockProperties;
+import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gtl.enhancedcore.mixin.performance.TerminalBuildPatternAccessor;
@@ -28,9 +30,20 @@ final class TerminalBuildFaces {
         boolean current(ServerLevel level) {
             var owner = chunk.get();
             if (owner == null || owner != level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4)
-                    || level.getBlockState(pos) != before) return false;
+                    || !samePlacement(before, level.getBlockState(pos))) return false;
             return entity == null || (entity.get() != null && entity.get() == level.getBlockEntity(pos));
         }
+    }
+
+    static boolean tickFlagOnly(BlockState before, BlockState after) {
+        return before != null && before != after && before.getBlock() == after.getBlock()
+                && before.getBlock() instanceof IMachineBlock
+                && before.hasProperty(BlockProperties.SERVER_TICK)
+                && before.setValue(BlockProperties.SERVER_TICK, after.getValue(BlockProperties.SERVER_TICK)) == after;
+    }
+
+    private static boolean samePlacement(BlockState before, BlockState after) {
+        return before == after || tickFlagOnly(before, after);
     }
 
     static boolean directional(BlockState state) {
