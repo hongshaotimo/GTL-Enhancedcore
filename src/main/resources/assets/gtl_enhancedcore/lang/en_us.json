@@ -1,4 +1,13 @@
 {
+  "gtl_enhancedcore.terminal_census.checked_cells": "Checked %s predicate positions; %s confirmed anomalies, %s unloaded.",
+  "gtl_enhancedcore.terminal_census.finished": "Structure check finished; see the chat result.",
+  "gtl_enhancedcore.terminal_census.stale": "Structure or chunks changed during the scan; check again.",
+  "gtl_enhancedcore.terminal_census.known_problem": "Confirmed position issue %s · expected %s. Totals still being counted.",
+  "gtl_enhancedcore.terminal_census.progress": "Checking structure %s/%s · confirmed anomalies %s · unloaded %s",
+  "gtl_enhancedcore.terminal_census.parts_progress": "Formed; checking ports: %s/%s",
+  "gtl_enhancedcore.terminal_census.index_wait": "Preparing active structural cell index (skip unrestricted cells)…",
+  "gtl_enhancedcore.terminal_census.lock_wait": "Structure check waiting for controller lock…",
+  "gtl_enhancedcore.terminal_census.accepted": "Structure check accepted; preparing.",
   "gtl_enhancedcore.terminal_census.title": "Structure check · %s | %s",
   "gtl_enhancedcore.terminal_census.formed": "Formed",
   "gtl_enhancedcore.terminal_census.unformed": "Not formed",

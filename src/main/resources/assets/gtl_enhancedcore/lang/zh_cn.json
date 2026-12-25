@@ -1,4 +1,13 @@
 {
+  "gtl_enhancedcore.terminal_census.checked_cells": "检查完成：共检查 %s 个判定位置，确认异常 %s 格，未加载 %s 格。",
+  "gtl_enhancedcore.terminal_census.finished": "结构检测完成，请查看聊天栏结果。",
+  "gtl_enhancedcore.terminal_census.stale": "检测过程中结构或区块发生变化，请重新检测。",
+  "gtl_enhancedcore.terminal_census.known_problem": "已确认一处位置问题 %s · 需要 %s。数量仍在清点。",
+  "gtl_enhancedcore.terminal_census.progress": "结构检测 %s/%s · 已确认异常 %s 格 · 未加载 %s 格",
+  "gtl_enhancedcore.terminal_census.parts_progress": "结构已成型，正在核对仓位：%s/%s",
+  "gtl_enhancedcore.terminal_census.index_wait": "正在准备结构有效格索引（不扫描无判定空白）…",
+  "gtl_enhancedcore.terminal_census.lock_wait": "结构检测等待主控判定锁…",
+  "gtl_enhancedcore.terminal_census.accepted": "已受理结构检测，正在准备检查。",
   "gtl_enhancedcore.terminal_census.title": "结构检测 · %s | %s",
   "gtl_enhancedcore.terminal_census.formed": "已成型",
   "gtl_enhancedcore.terminal_census.unformed": "未成型",

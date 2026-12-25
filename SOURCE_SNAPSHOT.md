@@ -13,3 +13,6 @@ Known source recovery gaps include the original large fragment world collector d
 
 ## Tested incremental update 7.3.65 (terminal construction)
 The tested cumulative candidate SHA-256 is `4e853de0cccb836a043e60ef1291031ddbd8dad9fea2199d3f34ecf5cf865060`; the build overlays only the relevant source classes and translations on the accepted 7.3.64 runtime. The original `Syphon1Site.java` remains missing in the available snapshot; the previously tested `Syphon1Site.class`, orientation call and message were preserved. The original snapshot's clean-rebuild limitation still applies.
+
+## Tested incremental update 7.3.66 (terminal structure detection)
+The tested cumulative candidate SHA-256 is `a6adb0bfb716fe189289bd668de812b974a0f6ad178abd7606d265fa9543217c`. The active-grid scan checks 274,588 real AA-1 predicate sites: 0.450 s first, 0.348 s cached, exactly three introduced errors detected. A small native maintenance-hatch repair also passed. The older scan was observed for 11.29 s but deliberately not run to completion; do not present its estimated completion time as measured. The original source snapshot limitations remain.

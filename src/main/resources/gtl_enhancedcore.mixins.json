@@ -5,6 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "plugin": "com.gtl.enhancedcore.common.performance.PerformanceMixinPlugin",
   "mixins": [
+    "gtceu.CensusStateAccessor",
+    "gtceu.CensusChangeMixin",
     "gtladditions.AstrographCompressionCenterMixin",
     "gtlcore.TerminalCensusDetectMixin",
     "feedback.MabsIvRecipeTypeMixin",
