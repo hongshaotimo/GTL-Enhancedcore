@@ -2,33 +2,179 @@
   "schema": 1,
   "algorithm": "exterior-26-once; immutable-visible-shell; removed-to-any",
   "resources": {
-    "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz": {
-      "resource": "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz",
+    "/data/gtl_enhancedcore/structures/gtl/large_chemical_plant.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/large_chemical_plant.pattern.gz",
       "size": [
-        121,
-        87,
-        97
+        61,
+        36,
+        25
       ],
-      "sourceSha256": "9e61a65f2d983044a046ed51cb3b02afc82889135373c4dd0b8f078b7bec9ebc",
+      "sourceSha256": "d559fdef801c939dcdb2d5caeafd3035247c901c720031bc96bb4d4efc0cfdf5",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 96303,
-      "review": "2026-11-02 import already removes 0 certified hidden fixed blocks; no secondary deletion mask"
+      "remaining": 11571
+    },
+    "/data/gtl_enhancedcore/structures/gtl/integrated_ore_processor.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/integrated_ore_processor.pattern.gz",
+      "size": [
+        79,
+        45,
+        47
+      ],
+      "sourceSha256": "ad5ea9b37d1517d746f9bf834a565f3f6f4c27c6894fdbc96a5f82f10cfad7d9",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 22237
+    },
+    "/data/gtl_enhancedcore/structures/gtl/biological_simulation_laboratory.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/biological_simulation_laboratory.pattern.gz",
+      "size": [
+        41,
+        27,
+        33
+      ],
+      "sourceSha256": "0dda434046cf3f3ef4fe141d6a1d5b84de165679c1b3298a25f6b4c65de551a0",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 6670
+    },
+    "/data/gtl_enhancedcore/structures/gtl/large_incubator.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/large_incubator.pattern.gz",
+      "size": [
+        45,
+        27,
+        26
+      ],
+      "sourceSha256": "ea059cb6cb8d4e264047da40f5fb34b0bcbbc4009f544886425e2cb953f25e7d",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 9173
+    },
+    "/data/gtl_enhancedcore/structures/gtl/arcane_cache_vault.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/arcane_cache_vault.pattern.gz",
+      "size": [
+        67,
+        59,
+        42
+      ],
+      "sourceSha256": "18b2a44c60cea904e800cdf41d9a071281f27915b53b876dd96881d7dee7e6c9",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 23748
+    },
+    "/data/gtl_enhancedcore/structures/gtl/petrochemical_plant.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/petrochemical_plant.pattern.gz",
+      "size": [
+        49,
+        48,
+        31
+      ],
+      "sourceSha256": "235f91cfcba013ae468b97906c543e3c8d71f8866cd2533caaccaeef2ea765ae",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 9488
+    },
+    "/data/gtl_enhancedcore/structures/gtl/chemical_distort.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/chemical_distort.pattern.gz",
+      "size": [
+        80,
+        41,
+        31
+      ],
+      "sourceSha256": "e89d2cddc5308e466e052cdc13b5e385d29f2e3698d66d25d15549d2cc944e33",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 15745
+    },
+    "/data/gtl_enhancedcore/structures/gtl/space_elevator.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/space_elevator.pattern.gz",
+      "size": [
+        99,
+        128,
+        88
+      ],
+      "sourceSha256": "e1968f3e2e4e7cdb70e22db7a84c3daa5f3503e7ff47673cca625d0a6b643883",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 54667
+    },
+    "/data/gtl_enhancedcore/structures/gtl/taixu_turbid_array.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/taixu_turbid_array.pattern.gz",
+      "size": [
+        25,
+        19,
+        17
+      ],
+      "sourceSha256": "6008df1b2f759510e9bb0d17aa3790bb9e545fd07e4aea724da332b441a4e028",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 2340,
+      "review": "TTA-2 authored fixed structure; no secondary masking or excavation"
+    },
+    "/data/gtl_enhancedcore/structures/gtl/advanced_rare_earth_centrifugal.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_rare_earth_centrifugal.pattern.gz",
+      "size": [
+        127,
+        101,
+        108
+      ],
+      "sourceSha256": "8db1588d38b00109889b853be1d0ead74ecd724fa3fa1e70f0763e8d2477b907",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 114562,
+      "review": "ARE-1 authored 114562-cell grid. Keep native masks for native-sized structures only."
+    },
+    "/data/gtl_enhancedcore/structures/gtl/inferno_cleft_smelting_vault.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/inferno_cleft_smelting_vault.pattern.gz",
+      "size": [
+        67,
+        54,
+        84
+      ],
+      "sourceSha256": "93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 46930,
+      "review": "ICV-1 prehollowed 46930 cells; skip second pass."
+    },
+    "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz": {
+      "resource": "/data/gtl_enhancedcore/structures/gtl/antientropy_condensation_center.pattern.gz",
+      "size": [
+        123,
+        108,
+        69
+      ],
+      "sourceSha256": "4a5460fe4ed56844b5ff00853aab120afddc26c261e0a3ae81ee4615cc077d4f",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 61210,
+      "review": "AEC-1 author-prehollowed grid; preserve 30 hatch positions, native whole-grid/no-removal logic. No secondary cache."
     },
     "/data/gtl_enhancedcore/structures/gtl/skeleton_shift_rift_engine.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/skeleton_shift_rift_engine.pattern.gz",
       "size": [
-        31,
-        31,
-        48
+        55,
+        57,
+        69
       ],
-      "sourceSha256": "2c88b55cf401b10c78ff3cb1bac67d41f5823e06f165016207176f3abb20cf8c",
+      "sourceSha256": "7a5620c5fa76516005c66a225b92e5d31cbff9481a85a9b50e7ac41bc9ba3327",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 12742,
-      "review": "2026-10-27 replacement; no old deletion mask"
+      "remaining": 30876,
+      "review": "SR-1 authored shell, no deletion mask"
     },
     "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz",
@@ -61,40 +207,28 @@
     "/data/gtl_enhancedcore/structures/gtl/advanced_vacuum_drying_furnace.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_vacuum_drying_furnace.pattern.gz",
       "size": [
-        57,
-        49,
-        69
+        103,
+        65,
+        40
       ],
-      "sourceSha256": "07ae524fdf5e05bb86ef9e514b09860c473bda021ff2f644987774b47f303d6f",
+      "sourceSha256": "52eeda3f36d30cc8752d49cb3354f1736606a3a400fc4e843f64bf0ad5aa7cbc",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 45807,
-      "review": "2026-10-27 source replacement; no hidden deletion applied"
+      "remaining": 35820
     },
     "/data/gtl_enhancedcore/structures/gtl/cooling_tower.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/cooling_tower.pattern.gz",
       "size": [
-        89,
-        122,
-        89
+        103,
+        146,
+        107
       ],
-      "sourceSha256": "b2901990960928b39d5872c1c780c5147e1357052c5fef03669b588e0f5bfdab",
-      "removed": 5930,
-      "removedBySymbol": {
-        "A": 1246,
-        "C": 1153,
-        "F": 158,
-        "G": 42,
-        "H": 686,
-        "I": 948,
-        "J": 936,
-        "K": 761
-      },
-      "opaqueSymbols": "ABCFGHIJK",
-      "remaining": 96454,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/cooling_tower.pattern.gz",
-      "optimizedSha256": "2fb329c6e8ece14cc9521de95427c322e3ae40a3f6f7bd4638d0b0196cc53253"
+      "sourceSha256": "8562b79736a1a9faf1c7e3e3934095ac7347675ff563c17c3aa67642f0352b56",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 111059
     },
     "/data/gtl_enhancedcore/structures/gtl/crystalline_infinity.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/crystalline_infinity.pattern.gz",
@@ -103,18 +237,11 @@
         105,
         105
       ],
-      "sourceSha256": "ea09be33082a0e316cbe85c978f0deedb1ab4bc5fd185486632fd062d2796122",
-      "removed": 1518,
-      "removedBySymbol": {
-        "B": 1098,
-        "C": 1,
-        "D": 108,
-        "E": 311
-      },
-      "opaqueSymbols": "BDE",
-      "remaining": 38543,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/crystalline_infinity.pattern.gz",
-      "optimizedSha256": "e7e70ab4539e3dae9b20f9f4d678f37a6984c325424b8ffc838b3c6d94ee0d91"
+      "sourceSha256": "0d0d154dd367631a6b565461309239dfb87837c3b9badbddb4a5402cb84bb0ff",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 47676
     },
     "/data/gtl_enhancedcore/structures/gtl/dimensional_focus_engraving_array.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/dimensional_focus_engraving_array.pattern.gz",
@@ -123,40 +250,24 @@
         109,
         109
       ],
-      "sourceSha256": "877401769aba90508200a3b6e4ec95f6353e700b03a88bf59fec81f6df3ac616",
-      "removed": 758,
-      "removedBySymbol": {
-        "C": 99,
-        "D": 12,
-        "E": 642,
-        "G": 4,
-        "H": 1
-      },
-      "opaqueSymbols": "CDEFG",
-      "remaining": 43616,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/dimensional_focus_engraving_array.pattern.gz",
-      "optimizedSha256": "08b6cd05df455ba3b514cb64f569f331477622bd0c4637909a45f47f9a8cc4db"
+      "sourceSha256": "29166b5ecd83d3db68021804785f14d04cb6e92202a847b8773aae535bb6c8b9",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 49535
     },
     "/data/gtl_enhancedcore/structures/gtl/field_extruder_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/field_extruder_factory.pattern.gz",
       "size": [
-        75,
-        59,
-        107
+        109,
+        85,
+        77
       ],
-      "sourceSha256": "94b1fc542cef4ea1ad4a0ef4e5944468326975c6980023a5355839b658dea5e4",
-      "removed": 17852,
-      "removedBySymbol": {
-        "B": 7072,
-        "C": 3876,
-        "D": 6329,
-        "E": 171,
-        "F": 404
-      },
-      "opaqueSymbols": "BCDEF",
-      "remaining": 51923,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/field_extruder_factory.pattern.gz",
-      "optimizedSha256": "382b5a7c113aa41eb442e0b4bb8730395e3ff55d5da4063a277a3efc7247c604"
+      "sourceSha256": "ecdb7e7ecaa252d6e61cf02ec6a2b42ea73da17e4af80e6fb198d1552b62b3fc",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 40913
     },
     "/data/gtl_enhancedcore/structures/gtl/holy_separator.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/holy_separator.pattern.gz",
@@ -165,152 +276,108 @@
         105,
         53
       ],
-      "sourceSha256": "1b99343307cd73bd3a06ff930a5849fecdc0808383049c809f83ced65414c54d",
-      "removed": 5671,
-      "removedBySymbol": {
-        "A": 1,
-        "B": 262,
-        "C": 2920,
-        "D": 1848,
-        "E": 437,
-        "F": 103,
-        "G": 100
-      },
-      "opaqueSymbols": "BCDEFG",
-      "remaining": 27054,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/holy_separator.pattern.gz",
-      "optimizedSha256": "af2c73a4611cabb80c0d4589c015040119580c2eb85cd41ac718987d9c07fe79"
+      "sourceSha256": "a56464b6a83a39693d668f31e9900ce69257816323e47ad7891af88d8dc3e303",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 25842
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_canner.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_canner.pattern.gz",
       "size": [
-        84,
-        59,
-        94
+        82,
+        81,
+        86
       ],
-      "sourceSha256": "27fd19d643f0f0d158a61d7c6139859d076fd9a86cf2dc02235c877d4316daec",
-      "removed": 6640,
-      "removedBySymbol": {
-        "B": 1770,
-        "C": 12,
-        "D": 355,
-        "E": 340,
-        "F": 4163
-      },
-      "opaqueSymbols": "BDEF",
-      "remaining": 43757,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mega_canner.pattern.gz",
-      "optimizedSha256": "cd53a597ee1427e8e99761cc855b1e303a026b73dea45d90097efce54c1e31f1"
+      "sourceSha256": "3ba22db5b82d4993ffb7402fbd14d1a322969e54f6e73a28d3f8d4178f882024",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 45687
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_distillery.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_distillery.pattern.gz",
       "size": [
-        87,
-        140,
-        62
+        119,
+        182,
+        82
       ],
-      "sourceSha256": "89df217d0f611a94f5960f5c4501116e8462f7b9ea15993bd857def106fb61ac",
-      "removed": 8064,
-      "removedBySymbol": {
-        "A": 2829,
-        "C": 2773,
-        "D": 2462
-      },
-      "opaqueSymbols": "ACD",
-      "remaining": 74798,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mega_distillery.pattern.gz",
-      "optimizedSha256": "1d9f9d87d00a64e09a3d3ce57cef1b69afb1810444408b55186547e01bda749a"
+      "sourceSha256": "7714b365826ef8c88b22936664de142c45248c60c1dea0e94c9c88687bf9b3ef",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 112080
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_extractor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_extractor.pattern.gz",
       "size": [
-        97,
-        97,
-        61
+        137,
+        94,
+        77
       ],
-      "sourceSha256": "00787d412125df6bdc170179bdbc6cb278927eb28fe0bd44128d150f2c6a7c8f",
+      "sourceSha256": "e72495629b50695ddc397ecb4182d85c2873d6d872c69f24b762a410681f5621",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 69245,
-      "review": "2026-10-27 source replacement; no hidden deletion applied"
+      "remaining": 75589
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_presser.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_presser.pattern.gz",
       "size": [
-        79,
-        74,
-        64
+        149,
+        93,
+        75
       ],
-      "sourceSha256": "1f20980236d9b53f83fcb9d82766b23e7d4c9e305a17a5434d54529ab244e257",
-      "removed": 23429,
-      "removedBySymbol": {
-        "C": 6,
-        "E": 3604,
-        "F": 19819
-      },
-      "opaqueSymbols": "EF",
-      "remaining": 52232,
+      "sourceSha256": "ceef71a1db7a6101dc796d4b3d933b0536db6b0080aa5b2e3db702bd6ce44e0f",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 94152,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mega_presser.pattern.gz",
-      "optimizedSha256": "7c30fda9b331e5faa8d9fedfcf4b5395503ab71a6cb8a9c36561bcf52c48fadf"
+      "optimizedSha256": "ceef71a1db7a6101dc796d4b3d933b0536db6b0080aa5b2e3db702bd6ce44e0f"
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_wiremill.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_wiremill.pattern.gz",
       "size": [
-        102,
-        55,
-        79
+        140,
+        74,
+        76
       ],
-      "sourceSha256": "950ed2b6b0e8fc5ff096df8bf063a585a9b6bf943561caae8bcda0f2ed4864ce",
-      "removed": 25474,
-      "removedBySymbol": {
-        "B": 341,
-        "C": 6441,
-        "D": 6261,
-        "E": 11137,
-        "F": 1294
-      },
-      "opaqueSymbols": "BCDEF",
-      "remaining": 46100,
+      "sourceSha256": "4a1ea3e9062ddbef85089f5c2d723904efa1340da7a6c01524e46fe94d47316d",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 75983,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mega_wiremill.pattern.gz",
-      "optimizedSha256": "8afedc17148207076d303ee2ec01e706a33e6cbc9b4902def795932bfd32c52d"
+      "optimizedSha256": "4a1ea3e9062ddbef85089f5c2d723904efa1340da7a6c01524e46fe94d47316d"
     },
     "/data/gtl_enhancedcore/structures/gtl/mega_fluid_heater.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mega_fluid_heater.pattern.gz",
       "size": [
-        42,
-        29,
-        40
+        99,
+        54,
+        39
       ],
-      "sourceSha256": "309e5bd7dba15794ba03e38faddd6b7d08543671f7955a2d7e8221435662ca5e",
-      "removed": 2820,
-      "removedBySymbol": {
-        "D": 719,
-        "E": 674,
-        "F": 270,
-        "G": 55,
-        "I": 213,
-        "K": 235,
-        "L": 654
-      },
-      "opaqueSymbols": "ABDEGIKL",
-      "remaining": 11944,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mega_fluid_heater.pattern.gz",
-      "optimizedSha256": "7526f83da9743456d687f4101b68ff5323d7ec851a3f04c34c0edef1be40cbcc"
+      "sourceSha256": "1da7903d2bfcd53a3116927371056185cf2206523d3048d6fe8246628a2ef0e6",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 24123,
+      "review": "MFH-1 author-prehollowed grid; preserve 576 native coil predicates and 24 hatch positions. No secondary cache."
     },
     "/data/gtl_enhancedcore/structures/gtl/advanced_sps_crafting.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_sps_crafting.pattern.gz",
       "size": [
-        73,
-        77,
-        73
+        87,
+        87,
+        99
       ],
-      "sourceSha256": "b40efb281245594fa077c9f4cdc8bf3297a1cd5c4a2ac022dcd033bdd1c5c607",
+      "sourceSha256": "ddd815afc78bb9cf36d2919405546ff7ab06cb339a2b19f35dda410092a2baff",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 64516,
-      "review": "2026-11-02 import already removes 3069 certified hidden fixed blocks; no secondary deletion mask"
+      "remaining": 51035,
+      "review": "ASC-1 author-prehollowed grid; preserve 162 fixed casings, 6 magic cores and 68 hatch positions. No secondary cache."
     },
     "/data/gtl_enhancedcore/structures/gtl/dimensionally_transcendent_mixer.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/dimensionally_transcendent_mixer.pattern.gz",
@@ -319,79 +386,42 @@
         136,
         92
       ],
-      "sourceSha256": "96bc0c616a5f2009fa522c37a19bc35785750baed15f74081fae7112f65fc467",
-      "removed": 41682,
-      "removedBySymbol": {
-        "A": 594,
-        "C": 2497,
-        "D": 2314,
-        "F": 117,
-        "G": 223,
-        "H": 4,
-        "I": 500,
-        "J": 21008,
-        "K": 4071,
-        "M": 52,
-        "N": 5702,
-        "O": 4600
-      },
+      "sourceSha256": "ae6662cf1ac8052033c9e4a13b1ac8697a5b7a4149e22006ac11d78a3e8dc619",
+      "removed": 0,
+      "removedBySymbol": {},
       "opaqueSymbols": "ACDGIJKMNO",
-      "remaining": 119129,
+      "remaining": 125853,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/dimensionally_transcendent_mixer.pattern.gz",
-      "optimizedSha256": "1642a25c4cea0960790266c1ac349efb48e85fdd472913c0e174b1181ffc1df7"
+      "optimizedSha256": "ae6662cf1ac8052033c9e4a13b1ac8697a5b7a4149e22006ac11d78a3e8dc619"
     },
     "/data/gtl_enhancedcore/structures/gtl/star_ultimate_material_forge_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/star_ultimate_material_forge_factory.pattern.gz",
       "size": [
-        213,
-        115,
-        213
+        317,
+        200,
+        131
       ],
-      "sourceSha256": "d4a2d6e0012727da82030db02d4e825435c3687d99f75895121d94660be53bc1",
-      "removed": 40787,
-      "removedBySymbol": {
-        "A": 371,
-        "B": 2,
-        "C": 3720,
-        "D": 3765,
-        "F": 377,
-        "G": 605,
-        "I": 6619,
-        "J": 17660,
-        "K": 2710,
-        "L": 325,
-        "N": 2242,
-        "P": 2391
-      },
+      "sourceSha256": "0ebf9a58df6ae20991d27775b761d94617531ff9330c861f7fb4a79d23865318",
+      "removed": 0,
+      "removedBySymbol": {},
       "opaqueSymbols": "ACDGIJKLNP",
-      "remaining": 197055,
+      "remaining": 230825,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/star_ultimate_material_forge_factory.pattern.gz",
-      "optimizedSha256": "7bc81d8f1404e3c5a4e26389b41c8d0b4d202cecf09fa7a97370277830d034f3"
+      "optimizedSha256": "0ebf9a58df6ae20991d27775b761d94617531ff9330c861f7fb4a79d23865318"
     },
     "/data/gtl_enhancedcore/structures/gtl/qft.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/qft.pattern.gz",
       "size": [
-        189,
-        180,
-        169
+        161,
+        161,
+        161
       ],
-      "sourceSha256": "8f9c5040320d062d825a64f154450e6b950754986bdeee265dc2c4f62b80c281",
-      "removed": 85618,
-      "removedBySymbol": {
-        "D": 5713,
-        "E": 23834,
-        "G": 106,
-        "H": 1170,
-        "J": 16210,
-        "K": 35105,
-        "L": 3261,
-        "M": 12,
-        "P": 207
-      },
-      "opaqueSymbols": "BDEHJKLP",
-      "remaining": 154144,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/qft.pattern.gz",
-      "optimizedSha256": "d0c921ebcf34505e86bc6e92d1b52b50fa282615a5691cca13a869d543104c03"
+      "sourceSha256": "98ac5dc3cf9a6c088c4441d6b011672301da8bb2750bf78a37a56acbebf3e79b",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 158788,
+      "review": "QF-2 exact authored 158788-cell layout; no secondary deletion mask."
     },
     "/data/gtl_enhancedcore/structures/gtl/nano_core.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/nano_core.pattern.gz",
@@ -418,118 +448,51 @@
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/nano_core.pattern.gz",
       "optimizedSha256": "2a406eb9e089df96f8dcb3a910f68115b9039dbed9184f8642aa54417f150ed3"
     },
-    "/data/gtl_enhancedcore/structures/gtl/advanced_neutron_activator.pattern.gz": {
-      "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_neutron_activator.pattern.gz",
-      "size": [
-        123,
-        193,
-        71
-      ],
-      "sourceSha256": "437a76cf6b85cbb1a02d1723a301401fffb150d9e3433968ee8450219a61dc8c",
-      "removed": 70727,
-      "removedBySymbol": {
-        "A": 40,
-        "D": 60,
-        "E": 660,
-        "F": 1046,
-        "G": 100,
-        "I": 7585,
-        "K": 18629,
-        "L": 13458,
-        "M": 16996,
-        "O": 5442,
-        "Q": 1557,
-        "R": 5154
-      },
-      "opaqueSymbols": "ADEGIKLMNOPQR",
-      "remaining": 171463,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/advanced_neutron_activator.pattern.gz",
-      "optimizedSha256": "3c2003ea6f55cb2c960d149decd1012afc5b10b485801fcb910c54d748a54b41"
-    },
     "/data/gtl_enhancedcore/structures/gtl/advanced_integrated_ore_processor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/advanced_integrated_ore_processor.pattern.gz",
       "size": [
-        108,
-        69,
-        149
+        149,
+        86,
+        86
       ],
-      "sourceSha256": "7c91e5aa790a1ddc0fd46104032034a9421cd89d524431a183bcd8c2b6248814",
-      "removed": 72381,
-      "removedBySymbol": {
-        "A": 1807,
-        "B": 12,
-        "D": 20259,
-        "E": 13545,
-        "G": 330,
-        "H": 13588,
-        "J": 5063,
-        "K": 1256,
-        "L": 152,
-        "M": 11,
-        "O": 6182,
-        "P": 24,
-        "Q": 27,
-        "R": 10101,
-        "S": 24
-      },
-      "opaqueSymbols": "ABDEGHJKLOPRS",
-      "remaining": 118059,
+      "sourceSha256": "b605a5d53b9bd8b5a6fc190534403ddcf0c87a0f31adf347574272d38bff87dd",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 115511,
+      "review": "AIO-1 author-prehollowed grid; preserve 24 hatch positions, native laser and no redundant shell removal. Secondary grid is identical.",
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/advanced_integrated_ore_processor.pattern.gz",
-      "optimizedSha256": "6d7aae98141e39ea807dc595845a11375b785e7bdb7977b6efc431437e8749f0"
+      "optimizedSha256": "b605a5d53b9bd8b5a6fc190534403ddcf0c87a0f31adf347574272d38bff87dd"
     },
     "/data/gtl_enhancedcore/structures/gtl/atomic_energy_excitation_plant.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/atomic_energy_excitation_plant.pattern.gz",
       "size": [
-        127,
-        92,
-        74
+        173,
+        90,
+        61
       ],
-      "sourceSha256": "18a064cd6d2036cd85c42adb390e1d72ea72900b68d06644af62351f8297fd64",
-      "removed": 6339,
-      "removedBySymbol": {
-        "B": 24,
-        "D": 348,
-        "G": 130,
-        "I": 2018,
-        "J": 364,
-        "K": 774,
-        "L": 1920,
-        "O": 304,
-        "R": 311,
-        "S": 146
-      },
-      "opaqueSymbols": "ABDGIJKLOPQRS",
-      "remaining": 86973,
+      "sourceSha256": "9ea87946c56708465adbaa50798ea2d835566529166f19134279bcd4983a4e7d",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 66072,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/atomic_energy_excitation_plant.pattern.gz",
-      "optimizedSha256": "c1ab2f5ede7e5b55f84e78603f1f0aa1dfbbd6f309d4a3bd42c3467b6d33a2a6"
+      "optimizedSha256": "9ea87946c56708465adbaa50798ea2d835566529166f19134279bcd4983a4e7d",
+      "review": "AEP-1 already pre-hollowed in the authored source. Freeze a byte-identical mask; do not run a second pass."
     },
     "/data/gtl_enhancedcore/structures/gtl/component_assembly_line.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/component_assembly_line.pattern.gz",
       "size": [
-        169,
-        56,
-        94
+        71,
+        45,
+        26
       ],
-      "sourceSha256": "e5c0bf7bd8895db486d73842275a34966b4f8b1d96d1670793b2b1a0482f18c4",
-      "removed": 56226,
-      "removedBySymbol": {
-        "A": 153,
-        "B": 115,
-        "C": 1,
-        "D": 92,
-        "E": 22472,
-        "F": 7203,
-        "H": 546,
-        "J": 1589,
-        "K": 85,
-        "L": 22,
-        "P": 16314,
-        "Q": 7634
-      },
-      "opaqueSymbols": "ABDEFHJKPQ",
-      "remaining": 92662,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/component_assembly_line.pattern.gz",
-      "optimizedSha256": "b4c2f4ab7cae6930e9dc41d7fa26b3f6a3f5bf80f8917dc330f706b2a7ce6130"
+      "sourceSha256": "9dc9689ce7acc393f3da8451e4fc88ed1b971e142a561797d4b9efe1f483e934",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 11475,
+      "review": "COAL-1 supplied pre-hollow grid. No additional runtime cell removal."
     },
     "/data/gtl_enhancedcore/structures/gtl/mage_assembler.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mage_assembler.pattern.gz",
@@ -561,24 +524,15 @@
     "/data/gtl_enhancedcore/structures/gtl/super_blast_smelter.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/super_blast_smelter.pattern.gz",
       "size": [
-        136,
-        93,
-        121
+        100,
+        90,
+        88
       ],
-      "sourceSha256": "768b37d0d84ef84ca2eda3bc548f2abb4975c229ace717e892972c31dacd0d5b",
-      "removed": 80425,
-      "removedBySymbol": {
-        "D": 75099,
-        "E": 3088,
-        "J": 376,
-        "K": 630,
-        "L": 150,
-        "N": 1082
-      },
-      "opaqueSymbols": "ABDEJKLN",
-      "remaining": 133618,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/super_blast_smelter.pattern.gz",
-      "optimizedSha256": "0bad8349abb04f52acb72e725dbf1d06b68b7cc596e30f34667a2cf12df3820b"
+      "sourceSha256": "4ac60bbf24d8555b63b9986c1087a7f6e27f7bf86c56c9e181ee37696bb7fcbd",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 53882
     },
     "/data/gtl_enhancedcore/structures/gtl/superconducting_electromagnetism.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/superconducting_electromagnetism.pattern.gz",
@@ -608,16 +562,16 @@
     "/data/gtl_enhancedcore/structures/gtl/super_particle_collider.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/super_particle_collider.pattern.gz",
       "size": [
-        131,
-        55,
-        139
+        299,
+        180,
+        207
       ],
-      "sourceSha256": "a06fba65e279fe52b705cf24fc50b060b009e3d35599412b94770aab68cc2db8",
+      "sourceSha256": "f8312682748bf4300306ec8ebbeddd0467dc705f854af0b17b9f4bb7273952fe",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 143553,
-      "review": "SP-Q4 exact candidate geometry; inherit no alternate optimizedResource route"
+      "remaining": 361239,
+      "review": "SPC-2 pre-hollowed final grid, >10M cell automated hollowing limit; never select an older optimizedResource."
     },
     "/data/gtl_enhancedcore/structures/gtl/wood_distillation.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/wood_distillation.pattern.gz",
@@ -637,47 +591,32 @@
     "/data/gtl_enhancedcore/structures/gtl/pcb_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/pcb_factory.pattern.gz",
       "size": [
-        77,
-        34,
-        45
+        69,
+        30,
+        35
       ],
-      "sourceSha256": "93124a0d6b82d8c34e4e301492ed2929880847c7d132ffb900c4bdc86f25dfad",
-      "removed": 1673,
-      "removedBySymbol": {
-        "A": 118,
-        "B": 596,
-        "D": 28,
-        "E": 162,
-        "G": 54,
-        "J": 2,
-        "K": 650,
-        "L": 12,
-        "O": 51
-      },
-      "opaqueSymbols": "ABEGKLO",
-      "remaining": 17479,
+      "sourceSha256": "1560b99956e6fd86c9abb64e91c07bb49212c72dc80eb31a7a8b0ee5a2edd1bf",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 16595,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/pcb_factory.pattern.gz",
-      "optimizedSha256": "08939b58ee88c5aef4526313cec03920964f728a9c72b435079b3c0491dff20c"
+      "optimizedSha256": "1560b99956e6fd86c9abb64e91c07bb49212c72dc80eb31a7a8b0ee5a2edd1bf"
     },
     "/data/gtl_enhancedcore/structures/gtl/a_mass_fabricator.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/a_mass_fabricator.pattern.gz",
       "size": [
-        179,
-        131,
-        279
+        315,
+        275,
+        147
       ],
-      "sourceSha256": "92a34c733eef5b619b92232e0609a063176f226f8b85276177b743df43d39c09",
-      "removed": 83584,
-      "removedBySymbol": {
-        "A": 52542,
-        "E": 660,
-        "F": 22286,
-        "I": 8096
-      },
+      "sourceSha256": "ed1c0398cba7d26d4a31e3461e06a7a045b43174dafa8ff62ddb670420c037d4",
+      "removed": 0,
+      "removedBySymbol": {},
       "opaqueSymbols": "AFI",
-      "remaining": 497971,
+      "remaining": 284155,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/a_mass_fabricator.pattern.gz",
-      "optimizedSha256": "0dae06b6555f8c8fccaed4a586ac9d9cef4b958fe08bfd4eab1fae67e6161b62"
+      "optimizedSha256": "ed1c0398cba7d26d4a31e3461e06a7a045b43174dafa8ff62ddb670420c037d4"
     },
     "/data/gtl_enhancedcore/structures/bxjljzstructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/bxjljzstructure.pattern.gz",
@@ -701,17 +640,17 @@
     "/data/gtl_enhancedcore/structures/dragonfieldproliferationcorestructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/dragonfieldproliferationcorestructure.pattern.gz",
       "size": [
-        252,
+        249,
         108,
-        120
+        114
       ],
-      "sourceSha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259",
+      "sourceSha256": "2f3b2b3dd5d23f15db7f6a5c382ce3fefa0430605b64a49c78f054c8abbfd146",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "ADHLMRW",
       "remaining": 64526,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/dragonfieldproliferationcorestructure.pattern.gz",
-      "optimizedSha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259"
+      "optimizedSha256": "2f3b2b3dd5d23f15db7f6a5c382ce3fefa0430605b64a49c78f054c8abbfd146"
     },
     "/data/gtl_enhancedcore/structures/extreme_reactor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/extreme_reactor.pattern.gz",
@@ -754,59 +693,46 @@
     "/data/gtl_enhancedcore/structures/high_flux_breeder_reactor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/high_flux_breeder_reactor.pattern.gz",
       "size": [
-        47,
         55,
-        48
+        58,
+        49
       ],
-      "sourceSha256": "dff2585b4152e28457bfd9629d948778d012434675883481fc0ae03633f5be46",
+      "sourceSha256": "14eae998f5e6506eb7d86833aa2f83d3db6b2fa4f764f93fc43e43378af6985a",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 21749,
-      "review": "2026-10-27 replacement; no old deletion mask"
+      "remaining": 20848,
+      "review": "HFBR-1 exterior grid; authored internal clearance preserved"
     },
     "/data/gtl_enhancedcore/structures/hydrothermal_leaching_complex.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/hydrothermal_leaching_complex.pattern.gz",
       "size": [
-        109,
-        73,
-        145
+        146,
+        98,
+        84
       ],
-      "sourceSha256": "81b97dd863e3b299ca51a88b31b68907abda92bece8297459420e3108569a3e1",
-      "removed": 104069,
-      "removedBySymbol": {
-        "A": 29053,
-        "B": 1028,
-        "D": 12,
-        "E": 11103,
-        "F": 6354,
-        "G": 4580,
-        "I": 663,
-        "J": 1194,
-        "L": 4717,
-        "P": 10,
-        "R": 24,
-        "S": 45331
-      },
-      "opaqueSymbols": "ABDEFGIJLOS",
-      "remaining": 114256,
+      "sourceSha256": "4fa7024b50b7999d6b04a0cba0f815c9c29fc35164df2cc07f0ae8497d16ad52",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "AEFIJOSWNBT",
+      "remaining": 121242,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/hydrothermal_leaching_complex.pattern.gz",
-      "optimizedSha256": "62145272f2d3538a6f2914888e4e883a23891ab15ae6d0d0e5736a0d45ede748"
+      "optimizedSha256": "4fa7024b50b7999d6b04a0cba0f815c9c29fc35164df2cc07f0ae8497d16ad52"
     },
     "/data/gtl_enhancedcore/structures/integrated_universal_factory.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/integrated_universal_factory.pattern.gz",
       "size": [
-        49,
-        31,
-        49
+        107,
+        65,
+        40
       ],
-      "sourceSha256": "860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961",
+      "sourceSha256": "d3a6d604d802e425a07085a91e39c9b7781f96451da94528cf016c7fff743286",
       "removed": 0,
       "removedBySymbol": {},
-      "opaqueSymbols": "ADMR",
-      "remaining": 8968,
+      "opaqueSymbols": "ADWBO",
+      "remaining": 1963,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/integrated_universal_factory.pattern.gz",
-      "optimizedSha256": "860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961"
+      "optimizedSha256": "d3a6d604d802e425a07085a91e39c9b7781f96451da94528cf016c7fff743286"
     },
     "/data/gtl_enhancedcore/structures/ivsijiantao.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/ivsijiantao.pattern.gz",
@@ -976,17 +902,17 @@
     "/data/gtl_enhancedcore/structures/stellarconfinementfusionreactorstructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/stellarconfinementfusionreactorstructure.pattern.gz",
       "size": [
-        213,
-        103,
+        211,
+        100,
         125
       ],
-      "sourceSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
+      "sourceSha256": "0df0deb2025b96138b5c6d47fbd027619bdeacc237d2bab6efe9b95a5d679f00",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "ABDHLMNOSTW",
       "remaining": 162297,
       "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/stellarconfinementfusionreactorstructure.pattern.gz",
-      "optimizedSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c"
+      "optimizedSha256": "0df0deb2025b96138b5c6d47fbd027619bdeacc237d2bab6efe9b95a5d679f00"
     },
     "/data/gtl_enhancedcore/structures/superconducting_fusion_assembler.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/superconducting_fusion_assembler.pattern.gz",
@@ -1010,25 +936,16 @@
     "/data/gtl_enhancedcore/structures/voidconstrainedminingfieldstructure.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/voidconstrainedminingfieldstructure.pattern.gz",
       "size": [
-        101,
-        63,
-        104
+        103,
+        61,
+        62
       ],
-      "sourceSha256": "3f683b4e2fdc865bf5112ea13f083ff5a9dd74e2c76f7611c468351eb4be6914",
-      "removed": 8100,
-      "removedBySymbol": {
-        "A": 5341,
-        "B": 2005,
-        "D": 127,
-        "E": 153,
-        "F": 14,
-        "G": 457,
-        "J": 3
-      },
-      "opaqueSymbols": "ABDEGI",
-      "remaining": 64133,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/voidconstrainedminingfieldstructure.pattern.gz",
-      "optimizedSha256": "43d111200a9a3c8712db53aae1b53621837321f540b24d9e0915a972bd4cce9a"
+      "sourceSha256": "c3f40394faba9f21492e83b9de845ea0ca0ca0bea178366098330ccc515cc3ad",
+      "removed": 0,
+      "remaining": 29523,
+      "removedBySymbol": {},
+      "opaqueSymbols": "ABDGIT",
+      "review": "VCM-1 authored exterior; 30370 explicit motion-clearance cells retained"
     },
     "/data/gtl_enhancedcore/structures/weather_anchor.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/weather_anchor.pattern.gz",
@@ -2055,5 +1972,5 @@
     "assets/kubejs/textures/block/titansteel_coil_block.png": "1b48df4832b2ff6b5e1f1a2cda0f7a95a6908104a5c015fdd61d613fefcc6f5c",
     "startup_scripts/block_registration.js": "ed29a6909bbd7afcbb8056837ca13e95f8c9378dc8f800f9c08b0fd0c682092e"
   },
-  "bindingsSha256": "2372932822140dbe51f3ebfb26ce5c0bffc1e14bc7c9db53c3c665a9e44ae7b1"
+  "bindingsSha256": "364a4dec032edb8ab271fa4120f0fb64a603da69d8137ef6adc417b1bb06996d"
 }

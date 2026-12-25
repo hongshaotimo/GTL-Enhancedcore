@@ -7,6 +7,7 @@ public final class GTLConfig {
     private GTLConfig() {}
 
     public static final ForgeConfigSpec COMMON_SPEC;
+    public static final SkyConfig SKY;
     public static final ForgeConfigSpec.BooleanValue CLAIM_REPLACEMENT_ENABLED;
     public static final ForgeConfigSpec.IntValue CLAIM_REPLACEMENT_INTERVAL_TICKS;
 
@@ -25,6 +26,7 @@ public final class GTLConfig {
                 .defineInRange("replace_interval_ticks", 1, 1, 200);
 
         builder.pop();
+        SKY = new SkyConfig(builder);
         COMMON_SPEC = builder.build();
     }
 }

@@ -59,7 +59,7 @@ final class WeatherAnchorModel {
                 assigned[mesh] = true;
                 nodes[i] = new Node(mesh, mode, tag, track(in, 3), track(in, 4), track(in, 3), new Matrix4f());
             }
-            if (indices != 330052L * 3 || in.read() != -1) throw new IOException("Unexpected WA-1 geometry inventory");
+            if (indices != 336002L * 3 || in.read() != -1) throw new IOException("Unexpected WA-1 geometry inventory");
         }
     }
 

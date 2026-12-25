@@ -1,39 +1,42 @@
 {
   "large_gas_collector": {
     "namespace": "gtceu",
-    "revision": "LGC-V1",
+    "revision": "LGC-1",
     "originalSize": [
       5,
       5,
       5
     ],
     "sourceSize": [
-      13,
-      9,
-      8
+      23,
+      14,
+      13
     ],
     "sourceController": [
-      6,
-      1,
+      11,
+      2,
       0
     ],
     "controllerPosition": [
-      6,
-      1,
-      7
+      11,
+      2,
+      12
     ],
     "sourceNormal": [
       0,
       0,
       -1
     ],
-    "sourceSchematic": "SchemTool/input/large_gas_collector.schem",
+    "sourceSchematic": "schematics/large_gas_collector.schem",
     "bindings": {
+      "#": {
+        "mode": "any"
+      },
       "S": {
         "mode": "original",
         "sample": [
           2,
-          2,
+          4,
           2
         ]
       },
@@ -46,6 +49,11 @@
         ],
         "block": "gtceu:solid_machine_casing",
         "fallback": "gtceu:solid_machine_casing"
+      },
+      "K": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
       },
       "G": {
         "mode": "original",
@@ -67,27 +75,61 @@
         "mode": "original",
         "sample": [
           2,
-          4,
+          2,
           2
         ]
       },
-      "K": {
+      "F": {
         "mode": "literal",
-        "block": "gtceu:solid_machine_casing",
+        "block": "gtceu:clean_machine_casing",
         "properties": {}
       },
-      "#": {
-        "mode": "any"
+      "B": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "H": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "A": {
+        "mode": "literal",
+        "block": "gtceu:light_blue_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
+      },
+      "Y": {
+        "mode": "literal",
+        "block": "gtceu:yellow_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
       }
     },
     "counts": {
-      "S": 1,
+      "#": 2325,
+      "K": 680,
+      "B": 424,
+      "F": 292,
+      "H": 144,
+      "P": 72,
+      "Y": 12,
+      "G": 168,
+      "A": 14,
       "X": 53,
-      "G": 44,
-      "P": 26,
       "V": 1,
-      "K": 184,
-      "#": 627
-    }
+      "S": 1
+    },
+    "sourceSha256": "d589a51e309f22def977d176cdd721b92416d7551a4c8bf4950fc353f6d7066d",
+    "sha256": "50cf2561429b1f97374aeac099167cae4a02f583d9606c04c06f2c178c44dbd9"
   }
 }

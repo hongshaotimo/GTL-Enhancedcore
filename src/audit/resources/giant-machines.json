@@ -1,0 +1,1658 @@
+[
+  {
+    "id": "gtl_enhancedcore:star_core_stripper",
+    "route": "materials",
+    "pattern": "star_core_stripper",
+    "models": [
+      "star_core_stripper"
+    ],
+    "shaders": [
+      "star_core_stripper"
+    ],
+    "optical": [
+      "star_core_stripper"
+    ],
+    "collision": [
+      "star_core_stripper.bin.gz",
+      "star_core_stripper_moving_1.bin.gz",
+      "star_core_stripper_moving_2.bin.gz",
+      "star_core_stripper_moving_44.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      61,
+      111,
+      70
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:universal_joint_factory",
+    "route": "materials",
+    "pattern": "integrated_universal_factory",
+    "models": [
+      "universal_joint_factory"
+    ],
+    "shaders": [
+      "universal_joint_factory_ujf2"
+    ],
+    "optical": [
+      "universal_joint_factory_ujf2"
+    ],
+    "collision": [
+      "ujf2.contact.gz"
+    ],
+    "renderer": "Ujf2Renderer",
+    "anchor": [
+      93,
+      8,
+      39
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:weather_anchor",
+    "route": "materials",
+    "pattern": "weather_anchor",
+    "models": [
+      "weather_anchor"
+    ],
+    "shaders": [
+      "weather_anchor"
+    ],
+    "optical": [
+      "weather_anchor"
+    ],
+    "collision": [
+      "weather_anchor.bin.gz",
+      "weather_anchor_moving_21.bin.gz",
+      "weather_anchor_moving_22.bin.gz",
+      "weather_anchor_moving_23.bin.gz",
+      "weather_anchor_moving_24.bin.gz"
+    ],
+    "renderer": "WeatherAnchorRenderer",
+    "anchor": [
+      11,
+      2,
+      22
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtladditions:draconic_collapse_core",
+    "route": "materials",
+    "pattern": "gtl/draconic_collapse_core",
+    "models": [
+      "draconic"
+    ],
+    "shaders": [
+      "draconic_alloy",
+      "draconic_singularity"
+    ],
+    "optical": [
+      "draconic_alloy"
+    ],
+    "collision": [
+      "draconic.dcv.gz"
+    ],
+    "renderer": "DraconicCollapseEffects",
+    "anchor": [
+      33,
+      40,
+      66
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:create_aggregation",
+    "route": "materials",
+    "pattern": "create_aggregation",
+    "models": [
+      "create_aggregation"
+    ],
+    "shaders": [
+      "aggregation"
+    ],
+    "optical": [
+      "aggregation"
+    ],
+    "collision": [
+      "create_aggregation.acv.gz"
+    ],
+    "renderer": "AggregationRenderer",
+    "anchor": [
+      88,
+      131,
+      126
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtl_enhancedcore:stellar_vortex_space_station",
+    "route": "materials",
+    "pattern": "stellar_vortex_space_station",
+    "models": [
+      "stellar_shores"
+    ],
+    "shaders": [
+      "stellar_vortex"
+    ],
+    "optical": [
+      "stellar_vortex"
+    ],
+    "collision": [
+      "stellar_shores.bin.gz"
+    ],
+    "renderer": "StellarVortexRenderer",
+    "anchor": [
+      225,
+      69,
+      151
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:causality_terminal",
+    "route": "materials",
+    "pattern": "causality_terminal",
+    "models": [
+      "causality_terminal",
+      "causality_terminal_failure",
+      "causality_terminal_success"
+    ],
+    "shaders": [
+      "causality_terminal"
+    ],
+    "optical": [
+      "causality_terminal"
+    ],
+    "collision": [
+      "causality_terminal.bin.gz",
+      "causality_terminal_moving_33.bin.gz",
+      "causality_terminal_moving_34.bin.gz",
+      "causality_terminal_moving_35.bin.gz"
+    ],
+    "renderer": "CausalityRenderer",
+    "anchor": [
+      104,
+      5,
+      190
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:infinity_singularity_compressor",
+    "route": "materials",
+    "pattern": "qdys",
+    "models": [
+      "infinity_singularity_compressor"
+    ],
+    "shaders": [
+      "infinity_singularity_compressor"
+    ],
+    "optical": [
+      "infinity_singularity_compressor"
+    ],
+    "collision": [
+      "infinity_singularity_compressor.bin.gz",
+      "infinity_singularity_compressor.mask.gz",
+      "infinity_singularity_compressor_moving_12.bin.gz",
+      "infinity_singularity_compressor_moving_38.bin.gz",
+      "infinity_singularity_compressor_moving_39.bin.gz",
+      "infinity_singularity_compressor_moving_40.bin.gz",
+      "infinity_singularity_compressor_moving_52.bin.gz",
+      "infinity_singularity_compressor_moving_53.bin.gz",
+      "infinity_singularity_compressor_moving_54.bin.gz",
+      "infinity_singularity_compressor_moving_55.bin.gz",
+      "infinity_singularity_compressor_moving_56.bin.gz",
+      "infinity_singularity_compressor_moving_57.bin.gz"
+    ],
+    "renderer": "ImpulseRenderer",
+    "anchor": [
+      141,
+      14,
+      224
+    ],
+    "marker": "~"
+  },
+  {
+    "id": "gtladditions:space_infinity_integrated_ore_processor",
+    "route": "materials",
+    "pattern": "gtl/space_infinity_integrated_ore_processor",
+    "models": [
+      "space_infinity_integrated_ore_processor"
+    ],
+    "shaders": [
+      "space_infinity_integrated_ore_processor"
+    ],
+    "optical": [
+      "space_infinity_integrated_ore_processor"
+    ],
+    "collision": [
+      "space_infinity_integrated_ore_processor.bin.gz"
+    ],
+    "renderer": "MeridianRenderer",
+    "anchor": [
+      137,
+      4,
+      133
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtl_enhancedcore:dragon_field_proliferation_core",
+    "route": "materials",
+    "pattern": "dragonfieldproliferationcorestructure",
+    "models": [
+      "dragon_field_proliferation_core"
+    ],
+    "shaders": [
+      "dragon_field_proliferation_core"
+    ],
+    "optical": [
+      "dragon_field_proliferation_core"
+    ],
+    "collision": [
+      "dragon_field_proliferation_core.bin.gz",
+      "dragon_field_proliferation_core_moving_10.bin.gz",
+      "dragon_field_proliferation_core_moving_11.bin.gz",
+      "dragon_field_proliferation_core_moving_12.bin.gz",
+      "dragon_field_proliferation_core_moving_13.bin.gz",
+      "dragon_field_proliferation_core_moving_14.bin.gz",
+      "dragon_field_proliferation_core_moving_15.bin.gz",
+      "dragon_field_proliferation_core_moving_9.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      126,
+      5,
+      112
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:stellar_confinement_fusion_reactor",
+    "route": "materials",
+    "pattern": "stellarconfinementfusionreactorstructure",
+    "models": [
+      "stellar_confinement_fusion_reactor"
+    ],
+    "shaders": [
+      "stellar_confinement_fusion_reactor"
+    ],
+    "optical": [
+      "stellar_confinement_fusion_reactor"
+    ],
+    "collision": [
+      "stellar_confinement_fusion_reactor.bin.gz",
+      "stellar_confinement_fusion_reactor_moving_10.bin.gz",
+      "stellar_confinement_fusion_reactor_moving_11.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      106,
+      10,
+      124
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:dimensionally_transcendent_steam_boiler",
+    "route": "materials",
+    "pattern": "gtl/dimensionally_transcendent_steam_boiler",
+    "models": [
+      "dimensionally_transcendent_steam_boiler"
+    ],
+    "shaders": [
+      "dimensionally_transcendent_steam_boiler"
+    ],
+    "optical": [
+      "dimensionally_transcendent_steam_boiler"
+    ],
+    "collision": [
+      "dimensionally_transcendent_steam_boiler.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      42,
+      1,
+      68
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:super_particle_collider",
+    "route": "materials",
+    "pattern": "gtl/super_particle_collider",
+    "models": [
+      "super_particle_collider_spq4"
+    ],
+    "shaders": [
+      "super_particle_collider_spq4"
+    ],
+    "optical": [
+      "super_particle_collider_spq4"
+    ],
+    "renderer": "Spq4Renderer",
+    "anchor": [
+      62,
+      27,
+      138
+    ],
+    "collision": [
+      "super_particle_collider_spq4.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:forge_of_the_antichrist",
+    "route": "materials",
+    "pattern": "gtl/forge_of_the_antichrist",
+    "models": [
+      "forge_of_the_antichrist"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "forge_of_the_antichrist.bin.gz",
+      "forge_of_the_antichrist_t01_heaven.bin.gz",
+      "forge_of_the_antichrist_t03_chronometer.bin.gz",
+      "forge_of_the_antichrist_t05_compress_east.bin.gz",
+      "forge_of_the_antichrist_t05_compress_west.bin.gz",
+      "forge_of_the_antichrist_u01_daylight.bin.gz",
+      "forge_of_the_antichrist_u02_nightfall.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      120,
+      1,
+      172
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:arcanic_astrograph",
+    "route": "materials",
+    "pattern": "gtl/arcanic_astrograph",
+    "models": [
+      "arcanic_astrograph"
+    ],
+    "shaders": [
+      "arcanic_astrograph",
+      "arcanic_astrograph_sky"
+    ],
+    "optical": [
+      "arcanic_astrograph",
+      "arcanic_astrograph_sky"
+    ],
+    "collision": [
+      "arcanic_astrograph.bin.gz",
+      "arcanic_astrograph_d1_hour_east.bin.gz",
+      "arcanic_astrograph_d1_hour_west.bin.gz",
+      "arcanic_astrograph_d2_press_0.bin.gz",
+      "arcanic_astrograph_d2_press_1.bin.gz",
+      "arcanic_astrograph_d2_press_2.bin.gz"
+    ],
+    "renderer": "AstrographRenderer",
+    "anchor": [
+      160,
+      10,
+      190
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:door_of_create",
+    "route": "materials",
+    "pattern": "gtl/door_of_create",
+    "models": [
+      "door_of_create"
+    ],
+    "shaders": [
+      "door_of_create",
+      "door_of_create_passage"
+    ],
+    "optical": [
+      "door_of_create",
+      "door_of_create_passage"
+    ],
+    "collision": [
+      "door_of_create.bin.gz",
+      "door_of_create_front_impeller.bin.gz",
+      "door_of_create_front_sunwheel.bin.gz",
+      "door_of_create_leaf_l.bin.gz",
+      "door_of_create_leaf_r.bin.gz",
+      "door_of_create_rear_impeller.bin.gz",
+      "door_of_create_rear_sunwheel.bin.gz"
+    ],
+    "renderer": "GateRenderer",
+    "anchor": [
+      142,
+      33,
+      72
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:eye_of_harmony",
+    "route": "materials",
+    "pattern": "gtl/eye_of_harmony",
+    "models": [
+      "eye_of_harmony"
+    ],
+    "shaders": [
+      "eye_of_harmony",
+      "eye_of_harmony_cosmos"
+    ],
+    "optical": [
+      "eye_of_harmony",
+      "eye_of_harmony_cosmos"
+    ],
+    "collision": [
+      "eye_of_harmony.bin.gz",
+      "eye_of_harmony_r01_epoch.bin.gz",
+      "eye_of_harmony_r02_tide.bin.gz",
+      "eye_of_harmony_r03_penumbra.bin.gz",
+      "eye_of_harmony_r04_recess.bin.gz",
+      "eye_of_harmony_r05_fuse_en.bin.gz",
+      "eye_of_harmony_r05_fuse_es.bin.gz",
+      "eye_of_harmony_r05_fuse_wn.bin.gz",
+      "eye_of_harmony_r05_fuse_ws.bin.gz"
+    ],
+    "renderer": "HarmonyRenderer",
+    "anchor": [
+      112,
+      1,
+      224
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtl_enhancedcore:me_ore_processing_center",
+    "route": "materials",
+    "pattern": "me_ore_processing_center",
+    "models": [
+      "me_ore_processing_center_1",
+      "me_ore_processing_center_2",
+      "me_ore_processing_center_3",
+      "me_ore_processing_center_4",
+      "me_ore_processing_center_5"
+    ],
+    "shaders": [
+      "me_ore_processing_center"
+    ],
+    "optical": [
+      "me_ore_processing_center"
+    ],
+    "collision": [
+      "me_ore_processing_center.bin.gz"
+    ],
+    "levels": 5,
+    "renderer": "OreCenterRenderer",
+    "anchor": [
+      64,
+      1,
+      132
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtl_enhancedcore:nano_forge_series",
+    "route": "materials",
+    "pattern": "nano_forge_series",
+    "models": [
+      "nano_forge_series_1",
+      "nano_forge_series_2",
+      "nano_forge_series_3",
+      "nano_forge_series_4"
+    ],
+    "shaders": [
+      "nano_forge_series"
+    ],
+    "optical": [
+      "nano_forge_series"
+    ],
+    "levels": 4,
+    "renderer": "NanoForgeSeriesRenderer",
+    "anchor": [
+      50,
+      80,
+      73
+    ],
+    "collision": [
+      "nano_forge_series_1.fit.gz",
+      "nano_forge_series_2.fit.gz",
+      "nano_forge_series_3.fit.gz",
+      "nano_forge_series_4.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:neutron_activator",
+    "route": "materials",
+    "pattern": "gtl/neutron_activator",
+    "models": [
+      "neutron_activator_y1"
+    ],
+    "shaders": [
+      "neutron_activator_y1"
+    ],
+    "optical": [
+      "neutron_activator_y1"
+    ],
+    "renderer": "NeutronY1Renderer",
+    "anchor": [
+      4,
+      0,
+      1
+    ],
+    "collision": [
+      "neutron_activator_y1.fit.gz"
+    ],
+    "marker": "G"
+  },
+  {
+    "id": "gtladditions:helioflare_power_forge",
+    "route": "materials",
+    "pattern": "gtl/helioflare_power_forge",
+    "models": [
+      "helioflare_power_forge"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "helioflare_power_forge.bin.gz",
+      "helioflare_power_forge_h12_punch.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:heliofluix_melting_core",
+    "route": "materials",
+    "pattern": "gtl/heliofluix_melting_core",
+    "models": [
+      "heliofluix_melting_core"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "heliofluix_melting_core.bin.gz",
+      "heliofluix_melting_core_h22_runner.bin.gz",
+      "heliofluix_melting_core_h23_runner.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:heliofusion_exoticizer",
+    "route": "materials",
+    "pattern": "gtl/heliofusion_exoticizer",
+    "models": [
+      "heliofusion_exoticizer"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "heliofusion_exoticizer.bin.gz",
+      "heliofusion_exoticizer_h32_prism.bin.gz",
+      "heliofusion_exoticizer_h33_quadrature.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:heliothermal_plasma_fabricator",
+    "route": "materials",
+    "pattern": "gtl/heliothermal_plasma_fabricator",
+    "models": [
+      "heliothermal_plasma_fabricator"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "heliothermal_plasma_fabricator.bin.gz",
+      "heliothermal_plasma_fabricator_h42_inductor.bin.gz",
+      "heliothermal_plasma_fabricator_h43_inductor.bin.gz",
+      "heliothermal_plasma_fabricator_h44_inductor.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:heliophase_leyline_crystallizer",
+    "route": "materials",
+    "pattern": "gtl/heliophase_leyline_crystallizer",
+    "models": [
+      "heliophase_leyline_crystallizer"
+    ],
+    "shaders": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star",
+      "forge_of_the_antichrist_current"
+    ],
+    "optical": [
+      "forge_of_the_antichrist",
+      "forge_of_the_antichrist_star"
+    ],
+    "collision": [
+      "heliophase_leyline_crystallizer.bin.gz",
+      "heliophase_leyline_crystallizer_h52_nucleus.bin.gz",
+      "heliophase_leyline_crystallizer_h53_seed.bin.gz"
+    ],
+    "renderer": "ThroneRenderer",
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:star_ultimate_material_forge_factory",
+    "route": "materials",
+    "pattern": "gtl/star_ultimate_material_forge_factory",
+    "shaders": [
+      "stellar_forge",
+      "stellar_flow"
+    ],
+    "optical": [
+      "stellar_forge"
+    ],
+    "lightOnly": true,
+    "renderer": "StellarForgeRenderer",
+    "anchor": [
+      106,
+      39,
+      212
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtl_enhancedcore:fusion_reactor_series",
+    "route": "materials",
+    "pattern": "fusion_reactor_series",
+    "models": [
+      "fusion_reactor_series"
+    ],
+    "shaders": [
+      "fusion_reactor_series"
+    ],
+    "optical": [
+      "fusion_reactor_series"
+    ],
+    "levels": 5,
+    "renderer": "FusionSeriesRenderer",
+    "anchor": [
+      11,
+      1,
+      20
+    ],
+    "collision": [
+      "fusion_reactor_series.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtl_enhancedcore:compressed_fusion_reactor_series",
+    "route": "materials",
+    "pattern": "compressed_fusion_reactor_series",
+    "anchor": [
+      28,
+      2,
+      52
+    ],
+    "models": [
+      "compressed_fusion_reactor_series"
+    ],
+    "shaders": [
+      "compressed_fusion_reactor_series"
+    ],
+    "optical": [
+      "compressed_fusion_reactor_series"
+    ],
+    "levels": 5,
+    "renderer": "CompressedFusionSeriesRenderer",
+    "collision": [
+      "compressed_fusion_reactor_series.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:mega_alloy_blast_smelter",
+    "route": "materials",
+    "pattern": "gtl/mega_alloy_blast_smelter",
+    "anchor": [
+      11,
+      2,
+      19
+    ],
+    "models": [
+      "mega_alloy_blast_smelter"
+    ],
+    "shaders": [
+      "mega_alloy_blast_smelter"
+    ],
+    "optical": [
+      "mega_alloy_blast_smelter"
+    ],
+    "renderer": "FourthBatchAttachments",
+    "collision": [
+      "mega_alloy_blast_smelter.fit.gz"
+    ],
+    "marker": "~"
+  },
+  {
+    "id": "gtceu:mega_blast_furnace",
+    "route": "materials",
+    "pattern": "gtl/mega_blast_furnace",
+    "models": [
+      "mega_blast_furnace"
+    ],
+    "shaders": [
+      "mega_blast_furnace"
+    ],
+    "renderer": "FourthBatchAttachments",
+    "anchor": [
+      21,
+      2,
+      37
+    ],
+    "collision": [
+      "mega_blast_furnace.fit.gz"
+    ],
+    "variants": 17,
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:decay_hastener",
+    "route": "uhm",
+    "pattern": "gtl/decay_hastener",
+    "anchor": [
+      7,
+      1,
+      17
+    ],
+    "models": [
+      "decay_hastener"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "decay_hastener.fit.gz"
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:neutron_control_factory",
+    "route": "materials",
+    "pattern": "neutron_control_factory_sq1",
+    "anchor": [
+      11,
+      1,
+      20
+    ],
+    "models": [
+      "neutron_control_factory_sq1"
+    ],
+    "shaders": [
+      "neutron_control_factory_sq1"
+    ],
+    "optical": [
+      "neutron_control_factory_sq1"
+    ],
+    "renderer": "FourthBatchAttachments",
+    "collision": [
+      "neutron_control_factory_sq1.fit.gz"
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:electric_implosion_compressor",
+    "route": "materials",
+    "pattern": "gtl/electric_implosion_compressor",
+    "models": [
+      "electric_implosion_compressor_eicv1"
+    ],
+    "shaders": [
+      "electric_implosion_compressor_eicv1"
+    ],
+    "renderer": "EicV1Renderer",
+    "anchor": [
+      5,
+      1,
+      7
+    ],
+    "nativeFallback": [
+      2,
+      0,
+      4
+    ],
+    "collision": [
+      "electric_implosion_compressor_eicv1.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:assembly_line",
+    "route": "materials",
+    "models": [
+      "assembly_line_alk1_i04",
+      "assembly_line_alk1_i05",
+      "assembly_line_alk1_i06",
+      "assembly_line_alk1_i07",
+      "assembly_line_alk1_i08",
+      "assembly_line_alk1_i09",
+      "assembly_line_alk1_i10",
+      "assembly_line_alk1_i11",
+      "assembly_line_alk1_i12",
+      "assembly_line_alk1_i13",
+      "assembly_line_alk1_i14",
+      "assembly_line_alk1_i15",
+      "assembly_line_alk1_i16"
+    ],
+    "shaders": [
+      "assembly_line_alk1"
+    ],
+    "pattern": "assembly_line/assembly_line_alk1",
+    "renderer": "FactoryAttachmentRenderer",
+    "anchor": [
+      0,
+      1,
+      4
+    ],
+    "collision": [
+      "assembly_line_alk1_i04.fit.gz",
+      "assembly_line_alk1_i05.fit.gz",
+      "assembly_line_alk1_i06.fit.gz",
+      "assembly_line_alk1_i07.fit.gz",
+      "assembly_line_alk1_i08.fit.gz",
+      "assembly_line_alk1_i09.fit.gz",
+      "assembly_line_alk1_i10.fit.gz",
+      "assembly_line_alk1_i11.fit.gz",
+      "assembly_line_alk1_i12.fit.gz",
+      "assembly_line_alk1_i13.fit.gz",
+      "assembly_line_alk1_i14.fit.gz",
+      "assembly_line_alk1_i15.fit.gz",
+      "assembly_line_alk1_i16.fit.gz"
+    ],
+    "variants": 13,
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:alloy_blast_smelter",
+    "route": "materials",
+    "pattern": "gtl/alloy_blast_smelter",
+    "anchor": [
+      5,
+      1,
+      5
+    ],
+    "models": [
+      "alloy_blast_smelter"
+    ],
+    "shaders": [
+      "alloy_blast_smelter"
+    ],
+    "optical": [
+      "alloy_blast_smelter"
+    ],
+    "renderer": "FactoryAttachmentRenderer",
+    "collision": [
+      "alloy_blast_smelter.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:large_gas_collector",
+    "route": "materials",
+    "pattern": "gtl/large_gas_collector",
+    "anchor": [
+      11,
+      2,
+      12
+    ],
+    "models": [
+      "large_gas_collector",
+      "large_gas_collector_far"
+    ],
+    "shaders": [
+      "large_gas_collector_lgc1"
+    ],
+    "renderer": "Lgc1Renderer",
+    "collision": [
+      "lgc1.contact.gz"
+    ],
+    "marker": "S",
+    "optical": [
+      "large_gas_collector_lgc1"
+    ]
+  },
+  {
+    "id": "gtceu:large_fragment_world_collection_machine",
+    "route": "materials",
+    "pattern": "gtl/large_fragment_world_collection_machine",
+    "models": [
+      "large_fragment_world_collection_machine"
+    ],
+    "shaders": [
+      "large_fragment_world_collection_machine"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      6,
+      1,
+      8
+    ],
+    "collision": [
+      "large_fragment_world_collection_machine.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:wood_distillation",
+    "route": "materials",
+    "pattern": "gtl/wood_distillation",
+    "models": [
+      "wood_distillation"
+    ],
+    "shaders": [
+      "wood_distillation"
+    ],
+    "renderer": "FactoryAttachmentRenderer",
+    "anchor": [
+      22,
+      2,
+      40
+    ],
+    "collision": [
+      "wood_distillation.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:chemical_plant",
+    "route": "materials",
+    "pattern": "gtl/chemical_plant",
+    "models": [
+      "chemical_plant"
+    ],
+    "shaders": [
+      "chemical_plant"
+    ],
+    "collision": [
+      "chemical_plant.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      9,
+      1,
+      11
+    ],
+    "marker": "~"
+  },
+  {
+    "id": "gtceu:large_cracker",
+    "route": "materials",
+    "pattern": "large_cracker_lr01",
+    "models": [
+      "large_cracker_lr01"
+    ],
+    "shaders": [
+      "large_cracker_lr01"
+    ],
+    "renderer": "FactoryAttachmentRenderer",
+    "anchor": [
+      10,
+      2,
+      0
+    ],
+    "collision": [
+      "large_cracker_lr01.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:desulfurizer",
+    "route": "materials",
+    "pattern": "desulfurizer_ds01",
+    "models": [
+      "desulfurizer_ds01"
+    ],
+    "shaders": [
+      "desulfurizer_ds01"
+    ],
+    "renderer": "FactoryAttachmentRenderer",
+    "anchor": [
+      6,
+      2,
+      1
+    ],
+    "collision": [
+      "desulfurizer_ds01.fit.gz"
+    ],
+    "marker": "S"
+  },
+  {
+    "id": "gtceu:large_greenhouse",
+    "route": "materials",
+    "pattern": "gtl/large_greenhouse",
+    "models": [
+      "large_greenhouse"
+    ],
+    "shaders": [
+      "large_greenhouse"
+    ],
+    "collision": [
+      "large_greenhouse.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      8,
+      1,
+      12
+    ],
+    "marker": "~"
+  },
+  {
+    "id": "gtceu:fission_reactor",
+    "route": "materials",
+    "pattern": "gtl/fission_reactor",
+    "models": [
+      "fission_reactor"
+    ],
+    "shaders": [
+      "fission_reactor"
+    ],
+    "collision": [
+      "fission_reactor.bin.gz"
+    ],
+    "renderer": "OrbitalRenderer",
+    "anchor": [
+      8,
+      1,
+      10
+    ],
+    "marker": "~"
+  },
+  {
+    "id": "gtceu:crystalline_infinity",
+    "route": "uhm",
+    "pattern": "gtl/crystalline_infinity",
+    "anchor": [
+      75,
+      29,
+      80
+    ],
+    "models": [
+      "crystalline_infinity"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "crystalline_infinity.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:dimensional_focus_engraving_array",
+    "route": "uhm",
+    "pattern": "gtl/dimensional_focus_engraving_array",
+    "anchor": [
+      54,
+      76,
+      88
+    ],
+    "models": [
+      "dimensional_focus_engraving_array"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "dimensional_focus_engraving_array.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:holy_separator",
+    "route": "uhm",
+    "pattern": "gtl/holy_separator",
+    "anchor": [
+      56,
+      22,
+      39
+    ],
+    "models": [
+      "holy_separator"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "holy_separator.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_extractor",
+    "route": "uhm",
+    "pattern": "gtl/mega_extractor",
+    "anchor": [
+      48,
+      25,
+      60
+    ],
+    "models": [
+      "mega_extractor"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "mega_extractor.fit.gz"
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:biosphere_iii",
+    "route": "uhm",
+    "anchor": [
+      40,
+      2,
+      24
+    ],
+    "models": [
+      "biosphere_iii"
+    ],
+    "externalPattern": "gtladditions",
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "biosphere_iii.fit.gz"
+    ]
+  },
+  {
+    "id": "gtl_enhancedcore:lanthanide_refining_hub",
+    "route": "uhm",
+    "pattern": "lanthanide_refining_hub",
+    "anchor": [
+      28,
+      7,
+      69
+    ],
+    "models": [
+      "lanthanide_refining_hub"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "lanthanide_refining_hub.fit.gz"
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:large_pyrolyse_oven",
+    "route": "uhm",
+    "pattern": "gtl/large_pyrolyse_oven",
+    "anchor": [
+      5,
+      1,
+      4
+    ],
+    "models": [
+      "large_pyrolyse_oven"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "large_pyrolyse_oven.fit.gz"
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:fishing_ground",
+    "route": "uhm",
+    "pattern": "gtl/fishing_ground",
+    "anchor": [
+      5,
+      1,
+      10
+    ],
+    "models": [
+      "fishing_ground"
+    ],
+    "renderer": "machine/UhvMachineRenderer",
+    "collision": [
+      "fishing_ground.fit.gz"
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtceu:advanced_integrated_ore_processor",
+    "route": "blocks",
+    "pattern": "gtl/advanced_integrated_ore_processor",
+    "anchor": [
+      95,
+      15,
+      136
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:advanced_neutron_activator",
+    "route": "blocks",
+    "pattern": "gtl/advanced_neutron_activator",
+    "anchor": [
+      61,
+      20,
+      65
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:advanced_sps_crafting",
+    "route": "blocks",
+    "pattern": "gtl/advanced_sps_crafting",
+    "anchor": [
+      36,
+      9,
+      72
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:advanced_vacuum_drying_furnace",
+    "route": "blocks",
+    "pattern": "gtl/advanced_vacuum_drying_furnace",
+    "anchor": [
+      28,
+      26,
+      67
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:antientropy_condensation_center",
+    "route": "blocks",
+    "pattern": "gtl/antientropy_condensation_center",
+    "anchor": [
+      60,
+      42,
+      70
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:atomic_energy_excitation_plant",
+    "route": "blocks",
+    "pattern": "gtl/atomic_energy_excitation_plant",
+    "anchor": [
+      109,
+      45,
+      61
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:a_mass_fabricator",
+    "route": "blocks",
+    "pattern": "gtl/a_mass_fabricator",
+    "anchor": [
+      89,
+      58,
+      278
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:component_assembly_line",
+    "route": "blocks",
+    "pattern": "gtl/component_assembly_line",
+    "anchor": [
+      36,
+      16,
+      92
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:cooling_tower",
+    "route": "blocks",
+    "pattern": "gtl/cooling_tower",
+    "anchor": [
+      44,
+      25,
+      88
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:dimensionally_transcendent_mixer",
+    "route": "blocks",
+    "pattern": "gtl/dimensionally_transcendent_mixer",
+    "anchor": [
+      88,
+      16,
+      55
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:field_extruder_factory",
+    "route": "blocks",
+    "pattern": "gtl/field_extruder_factory",
+    "anchor": [
+      16,
+      26,
+      97
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:fuxi_bagua_heaven_forging_furnace",
+    "route": "blocks",
+    "pattern": "gtl/fuxi_bagua_heaven_forging_furnace",
+    "anchor": [
+      78,
+      64,
+      161
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:huge_incubator",
+    "route": "blocks",
+    "pattern": "gtl/huge_incubator",
+    "anchor": [
+      29,
+      32,
+      40
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:lucid_etchdreamer",
+    "route": "blocks",
+    "pattern": "gtl/lucid_etchdreamer",
+    "anchor": [
+      87,
+      87,
+      174
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtladditions:macro_atomic_resonant_fragment_stripper",
+    "route": "blocks",
+    "pattern": "gtl/macro_atomic_resonant_fragment_stripper",
+    "anchor": [
+      50,
+      8,
+      58
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mage_assembler",
+    "route": "blocks",
+    "pattern": "gtl/mage_assembler",
+    "anchor": [
+      59,
+      13,
+      109
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_canner",
+    "route": "blocks",
+    "pattern": "gtl/mega_canner",
+    "anchor": [
+      52,
+      24,
+      93
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_distillery",
+    "route": "blocks",
+    "pattern": "gtl/mega_distillery",
+    "anchor": [
+      43,
+      15,
+      57
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_presser",
+    "route": "blocks",
+    "pattern": "gtl/mega_presser",
+    "anchor": [
+      64,
+      5,
+      46
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_wiremill",
+    "route": "blocks",
+    "pattern": "gtl/mega_wiremill",
+    "anchor": [
+      35,
+      5,
+      78
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:mega_fluid_heater",
+    "route": "blocks",
+    "pattern": "gtl/mega_fluid_heater",
+    "anchor": [
+      20,
+      12,
+      39
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:pcb_factory",
+    "route": "blocks",
+    "pattern": "gtl/pcb_factory",
+    "anchor": [
+      69,
+      11,
+      40
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:qft",
+    "route": "blocks",
+    "pattern": "gtl/qft",
+    "anchor": [
+      94,
+      89,
+      168
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:quantum_syphon_matrix",
+    "route": "blocks",
+    "pattern": "gtl/quantum_syphon_matrix",
+    "anchor": [
+      36,
+      9,
+      70
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:skeleton_shift_rift_engine",
+    "route": "blocks",
+    "pattern": "gtl/skeleton_shift_rift_engine",
+    "anchor": [
+      15,
+      5,
+      47
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:superconducting_electromagnetism",
+    "route": "blocks",
+    "pattern": "gtl/superconducting_electromagnetism",
+    "anchor": [
+      91,
+      34,
+      100
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtceu:super_blast_smelter",
+    "route": "blocks",
+    "pattern": "gtl/super_blast_smelter",
+    "anchor": [
+      47,
+      19,
+      117
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtladditions:titan_crip_earthbore",
+    "route": "blocks",
+    "pattern": "gtl/titan_crip_earthbore",
+    "anchor": [
+      54,
+      124,
+      90
+    ],
+    "marker": "@"
+  },
+  {
+    "id": "gtl_enhancedcore:high_flux_breeder_reactor",
+    "route": "materials",
+    "pattern": "high_flux_breeder_reactor",
+    "models": [
+      "high_flux_breeder_reactor"
+    ],
+    "shaders": [
+      "high_flux_breeder_reactor_hfbr1"
+    ],
+    "optical": [
+      "high_flux_breeder_reactor_hfbr1"
+    ],
+    "collision": [
+      "hfbr1.contact.gz"
+    ],
+    "renderer": "Hfbr1Renderer",
+    "anchor": [
+      27,
+      2,
+      48
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:hydrothermal_leaching_complex",
+    "route": "blocks",
+    "pattern": "hydrothermal_leaching_complex",
+    "anchor": [
+      96,
+      12,
+      135
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:mineral_liberation_flotation_complex",
+    "route": "blocks",
+    "pattern": "mineral_liberation_flotation_complex",
+    "anchor": [
+      32,
+      18,
+      77
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:void_constrained_mining_field",
+    "route": "blocks",
+    "pattern": "voidconstrainedminingfieldstructure",
+    "anchor": [
+      50,
+      3,
+      103
+    ],
+    "marker": "C"
+  },
+  {
+    "id": "gtl_enhancedcore:large_furnace",
+    "route": "entity",
+    "pattern": "large_furnace",
+    "models": [
+      "large_furnace_lock"
+    ],
+    "renderer": "machine/LargeFurnaceDoorRenderer",
+    "anchor": [
+      5,
+      1,
+      11
+    ],
+    "collision": [
+      "large_furnace_lock.fit.gz"
+    ],
+    "marker": "A"
+  }
+]

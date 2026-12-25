@@ -6,31 +6,6 @@
       12,
       32
     ],
-    "sourceSize": [
-      108,
-      69,
-      149
-    ],
-    "size": [
-      108,
-      69,
-      149
-    ],
-    "sourceController": [
-      12,
-      15,
-      12
-    ],
-    "sourceNormal": [
-      0,
-      0,
-      -1
-    ],
-    "controllerPosition": [
-      95,
-      15,
-      136
-    ],
     "bindings": {
       " ": {
         "mode": "any"
@@ -54,55 +29,6 @@
         "fallback": "gtceu:robust_machine_casing"
       },
       "A": {
-        "mode": "original",
-        "sample": [
-          1,
-          9,
-          6
-        ],
-        "block": "gtceu:assembly_line_grating"
-      },
-      "B": {
-        "mode": "literal",
-        "block": "gtceu:computer_heat_vent",
-        "properties": {}
-      },
-      "C": {
-        "mode": "literal",
-        "block": "gtceu:cyan_lamp",
-        "properties": {
-          "bloom": "false",
-          "inverted": "true",
-          "lit": "true",
-          "powered": "false"
-        }
-      },
-      "D": {
-        "mode": "literal",
-        "block": "gtceu:high_power_casing",
-        "properties": {}
-      },
-      "E": {
-        "mode": "literal",
-        "block": "gtceu:inert_machine_casing",
-        "properties": {}
-      },
-      "F": {
-        "mode": "literal",
-        "block": "gtceu:orange_lamp",
-        "properties": {
-          "bloom": "false",
-          "inverted": "true",
-          "lit": "true",
-          "powered": "false"
-        }
-      },
-      "G": {
-        "mode": "literal",
-        "block": "gtceu:ptfe_pipe_casing",
-        "properties": {}
-      },
-      "H": {
         "mode": "casing",
         "sample": [
           29,
@@ -111,80 +37,7 @@
         ],
         "block": "gtceu:robust_machine_casing"
       },
-      "I": {
-        "mode": "literal",
-        "block": "gtceu:superconducting_coil",
-        "properties": {
-          "active": "false"
-        }
-      },
-      "J": {
-        "mode": "original",
-        "sample": [
-          1,
-          1,
-          6
-        ],
-        "block": "gtceu:tungstensteel_gearbox"
-      },
-      "K": {
-        "mode": "original",
-        "sample": [
-          1,
-          1,
-          5
-        ],
-        "block": "gtceu:tungstensteel_pipe_casing"
-      },
-      "L": {
-        "mode": "casing",
-        "sample": [
-          29,
-          0,
-          0
-        ],
-        "block": "gtceu:robust_machine_casing"
-      },
-      "M": {
-        "mode": "literal",
-        "block": "gtceu:white_lamp",
-        "properties": {
-          "bloom": "false",
-          "inverted": "true",
-          "lit": "true",
-          "powered": "false"
-        }
-      },
-      "N": {
-        "mode": "original",
-        "sample": [
-          0,
-          2,
-          8
-        ],
-        "block": "gtlcore:hsss_reinforced_borosilicate_glass"
-      },
-      "O": {
-        "mode": "literal",
-        "block": "gtlcore:iridium_casing",
-        "properties": {}
-      },
-      "P": {
-        "mode": "literal",
-        "block": "gtlcore:molecular_casing",
-        "properties": {}
-      },
-      "Q": {
-        "mode": "literal",
-        "block": "gtlcore:uev_hermetic_casing",
-        "properties": {}
-      },
-      "R": {
-        "mode": "literal",
-        "block": "kubejs:high_strength_concrete",
-        "properties": {}
-      },
-      "S": {
+      "V": {
         "mode": "original",
         "sample": [
           1,
@@ -192,42 +45,197 @@
           8
         ],
         "block": "kubejs:restraint_device"
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtlcore:hyper_mechanical_casing",
+        "properties": {}
+      },
+      "G": {
+        "mode": "literal",
+        "block": "kubejs:neutronium_gearbox",
+        "properties": {}
+      },
+      "P": {
+        "mode": "literal",
+        "block": "kubejs:neutronium_pipe_casing",
+        "properties": {}
+      },
+      "S": {
+        "mode": "literal",
+        "block": "gtlcore:iridium_casing",
+        "properties": {}
+      },
+      "U": {
+        "mode": "literal",
+        "block": "gtceu:cyan_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "Q": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "R": {
+        "mode": "literal",
+        "block": "gtceu:secure_maceration_casing",
+        "properties": {}
+      },
+      "H": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "N": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "C": {
+        "mode": "literal",
+        "block": "gtceu:computer_heat_vent",
+        "properties": {}
+      },
+      "L": {
+        "mode": "literal",
+        "block": "gtceu:orange_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "W": {
+        "mode": "literal",
+        "block": "kubejs:high_strength_concrete",
+        "properties": {}
+      },
+      "K": {
+        "mode": "literal",
+        "block": "gtceu:high_power_casing",
+        "properties": {}
       }
     },
-    "counts": {
-      " ": 919908,
-      "#": 24,
-      "@": 1,
-      "A": 6621,
-      "B": 2177,
-      "C": 390,
-      "D": 34468,
-      "E": 16985,
-      "F": 5,
-      "G": 2605,
-      "H": 26815,
-      "I": 2179,
-      "J": 10041,
-      "K": 3563,
-      "L": 3317,
-      "M": 488,
-      "N": 4252,
-      "O": 29960,
-      "P": 450,
-      "Q": 22741,
-      "R": 22646,
-      "S": 712
-    },
+    "controller": "@",
     "hatches": [
       "#"
     ],
-    "controller": "@",
+    "sourceSize": [
+      149,
+      86,
+      86
+    ],
+    "size": [
+      149,
+      86,
+      86
+    ],
+    "sourceController": [
+      75,
+      5,
+      81
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      75,
+      5,
+      81
+    ],
+    "counts": {
+      " ": 986493,
+      "D": 11296,
+      "W": 11399,
+      "A": 29645,
+      "S": 3839,
+      "L": 384,
+      "N": 20568,
+      "R": 19271,
+      "K": 4291,
+      "Q": 2808,
+      "G": 4173,
+      "C": 1163,
+      "P": 4709,
+      "#": 24,
+      "H": 16,
+      "U": 1239,
+      "@": 1,
+      "V": 84,
+      "T": 601
+    },
+    "sourceCounts": {
+      " ": 986493,
+      "D": 11296,
+      "W": 11399,
+      "A": 29645,
+      "S": 3839,
+      "L": 384,
+      "N": 20568,
+      "R": 19271,
+      "K": 4291,
+      "Q": 2808,
+      "G": 4173,
+      "C": 1163,
+      "P": 4709,
+      "#": 24,
+      "H": 16,
+      "U": 1239,
+      "@": 1,
+      "V": 84,
+      "T": 601
+    },
+    "schematicCounts": {
+      " ": 986493,
+      "D": 11296,
+      "W": 11399,
+      "A": 29645,
+      "S": 3839,
+      "L": 384,
+      "N": 20568,
+      "R": 19271,
+      "K": 4291,
+      "Q": 2808,
+      "G": 4173,
+      "C": 1163,
+      "P": 4709,
+      "#": 24,
+      "H": 16,
+      "U": 1239,
+      "@": 1,
+      "V": 84,
+      "T": 601
+    },
     "diamondOreMarkers": 24,
     "hatchFallback": "gtceu:robust_machine_casing",
-    "sourceSha256": "0467d1c484d9a9cee7df1a9cea4f042c82b6d03a24cd4608468ee75a27985c7b",
-    "sha256": "7c91e5aa790a1ddc0fd46104032034a9421cd89d524431a183bcd8c2b6248814",
-    "casingReplacements": {
-      "gtceu:uev_machine_casing": "gtceu:robust_machine_casing"
+    "sourceSha256": "9837284bb675ff48acc35778442a13fa54e2cccc65d7975c5ed80bcccdb45fea",
+    "sha256": "b605a5d53b9bd8b5a6fc190534403ddcf0c87a0f31adf347574272d38bff87dd",
+    "sourceRevision": "AIO-1",
+    "sourceSchematic": "SchemTool/input/AIO-1/advanced_integrated_ore_processor.schem",
+    "rawPatternSha256": "b605a5d53b9bd8b5a6fc190534403ddcf0c87a0f31adf347574272d38bff87dd",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
     }
   },
   "atomic_energy_excitation_plant": {
@@ -236,31 +244,6 @@
       19,
       13,
       5
-    ],
-    "sourceSize": [
-      127,
-      92,
-      74
-    ],
-    "size": [
-      127,
-      92,
-      74
-    ],
-    "sourceController": [
-      17,
-      45,
-      12
-    ],
-    "sourceNormal": [
-      0,
-      0,
-      -1
-    ],
-    "controllerPosition": [
-      109,
-      45,
-      61
     ],
     "bindings": {
       " ": {
@@ -283,11 +266,6 @@
         ],
         "block": "gtlcore:dimensionally_transcendent_casing",
         "fallback": "gtlcore:dimensionally_transcendent_casing"
-      },
-      "A": {
-        "mode": "literal",
-        "block": "gtceu:assembly_line_grating",
-        "properties": {}
       },
       "B": {
         "mode": "literal",
@@ -323,16 +301,7 @@
           6,
           8
         ],
-        "block": "gtceu:tritanium_coil_block"
-      },
-      "G": {
-        "mode": "casing",
-        "sample": [
-          1,
-          0,
-          0
-        ],
-        "block": "gtlcore:dimensionally_transcendent_casing"
+        "block": "kubejs:adamantine_coil_block"
       },
       "H": {
         "mode": "literal",
@@ -343,15 +312,6 @@
           "lit": "true",
           "powered": "false"
         }
-      },
-      "I": {
-        "mode": "original",
-        "sample": [
-          0,
-          4,
-          9
-        ],
-        "block": "gtlcore:degenerate_rhenium_constrained_casing"
       },
       "J": {
         "mode": "original",
@@ -374,20 +334,6 @@
       "L": {
         "mode": "literal",
         "block": "gtlcore:iridium_casing",
-        "properties": {}
-      },
-      "M": {
-        "mode": "original",
-        "sample": [
-          0,
-          5,
-          9
-        ],
-        "block": "gtlcore:rhenium_reinforced_energy_glass"
-      },
-      "N": {
-        "mode": "literal",
-        "block": "gtlcore:uev_hermetic_casing",
         "properties": {}
       },
       "O": {
@@ -434,42 +380,154 @@
           9
         ],
         "block": "kubejs:restraint_device"
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "U": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "V": {
+        "mode": "literal",
+        "block": "gtceu:orange_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "W": {
+        "mode": "literal",
+        "block": "kubejs:high_strength_concrete",
+        "properties": {}
+      },
+      "X": {
+        "mode": "literal",
+        "block": "gtceu:secure_maceration_casing",
+        "properties": {}
       }
     },
-    "counts": {
-      " ": 771304,
-      "#": 24,
-      "@": 1,
-      "A": 37,
-      "B": 1351,
-      "C": 264,
-      "D": 2608,
-      "E": 534,
-      "F": 4827,
-      "G": 1816,
-      "H": 182,
-      "I": 12576,
-      "J": 5270,
-      "K": 3466,
-      "L": 34526,
-      "M": 6270,
-      "N": 12607,
-      "O": 2997,
-      "P": 1,
-      "Q": 130,
-      "R": 2748,
-      "S": 1077
-    },
+    "controller": "@",
     "hatches": [
       "#"
     ],
-    "controller": "@",
-    "diamondOreMarkers": 24,
-    "hatchFallback": "gtlcore:dimensionally_transcendent_casing",
-    "sourceSha256": "e64c4f760c7175048105e7d33f345ed7f87ff4eb69e16d7a3237c599d30d5110",
-    "sha256": "18a064cd6d2036cd85c42adb390e1d72ea72900b68d06644af62351f8297fd64",
+    "sourceSize": [
+      173,
+      90,
+      61
+    ],
+    "size": [
+      173,
+      90,
+      61
+    ],
     "casingReplacements": {
       "gtceu:uev_machine_casing": "gtlcore:dimensionally_transcendent_casing"
+    },
+    "sourceController": [
+      86,
+      5,
+      57
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      86,
+      5,
+      57
+    ],
+    "counts": {
+      " ": 883698,
+      "W": 7143,
+      "L": 7370,
+      "U": 2966,
+      "T": 15242,
+      "X": 8697,
+      "B": 2914,
+      "D": 12102,
+      "R": 3442,
+      "V": 445,
+      "O": 2831,
+      "J": 768,
+      "E": 396,
+      "K": 484,
+      "F": 500,
+      "H": 32,
+      "Q": 28,
+      "S": 134,
+      "P": 1,
+      "#": 24,
+      "@": 1,
+      "C": 552
+    },
+    "sourceCounts": {
+      " ": 883698,
+      "W": 7143,
+      "L": 7370,
+      "U": 2966,
+      "T": 15242,
+      "X": 8697,
+      "B": 2914,
+      "D": 12102,
+      "R": 3442,
+      "V": 445,
+      "O": 2831,
+      "J": 768,
+      "E": 396,
+      "K": 484,
+      "F": 500,
+      "H": 32,
+      "Q": 28,
+      "S": 134,
+      "P": 1,
+      "#": 24,
+      "@": 1,
+      "C": 552
+    },
+    "schematicCounts": {
+      " ": 883698,
+      "W": 7143,
+      "L": 7370,
+      "U": 2966,
+      "T": 15242,
+      "X": 8697,
+      "B": 2914,
+      "D": 12102,
+      "R": 3442,
+      "V": 445,
+      "O": 2831,
+      "J": 768,
+      "E": 396,
+      "K": 484,
+      "F": 500,
+      "H": 32,
+      "Q": 28,
+      "S": 134,
+      "P": 1,
+      "#": 24,
+      "@": 1,
+      "C": 552
+    },
+    "diamondOreMarkers": 24,
+    "hatchFallback": "gtlcore:dimensionally_transcendent_casing",
+    "sourceSha256": "72768834d2a1b193443d3d1610275b085a35a83841de31ee04479fbb695088ad",
+    "sha256": "9ea87946c56708465adbaa50798ea2d835566529166f19134279bcd4983a4e7d",
+    "sourceRevision": "AEP-1",
+    "sourceSchematic": "SchemTool/input/AEP-1/atomic_energy_excitation_plant.schem",
+    "rawPatternSha256": "9ea87946c56708465adbaa50798ea2d835566529166f19134279bcd4983a4e7d",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
     }
   },
   "component_assembly_line": {
@@ -478,31 +536,6 @@
       9,
       10,
       33
-    ],
-    "sourceSize": [
-      94,
-      56,
-      169
-    ],
-    "size": [
-      169,
-      56,
-      94
-    ],
-    "sourceController": [
-      92,
-      16,
-      132
-    ],
-    "sourceNormal": [
-      1,
-      0,
-      0
-    ],
-    "controllerPosition": [
-      36,
-      16,
-      92
     ],
     "bindings": {
       " ": {
@@ -560,25 +593,10 @@
           }
         ]
       },
-      "A": {
-        "mode": "literal",
-        "block": "gtceu:assembly_line_grating",
-        "properties": {}
-      },
       "B": {
         "mode": "literal",
         "block": "gtceu:computer_heat_vent",
         "properties": {}
-      },
-      "C": {
-        "mode": "literal",
-        "block": "gtceu:cyan_lamp",
-        "properties": {
-          "bloom": "false",
-          "inverted": "true",
-          "lit": "true",
-          "powered": "false"
-        }
       },
       "D": {
         "mode": "original",
@@ -618,21 +636,9 @@
         ],
         "block": "gtceu:ptfe_pipe_casing"
       },
-      "I": {
-        "mode": "literal",
-        "block": "gtceu:superconducting_coil",
-        "properties": {
-          "active": "false"
-        }
-      },
       "J": {
         "mode": "literal",
         "block": "gtceu:tungstensteel_gearbox",
-        "properties": {}
-      },
-      "K": {
-        "mode": "literal",
-        "block": "gtceu:uhv_machine_casing",
         "properties": {}
       },
       "L": {
@@ -681,42 +687,124 @@
         ],
         "block": "gtlcore:iridium_casing"
       },
-      "Q": {
+      "T": {
         "mode": "literal",
-        "block": "kubejs:high_strength_concrete",
+        "block": "gtceu:robust_machine_casing",
+        "properties": {}
+      },
+      "S": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "R": {
+        "mode": "literal",
+        "block": "gtceu:frostproof_machine_casing",
         "properties": {}
       }
     },
-    "counts": {
-      " ": 740728,
-      "#": 24,
-      "@": 1,
-      "A": 3957,
-      "B": 912,
-      "C": 204,
-      "D": 1200,
-      "E": 35471,
-      "F": 11918,
-      "G": 86,
-      "H": 2645,
-      "I": 1149,
-      "J": 5814,
-      "K": 1249,
-      "L": 327,
-      "M": 6182,
-      "N": 20,
-      "O": 1825,
-      "P": 58164,
-      "Q": 17740
-    },
+    "controller": "@",
     "hatches": [
       "#"
     ],
-    "controller": "@",
+    "sourceSize": [
+      71,
+      45,
+      26
+    ],
+    "size": [
+      71,
+      45,
+      26
+    ],
+    "sourceController": [
+      14,
+      2,
+      25
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      14,
+      2,
+      25
+    ],
+    "counts": {
+      " ": 71595,
+      "T": 5662,
+      "R": 2506,
+      "S": 2309,
+      "J": 132,
+      "B": 263,
+      "G": 41,
+      "P": 97,
+      "F": 50,
+      "M": 50,
+      "#": 24,
+      "N": 20,
+      "H": 188,
+      "L": 33,
+      "O": 45,
+      "D": 30,
+      "@": 1,
+      "E": 24
+    },
+    "sourceCounts": {
+      " ": 71595,
+      "T": 5662,
+      "R": 2506,
+      "S": 2309,
+      "J": 132,
+      "B": 263,
+      "G": 41,
+      "P": 97,
+      "F": 50,
+      "M": 50,
+      "#": 24,
+      "N": 20,
+      "H": 188,
+      "L": 33,
+      "O": 45,
+      "D": 30,
+      "@": 1,
+      "E": 24
+    },
+    "schematicCounts": {
+      " ": 71595,
+      "T": 5662,
+      "R": 2506,
+      "S": 2309,
+      "J": 132,
+      "B": 263,
+      "G": 41,
+      "P": 97,
+      "F": 50,
+      "M": 50,
+      "#": 24,
+      "N": 20,
+      "H": 188,
+      "L": 33,
+      "O": 45,
+      "D": 30,
+      "@": 1,
+      "E": 24
+    },
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:iridium_casing",
-    "sourceSha256": "597cce8427f00089a9502d9fb1e65388c16cc63c19b93ea9f7095cabc7d177c8",
-    "sha256": "e5c0bf7bd8895db486d73842275a34966b4f8b1d96d1670793b2b1a0482f18c4"
+    "sourceSha256": "a6bff6225556a2ed6d82764646c7cfd13a7be0953d31c82f4a6415c704ada9e6",
+    "sha256": "9dc9689ce7acc393f3da8451e4fc88ed1b971e142a561797d4b9efe1f483e934",
+    "sourceRevision": "COAL-1",
+    "sourceSchematic": "SchemTool/input/COAL-1/component_assembly_line.schem",
+    "rawPatternSha256": "9dc9689ce7acc393f3da8451e4fc88ed1b971e142a561797d4b9efe1f483e934",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
+    }
   },
   "mage_assembler": {
     "namespace": "gtceu",
@@ -943,31 +1031,6 @@
       42,
       23
     ],
-    "sourceSize": [
-      121,
-      93,
-      136
-    ],
-    "size": [
-      136,
-      93,
-      121
-    ],
-    "sourceController": [
-      3,
-      19,
-      47
-    ],
-    "sourceNormal": [
-      -1,
-      0,
-      0
-    ],
-    "controllerPosition": [
-      47,
-      19,
-      117
-    ],
     "bindings": {
       " ": {
         "mode": "any"
@@ -1037,11 +1100,6 @@
         "block": "gtceu:inert_machine_casing",
         "properties": {}
       },
-      "F": {
-        "mode": "literal",
-        "block": "gtceu:laminated_glass",
-        "properties": {}
-      },
       "G": {
         "mode": "original",
         "sample": [
@@ -1070,11 +1128,6 @@
         ],
         "block": "gtceu:tungstensteel_firebox_casing"
       },
-      "J": {
-        "mode": "literal",
-        "block": "gtceu:tungstensteel_gearbox",
-        "properties": {}
-      },
       "K": {
         "mode": "original",
         "sample": [
@@ -1084,43 +1137,129 @@
         ],
         "block": "gtceu:tungstensteel_pipe_casing"
       },
-      "L": {
-        "mode": "literal",
-        "block": "gtceu:uv_machine_casing",
-        "properties": {}
-      },
       "N": {
         "mode": "literal",
         "block": "gtlcore:iridium_casing",
         "properties": {}
+      },
+      "W": {
+        "mode": "literal",
+        "block": "kubejs:high_strength_concrete",
+        "properties": {}
+      },
+      "R": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
       }
     },
-    "counts": {
-      " ": 1316365,
-      "#": 24,
-      "@": 1,
-      "A": 256,
-      "B": 175,
-      "C": 879,
-      "D": 168544,
-      "E": 17959,
-      "F": 150,
-      "G": 468,
-      "H": 9,
-      "I": 9579,
-      "J": 2373,
-      "K": 4299,
-      "L": 315,
-      "N": 9012
-    },
+    "controller": "@",
     "hatches": [
       "#"
     ],
-    "controller": "@",
+    "sourceSize": [
+      100,
+      90,
+      88
+    ],
+    "size": [
+      100,
+      90,
+      88
+    ],
+    "sourceController": [
+      52,
+      2,
+      87
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      52,
+      2,
+      87
+    ],
+    "counts": {
+      " ": 738118,
+      "W": 11742,
+      "D": 30224,
+      "R": 106,
+      "E": 4379,
+      "N": 1161,
+      "C": 2815,
+      "A": 486,
+      "H": 94,
+      "I": 580,
+      "K": 1686,
+      "G": 296,
+      "#": 24,
+      "@": 1,
+      "B": 288
+    },
+    "sourceCounts": {
+      " ": 738118,
+      "W": 11742,
+      "D": 30224,
+      "R": 106,
+      "E": 4379,
+      "N": 1161,
+      "C": 2815,
+      "A": 486,
+      "H": 94,
+      "I": 580,
+      "K": 1686,
+      "G": 296,
+      "#": 24,
+      "@": 1,
+      "B": 288
+    },
+    "schematicCounts": {
+      " ": 738118,
+      "W": 11742,
+      "D": 30224,
+      "R": 106,
+      "E": 4379,
+      "N": 1161,
+      "C": 2815,
+      "A": 486,
+      "H": 94,
+      "I": 580,
+      "K": 1686,
+      "G": 296,
+      "#": 24,
+      "@": 1,
+      "B": 288
+    },
     "diamondOreMarkers": 24,
     "hatchFallback": "gtceu:high_temperature_smelting_casing",
-    "sourceSha256": "b57d7194bd3ff521cd61bebbd2ae1fe6bc7044976bb4b2a18d2a9b56aad83e61",
-    "sha256": "768b37d0d84ef84ca2eda3bc548f2abb4975c229ace717e892972c31dacd0d5b"
+    "sourceSha256": "0b682e32ff5b3375fbdce45bf291e3cd20ae3de8e05ff5dec7cf3667bc62ab66",
+    "sha256": "4ac60bbf24d8555b63b9986c1087a7f6e27f7bf86c56c9e181ee37696bb7fcbd",
+    "sourceRevision": "SBS-1",
+    "sourceSchematic": "SchemTool/input/SBS-1/super_blast_smelter.schem",
+    "rawPatternSha256": "4ac60bbf24d8555b63b9986c1087a7f6e27f7bf86c56c9e181ee37696bb7fcbd",
+    "hiddenRemoval": {
+      "algorithm": "authored shell",
+      "removed": 173611,
+      "removedBySymbol": {
+        "W": 15177,
+        "D": 128321,
+        "E": 18464,
+        "C": 6442,
+        "R": 15,
+        "N": 1417,
+        "K": 256,
+        "I": 3519
+      },
+      "opaqueSymbols": "BCDEIJKLNW"
+    }
   },
   "superconducting_electromagnetism": {
     "namespace": "gtceu",

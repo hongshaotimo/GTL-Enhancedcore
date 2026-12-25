@@ -1,0 +1,1454 @@
+{
+  "revision": "DT-3",
+  "machine": "gtceu:dimensionally_transcendent_plasma_forge",
+  "requires": "dedicated three-lane controller and scoped predicates",
+  "size": [
+    173,
+    126,
+    100
+  ],
+  "sha256": "41cc728ca33820c19a53527c3bc318892de189dfdc7238c19ded47a2c50df108",
+  "controller": "@",
+  "sourceController": [
+    86,
+    3,
+    0
+  ],
+  "sourceNormal": [
+    0,
+    0,
+    -1
+  ],
+  "controllerPosition": [
+    86,
+    3,
+    99
+  ],
+  "origin": [
+    86,
+    0,
+    52
+  ],
+  "bindings": {
+    "K": {
+      "mode": "block",
+      "block": "gtlcore:dimensionally_transcendent_casing"
+    },
+    "N": {
+      "mode": "block",
+      "block": "gtlcore:dimension_injection_casing"
+    },
+    "G": {
+      "mode": "block",
+      "block": "kubejs:dimensional_bridge_casing"
+    },
+    "R": {
+      "mode": "block",
+      "block": "gtceu:robust_machine_casing"
+    },
+    "D": {
+      "mode": "block",
+      "block": "gtceu:high_power_casing"
+    },
+    "E": {
+      "mode": "block",
+      "block": "gtceu:inert_machine_casing"
+    },
+    "B": {
+      "mode": "block",
+      "block": "gtceu:computer_heat_vent"
+    },
+    "T": {
+      "mode": "block",
+      "block": "gtceu:superconducting_coil"
+    },
+    "A": {
+      "mode": "block",
+      "block": "gtceu:orange_lamp[bloom=false,inverted=true,lit=true,powered=false]"
+    },
+    "C": {
+      "mode": "block",
+      "block": "gtceu:cyan_lamp[bloom=false,inverted=true,lit=true,powered=false]"
+    },
+    "F": {
+      "mode": "block",
+      "block": "gtceu:purple_lamp[bloom=false,inverted=true,lit=true,powered=false]"
+    },
+    "I": {
+      "mode": "block",
+      "block": "gtceu:white_lamp[bloom=false,inverted=true,lit=true,powered=false]"
+    },
+    "W": {
+      "mode": "block",
+      "block": "gtceu:tungstensteel_firebox_casing"
+    },
+    "J": {
+      "mode": "block",
+      "block": "gtceu:bronze_firebox_casing"
+    },
+    "M": {
+      "mode": "block",
+      "block": "gtceu:heat_vent"
+    },
+    " ": {
+      "mode": "any"
+    },
+    "@": {
+      "mode": "original",
+      "sample": [
+        16,
+        2,
+        16
+      ]
+    },
+    "#": {
+      "mode": "scoped_ports",
+      "sample": [
+        3,
+        0,
+        16
+      ],
+      "fallback": "gtlcore:dimensionally_transcendent_casing"
+    },
+    "X": {
+      "mode": "scoped_coil",
+      "sample": [
+        1,
+        1,
+        1
+      ],
+      "bank": "A",
+      "count": 704,
+      "allowed": {
+        "kubejs:uruium_coil_block": 32000
+      }
+    },
+    "Y": {
+      "mode": "scoped_coil",
+      "sample": [
+        1,
+        1,
+        1
+      ],
+      "bank": "B",
+      "count": 704,
+      "allowed": {
+        "kubejs:uruium_coil_block": 32000
+      }
+    },
+    "Z": {
+      "mode": "scoped_coil",
+      "sample": [
+        1,
+        1,
+        1
+      ],
+      "bank": "C",
+      "count": 704,
+      "allowed": {
+        "gtceu:heatproof_machine_casing": 0,
+        "kubejs:infinity_coil_block": 36000,
+        "kubejs:hypogen_coil_block": 62000,
+        "kubejs:eternity_coil_block": 96000
+      }
+    }
+  },
+  "counts": {
+    " ": 2052945,
+    "E": 54076,
+    "R": 24206,
+    "B": 3145,
+    "D": 848,
+    "K": 4900,
+    "W": 23565,
+    "J": 3141,
+    "A": 1601,
+    "M": 3754,
+    "N": 2506,
+    "Z": 704,
+    "G": 1362,
+    "T": 1494,
+    "X": 704,
+    "Y": 704,
+    "#": 76,
+    "I": 24,
+    "@": 1,
+    "F": 22,
+    "C": 22
+  },
+  "variants": {
+    "cold": {
+      "file": "dimensionally_transcendent_plasma_forge_cold.schem",
+      "material": "gtceu:heatproof_machine_casing",
+      "count": 704,
+      "sha256": "882515c2eca536404d597e200d51ce63a86ee6281f0f6279d785992650464235"
+    },
+    "36000": {
+      "file": "dimensionally_transcendent_plasma_forge.schem",
+      "material": "kubejs:infinity_coil_block",
+      "count": 704,
+      "sha256": "cfd8d264b09847b37325ca2f90cc51973d62af1a3f16fcf6f8c62773dacc3738"
+    },
+    "62000": {
+      "file": "dimensionally_transcendent_plasma_forge_62000.schem",
+      "material": "kubejs:hypogen_coil_block",
+      "count": 704,
+      "sha256": "1af438438a3009fa4c3e29ccc727238bfb15694daac88a28a7b43f4cc5838b27"
+    },
+    "96000": {
+      "file": "dimensionally_transcendent_plasma_forge_96000.schem",
+      "material": "kubejs:eternity_coil_block",
+      "count": 704,
+      "sha256": "c02af6a4aaa7d3386578775d14283619177d9ada93d1af3ac08468380a647af0"
+    }
+  },
+  "ports": [
+    {
+      "label": "A01",
+      "group": "A",
+      "source": [
+        147,
+        5,
+        0
+      ],
+      "gt": [
+        25,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A02",
+      "group": "A",
+      "source": [
+        146,
+        5,
+        0
+      ],
+      "gt": [
+        26,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A03",
+      "group": "A",
+      "source": [
+        145,
+        5,
+        0
+      ],
+      "gt": [
+        27,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A04",
+      "group": "A",
+      "source": [
+        144,
+        5,
+        0
+      ],
+      "gt": [
+        28,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A05",
+      "group": "A",
+      "source": [
+        143,
+        5,
+        0
+      ],
+      "gt": [
+        29,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A06",
+      "group": "A",
+      "source": [
+        142,
+        5,
+        0
+      ],
+      "gt": [
+        30,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A07",
+      "group": "A",
+      "source": [
+        136,
+        5,
+        0
+      ],
+      "gt": [
+        36,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A08",
+      "group": "A",
+      "source": [
+        135,
+        5,
+        0
+      ],
+      "gt": [
+        37,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A09",
+      "group": "A",
+      "source": [
+        134,
+        5,
+        0
+      ],
+      "gt": [
+        38,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "A10",
+      "group": "A",
+      "source": [
+        133,
+        5,
+        0
+      ],
+      "gt": [
+        39,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A11",
+      "group": "A",
+      "source": [
+        132,
+        5,
+        0
+      ],
+      "gt": [
+        40,
+        5,
+        99
+      ],
+      "cold": "i",
+      "hot": "i"
+    },
+    {
+      "label": "A12",
+      "group": "A",
+      "source": [
+        131,
+        5,
+        0
+      ],
+      "gt": [
+        41,
+        5,
+        99
+      ],
+      "cold": "o",
+      "hot": "o"
+    },
+    {
+      "label": "A13",
+      "group": "A",
+      "source": [
+        147,
+        2,
+        0
+      ],
+      "gt": [
+        25,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "A14",
+      "group": "A",
+      "source": [
+        146,
+        2,
+        0
+      ],
+      "gt": [
+        26,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "A15",
+      "group": "A",
+      "source": [
+        145,
+        2,
+        0
+      ],
+      "gt": [
+        27,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "A16",
+      "group": "A",
+      "source": [
+        144,
+        2,
+        0
+      ],
+      "gt": [
+        28,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "A17",
+      "group": "A",
+      "source": [
+        143,
+        2,
+        0
+      ],
+      "gt": [
+        29,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A18",
+      "group": "A",
+      "source": [
+        142,
+        2,
+        0
+      ],
+      "gt": [
+        30,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A19",
+      "group": "A",
+      "source": [
+        136,
+        2,
+        0
+      ],
+      "gt": [
+        36,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A20",
+      "group": "A",
+      "source": [
+        135,
+        2,
+        0
+      ],
+      "gt": [
+        37,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A21",
+      "group": "A",
+      "source": [
+        134,
+        2,
+        0
+      ],
+      "gt": [
+        38,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A22",
+      "group": "A",
+      "source": [
+        133,
+        2,
+        0
+      ],
+      "gt": [
+        39,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A23",
+      "group": "A",
+      "source": [
+        132,
+        2,
+        0
+      ],
+      "gt": [
+        40,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A24",
+      "group": "A",
+      "source": [
+        131,
+        2,
+        0
+      ],
+      "gt": [
+        41,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C01",
+      "group": "C",
+      "source": [
+        94,
+        5,
+        0
+      ],
+      "gt": [
+        78,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "f"
+    },
+    {
+      "label": "C02",
+      "group": "C",
+      "source": [
+        93,
+        5,
+        0
+      ],
+      "gt": [
+        79,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "f"
+    },
+    {
+      "label": "C03",
+      "group": "C",
+      "source": [
+        92,
+        5,
+        0
+      ],
+      "gt": [
+        80,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "f"
+    },
+    {
+      "label": "C04",
+      "group": "C",
+      "source": [
+        91,
+        5,
+        0
+      ],
+      "gt": [
+        81,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "f"
+    },
+    {
+      "label": "C05",
+      "group": "C",
+      "source": [
+        90,
+        5,
+        0
+      ],
+      "gt": [
+        82,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C06",
+      "group": "C",
+      "source": [
+        89,
+        5,
+        0
+      ],
+      "gt": [
+        83,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C07",
+      "group": "C",
+      "source": [
+        83,
+        5,
+        0
+      ],
+      "gt": [
+        89,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C08",
+      "group": "C",
+      "source": [
+        82,
+        5,
+        0
+      ],
+      "gt": [
+        90,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C09",
+      "group": "C",
+      "source": [
+        81,
+        5,
+        0
+      ],
+      "gt": [
+        91,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C10",
+      "group": "C",
+      "source": [
+        80,
+        5,
+        0
+      ],
+      "gt": [
+        92,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C11",
+      "group": "C",
+      "source": [
+        79,
+        5,
+        0
+      ],
+      "gt": [
+        93,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "i"
+    },
+    {
+      "label": "C12",
+      "group": "C",
+      "source": [
+        78,
+        5,
+        0
+      ],
+      "gt": [
+        94,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "o"
+    },
+    {
+      "label": "C13",
+      "group": "C",
+      "source": [
+        94,
+        2,
+        0
+      ],
+      "gt": [
+        78,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "g"
+    },
+    {
+      "label": "C14",
+      "group": "C",
+      "source": [
+        93,
+        2,
+        0
+      ],
+      "gt": [
+        79,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "g"
+    },
+    {
+      "label": "C15",
+      "group": "C",
+      "source": [
+        92,
+        2,
+        0
+      ],
+      "gt": [
+        80,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "g"
+    },
+    {
+      "label": "C16",
+      "group": "C",
+      "source": [
+        91,
+        2,
+        0
+      ],
+      "gt": [
+        81,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "g"
+    },
+    {
+      "label": "C17",
+      "group": "C",
+      "source": [
+        90,
+        2,
+        0
+      ],
+      "gt": [
+        82,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C18",
+      "group": "C",
+      "source": [
+        89,
+        2,
+        0
+      ],
+      "gt": [
+        83,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C19",
+      "group": "C",
+      "source": [
+        83,
+        2,
+        0
+      ],
+      "gt": [
+        89,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C20",
+      "group": "C",
+      "source": [
+        82,
+        2,
+        0
+      ],
+      "gt": [
+        90,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C21",
+      "group": "C",
+      "source": [
+        81,
+        2,
+        0
+      ],
+      "gt": [
+        91,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C22",
+      "group": "C",
+      "source": [
+        80,
+        2,
+        0
+      ],
+      "gt": [
+        92,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C23",
+      "group": "C",
+      "source": [
+        79,
+        2,
+        0
+      ],
+      "gt": [
+        93,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C24",
+      "group": "C",
+      "source": [
+        78,
+        2,
+        0
+      ],
+      "gt": [
+        94,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B01",
+      "group": "B",
+      "source": [
+        41,
+        5,
+        0
+      ],
+      "gt": [
+        131,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "B02",
+      "group": "B",
+      "source": [
+        40,
+        5,
+        0
+      ],
+      "gt": [
+        132,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "B03",
+      "group": "B",
+      "source": [
+        39,
+        5,
+        0
+      ],
+      "gt": [
+        133,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "B04",
+      "group": "B",
+      "source": [
+        38,
+        5,
+        0
+      ],
+      "gt": [
+        134,
+        5,
+        99
+      ],
+      "cold": "f",
+      "hot": "f"
+    },
+    {
+      "label": "B05",
+      "group": "B",
+      "source": [
+        37,
+        5,
+        0
+      ],
+      "gt": [
+        135,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B06",
+      "group": "B",
+      "source": [
+        36,
+        5,
+        0
+      ],
+      "gt": [
+        136,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B07",
+      "group": "B",
+      "source": [
+        30,
+        5,
+        0
+      ],
+      "gt": [
+        142,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B08",
+      "group": "B",
+      "source": [
+        29,
+        5,
+        0
+      ],
+      "gt": [
+        143,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B09",
+      "group": "B",
+      "source": [
+        28,
+        5,
+        0
+      ],
+      "gt": [
+        144,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B10",
+      "group": "B",
+      "source": [
+        27,
+        5,
+        0
+      ],
+      "gt": [
+        145,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B11",
+      "group": "B",
+      "source": [
+        26,
+        5,
+        0
+      ],
+      "gt": [
+        146,
+        5,
+        99
+      ],
+      "cold": "i",
+      "hot": "i"
+    },
+    {
+      "label": "B12",
+      "group": "B",
+      "source": [
+        25,
+        5,
+        0
+      ],
+      "gt": [
+        147,
+        5,
+        99
+      ],
+      "cold": "o",
+      "hot": "o"
+    },
+    {
+      "label": "B13",
+      "group": "B",
+      "source": [
+        41,
+        2,
+        0
+      ],
+      "gt": [
+        131,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "B14",
+      "group": "B",
+      "source": [
+        40,
+        2,
+        0
+      ],
+      "gt": [
+        132,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "B15",
+      "group": "B",
+      "source": [
+        39,
+        2,
+        0
+      ],
+      "gt": [
+        133,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "B16",
+      "group": "B",
+      "source": [
+        38,
+        2,
+        0
+      ],
+      "gt": [
+        134,
+        2,
+        99
+      ],
+      "cold": "g",
+      "hot": "g"
+    },
+    {
+      "label": "B17",
+      "group": "B",
+      "source": [
+        37,
+        2,
+        0
+      ],
+      "gt": [
+        135,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B18",
+      "group": "B",
+      "source": [
+        36,
+        2,
+        0
+      ],
+      "gt": [
+        136,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B19",
+      "group": "B",
+      "source": [
+        30,
+        2,
+        0
+      ],
+      "gt": [
+        142,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B20",
+      "group": "B",
+      "source": [
+        29,
+        2,
+        0
+      ],
+      "gt": [
+        143,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B21",
+      "group": "B",
+      "source": [
+        28,
+        2,
+        0
+      ],
+      "gt": [
+        144,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B22",
+      "group": "B",
+      "source": [
+        27,
+        2,
+        0
+      ],
+      "gt": [
+        145,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B23",
+      "group": "B",
+      "source": [
+        26,
+        2,
+        0
+      ],
+      "gt": [
+        146,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B24",
+      "group": "B",
+      "source": [
+        25,
+        2,
+        0
+      ],
+      "gt": [
+        147,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "P1",
+      "group": "common",
+      "source": [
+        97,
+        2,
+        0
+      ],
+      "gt": [
+        75,
+        2,
+        99
+      ],
+      "cold": "e",
+      "hot": "m"
+    },
+    {
+      "label": "P2",
+      "group": "common",
+      "source": [
+        75,
+        2,
+        0
+      ],
+      "gt": [
+        97,
+        2,
+        99
+      ],
+      "cold": "e",
+      "hot": "m"
+    },
+    {
+      "label": "PL",
+      "group": "common",
+      "source": [
+        97,
+        5,
+        0
+      ],
+      "gt": [
+        75,
+        5,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "PP",
+      "group": "common",
+      "source": [
+        75,
+        5,
+        0
+      ],
+      "gt": [
+        97,
+        5,
+        99
+      ],
+      "cold": "p",
+      "hot": "p"
+    }
+  ],
+  "groups": {
+    "A": {
+      "map": "gtceu:stellar_forge",
+      "requiredCoil": "kubejs:uruium_coil_block",
+      "acceptAllStellarGrades": true
+    },
+    "B": {
+      "map": "gtceu:dimensionally_transcendent_plasma_forge",
+      "minK": 0,
+      "maxK": 32000
+    },
+    "C": {
+      "map": "gtceu:dimensionally_transcendent_plasma_forge",
+      "minK": 32001,
+      "maxK": "actualCoilK"
+    }
+  },
+  "shared": {
+    "energyMax": 2,
+    "laserMax": 1,
+    "parallelMax": 1
+  },
+  "portExamples": {
+    "i": "gtceu:uv_input_bus",
+    "o": "gtceu:uv_output_bus",
+    "f": "gtceu:uv_input_hatch",
+    "g": "gtceu:uv_output_hatch",
+    "p": "gtceu:uv_parallel_hatch",
+    "e": "gtmadvancedhatch:uiv_2a_net_energy_input_hatch",
+    "m": "gtmadvancedhatch:max_2a_net_energy_input_hatch"
+  }
+}

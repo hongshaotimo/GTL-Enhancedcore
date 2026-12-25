@@ -2,30 +2,15 @@
   "schema": 1,
   "recipes": [
     {
-      "output": "compressed_fusion_reactor_series",
-      "tier": "iv",
-      "method": "assembler",
-      "duration": 40,
-      "ingredients": [
-        {
-          "item": "gtl_enhancedcore:fusion_compressed_core_luv",
-          "count": 1
-        }
-      ],
-      "fluids": []
-    },
-    {
-      "output": "fusion_reactor_series",
-      "tier": "iv",
-      "method": "assembler",
-      "duration": 40,
-      "ingredients": [
-        {
-          "item": "gtl_enhancedcore:fusion_ordinary_core_luv",
-          "count": 1
-        }
-      ],
-      "fluids": []
+      "output": "me_quest_relay",
+      "tier": "lv",
+      "method": "crafting",
+      "pattern": ["IFI", "FBF", "IFI"],
+      "key": {
+        "I": { "item": "minecraft:iron_ingot", "count": 1 },
+        "F": { "item": "ae2:fluix_crystal", "count": 1 },
+        "B": { "item": "ftbquests:book", "count": 1 }
+      }
     },
     {
       "output": "multiblock_builder",
@@ -452,6 +437,36 @@
         {
           "fluid": "gtceu:soldering_alloy",
           "amount": 576
+        }
+      ]
+    },
+    {
+      "output": "me_ore_processing_center",
+      "tier": "mv",
+      "method": "assembler",
+      "duration": 1200,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:basic_ore_processing_plant",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/mv",
+          "count": 8
+        },
+        {
+          "item": "gtceu:mv_robot_arm",
+          "count": 4
+        },
+        {
+          "item": "ae2:interface",
+          "count": 4
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 1152
         }
       ]
     },
@@ -1070,7 +1085,11 @@
       "ingredients": [
         {
           "item": "gtceu:large_fragment_world_collection_machine",
-          "count": 4
+          "count": 4,
+          "fallback": {
+            "item": "gtl_enhancedcore:uhv_crystal_resonator",
+            "count": 4
+          }
         },
         {
           "item": "gtceu:uhv_machine_hull",
@@ -2062,7 +2081,7 @@
       "duration": 7200,
       "ingredients": [
         {
-          "item": "gtl_enhancedcore:fusion_ordinary_core_uev",
+          "item": "gtceu:uev_fusion_reactor",
           "count": 4
         },
         {

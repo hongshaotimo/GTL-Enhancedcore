@@ -1,47 +1,21 @@
 {
   "mega_alloy_blast_smelter": {
     "namespace": "gtceu",
-    "revision": "MABS-01",
     "originalSize": [
       11,
       18,
       11
     ],
-    "sourceSize": [
-      23,
-      19,
-      23
-    ],
-    "sourceController": [
-      11,
-      2,
-      3
-    ],
-    "sourceNormal": [
-      0,
-      0,
-      -1
-    ],
-    "controllerPosition": [
-      11,
-      2,
-      19
-    ],
     "bindings": {
+      " ": {
+        "mode": "any"
+      },
       "a": {
         "mode": "original",
         "sample": [
           2,
           6,
           3
-        ]
-      },
-      "b": {
-        "mode": "original",
-        "sample": [
-          0,
-          1,
-          4
         ]
       },
       "c": {
@@ -66,14 +40,6 @@
           1,
           4,
           3
-        ]
-      },
-      "g": {
-        "mode": "original",
-        "sample": [
-          5,
-          17,
-          5
         ]
       },
       "h": {
@@ -108,19 +74,13 @@
           5
         ]
       },
-      "~": {
+      "g": {
         "mode": "original",
         "sample": [
-          10,
-          2,
+          5,
+          17,
           5
         ]
-      },
-      " ": {
-        "mode": "any"
-      },
-      "A": {
-        "mode": "air"
       },
       "Z": {
         "mode": "literal",
@@ -131,7 +91,175 @@
         "mode": "literal",
         "block": "gtceu:high_temperature_smelting_casing",
         "properties": {}
+      },
+      "A": {
+        "mode": "air"
+      },
+      "@": {
+        "mode": "original",
+        "sample": [
+          10,
+          2,
+          5
+        ]
+      },
+      "#": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          1,
+          4
+        ],
+        "block": "gtceu:high_temperature_smelting_casing",
+        "fallback": "gtceu:high_temperature_smelting_casing"
+      },
+      "U": {
+        "mode": "casing",
+        "sample": [
+          0,
+          1,
+          4
+        ],
+        "block": "gtceu:high_temperature_smelting_casing"
+      },
+      "R": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "Y": {
+        "mode": "literal",
+        "block": "gtceu:yellow_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:assembly_line_grating",
+        "properties": {}
+      },
+      "W": {
+        "mode": "literal",
+        "block": "kubejs:high_strength_concrete",
+        "properties": {}
       }
+    },
+    "controller": "@",
+    "hatches": [
+      "#"
+    ],
+    "sourceSize": [
+      65,
+      39,
+      44
+    ],
+    "size": [
+      65,
+      39,
+      44
+    ],
+    "sourceController": [
+      32,
+      2,
+      43
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      32,
+      2,
+      43
+    ],
+    "counts": {
+      " ": 69332,
+      "Z": 3275,
+      "e": 282,
+      "W": 2999,
+      "d": 5670,
+      "U": 280,
+      "T": 836,
+      "A": 28076,
+      "f": 20,
+      "R": 16,
+      "Y": 47,
+      "#": 32,
+      "c": 269,
+      "a": 240,
+      "k": 92,
+      "h": 24,
+      "i": 24,
+      "j": 24,
+      "@": 1,
+      "g": 1
+    },
+    "sourceCounts": {
+      " ": 97408,
+      "Z": 3275,
+      "e": 282,
+      "W": 2999,
+      "d": 5950,
+      "T": 836,
+      "f": 20,
+      "R": 16,
+      "Y": 47,
+      "#": 33,
+      "c": 269,
+      "a": 240,
+      "k": 92,
+      "h": 24,
+      "i": 24,
+      "j": 24,
+      "@": 1
+    },
+    "schematicCounts": {
+      " ": 97408,
+      "Z": 3275,
+      "e": 282,
+      "W": 2999,
+      "d": 5950,
+      "T": 836,
+      "f": 20,
+      "R": 16,
+      "Y": 47,
+      "#": 33,
+      "c": 269,
+      "a": 240,
+      "k": 92,
+      "h": 24,
+      "i": 24,
+      "j": 24,
+      "@": 1
+    },
+    "diamondOreMarkers": 33,
+    "hatchFallback": "gtceu:high_temperature_smelting_casing",
+    "sourceSha256": "a49b50964846a46734d7ebaa0fc661321dc42e4e55cb62b2c6e0c3baa7b9a9e9",
+    "sha256": "03b9ad0a8d29bfb85a7d4ef20d96de0f9f9fa0f2e2dc953e9e74336ee23ccb3b",
+    "revision": "MABS-02",
+    "sourceRevision": "MABS-02",
+    "sourceSchematic": "SchemTool/input/MABS-02/mega_alloy_blast_smelter.schem",
+    "rawPatternSha256": "03b9ad0a8d29bfb85a7d4ef20d96de0f9f9fa0f2e2dc953e9e74336ee23ccb3b",
+    "hiddenRemoval": {
+      "algorithm": "authored shell",
+      "removed": 18882,
+      "removedBySymbol": {
+        "Z": 4437,
+        "d": 12708,
+        "W": 1671,
+        "T": 66
+      },
+      "opaqueSymbols": "TZdW"
     }
   }
 }

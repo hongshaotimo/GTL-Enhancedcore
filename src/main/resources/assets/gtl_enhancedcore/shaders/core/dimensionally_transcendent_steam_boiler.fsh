@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 uniform float State;
@@ -17,12 +18,6 @@ in vec3 beamP;
 flat in vec3 partO;
 flat in vec4 material;
 out vec4 fragColor;
-
-vec2 tileUV(int k, float lod) {
-    vec2 f = (k == 10) ? clamp(texUV, 0.0, 1.0) : fract(texUV);
-    float b = 0.505 * exp2(ceil(lod)) / 512.0;
-    return 0.25 * (vec2(k % 4, k / 4) + clamp(vec2(f.x, 1.0-f.y), b, 1.0-b));
-}
 
 float rectangleLobe(vec3 r, vec3 pole, float widthA, float widthB, float burr) {
     vec3 z = normalize(pole);
@@ -91,18 +86,15 @@ void main() {
         return;
     }
     if(k==14) discard;
-    vec2 dd = max(abs(dFdx(texUV)), abs(dFdy(texUV))) * 512.0;
-    float lod = clamp(log2(max(max(dd.x,dd.y), 1.0)), 0.0, 7.0);
-    vec2 at = tileUV(k, lod);
-    vec3 base = textureLod(Sampler0, at, lod).rgb;
-    vec3 rmh = textureLod(Sampler1, at, lod).rgb;
-    vec3 sx = dFdx(surface), sy = dFdy(surface);
-    vec3 gx = cross(sy, face), gy = cross(face, sx);
-    float det = dot(sx, gx);
-    vec3 slope=(dFdx(rmh.b)*gx+dFdy(rmh.b)*gy)*sign(det)/max(abs(det),1.0e-8);
-    float grainStrength=rmh.g*.003*(1.0-smoothstep(1.3,5.2,lod));
-    vec3 n=normalize(face-clamp(slope*grainStrength,-.075,.075));
-    vec3 radiance=metalBody(base,n,eye,rmh.g,rmh.r,lod)*max(Exposure,0.0);
+    float lod = alloyLod(texUV,512.,7.);
+    vec2 at = k == 10 ? clamp(texUV,0.,1.) : fract(texUV);
+    at.y=1.-at.y;
+    vec3 base = casingAtlas(Sampler0,k,at,lod).rgb;
+    vec3 rmh = casingAtlas(Sampler1,k,at,lod).rgb;
+    vec3 n=normalize(face);
+    vec3 body=metalBody(base,n,eye,rmh.g,rmh.r,lod);
+    if(k<12)body=mix(body,alloyLight(base*base,n,eye,rmh.g,rmh.r,lod,machineFace(n)),.72);
+    vec3 radiance=body*max(Exposure,0.0);
     // Finite, local light coupling around the real metal ends. This does not
     // illuminate the surrounding world blocks or change occupied volume.
     if(k<12 && running>0.0) {

@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform mat3 NormalToWorld;
 uniform sampler2D Sampler1;
@@ -17,9 +18,7 @@ in vec3 side;
 flat in vec4 material;
 out vec4 fragColor;
 vec3 readPixel(int k,int level,vec2 coord){
-    int w=64>>level;
-    ivec2 p=(level==0 ? ivec2(0) : ivec2(256,256-8*w))+ivec2(k%4,k/4)*w;
-    return texelFetch(Sampler0,p+ivec2(floor(fract(coord)*float(w))),0).rgb;
+    return alloyTile(Sampler0,k,64,level,coord);
 }
 const float TAU = 6.28318530718;
 float lobe(float a,float exponent){return pow(max(0.,.5+.5*cos(a)),exponent);}
@@ -57,47 +56,43 @@ void main(){
         if(p.x<18.)gain=(.108+.46*twig+.12*charge)*(.25+.94*s.r);
         fragColor=vec4(fx*tint*gain*(.39+.62*s.b+.27*s.g)*max(Exposure,.71),0.);return;
     }
-    vec2 dx=fwidth(uv)*64.;float lod=clamp(log2(max(max(dx.x,dx.y),1.)),0.,6.);
+    float lod=alloyLod(uv,64.,6.);
     vec3 tx=mix(readPixel(k,int(lod),uv),readPixel(k,min(int(lod)+1,6),uv),fract(lod));
     float diffuse=dot(n*n,vec3(.60,n.y>0.?1.:.50,.80));
     vec3 sun=normalize(vec3(-.36,.76,.58));float lit=max(0.,dot(n,sun));
     float shine=pow(max(dot(g,normalize(v+sun)),0.),32.);
     vec3 col=tx*(diffuse*.87+.105+.104*lit)+vec3(1.,.91,.82)*(.064*edge+.098*shine);
     if(k==12){
-        // Unit (span, chord) per sail, both sides. Pigment follows the world scale of the metal.
-        vec2 st=clamp(uv,0.,1.);float u=st.x;float h=st.y;
-        vec3 q=w*vec3(.018,.021,.019);
-        vec4 silk=strata(q);vec4 grain=strata(3.71*q+.065*silk.r);
-        vec4 flake=strata(10.31*q+.037*grain.r);
-        vec2 stone=vec2(p.x+.61*p.z,p.y-.35*p.z)*.32;
-        float mip=clamp(log2(max(1.,64.*length(fwidth(stone)))),0.,6.);
-        vec3 mineral=mix(readPixel(k,int(mip),stone),readPixel(k,min(int(mip)+1,6),stone),fract(mip));
-        float seam=min(h,1.-h);float ridge=min(seam*(.22+.78*u),1.-u);
-        float rim=exp(-ridge*78.);float halo=exp(-ridge*15.);
-        float band=sin(13.*h+u*2.+silk.r*2.+.42*grain.r);
-        float cloud=clamp(.58*silk.r+.30*grain.b+.21*flake.r+.11*band,0.,1.);
-        float heated=smoothstep(.28,.79,.57*cloud+.34*silk.b+.15*grain.g+.07*sin(radial*.18+6.*h));
-        vec3 nebula=mix(vec3(.113,.047,.28),vec3(.67,.117,.368),heated);
-        vec3 skin=(nebula*.60+.28*mineral+vec3(.044,.02,.062)*grain.r)*(.85+.15*diffuse);
-        // Backlighting does not inherit the scene exposure; the power crest only strengthens it.
-        float pulse=lobe(2.*t+radial*.108+silk.r*1.37,4.);
-        float arc=lobe(t*3.+radial*.164-.73*h,5.);
-        float depth=.12+.38*cloud+.24*pulse+.16*edge;
-        vec3 fire=mix(vec3(.302,.195,.932),vec3(.98,.32,.39),heated);
-        vec3 subsurface=fire*depth+vec3(.081,.027,.183)+.21*material.rgb;
-        // Branching veins and their halos share a single, non-overdrawn surface with the membrane.
-        float v=h*5.+.246*sin(4.81*u+h*3.)+.087*sin(u*12.+2.8*h)+.046*(grain.r-.5);
-        float a=abs(fract(v)-.5);float dv=max(.005,fwidth(v));
-        float taper=1.-.65*smoothstep(.39,1.,u);
-        float longVein=1.-smoothstep(.004*taper,.018*taper+dv*.52,a);
-        float hair=abs(fract(8.*u+.81*a+.074*silk.r)-.5);
-        float branch=(1.-smoothstep(.002,.012+.62*fwidth(8.*u),hair))*(1.-smoothstep(.15,.47,a));
-        float spark=smoothstep(.54,.87,grain.g*.68+flake.g*.35+.26*silk.g);
-        float dust=smoothstep(.74,.97,flake.a)*smoothstep(.51,.8,grain.r);
-        vec3 vein=mix(vec3(.558,.226,1.),vec3(1.,.668,.368),.26+.59*arc);
-        vec3 light=vein*(.135*exp(-a*9.)+.207*halo+.54*rim+.42*longVein+.224*branch)*(.66+.54*arc);
-        light+=vec3(.98,.75,.70)*(.57*spark+.58*dust)*(.74+.48*pulse);
-        fragColor=vec4(skin*Exposure+fx*(subsurface+light),1.);return;
+        // Five tensioned collector panels per wing. The ribs are in the original
+        // span/chord parameterization and stay under the physical edge clamps.
+        vec2 st=clamp(uv,0.,1.);
+        float u=st.x,h=st.y;
+        vec2 grid=st*vec2(11.,4.);
+        vec2 edgeDistance=abs(fract(grid+.5)-.5);
+        vec2 footprint=max(fwidth(grid),vec2(.0001));
+        vec2 fall=1.-smoothstep(vec2(.095),vec2(.52),footprint);
+        vec2 gap=(1.-smoothstep(vec2(.020)-.55*footprint,vec2(.030)+.55*footprint,edgeDistance))*fall;
+        vec2 rib=(1.-smoothstep(vec2(.051)-.55*footprint,vec2(.061)+.55*footprint,edgeDistance))*fall;
+        float land=max(rib.x,rib.y);
+        float seam=max(gap.x,gap.y);
+        float border=min(min(h,1.-h)*(.24+.76*u),1.-u);
+        float bevel=exp(-border*65.);
+        float ribPhase=.5+.5*cos(t*3.-u*12.+h*1.4);
+        vec3 tint=mix(vec3(.167,.164,.227),vec3(.337,.362,.454),.34+.25*u+.24*cos(6.283185*h));
+        vec3 plate=mix(tint,vec3(.48,.473,.506),land);
+        plate=mix(plate,vec3(.079,.071,.102),seam);
+        vec3 faceNormal=dot(n,NormalToWorld*v)<0.?-n:n;
+        vec3 alloy=alloyPanel(plate,faceNormal,normalize(NormalToWorld*v),false,lod,machineFace(faceNormal));
+        // Inset violet conductors follow the main spars. The original charge clock
+        // only lights the channels, so the entire membrane cannot bloom at once.
+        float conductor=gap.y*(1.-gap.x)*smoothstep(.11,.37,u);
+        float rush=lobe(t*2.+radial*.118-2.6*h,7.);
+        vec3 bus=mix(vec3(.302,.16,.65),vec3(.504,.698,.974),rush);
+        vec3 trace=bus*(.10+.54*charge+.33*ribPhase)*(conductor+.34*bevel);
+        vec3 pulse=vec3(.146,.077,.278)*(.27+charge*.64)*(.2+.61*rush+.24*edge);
+        vec3 returnLight=vec3(.952,.421,.132)*bevel*(.12+.23*ribPhase);
+        fragColor=vec4(alloy*Exposure+fx*(trace+pulse+returnLight),1.);
+        return;
     }else if(k==13){
         // Cut crystal with view-dependent internal planes, twin bands and localized inclusions.
         vec3 q=localPos*vec3(.066,.038,.066);vec3 r=normalize(localView);
@@ -105,16 +100,16 @@ void main(){
         float plane=sin(18.*q.y+12.*q.x-5.*q.z+4.*a.b);
         float inclusion=smoothstep(.36,.8,.48*a.r+.28*b.b+.36*a.g+.095*plane);
         float glint=lobe(12.*dot(g,sun)+.7,6.);float facet=.18+.66*lit+.25*facing;
-        vec3 interior=mix(vec3(.19,.055,.31),vec3(.91,.306,.72),inclusion);
+        vec3 interior=mix(vec3(.19,.055,.31),vec3(.51,.201,.69),inclusion);
         col=facet*(interior+.26*tx+vec3(.15,.14,.257)*glint)+vec3(.62,.46,.69)*(.16+edge*.73);
         col+=vec3(.89,.69,.42)*smoothstep(.60,.84,a.g+.12*plane)*(.22+.41*fx*charge);
-        col+=vec3(.684,.31,.56)*fx*(.15+.30*charge)*lobe(12.*q.y+3.*a.r-t*2.,5.);
+        col+=vec3(.435,.33,.67)*fx*(.15+.30*charge)*lobe(12.*q.y+3.*a.r-t*2.,5.);
     }else if(k>=9){
         vec3 base=mix(col,tx,.34)*Exposure;
         fragColor=vec4(base+fx*material.rgb*(.36+.34*flow),1.);return;
     }
     else {
-        if(k!=5)col=machinePanel(tx,n,normalize(NormalToWorld*v),k==3,lod,diffuse);
+        if(k!=5)col=alloyPanel(tx,n,normalize(NormalToWorld*v),k==3,lod,diffuse);
         col+=fx*vec3(.83,.278,.103)*flow*min(.12,23./(d*d+1.));
     }
     fragColor=vec4(max(col,vec3(0.))*Exposure,1.);

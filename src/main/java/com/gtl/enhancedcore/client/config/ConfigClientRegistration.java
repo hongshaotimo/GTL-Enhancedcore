@@ -17,10 +17,10 @@ public final class ConfigClientRegistration {
     public static void setup(FMLClientSetupEvent event) {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(EnhancedConfigScreen::new));
-        event.enqueueWork(ClientTooltipConfig::initialize);
         event.enqueueWork(CopyKeysConfig::initialize);
         event.enqueueWork(CopyKeysClient::register);
         event.enqueueWork(PreviewLayerConfig::initialize);
+        event.enqueueWork(com.gtl.enhancedcore.client.sky.SkyOptions::load);
     }
 
     /** 复制 ID / 复制配方 的按键注册（默认 0 与 .）。 */

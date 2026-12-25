@@ -12,6 +12,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** Solid bodies and glass each enter the caller's normal entity batch once. */
 final class UhvModelDraw {
@@ -22,7 +23,7 @@ final class UhvModelDraw {
 
     static void draw(UhvModel model, Axes axes, PoseStack stack, MultiBufferSource source,
                      BlockEntity owner, int light, int overlay, Vec3 camera, int mode, Integer tint, int quality,
-                     double seconds) {
+                     double seconds, boolean moving) {
         var sample = owner == null ? null : UhvClearance.of(owner, model, axes);
         var x = axes.x();
         var y = axes.y();
@@ -38,6 +39,7 @@ final class UhvModelDraw {
         var direction = new Matrix3f();
         var inverse = new Matrix3f();
         float[] frame = new float[12];
+        var up = owner == null ? null : stack.last().pose().transformDirection(0, 1, 0, new Vector3f()).normalize();
         for (int pass = 0; pass < 2; pass++) {
             VertexConsumer out = null;
             for (var part : model.parts()) {
@@ -47,7 +49,7 @@ final class UhvModelDraw {
                 var faces = part.lod()[lod];
                 if (faces == null || faces.count() == 0 || pass == 1 && !faces.translucent()) continue;
                 if (sample != null && !sample.mounted(owner, part.mounts())) continue;
-                if (!transform(part, delta, running, seconds, frame)) continue;
+                if (!transform(part, delta, part.state() == 0 ? moving : running, seconds, frame)) continue;
                 int packed = sample == null || camera == null ? light : sample.light(owner, part.cells(), light);
                 if (packed < 0) continue;
                 boolean reverse = axes.reverse();
@@ -63,7 +65,7 @@ final class UhvModelDraw {
                 }
                 if (out == null) out = source.getBuffer(pass == 0 ? METAL : GLASS);
                 float pulse = running ? .88f + .12f * (float) Math.cos(seconds * 3.8 + part.phase() * .02454) : 1;
-                emit(out, faces, transform, direction, reverse, packed, overlay, pass, running, pulse, tint);
+                emit(out, faces, transform, direction, reverse, packed, overlay, pass, running, pulse, tint, up);
             }
         }
     }
@@ -103,7 +105,7 @@ final class UhvModelDraw {
     }
 
     private static void emit(VertexConsumer out, UhvModel.Faces faces, Matrix4f matrix, Matrix3f normals,
-                             boolean reverse, int light, int overlay, int pass, boolean active, float pulse, Integer tint) {
+                             boolean reverse, int light, int overlay, int pass, boolean active, float pulse, Integer tint, Vector3f up) {
         var paint = faces.paint();
         var v = faces.data();
         for (int i = 0, start = 0; i < paint.length; i += 3, start += 15) {
@@ -132,6 +134,31 @@ final class UhvModelDraw {
             nx /= length;
             ny /= length;
             nz /= length;
+            if (up != null && !glow && pass == 0 && (flags & 4) == 0) {
+                // UHM uses native entity buffers. Keep pack lighting and fog; fold a broad
+                // reflection of the sky into neutral metal panels, never lamps or glass.
+                float x = .5f * (v[start+3] + v[start+9]);
+                float y = .5f * (v[start+4] + v[start+10]);
+                float z = .5f * (v[start+5] + v[start+11]);
+                float px = matrix.m00()*x + matrix.m10()*y + matrix.m20()*z + matrix.m30();
+                float py = matrix.m01()*x + matrix.m11()*y + matrix.m21()*z + matrix.m31();
+                float pz = matrix.m02()*x + matrix.m12()*y + matrix.m22()*z + matrix.m32();
+                float distance = (float)Math.sqrt(.001f + px*px + py*py + pz*pz);
+                float footprint = 1f / (1f + distance * .077f);
+                float incident = px*nx + py*ny + pz*nz;
+                float reflected = ((px - 2*incident*nx)*up.x + (py - 2*incident*ny)*up.y
+                        + (pz - 2*incident*nz)*up.z) / distance;
+                float edge = 1 - Math.min(1, Math.abs(incident) / distance);
+                float strip = (reflected - .28f) / (.29f - .13f * footprint);
+                int hi = Math.max(red, Math.max(green, blue)), lo = Math.min(red, Math.min(green, blue));
+                float metal = Math.max(0, 1f - (hi-lo)*1.6f/(hi+20f));
+                float lightBand = metal * (.47f + .53f*footprint)
+                        * (1f / (1f + strip*strip) + .35f*edge*edge);
+                float gain = 1f - .067f*metal + .14f*lightBand;
+                red   = Math.min(255, Math.round(red   * gain + 14f*lightBand));
+                green = Math.min(255, Math.round(green * gain + 17f*lightBand));
+                blue  = Math.min(255, Math.round(blue  * gain + 21f*lightBand));
+            }
             for (int corner = 0; corner < 4; corner++) {
                 int at = reverse ? (4 - corner) & 3 : corner;
                 int offset = start + 3 + 3*at;

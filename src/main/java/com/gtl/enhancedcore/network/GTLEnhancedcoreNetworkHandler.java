@@ -8,10 +8,7 @@ import net.minecraftforge.network.NetworkDirection;
 import java.util.Optional;
 import net.minecraftforge.network.simple.SimpleChannel;
 
-/**
- * GTL-Enhancedcore 网络处理器（FTB Quests AE 集成已于 2026-09-09 移除，
- * 由第三方 mod ae2_ftbquest_detector 接管；仅保留领地置换与电路编码包）。
- */
+/** 主网络通道。任务中继复用 FTB Quests 的提交与领奖请求。 */
 public final class GTLEnhancedcoreNetworkHandler {
     public static final GTLEnhancedcoreNetworkHandler INSTANCE = new GTLEnhancedcoreNetworkHandler();
     public static final String PROTOCOL_VERSION = "4";

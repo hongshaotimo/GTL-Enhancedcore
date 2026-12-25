@@ -186,6 +186,7 @@ public final class FormedMachinePreview {
 
     /** Only called from visible preparation. The same content registration drives the later draw. */
     public static boolean prepare(ResourceLocation definition) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(definition)) return true;
         if (Spq4Presentation.target(definition) && !Spq4Presentation.enabled()) return true;
         if (EicV1Structure.target(definition) && !EicV1Structure.enabled()) return true;
         if (!MachineOverrideConfig.current().replaceOriginalStructures()
@@ -200,10 +201,26 @@ public final class FormedMachinePreview {
     }
 
     public static void configure(SceneWidget scene, MultiblockControllerMachine machine, int layer, int cumulativeTier) {
+        if (ForeignPreviewBoundary.clearIfDisabled(scene, machine)) return;
 
         var renderer = scene.getRenderer();
         var sceneAccess = (SceneAccess) renderer;
         sceneAccess.enhanced$setTierFrame(null);
+        if (machine instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine && renderer.world instanceof TrackedDummyWorld
+                && machine.getLevel() instanceof TrackedDummyWorld) {
+            var layout = com.gtl.enhancedcore.client.renderer.OreCenterRenderer.layout(machine, cumulativeTier);
+            if (layer != -1 || !machine.isFormed() || layout == null) {
+                // ADD's delta-only view deliberately does not overlay the cumulative hull.
+                sceneAccess.enhanced$setFormedModel(null, -1);
+                return;
+            }
+            int clearance = Math.max(0, (int)Math.ceil(machine.getPos().getY() - layout.bounds().minY));
+            sceneAccess.enhanced$setFormedModel(() -> com.gtl.enhancedcore.client.renderer.OreCenterRenderer.preview(cumulativeTier,
+                    frame(layout.center()).mul(layout.basis()), RenderSystem.getProjectionMatrix()), clearance);
+            sceneAccess.enhanced$setTierFrame(layout.bounds());
+            refitTier(scene);
+            return;
+        }
         if (machine instanceof NanoForgeSeriesMachine && renderer.world instanceof TrackedDummyWorld
                 && machine.getLevel() instanceof TrackedDummyWorld) {
             var layout = NanoForgeSeriesRenderer.layout(machine, cumulativeTier);

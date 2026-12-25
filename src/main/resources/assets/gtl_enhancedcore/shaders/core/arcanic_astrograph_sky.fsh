@@ -10,6 +10,7 @@ uniform float Compression;
 uniform float Population;
 uniform float Quality;
 uniform float Exposure;
+uniform float OpticalSurface;
 in vec3 pos;
 in vec3 anchor;
 in vec3 eye;
@@ -78,7 +79,7 @@ void main(){
  float beat=.5+.5*sin(time*6.);float lit=.72+.28*Drive;float budget=Quality;
  vec3 col=vec3(0.);float alpha=0.;
  if(k>=4 && k<=8){
-  col=sphere();alpha=1.;
+  col=sphere();alpha=OpticalSurface;
  }else if(k==9){
   float zone=st.y;
   float f=.65+.165*sin(zone*146.)+.09*sin(zone*396.)+.125*sin(zone*743.);

@@ -36,8 +36,8 @@ public final class FourthBatchPatterns {
     }
 
     public static boolean neutronSelected() {
-        // Startup rollback to the original own-namespace geometry, not an in-world conversion.
-        return MachineOverrideConfig.current().replaceOriginalStructures();
+        // Our registered neutron factory retains the current structure when third-party geometry is disabled.
+        return true;
     }
 
     static String neutronResource() { return neutronSelected() ? NCF_RESOURCE : LEGACY_NCF; }

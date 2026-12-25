@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "gtl_enhancedcore:block/me_quest_relay_cap",
+    "bottom": "gtl_enhancedcore:block/me_quest_relay_cap",
+    "side": "gtl_enhancedcore:block/me_quest_relay"
+  }
+}

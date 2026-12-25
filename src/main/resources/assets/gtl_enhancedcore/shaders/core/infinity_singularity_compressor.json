@@ -10,6 +10,12 @@
   "samplers": [
     {
       "name": "Sampler0"
+    },
+    {
+      "name": "AlloyEnvironment"
+    },
+    {
+      "name": "AlloyRelief"
     }
   ],
   "uniforms": [
@@ -93,6 +99,14 @@
     },
     {
       "name": "PressFrame",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    },
+    {
+      "name": "FinishReady",
       "type": "float",
       "count": 1,
       "values": [

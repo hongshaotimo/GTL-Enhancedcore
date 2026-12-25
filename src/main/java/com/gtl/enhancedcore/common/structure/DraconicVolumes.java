@@ -64,6 +64,8 @@ public final class DraconicVolumes {
     private volatile MeridianShell[] meridians = new MeridianShell[0];
     private volatile AstrographShell[] charts = new AstrographShell[0];
     public AstrographShell[] charts() { return charts; }
+    private volatile FittingShell[] fittings = new FittingShell[0];
+    private volatile OreCenterShell[] oreCenters = new OreCenterShell[0];
     private volatile HarmonyShell[] eyes = new HarmonyShell[0];
     public HarmonyShell[] eyes() { return eyes; }
     private volatile ThroneShell[] thrones = new ThroneShell[0];
@@ -77,7 +79,8 @@ public final class DraconicVolumes {
     public WorkableMultiblockMachine[] factoryAttachments() { return factoryAttachments; }
     private static boolean isFactoryAttachment(MultiblockControllerMachine machine) {
         var id = machine.getDefinition().getId();
-        return com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(id)
+        return StellarForgeField.ID.equals(id) || com.gtl.enhancedcore.common.machine.ore.OreWorks.ID.equals(id)
+                || com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(id)
                 || com.gtl.enhancedcore.common.machine.FactoryPresentation.targets(id) || NeutronActivatorY1.ID.equals(id)
                 || com.gtl.enhancedcore.common.machine.Spq4Presentation.target(id)
                 && com.gtl.enhancedcore.common.machine.Spq4Presentation.enabled()
@@ -95,6 +98,21 @@ public final class DraconicVolumes {
     private boolean dirty;
 
     public void track(MultiblockControllerMachine machine) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allowMachine(machine)) return;
+        var fixture = FittingShell.create(machine);
+        if (fixture != null) {
+            for (var shell : fittings) if (shell.machine == machine) return;
+            var next = java.util.Arrays.copyOf(fittings, fittings.length + 1);
+            next[fittings.length] = fixture;
+            fittings = next;
+            if (machine.getLevel().isClientSide) clientOwners.add(machine);
+        }
+        if (machine instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine center) {
+            for (var shell : oreCenters) if (shell.machine == machine) return;
+            var next = java.util.Arrays.copyOf(oreCenters, oreCenters.length + 1);
+            next[oreCenters.length] = new OreCenterShell(center);
+            oreCenters = next;
+        }
         if (ShellBridge.ENABLED && !machine.getLevel().isClientSide) views.forge(machine, true);
         var spec = OrbitalMachineShell.spec(machine);
         if (spec != null) {
@@ -181,6 +199,12 @@ public final class DraconicVolumes {
     }
 
     private void removeShell(MultiblockControllerMachine machine) {
+        for (var shell : fittings) if (shell.machine == machine) {
+            fittings = java.util.Arrays.stream(fittings).filter(s -> s.machine != machine).toArray(FittingShell[]::new);
+            break;
+        }
+        if (oreCenters.length != 0 && machine instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine)
+            oreCenters = java.util.Arrays.stream(oreCenters).filter(s -> s.machine != machine).toArray(OreCenterShell[]::new);
         dirty |= controllers.remove(machine) != null;
         if (OrbitalMachineShell.spec(machine) != null)
             orbital = java.util.Arrays.stream(orbital).filter(s -> s.machine != machine).toArray(OrbitalMachineShell[]::new);
@@ -256,6 +280,8 @@ public final class DraconicVolumes {
         pressDirty.clear();
         for (var shell : meridians) shell.update();
         for (var shell : charts) shell.update();
+        for (var shell : oreCenters) shell.update();
+        for (var shell : fittings) shell.update();
         for (var shell : eyes) shell.update();
         for (var shell : gates) shell.update();
         for (var shell : weatherAnchors) shell.update();
@@ -309,6 +335,8 @@ public final class DraconicVolumes {
         for (var shell : presses) if (shell.intersects(box)) return true;
         for (var shell : meridians) if (shell.intersects(box)) return true;
         for (var shell : charts) if (shell.intersects(box)) return true;
+        for (var shell : oreCenters) if (shell.intersects(box)) return true;
+        for (var shell : fittings) if (shell.intersects(box)) return true;
         for (var shell : eyes) if (shell.intersects(box)) return true;
         for (var shell : gates) if (shell.intersects(box)) return true;
         for (var shell : weatherAnchors) if (shell.intersects(box)) return true;
@@ -375,7 +403,8 @@ public final class DraconicVolumes {
         var weather = weatherAnchors;
         var forges = thrones;
         var orbitals = orbital;
-        if (index == null && shells.length == 0 && sites.length == 0 && ct.length == 0 && ore.length == 0 && charts.length == 0 && eyes.length == 0 && gates.length == 0 && weather.length == 0 && forges.length == 0 && orbitals.length == 0 && pressMask < 0) return null;
+        if (index == null && shells.length == 0 && sites.length == 0 && ct.length == 0 && ore.length == 0 && charts.length == 0 && oreCenters.length == 0 && fittings.length == 0
+                && eyes.length == 0 && gates.length == 0 && weather.length == 0 && forges.length == 0 && orbitals.length == 0 && pressMask < 0) return null;
         long key = index == null ? 0L : pos.asLong();
         if (index != null && index.hidden.get(key) == state.getBlock()) return Masks.SHAPES[Byte.toUnsignedInt(index.solid.get(key))];
         if (!includeModelInAir || !state.isAir()) return null;
@@ -387,6 +416,8 @@ public final class DraconicVolumes {
         mask = mergeMasks(mask, pos, ct, CausalityShell::mask);
         mask = mergeMasks(mask, pos, ore, MeridianShell::mask);
         mask = mergeMasks(mask, pos, charts, AstrographShell::mask);
+        mask = mergeMasks(mask, pos, oreCenters, OreCenterShell::mask);
+        mask = mergeMasks(mask, pos, fittings, FittingShell::mask);
         mask = mergeMasks(mask, pos, eyes, HarmonyShell::mask);
         mask = mergeMasks(mask, pos, gates, GateShell::mask);
         mask = mergeMasks(mask, pos, weather, WeatherAnchorShell::mask);

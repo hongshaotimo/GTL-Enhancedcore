@@ -29,7 +29,7 @@ GregTech Leisure Enhanced（GregTech Leisure 增强版）整合包专属核心�
 [[dependencies.gtl_enhancedcore]]
 modId = "forge"
 mandatory = true
-versionRange = "[47.3.7,48)"
+versionRange = "[47.3.13,48)"
 ordering = "NONE"
 side = "BOTH"
 
@@ -50,7 +50,7 @@ side = "BOTH"
 [[dependencies.gtl_enhancedcore]]
 modId = "gtlcore"
 mandatory = true
-versionRange = "[1.2.3.4,)"
+versionRange = "[1.2.3.4-fix1,)"
 ordering = "AFTER"
 side = "BOTH"
 

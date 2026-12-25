@@ -160,7 +160,9 @@ public final class IvNativeEngine {
         return nativeDetail("data", job.recipe.id.toString());
     }
     private Component modifierDetail(GTRecipe recipe) {
-        if (machine.getDefinition().getId().toString().equals("gtceu:advanced_vacuum_drying_furnace")
+        if ((machine.getDefinition().getId().toString().equals("gtceu:advanced_vacuum_drying_furnace")
+                || machine.getDefinition().getId().toString().equals("gtceu:mega_alloy_blast_smelter")
+                   && recipe.recipeType == com.gregtechceu.gtceu.common.data.GCyMRecipeTypes.ALLOY_BLAST_RECIPES)
                 && recipe.data.contains("ebf_temp") && machine instanceof CoilWorkableElectricMultiblockMachine coil) {
             int required = recipe.data.getInt("ebf_temp");
             long available = (long)coil.getCoilType().getCoilTemperature() + 100L * Math.max(0, ((WorkableElectricMultiblockMachine) machine).getTier() - 2);

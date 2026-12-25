@@ -32,8 +32,8 @@ public final class StructurePatterns {
                                      int repeatAisle, int minimum, int maximum) {
         var builder = FactoryBlockPattern.start(x, y, z);
         var grid = data(resource);
-        if (resource.equals(AssemblyLineK1.RESOURCE) && !grid.dimensions(7, 9, 11))
-            throw new IllegalStateException("Unexpected AL-K1 r2 grid");
+        if (resource.equals(AssemblyLineK1.RESOURCE) && !grid.dimensions(13, 18, 33))
+            throw new IllegalStateException("Unexpected ASL-1 grid");
         int[] aisle = {0};
         java.util.function.Consumer<String[]> appendResourceAisle = builder::aisle;
         grid.forEachAisle(rows -> {

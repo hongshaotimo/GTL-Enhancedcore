@@ -32,7 +32,9 @@ public final class EquipmentRecipeCatalog {
                 // NanoForgeNativeAssemblerMixin redirects GTLCore's first-stage assembly line.
                 // Keep its original Carbon research and avoid a second acquisition recipe.
                 && !output.equals("nano_forge_series")
-                // These non-placeable cores receive the exact existing reactor manufacturing recipes.
+                // Both original LuV routes now output the corresponding series controller directly.
+                && !output.equals("fusion_reactor_series") && !output.equals("compressed_fusion_reactor_series")
+                // Registered only for existing stacks; no acquisition or crafting route.
                 && !output.matches("fusion_(?:ordinary|compressed)_core_(?:luv|zpm|uv|uhv|uev)");
     }
 

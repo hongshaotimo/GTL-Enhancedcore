@@ -26,6 +26,13 @@ public abstract class FactoryPresentationControllerMixin implements FactoryPrese
             enhanced$spq4Presentation = new Spq4Presentation(machine);
         if (EicV1Structure.target(machine.getDefinition().getId()) && EicV1Structure.enabled())
             enhanced$eicV1Presentation = new EicV1Presentation(machine);
+        // Wire only the visual trait selected for this definition. No inventory or saved data.
+        if (enhanced$factoryPresentation == null && enhanced$spq4Presentation == null && enhanced$eicV1Presentation == null) return;
+        var root = machine.getHolder().getRootStorage();
+        if (root == null) return;
+        if (enhanced$factoryPresentation != null) root.attach(enhanced$factoryPresentation.getSyncStorage());
+        if (enhanced$spq4Presentation != null) root.attach(enhanced$spq4Presentation.getSyncStorage());
+        if (enhanced$eicV1Presentation != null) root.attach(enhanced$eicV1Presentation.getSyncStorage());
     }
 
     @Inject(method = "onStructureFormed", at = @At("RETURN"))

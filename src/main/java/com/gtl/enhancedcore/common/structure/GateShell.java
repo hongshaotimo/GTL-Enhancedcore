@@ -4,12 +4,15 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/** The gate observes the paid machine, never initiates a recipe, scans entities or changes drops. */
+/** Shared DC-1 placement and animation. Only a paid server callback can admit players. */
 public final class GateShell {
     public static final ResourceLocation ID=new ResourceLocation("gtceu","door_of_create");
     public static boolean enabled() {
@@ -21,6 +24,7 @@ public final class GateShell {
     private volatile Collision volume;
     private static volatile boolean clientReady;
     private volatile GateFrame state=GateFrame.idle(0);
+    private GatePassage passage;
     private boolean formed;
     private int initialSync;
     public static void setClientReady(boolean ready) { clientReady=ready; }
@@ -40,11 +44,22 @@ public final class GateShell {
     public void receive(GateFrame message) {
         if (machine.getLevel().isClientSide && message.time()>=state.time()) state=message;
     }
+    /** Use the very same leaf transforms that block movement during this tick. */
+    public void onWorking(ServerLevel level, ResourceKey<Level> destination) {
+        var v=volume;
+        if (v==null || !alive()) return;
+        // Leaf_L slides along +X in collision space. Its inverse stores the negative displacement.
+        double travel=-v.parts[18-GateRig.FIXED].inverse().m30();
+        if (travel<=0) return;
+        if (passage==null) passage=new GatePassage();
+        passage.tick(level,destination,v.layout,v.rig.aperture,travel);
+    }
     void watched() { initialSync=2; }
     void serverTick(long time) {
         if (!alive()) {
             if (formed) {
                 formed=false;
+                passage=null;
                 volume=null;
                 state=GateFrame.idle(time);
                 GateNet.send(machine,state);
@@ -54,6 +69,7 @@ public final class GateShell {
         var prev=state;
         var next=prev.next(time,machine.getRecipeLogic().isWorking());
         state=next;
+        if (!next.working()) passage=null;
         if (!formed || prev.working()!=next.working() || (prev.hold()>0 && next.hold()==0)
                 || (prev.charge()>0 && next.charge()==0) || (prev.charge()!=GateFrame.FULL && next.charge()==GateFrame.FULL)
                 || time%40==0 || (initialSync>0 && --initialSync==0)) GateNet.send(machine,next);

@@ -64,7 +64,8 @@ final class ShmMesh implements AutoCloseable {
         GL20.glVertexAttribPointer(0, 3, GL11.GL_FLOAT, false, 28, 0L);
         GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, 28, 12L);
         GL20.glVertexAttribPointer(2, 4, GL11.GL_UNSIGNED_BYTE, true, 28, 20L);
-        GL20.glVertexAttribPointer(3, 3, GL11.GL_BYTE, true, 28, 24L);
+        // Normal.w carries signed edge wear / contact shade. Existing vec3 shaders ignore it.
+        GL20.glVertexAttribPointer(3, 4, GL11.GL_BYTE, true, 28, 24L);
         for (int i = 0; i < 4; i++) GL20.glEnableVertexAttribArray(i);
     }
 

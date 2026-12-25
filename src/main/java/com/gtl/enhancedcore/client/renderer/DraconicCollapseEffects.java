@@ -35,9 +35,6 @@ public final class DraconicCollapseEffects {
     private static final double SOUND_RADIUS = 64;
     private static final ResourceLocation AMBIENCE = GTLEnhancedcore.id("draconic_ambience");
     private static final IdentityHashMap<WorkableMultiblockMachine, Track> TRACKS = new IdentityHashMap<>();
-    // The Forge 1.20.1 AFTER_LEVEL event supplies a projection pose, not the world view pose.
-    private static final Matrix4f PACK_VIEW = new Matrix4f();
-    private static boolean packViewReady;
 
     private DraconicCollapseEffects() {}
 
@@ -58,7 +55,6 @@ public final class DraconicCollapseEffects {
                 track.lighting.close();
                 return true;
             });
-            packViewReady = false;
         }
     }
 
@@ -117,32 +113,24 @@ public final class DraconicCollapseEffects {
         }
     }
 
+    static boolean present() {
+        return !TRACKS.isEmpty() || ShellClient.has(Kind.COLLAPSE);
+    }
+
     @SubscribeEvent
     public static void render(RenderLevelStageEvent event) {
-        if (TRACKS.isEmpty() && !ShellClient.has(Kind.COLLAPSE)) return;
-        var stage = event.getStage();
-        boolean frame = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
-        boolean effect = stage == RenderLevelStageEvent.Stage.AFTER_PARTICLES;
-        boolean afterLevel = stage == RenderLevelStageEvent.Stage.AFTER_LEVEL;
-        if ((!frame && !effect && !afterLevel) || MachineShaders.shadow()) return;
-        boolean pack = MachineShaders.shaderPack();
-        var pose = event.getPoseStack();
-        if (pack) {
-            if (frame) {
-                PACK_VIEW.set(pose.last().pose());
-                packViewReady = true;
-                return;
-            }
-            if (!afterLevel || !packViewReady) return;
-            packViewReady = false;
-            // Draw after Oculus' final world composite, not into Photon material/normal targets.
-            pose = new PoseStack();
-            pose.mulPoseMatrix(PACK_VIEW);
-            draw(event, pose, true, pack);
-            draw(event, pose, false, pack);
-        } else if (frame || effect) {
-            draw(event, pose, frame, pack);
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES && present()
+                && !MachineShaders.shadow() && !MachineShaders.shaderPack()) {
+            draw(event, event.getPoseStack(), false, false);
         }
+    }
+
+    static void world(RenderLevelStageEvent event, Matrix4f view, boolean pack, boolean toneMapped) {
+        if (!present()) return;
+        var pose = new PoseStack();
+        pose.mulPoseMatrix(view);
+        draw(event, pose, true, toneMapped);
+        if (pack) draw(event, pose, false, toneMapped);
     }
 
     private static void draw(RenderLevelStageEvent event, PoseStack pose, boolean frame, boolean pack) {
@@ -159,6 +147,7 @@ public final class DraconicCollapseEffects {
             if (!MachineView.visible(event, frame ? track.frameBounds : track.opticalBounds)) continue;
             double time = track.ticks + partialTick;
             var phase = DraconicPhase.at(time);
+            GiantMachinePass.submittingGeometry();
             pose.pushPose();
             try (var state = new CelestialVfxState()) {
                 pose.translate(fromCamera.x, fromCamera.y, fromCamera.z);
@@ -178,6 +167,7 @@ public final class DraconicCollapseEffects {
             var fromCamera = image.center.subtract(camera);
             double time = image.time() + partialTick;
             var phase = DraconicPhase.at(time);
+            GiantMachinePass.submittingGeometry();
             pose.pushPose();
             try (var state = new CelestialVfxState()) {
                 pose.translate(fromCamera.x, fromCamera.y, fromCamera.z);

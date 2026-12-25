@@ -62,7 +62,7 @@ final class CircuitMaterials {
         for (String name : names.split(" ")) tools.put("gtceu:" + name + "_" + type + "_mold", config++);
     }
 
-    private Set<String> itemTag(String id) {
+    Set<String> itemTag(String id) {
         return members(TagKey.create(Registries.ITEM, new ResourceLocation(id)));
     }
 

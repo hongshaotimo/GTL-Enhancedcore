@@ -22,9 +22,9 @@ final class Spq4Mesh {
     static final String ATLAS = "textures/formed/" + NAME + ".png";
     private static final String META = "formed_metadata/" + NAME;
     private static final String MODEL = "models/formed/" + NAME + ".bin.gz";
-    private static final String MODEL_SHA = "2774b62c7ae9bcb3b7867a975ea950b5094b304cbe35297ac47c3308920fdaf0";
-    private static final int[] VERTICES = {79412, 2052, 2052, 85974};
-    private static final int[] TRIANGLES = {45840, 1152, 1152, 35840};
+    private static final String MODEL_SHA = "d697579f5e797a27592269a3a0077ed1d341047cdc2a7d06897ea0e1d6688f3c";
+    private static final int[] VERTICES = {80612, 2052, 2052, 85974};
+    private static final int[] TRIANGLES = {46336, 1152, 1152, 35840};
     private static final int FRAMES = 193;
     private final ShmMesh[] meshes = new ShmMesh[4];
     private final float[][] shifts = new float[2][FRAMES];
@@ -32,9 +32,9 @@ final class Spq4Mesh {
     final BlockPos[] cells, fringe;
 
     Spq4Mesh(MachineUpload<?> assets) throws IOException {
-        byte[] binary = signed(assets, MODEL, 1505182, MODEL_SHA);
-        var meta = JsonParser.parseString(new String(signed(assets, META + ".json", 11005,
-                "a264f7fb89b59e85bcccb8a7cc7cd78d05cb0bed161e0e76064dbb816beaa058"),
+        byte[] binary = signed(assets, MODEL, 1602419, MODEL_SHA);
+        var meta = JsonParser.parseString(new String(signed(assets, META + ".json", 10437,
+                "1bab923861eea2a89e729239547410e307965982050bf184fe0e098309479277"),
                 StandardCharsets.UTF_8)).getAsJsonObject();
         if (!"SP-Q4-R1".equals(meta.get("appearance_revision").getAsString())
                 || !Spq4Presentation.ID.toString().equals(meta.get("machine").getAsString())
@@ -68,8 +68,8 @@ final class Spq4Mesh {
             }
             if (in.read() != -1) throw new IOException("Trailing Q4 data");
         }
-        var air = JsonParser.parseString(new String(signed(assets, META + ".clearance.json", 519666,
-                "19581d9fd3cbd3582fb8c38d431912afa7d1201d2a30e523229dc116128d0343"),
+        var air = JsonParser.parseString(new String(signed(assets, META + ".clearance.json", 465869,
+                "6797ecfe60aefa5549bfefc39600ad89ff38739554a369f752cc1468c5999957"),
                 StandardCharsets.UTF_8)).getAsJsonObject();
         if (!MODEL_SHA.equals(air.get("mesh_sha").getAsString())) throw new IOException("Q4 clearance belongs to another mesh");
         var anchor = air.getAsJsonArray("anchor_pattern");

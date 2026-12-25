@@ -48,8 +48,11 @@ public final class CelestialVfxState implements AutoCloseable {
     @Override
     public void close() {
         RenderSystem.setShader(() -> shader);
+        // A nested draw may already have re-applied this ExtendedShader. Iris can then skip
+        // binding it even though a raw resolve program has taken its place. Restore the actual
+        // binding first, including zero, before apply uploads any matrices or samplers.
+        GlStateManager._glUseProgram(program);
         if (shaderActive) shader.apply();
-        else if (program != 0) GlStateManager._glUseProgram(program);
         restoreTargets();
         if (depth) RenderSystem.enableDepthTest(); else RenderSystem.disableDepthTest();
         RenderSystem.depthFunc(depthFunction);

@@ -15,6 +15,10 @@ public final class NeutronY1Presentation extends MachineTrait {
     @DescSynced private int height;
     @DescSynced private int formation;
     @DescSynced private long work = NONE;
+    @DescSynced private double travel;
+    public float shuttle(long now, float partial) {
+        return (float)FittingMotion.shuttle(now, partial, work, height, travel);
+    }
     @DescSynced private long charge = NONE;
     @DescSynced private long interrupted = NONE;
     private long paidCandidate = NONE;
@@ -39,6 +43,7 @@ public final class NeutronY1Presentation extends MachineTrait {
     }
     public void reset() {
         height = 0;
+        travel = 0;
         formation++;
         work = charge = interrupted = paidCandidate = NONE;
     }
@@ -51,6 +56,7 @@ public final class NeutronY1Presentation extends MachineTrait {
         paidCandidate = NONE;
         if (height == 0) return;
         if (work != NONE || interrupted == NONE) interrupted = tick;
+        travel = shuttle(tick, 0);
         work = NONE;
         if (clearCharging) charge = NONE;
     }
@@ -61,7 +67,10 @@ public final class NeutronY1Presentation extends MachineTrait {
         long tick = machine.getLevel().getGameTime();
         if (state.height == 0 || state.paidCandidate != tick) return;
         state.paidCandidate = NONE;
-        if (state.work == NONE || tick < state.work || tick - state.work >= 3) state.work = tick;
+        if (state.work == NONE || tick < state.work || tick - state.work >= 3) {
+            state.travel = FittingMotion.shuttle(tick, 0, state.work, state.height, state.travel);
+            state.work = tick;
+        }
     }
     public static void interrupt(MetaMachine machine, boolean clearCharging) {
         var s = of(machine);

@@ -123,7 +123,7 @@ public final class ImpulseRenderer {
         if (pass == 0) RenderSystem.disableBlend();
         else {
             RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+            RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
         }
         model.draw(parts, pass, active, press, top);
     }

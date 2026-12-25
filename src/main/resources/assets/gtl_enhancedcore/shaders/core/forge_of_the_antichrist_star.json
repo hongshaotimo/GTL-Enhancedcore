@@ -16,6 +16,7 @@
     }
   ],
   "uniforms": [
+    {"name": "OpticalSurface", "type": "float", "count": 1, "values": [1.0]},
     {
       "name": "ModelViewMat",
       "type": "matrix4x4",

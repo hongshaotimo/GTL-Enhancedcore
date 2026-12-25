@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "gtl_enhancedcore:block/me_quest_relay"
+    },
+    "lit=true": {
+      "model": "gtl_enhancedcore:block/me_quest_relay_on"
+    }
+  }
+}

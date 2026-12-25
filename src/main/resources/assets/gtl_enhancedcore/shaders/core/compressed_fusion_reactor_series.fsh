@@ -7,6 +7,7 @@ uniform vec3 LightRGB;
 uniform float Load;
 uniform float Phase;
 uniform float Emission;
+uniform float OpticalSurface;
 in vec3 localPoint;
 in vec3 localNormal;
 in vec2 st;
@@ -31,8 +32,9 @@ void main(){
     vec3 rgb=(diffuse+env*fresnel*.84+gloss*mix(vec3(.4),base,metal)*.83)*LightRGB;
     float drive=clamp(Load,0.,1.);
     if(properties.a>.5){
-        float theta=atan(localPoint.y-5.,localPoint.x);
-        float axial=abs(localPoint.z+24.);
+        vec2 radial=vec2(localPoint.x,-(localPoint.z+24.));
+        float theta=dot(radial,radial)>1e-8?atan(radial.y,radial.x):0.;
+        float axial=localPoint.y+2.;
         float wave=.5+.5*cos(3.*theta+TAU*(.12*axial-3.*Phase)+id*.55);
         float pulse=.5+.5*cos(TAU*(4.*Phase)+axial*.86);
         // Indicators keep a low pilot glow. Work-only surfaces are also suppressed on the CPU.
@@ -41,5 +43,5 @@ void main(){
         vec3 core=mix(base,vec3(.85,.97,1.),(id>=9.5 ? .24 : .06)*pow(ndv,3.));
         rgb=mix(rgb,core*gain+rgb*.33,clamp(Emission,0.,1.));
     }
-    fragColor=vec4(clamp(rgb,0.,1.),1.);
+    fragColor=vec4(clamp(rgb,0.,1.),(properties.a>.5&&Emission>.01)?OpticalSurface:1.);
 }

@@ -13,9 +13,9 @@ in vec2 uv;
 flat in vec3 tags;
 out vec4 color;
 float site(vec4 v) {
-    float axial=smoothstep(1.2,6.3,cell.z);
-    float edge=smoothstep(1.2,2.6,abs(cell.x))*(1.-smoothstep(8.0,10.1,cell.y));
-    float top=smoothstep(7.8,11.0,cell.y);
+    float axial=smoothstep(3.5,6.5,cell.z);
+    float edge=smoothstep(2.0,4.2,abs(cell.x))*(1.-smoothstep(7.5,9.8,cell.y));
+    float top=smoothstep(7.0,10.0,cell.y);
     return mix(mix(mix(v.x,v.y,axial),v.z,edge),v.w,top);
 }
 void main(){

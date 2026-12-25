@@ -26,6 +26,7 @@ import java.util.zip.GZIPInputStream;
 
 /** IQM1 replacement cells and CTV1 static shell for the effective Qdys layout. */
 public final class ImpulseShell {
+    private final MovingShell moving = new MovingShell(MovingShell.Model.PRESS);
     private static final String ROOT = "/data/gtl_enhancedcore/collision/infinity_singularity_compressor";
     private static volatile boolean clientReady;
     private record Cell(int x, int y, int z, Block block) {}
@@ -39,7 +40,7 @@ public final class ImpulseShell {
     private volatile Layout layout;
 
     ImpulseShell(InfinitySingularityCompressorMachine machine) { this.machine = machine; }
-    public static boolean enabled() { return MachineOverrideConfig.current().replaceOriginalStructures(); }
+    public static boolean enabled() { return true; }
     public static void setClientReady(boolean ready) { clientReady = ready; }
     public static boolean clientReady() { return clientReady; }
     public Layout layout() { return layout; }
@@ -76,6 +77,12 @@ public final class ImpulseShell {
         var level = machine.getLevel();
         boolean active = machine.isFormed() && !machine.getHolder().self().isRemoved() && enabled()
                 && (!level.isClientSide || clientReady);
+        if (active) {
+            long tick = level.getGameTime();
+            long start = machine.pressStart();
+            float press = start == InfinitySingularityCompressorMachine.IDLE ? 0 : (Math.max(0, tick - start) % 400) * 1.2f;
+            moving.update(press, Math.floorMod(tick, 400) * 1.2f);
+        }
         var place = active ? placement(machine) : null;
         if (previous != null && previous.placement.equals(place)) return;
         if (previous == null && place == null) return;
@@ -138,7 +145,8 @@ public final class ImpulseShell {
         long local = current.placement.localCell(pos);
         int x = BlockPos.getX(local), y = BlockPos.getY(local), z = BlockPos.getZ(local);
         byte[] page = Assets.GEOMETRY.pages.get(key(x >> 3, y >> 3, z >> 3));
-        int mask = page == null ? 0 : current.rotatedMasks[page[((x & 7) << 6) | ((y & 7) << 3) | (z & 7)] & 255];
+        int fixed = page == null ? 0 : page[((x & 7) << 6) | ((y & 7) << 3) | (z & 7)] & 255;
+        int mask = current.rotatedMasks[moving.merge(fixed, x, y, z)];
         return mask == 0 && !replaced ? -1 : mask;
     }
 
@@ -149,6 +157,7 @@ public final class ImpulseShell {
         var place = current.placement;
         long a = place.localCell(BlockPos.containing(box.minX, box.minY, box.minZ));
         long b = place.localCell(BlockPos.containing(box.maxX, box.maxY, box.maxZ));
+        if (moving.overlaps(a, b)) return true;
         int x0 = Math.min(BlockPos.getX(a), BlockPos.getX(b)), x1 = Math.max(BlockPos.getX(a), BlockPos.getX(b));
         int y0 = Math.min(BlockPos.getY(a), BlockPos.getY(b)), y1 = Math.max(BlockPos.getY(a), BlockPos.getY(b));
         int z0 = Math.min(BlockPos.getZ(a), BlockPos.getZ(b)), z1 = Math.max(BlockPos.getZ(a), BlockPos.getZ(b));

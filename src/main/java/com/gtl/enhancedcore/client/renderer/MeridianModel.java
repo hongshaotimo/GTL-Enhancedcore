@@ -65,7 +65,7 @@ final class MeridianModel {
                 tags[mode * 4 + tag]++;
                 if (++instanceCounts[mesh] > 14 || mesh < FIXED_COUNT) throw new IOException("Invalid Meridian mesh assignment");
             }
-            if (uniqueIndices != 772788 * 3 || expandedIndices != 966592 * 3 || in.read() != -1
+            if (uniqueIndices != 775604 * 3 || expandedIndices != 969408 * 3 || in.read() != -1
                     || !Arrays.equals(tags, new int[]{0, 36, 0, 0, 60, 0, 3, 10}))
                 throw new IOException("Unexpected Meridian-2 geometry or draw groups");
         }

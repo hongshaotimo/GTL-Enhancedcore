@@ -3,25 +3,15 @@ package com.gtl.enhancedcore.client.preview;
 import dev.ftb.mods.ftblibrary.icon.Icon;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.resources.language.I18n;
-import net.minecraft.network.chat.Component;
-
-import java.util.HashMap;
-import java.util.Map;
 
 /** A chapter image is also the native FTB link to the first quest in its group. */
 public final class QuestSectionLabel {
-    private static final Map<String, Component> LABELS = new HashMap<>();
-
     private QuestSectionLabel() {}
 
-    public static boolean draw(String key, double aspect, Icon icon, GuiGraphics gui,
+    public static boolean draw(String label, double aspect, Icon icon, GuiGraphics gui,
                                int x, int y, int width, int height) {
-        // A chapter link can use the same quest as another section with a different caption.
-        if (!key.startsWith("quest.gtl_enhancedcore.section.") && !key.startsWith("quest.gtl_enhancedcore.lv."))
-            return false;
-        if (!I18n.exists(key)) return false;
-        var label = LABELS.computeIfAbsent(key, Component::translatable);
+        // The first hover line is editable in FTB's image settings.
+        if (label.isBlank()) return false;
         var font = Minecraft.getInstance().font;
         int textWidth = font.width(label);
         // Let the rules shorten before the type. FTB draws the icon in a pre-scaled square.

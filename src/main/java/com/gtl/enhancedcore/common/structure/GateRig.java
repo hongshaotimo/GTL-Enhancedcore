@@ -14,12 +14,32 @@ import org.slf4j.LoggerFactory;
  * Mesh payloads are skipped on a dedicated server; no GL or client symbols are needed. */
 public final class GateRig {
     public static final String MODEL=ThroneRig.ASSET+"models/formed/door_of_create.bin.gz";
-    public static final int COUNT=23, FIXED=16, PASSAGE=22, TRIANGLES=518810;
+    public static final int COUNT=23, FIXED=16, PASSAGE=22, TRIANGLES=596822;
     private static final String[] NODES={"Front_Impeller","Front_Sunwheel","Leaf_L","Leaf_R",
             "Rear_Impeller","Rear_Sunwheel","Z00_Passage"};
     private final Track[] tracks=new Track[COUNT];
     private final ThroneSurface[] moving=new ThroneSurface[PASSAGE-FIXED];
     final ThroneSurface stationary;
+    final Aperture aperture;
+
+    /** The door sheet is two-sided. Placement reverses mesh X and Z, just as for the CTV1 masks. */
+    record Aperture(double plane, double bottom, double top, double halfWidth, double leafTop, double seam) {
+        // Z00_Passage has a straight jamb up to Y=10, then one vertex pair per block.
+        // Interpolate the same segments as the mesh instead of accepting the arch's bounding box.
+        private double arch(double y) {
+            return halfWidth * (1 - Math.pow((y - 10) / 53, 1.55));
+        }
+
+        boolean inside(double x, double feet, double head, double radius, double travel) {
+            if (head <= bottom || feet >= top || travel <= 0) return false;
+            double edge = Math.abs(x);
+            if (feet < leafTop && edge + radius > seam + travel) return false;
+            if (feet <= 10) return edge < halfWidth;
+            double row = Math.floor(feet);
+            double width = arch(row);
+            return edge < width + (arch(row + 1) - width) * (feet - row);
+        }
+    }
     private static class Lazy {
         static final GateRig VALUE=load();
         static GateRig load() {
@@ -53,6 +73,11 @@ public final class GateRig {
             var nodes=data.getAsJsonArray("nodes");
             if (nodes.size()!=COUNT || data.get("fixed").getAsInt()!=FIXED || data.get("samples").getAsInt()!=385 ||
                     !"DC-1".equals(data.get("revision").getAsString())) throw new IOException(meta);
+            var sheet=nodes.get(PASSAGE).getAsJsonObject().getAsJsonArray("bounds");
+            var leaf=nodes.get(18).getAsJsonObject().getAsJsonArray("bounds");
+            aperture=new Aperture(-sheet.get(2).getAsDouble(), sheet.get(1).getAsDouble(),
+                    sheet.get(4).getAsDouble(), sheet.get(3).getAsDouble(),
+                    leaf.get(4).getAsDouble(), -leaf.get(3).getAsDouble());
             header(in);
             long indices=0;
             for (int i=0; i<COUNT; i++) {

@@ -1,0 +1,17 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_17",
+  "package": "com.gtl.enhancedcore.mixin.mewireless",
+  "mixins": [
+    "Machine",
+    "Link",
+    "Panel",
+    "Tool",
+    "Unbind",
+    "Picker"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

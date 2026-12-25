@@ -135,7 +135,7 @@ public final class MeridianRenderer {
         if (pass == 0) RenderSystem.disableBlend();
         else {
             RenderSystem.enableBlend();
-            RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+            RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
             GL20.glBlendEquationSeparate(GL14.GL_FUNC_ADD, GL14.GL_FUNC_ADD);
         }
         model.draw(parts, pass, active, frame);

@@ -32,6 +32,7 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
     @Override public String getRefMapperConfig() { return null; }
 
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.oculus.")) return hasClass(targetClassName);
         if (AllTheLeaksChunkTracking.MIXIN.equals(mixinClassName)
                 || mixinClassName.equals("com.gtl.enhancedcore.mixin.modernfix.ModFileScanDataCompactorMixin")
                 || mixinClassName.endsWith(".BlockStateTransitionsMixin")

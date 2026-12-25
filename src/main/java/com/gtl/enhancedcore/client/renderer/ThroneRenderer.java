@@ -154,7 +154,7 @@ public final class ThroneRenderer {
                     if (layer>=2) {
                         RenderSystem.enableBlend();
                         GL20.glBlendEquationSeparate(GL14.GL_FUNC_ADD,GL14.GL_FUNC_ADD);
-                        RenderSystem.blendFuncSeparate(GL11.GL_ONE,GL11.GL_ONE,GL11.GL_ONE,GL11.GL_ONE);
+                        RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
                     } else RenderSystem.disableBlend();
                     if (layer==3) RenderSystem.disableCull();
                     else {

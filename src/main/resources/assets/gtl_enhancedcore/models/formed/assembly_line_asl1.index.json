@@ -1,0 +1,242 @@
+{
+  "machine": "gtceu:assembly_line",
+  "revision": "ASL-1",
+  "by_original_ulv_input_count": {
+    "4": "gtl_enhancedcore:models/formed/assembly_line_asl1_i04",
+    "5": "gtl_enhancedcore:models/formed/assembly_line_asl1_i05",
+    "6": "gtl_enhancedcore:models/formed/assembly_line_asl1_i06",
+    "7": "gtl_enhancedcore:models/formed/assembly_line_asl1_i07",
+    "8": "gtl_enhancedcore:models/formed/assembly_line_asl1_i08",
+    "9": "gtl_enhancedcore:models/formed/assembly_line_asl1_i09",
+    "10": "gtl_enhancedcore:models/formed/assembly_line_asl1_i10",
+    "11": "gtl_enhancedcore:models/formed/assembly_line_asl1_i11",
+    "12": "gtl_enhancedcore:models/formed/assembly_line_asl1_i12",
+    "13": "gtl_enhancedcore:models/formed/assembly_line_asl1_i13",
+    "14": "gtl_enhancedcore:models/formed/assembly_line_asl1_i14",
+    "15": "gtl_enhancedcore:models/formed/assembly_line_asl1_i15",
+    "16": "gtl_enhancedcore:models/formed/assembly_line_asl1_i16"
+  },
+  "variants": {
+    "4": {
+      "samples": 789,
+      "triangles": 96496,
+      "groups": 35,
+      "controller": [
+        19,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_04.schem",
+      "sha256": "38a3c7efc7d5853f47e2d0083280a751729f1060cf087a5117c42374405fdd29"
+    },
+    "5": {
+      "samples": 789,
+      "triangles": 96676,
+      "groups": 35,
+      "controller": [
+        20,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_05.schem",
+      "sha256": "4962a55a203f40464c1e3a785faa2095667dad37f46b86d973572a972603b9d4"
+    },
+    "6": {
+      "samples": 789,
+      "triangles": 96856,
+      "groups": 35,
+      "controller": [
+        21,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_06.schem",
+      "sha256": "6802454a7b6f46c3c36702e917ffc82ab5816fb85979b0ca04d2b157fc22233c"
+    },
+    "7": {
+      "samples": 789,
+      "triangles": 97312,
+      "groups": 35,
+      "controller": [
+        22,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_07.schem",
+      "sha256": "9558b05dbf8e3ac06e70caf151c38fc3a06017cf52e4d8f7996a00310be414c4"
+    },
+    "8": {
+      "samples": 789,
+      "triangles": 97492,
+      "groups": 35,
+      "controller": [
+        23,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_08.schem",
+      "sha256": "8049ae3b0b8e3375a0828fcba9fed9aaf062dd61fc160ace7aa2ddf18f50fadc"
+    },
+    "9": {
+      "samples": 789,
+      "triangles": 97672,
+      "groups": 35,
+      "controller": [
+        24,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_09.schem",
+      "sha256": "e0c79c094d25f21f45f247a4362ee26617a6de7f6c5a148d43354f498ef69a08"
+    },
+    "10": {
+      "samples": 789,
+      "triangles": 98128,
+      "groups": 35,
+      "controller": [
+        25,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_10.schem",
+      "sha256": "efa46745b2604df22b559d910c5802205d24eea6684cda063efa67a61a357d29"
+    },
+    "11": {
+      "samples": 789,
+      "triangles": 98308,
+      "groups": 35,
+      "controller": [
+        26,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_11.schem",
+      "sha256": "e8ab812a25b3205e93b1c8f1a489c579910ef268273fea230ced27d49949f797"
+    },
+    "12": {
+      "samples": 789,
+      "triangles": 98488,
+      "groups": 35,
+      "controller": [
+        27,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_12.schem",
+      "sha256": "ec03c3711de331264459903879c8bdd47980b933cf63784116e4c3d58f4e085e"
+    },
+    "13": {
+      "samples": 789,
+      "triangles": 98944,
+      "groups": 35,
+      "controller": [
+        28,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_13.schem",
+      "sha256": "abd7f02504d76ae09f9acc804d0f514bad9c1942302cc65ed4f7bf9f1e09f3b4"
+    },
+    "14": {
+      "samples": 789,
+      "triangles": 99124,
+      "groups": 35,
+      "controller": [
+        29,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_14.schem",
+      "sha256": "59db8b9ee3a04cb0fb7715b4e0a79fa961367e589ded906ba3cc9b2a465e8f74"
+    },
+    "15": {
+      "samples": 789,
+      "triangles": 99304,
+      "groups": 35,
+      "controller": [
+        30,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line_inputs_15.schem",
+      "sha256": "216eaa78edba51bed016dbb949d16b1513f1470f5a248576b0ea6e6e7c0dd655"
+    },
+    "16": {
+      "samples": 789,
+      "triangles": 99760,
+      "groups": 35,
+      "controller": [
+        31,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "installed": "C:\\Minecraft\\.minecraft\\versions\\GregTech Leisure-Enhanced\\config\\worldedit\\schematics\\assembly_line.schem",
+      "sha256": "cafbf4cd4c52ae049f82126ef9c97dec73a49d44278d18803700aa46becf6767"
+    }
+  }
+}

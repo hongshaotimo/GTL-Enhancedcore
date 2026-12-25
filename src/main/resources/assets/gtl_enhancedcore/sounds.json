@@ -14,5 +14,65 @@
   "draconic_implosion": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_implosion",
     "sounds": ["gtl_enhancedcore:draconic/implosion"]
+  },
+  "sky_fold": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_fold",
+    "sounds": [
+      "gtl_enhancedcore:sky/fold"
+    ]
+  },
+  "sky_lock": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_lock",
+    "sounds": [
+      "gtl_enhancedcore:sky/lock"
+    ]
+  },
+  "sky_corona": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_corona",
+    "sounds": [
+      "gtl_enhancedcore:sky/corona"
+    ]
+  },
+  "sky_rush": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_rush",
+    "sounds": [
+      "gtl_enhancedcore:sky/rush"
+    ]
+  },
+  "sky_signal": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_signal",
+    "sounds": [
+      "gtl_enhancedcore:sky/signal"
+    ]
+  },
+  "sky_pressure": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_pressure",
+    "sounds": [
+      "gtl_enhancedcore:sky/pressure"
+    ]
+  },
+  "sky_thunder": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_thunder",
+    "sounds": [
+      "gtl_enhancedcore:sky/thunder"
+    ]
+  },
+  "sky_plume": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_plume",
+    "sounds": [
+      "gtl_enhancedcore:sky/plume"
+    ]
+  },
+  "sky_harbor": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_harbor",
+    "sounds": [
+      "gtl_enhancedcore:sky/harbor"
+    ]
+  },
+  "sky_prism": {
+    "subtitle": "subtitles.gtl_enhancedcore.sky_prism",
+    "sounds": [
+      "gtl_enhancedcore:sky/prism"
+    ]
   }
 }

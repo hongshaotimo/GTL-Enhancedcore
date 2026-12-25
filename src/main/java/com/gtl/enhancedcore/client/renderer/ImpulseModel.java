@@ -64,7 +64,7 @@ final class ImpulseModel {
                 expandedIndices += meshes[mesh].indexCount();
                 tags[mode * 4 + tag]++;
             }
-            if (uniqueIndices != 365436 * 3 || expandedIndices != 1118440 * 3 || in.read() != -1
+            if (uniqueIndices != 365892 * 3 || expandedIndices != 1118896 * 3 || in.read() != -1
                     || !Arrays.equals(tags, new int[]{93, 18, 0, 0, 8, 0, 27, 1}))
                 throw new IOException("Unexpected Impulse-2 geometry or draw groups");
         }

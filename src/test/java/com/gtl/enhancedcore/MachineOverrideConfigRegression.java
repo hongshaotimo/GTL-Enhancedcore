@@ -57,6 +57,7 @@ final class MachineOverrideConfigRegression {
                 "gtceu.DraconicVolumeLifecycleMixin", "gtceu.LucidEtchdreamerPreviewMixin",
                 "gtladditions.AntientropyBlueprintStructureMixin", "gtlcore.client.LucidSparsePreviewShapeMixin",
                 "gtladditions.client.AntientropyBlueprintRenderMixin", "gtceu.client.DraconicCollapseLifecycleMixin",
+                "gtladditions.DoorOfCreatePassageMixin", "mc.GateTeleportAccessor",
                 "gtladditions.MeridianClockMixin", "gtladditions.AstrographClockMixin", "gtladditions.client.AstrographNativeRendererMixin",
                 "gtlcore.client.EyeOfHarmonyEffectAnchorMixin",
                 "gtceu.client.UhvMachineBoundsMixin", "gtceu.client.UhvMachineRegistrationMixin",

@@ -24,10 +24,10 @@ import net.minecraftforge.registries.ForgeRegistries;
 /** The LuV electric implosion compressor only. Keep the exact source predicate objects and their quotas. */
 public final class EicV1Structure {
     public static final ResourceLocation ID = new ResourceLocation("gtceu", "electric_implosion_compressor");
-    public static final int ANCHOR_X = 5, ANCHOR_Y = 1, ANCHOR_Z = 0;
-    private static final int W = 11, H = 8, D = 8;
+    public static final int ANCHOR_X = 21, ANCHOR_Y = 2, ANCHOR_Z = 24;
+    private static final int W = 43, H = 35, D = 25;
     private static final String RESOURCE = "/data/gtl_enhancedcore/structures/gtl/electric_implosion_compressor.pattern.gz";
-    private static final String SHA = "6c836e040dd2d2a02cc7367fdd7ec37752dc37f695874021e79718251baac8f3";
+    private static final String SHA = "13cfc56b8a295e037b960e6f4ad3e31c3c5bf17a9c5c101abb7ad9726ae6af91";
     private static final RelativeDirection[] AXES = {RelativeDirection.LEFT, RelativeDirection.UP, RelativeDirection.FRONT};
 
     private EicV1Structure() {}
@@ -39,16 +39,18 @@ public final class EicV1Structure {
         var installed = new AtomicBoolean();
         var factory = GtlMegastructurePatterns.wrapFactory(original, old -> {
             try {
-                if (sourceMatches(old) && verifiedResource()) {
+                boolean nativeOk=sourceMatches(old), digestOk=verifiedResource();
+                GTLEnhancedcore.LOGGER.info("EIC-2 selector native={} grid2561={}",nativeOk,digestOk);
+                if (nativeOk && digestOk) {
                     var next = GtlMegastructurePatterns.replace(ID, old);
                     if (replacementMatches(next, old)) {
                         installed.set(true);
                         return next;
                     }
                 }
-                GTLEnhancedcore.LOGGER.warn("EIC-V1: unknown native layout or predicates; keeping the original electric implosion compressor");
+                GTLEnhancedcore.LOGGER.warn("EIC-2: unknown native layout or predicates; keeping the original electric implosion compressor");
             } catch (RuntimeException | IOException | NoSuchAlgorithmException e) {
-                GTLEnhancedcore.LOGGER.error("EIC-V1: could not select the checked layout; keeping the original electric implosion compressor", e);
+                GTLEnhancedcore.LOGGER.error("EIC-2: could not select the checked layout; keeping the original electric implosion compressor", e);
             }
             return old;
         });
@@ -58,7 +60,8 @@ public final class EicV1Structure {
     private static boolean verifiedResource() throws IOException, NoSuchAlgorithmException {
         try (var in = EicV1Structure.class.getResourceAsStream(RESOURCE)) {
             if (in == null) return false;
-            var contents = in.readNBytes(1025);
+            var contents = in.readNBytes(2562);
+            if (contents.length != 2561) return false;
             return SHA.equals(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(contents)));
         }
     }
@@ -85,44 +88,50 @@ public final class EicV1Structure {
 
     private static int count(TraceabilityPredicate[][][] g, TraceabilityPredicate same) {
         int n = 0;
-        for (var aisle : g) for (var row : aisle) for (var predicate : row) if (predicate == same) n++;
+        for (var aisle : g) for (var row : aisle) for (var predicate : row) if (sameRules(predicate,same)) n++;
         return n;
     }
 
+    private static boolean sameRules(TraceabilityPredicate a,TraceabilityPredicate b) {
+        return a==b || a.isController==b.isController&&a.common.equals(b.common)&&a.limited.equals(b.limited);
+    }
     private static boolean offersOnly(SimplePredicate p, Block block) {
         if (block == null || p.candidates == null) return false;
         var candidates = p.candidates.get();
-        return candidates != null && candidates.length == 1 && candidates[0].getBlockState().is(block);
+        return candidates!=null && candidates.length>0 && java.util.Arrays.stream(candidates).allMatch(c->c!=null&&c.getBlockState().is(block));
     }
 
     private static boolean fixed(TraceabilityPredicate p, Block block) {
-        return p.limited.isEmpty() && p.common.size() == 1 && offersOnly(p.common.getFirst(), block);
+        return p.limited.isEmpty() && !p.common.isEmpty() && p.common.stream().allMatch(q->offersOnly(q,block));
     }
 
     private static Block block(String name) { return ForgeRegistries.BLOCKS.getValue(new ResourceLocation("gtceu", name)); }
 
     private static boolean sourceMatches(BlockPattern old) {
-        if (!dimensions(old, 5, 8, 5) || !center(old, 2, 0, 4)) return false;
+        if (!dimensions(old,5,8,5)||!center(old,2,0,4)){
+          var gg=grid(old);GTLEnhancedcore.LOGGER.warn("EIC-2 native layout {}, axes {}, center {}",java.util.List.of(gg[0][0].length,gg[0].length,gg.length),java.util.Arrays.toString(old.structureDir),java.util.Arrays.toString(((BlockPatternAccessor)old).enhanced$getCenterOffset()));return false;}
         var g = grid(old);
-        var robust = GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get();
+        var robust = block("robust_machine_casing");
         var bank = g[0][0][0];
+        GTLEnhancedcore.LOGGER.info("EIC-2 native census bank={}/quota={}, P={}/{}, G={}/{}, F={}/{}, M={}/{}",count(g,bank),bank.limited.stream().anyMatch(p->p.minCount==40&&p.maxCount<0&&offersOnly(p,robust)),count(g,g[1][1][1]),fixed(g[1][1][1],block("tungstensteel_pipe_casing")),count(g,g[1][1][2]),fixed(g[1][1][2],block("fusion_glass")),count(g,g[0][1][0]),fixed(g[0][1][0],block("tungsten_steel_frame")),count(g,g[2][7][2]),fixed(g[2][7][2],block("luv_muffler_hatch")));
         return count(g, bank) == 48
                 && bank.limited.stream().anyMatch(p -> p.minCount == 40 && p.maxCount < 0 && offersOnly(p, robust))
-                && count(g, g[1][1][1]) == 24 && fixed(g[1][1][1], GTBlocks.CASING_TUNGSTENSTEEL_PIPE.get())
-                && count(g, g[1][1][2]) == 24 && fixed(g[1][1][2], GTBlocks.FUSION_GLASS.get())
+                && count(g, g[1][1][1]) == 24 && fixed(g[1][1][1], block("tungstensteel_pipe_casing"))
+                && count(g, g[1][1][2]) == 24 && fixed(g[1][1][2], block("fusion_glass"))
                 && count(g, g[0][1][0]) == 24 && fixed(g[0][1][0], block("tungsten_steel_frame"))
                 && count(g, g[2][7][2]) == 1 && fixed(g[2][7][2], block("luv_muffler_hatch"));
     }
 
     private static boolean replacementMatches(BlockPattern next, BlockPattern old) {
-        if (!dimensions(next, W, H, D) || !center(next, ANCHOR_X, ANCHOR_Y, D - 1)) return false;
+        if (!dimensions(next,W,H,D)||!center(next,ANCHOR_X,ANCHOR_Y,D-1)){var gg=grid(next);GTLEnhancedcore.LOGGER.warn("EIC-2 replacement dimensions {}, axes {}, center {}",java.util.List.of(gg[0][0].length,gg[0].length,gg.length),java.util.Arrays.toString(next.structureDir),java.util.Arrays.toString(((BlockPatternAccessor)next).enhanced$getCenterOffset()));return false;}
         var g = grid(next);
         var s = grid(old);
         // Identify the retained cases and the separate, non-counting reinforcement.
-        return g[7][1][5] == s[4][0][2] && g[7][0][5] == s[0][0][0] && count(g, s[0][0][0]) == 48
-                && g[2][7][5] == s[2][7][2] && count(g, s[2][7][2]) == 1
+        GTLEnhancedcore.LOGGER.info("EIC-2 replacement census controller={}, X={} / {}, M={} / {}, P/G/F={}/{}/{}, T={}/{}",sameRules(g[24][2][21],s[4][0][2]),sameRules(g[24][1][4],s[0][0][0]),count(g,s[0][0][0]),sameRules(g[6][34][21],s[2][7][2]),count(g,s[2][7][2]),count(g,s[1][1][1]),count(g,s[1][1][2]),count(g,s[0][1][0]),count(g,g[13][0][21]),fixed(g[13][0][21],block("robust_machine_casing")));
+        return sameRules(g[24][2][21],s[4][0][2]) && sameRules(g[24][1][4],s[0][0][0]) && count(g, s[0][0][0]) == 48
+                && sameRules(g[6][34][21],s[2][7][2]) && count(g, s[2][7][2]) == 1
                 && count(g, s[1][1][1]) == 24 && count(g, s[1][1][2]) == 24 && count(g, s[0][1][0]) == 24
-                && count(g, g[6][0][5]) == 222 && fixed(g[6][0][5], GTBlocks.CASING_TUNGSTENSTEEL_ROBUST.get());
+                && count(g, g[13][0][21]) == 3340 && fixed(g[13][0][21], block("robust_machine_casing"));
     }
 
     public static boolean selected(MultiblockControllerMachine machine) {
@@ -132,8 +141,9 @@ public final class EicV1Structure {
                 && center(p, ANCHOR_X, ANCHOR_Y, D - 1);
     }
 
-    /** Authored NORTH/upright/unflipped basis = -LEFT, UP, -FRONT, from the actual matched pattern. */
+    /** Authored SOUTH/upright basis = LEFT, UP, FRONT, from the actual matched pattern. */
     public static DraconicModel.Placement placement(MultiblockControllerMachine machine) {
-        return selected(machine) ? DraconicModel.Placement.ofPatternOrigin(machine) : null;
+        if (!selected(machine)) return null;
+        return Eic2Contacts.placement(machine,machine.getFrontFacing(),machine.getUpwardsFacing(),machine.isFlipped());
     }
 }

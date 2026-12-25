@@ -16,6 +16,7 @@ import java.util.zip.GZIPInputStream;
 
 /** CTV1 is authored in north-facing Minecraft axes. No geometry is copied per machine. */
 public final class CausalityShell {
+    private final MovingShell moving = new MovingShell(MovingShell.Model.TERMINAL);
     private static final class Geometry {
         static final Int2ObjectOpenHashMap<byte[]> PAGES = load();
 
@@ -60,6 +61,9 @@ public final class CausalityShell {
             bounds = null;
             return;
         }
+        long tick = machine.getLevel().getGameTime();
+        long start = machine.getActiveStart();
+        moving.update(Math.floorMod(start >= 0 ? Math.max(0, tick - start) : tick, 500) * 1.2f);
         if (bounds != null && front == machine.getFrontFacing() && up == machine.getUpwardsFacing() && flipped == machine.isFlipped()) return;
         front = machine.getFrontFacing(); up = machine.getUpwardsFacing(); flipped = machine.isFlipped();
         placement = placement(machine);
@@ -83,7 +87,8 @@ public final class CausalityShell {
         long local = placement.localCell(world);
         int x = BlockPos.getX(local), y = BlockPos.getY(local), z = BlockPos.getZ(local);
         byte[] page = Geometry.PAGES.get(key(x >> 3, y >> 3, z >> 3));
-        return page == null ? 0 : rotatedMasks[page[((x&7)<<6)|((y&7)<<3)|(z&7)] & 255];
+        int fixed = page == null ? 0 : page[((x&7)<<6)|((y&7)<<3)|(z&7)] & 255;
+        return rotatedMasks[moving.merge(fixed, x, y, z)];
     }
 
     /** Sparse-page broad phase. No full-volume scanning on ordinary movement through empty air. */
@@ -92,6 +97,7 @@ public final class CausalityShell {
         if (box.getXsize() > 32 || box.getYsize() > 32 || box.getZsize() > 32) return true;
         long a = placement.localCell(BlockPos.containing(box.minX,box.minY,box.minZ));
         long b = placement.localCell(BlockPos.containing(box.maxX,box.maxY,box.maxZ));
+        if (moving.overlaps(a, b)) return true;
         int x0 = Math.min(BlockPos.getX(a),BlockPos.getX(b)), x1 = Math.max(BlockPos.getX(a),BlockPos.getX(b));
         int y0 = Math.min(BlockPos.getY(a),BlockPos.getY(b)), y1 = Math.max(BlockPos.getY(a),BlockPos.getY(b));
         int z0 = Math.min(BlockPos.getZ(a),BlockPos.getZ(b)), z1 = Math.max(BlockPos.getZ(a),BlockPos.getZ(b));

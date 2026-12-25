@@ -44,7 +44,22 @@ public final class FusionSeriesMachine extends FusionReactorMachine
     private final StructureTierTrait tiers;
     private int energyInputs;
     private boolean operational;
+    // GTLAdd's trait is not a child of this block entity's LDLib description storage.
+    // Publish only the assembled geometry tier. Payment and unlock data stay server-owned.
+    @DescSynced private int visibleTier;
     @DescSynced private long pulse = Long.MIN_VALUE;
+    @DescSynced private double rotorShift, rotorLoad;
+
+    @Override public FittingMotion.Rotor rotor(long tick, float partial) {
+        return FittingMotion.rotor(false, tick, partial, pulse, rotorShift, rotorLoad);
+    }
+
+    private void advanceRotor(long now, boolean driving) {
+        var pose = rotor(now, 0);
+        rotorShift = pose.shift();
+        rotorLoad = driving ? pose.load() : 0;
+        pulse = driving ? now : Long.MIN_VALUE;
+    }
 
     public FusionSeriesMachine(IMachineBlockEntity holder) {
         // The superclass caps through a private final field, not getTier(). Use a ceiling only;
@@ -115,11 +130,13 @@ public final class FusionSeriesMachine extends FusionReactorMachine
         // The parent's EnergyContainerList has no public accessor for the underlying list.
         energyInputs = Math.toIntExact(energyContainer.getEnergyCapacity() / calculateEnergyStorageFactor(parentTier, 1));
         tiers.onStructureFormed(); // performs GTLAdd's own contiguous scan and invokes refreshActiveTier
+        visibleTier = activeStage(); // also covers a reloaded structure with no tier transition
     }
 
     private void refreshActiveTier() {
         if (!(getLevel() instanceof ServerLevel)) return;
         int stage = activeStage();
+        visibleTier = stage;
         operational = stage > 0 && energyInputs > 0 && isFormed()
                 && FusionSeriesPattern.acceptsEnergy(this, stage, isFlipped());
         if (!operational) return;
@@ -129,20 +146,25 @@ public final class FusionSeriesMachine extends FusionReactorMachine
         heat = Math.min(heat, capacity);
         updatePreHeatSubscription();
         pulse = Long.MIN_VALUE;
+        rotorShift = rotorLoad = 0;
         onChanged();
     }
 
     @Override public void onStructureInvalid() {
+        visibleTier = 0;
         operational = false;
         energyInputs = 0;
         pulse = Long.MIN_VALUE;
+        rotorShift = rotorLoad = 0;
         tiers.onStructureInvalid();
         super.onStructureInvalid(); // GT resets the job, heat, stored EU, listeners and subscriptions
     }
 
     @Override public void onMachineRemoved() {
+        visibleTier = 0;
         operational = false;
         pulse = Long.MIN_VALUE;
+        rotorShift = rotorLoad = 0;
         tiers.onMachineRemoved();
     }
 
@@ -223,17 +245,21 @@ public final class FusionSeriesMachine extends FusionReactorMachine
         boolean accepted = super.onWorking();
         if (accepted && getRecipeLogic().isWorking() && getLevel() instanceof ServerLevel level) {
             long now = level.getGameTime();
-            if (pulse == Long.MIN_VALUE || now < pulse || now - pulse >= 4L) pulse = now;
+            if (pulse == Long.MIN_VALUE || now < pulse || now - pulse >= 4L) advanceRotor(now, true);
         }
         return accepted;
     }
 
     @Override public void setWorkingEnabled(boolean enabled) {
         super.setWorkingEnabled(enabled);
-        if (!enabled) pulse = Long.MIN_VALUE;
+        if (!enabled && pulse != Long.MIN_VALUE && getLevel() instanceof ServerLevel level)
+            advanceRotor(level.getGameTime(), false);
     }
 
-    @Override public int fusionVisualTier() { return isFormed() ? activeStage() : 0; }
+    @Override public int fusionVisualTier() {
+        if (!isFormed()) return 0;
+        return isRemote() ? visibleTier : activeStage();
+    }
     @Override public long fusionVisualPulse() {
         return fusionVisualTier() == 0 || !getRecipeLogic().isWorkingEnabled() ? Long.MIN_VALUE : pulse;
     }

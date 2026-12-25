@@ -15,6 +15,9 @@ public final class EicV1Presentation extends MachineTrait {
     private static final ManagedFieldHolder FIELDS = new ManagedFieldHolder(EicV1Presentation.class);
     @DescSynced private long start = NONE, paid = NONE;
     @DescSynced private int formation;
+    @DescSynced private boolean diamond;
+    public boolean diamond(){return diamond;}
+    private transient com.gregtechceu.gtceu.api.recipe.GTRecipe observed;
     private long advanced = NONE;
 
     public interface Access { EicV1Presentation enhanced$eicV1Presentation(); }
@@ -30,7 +33,7 @@ public final class EicV1Presentation extends MachineTrait {
     public int formation() { return formation; }
 
     public void formed() { clear(); formation++; }
-    public void clear() { start = paid = advanced = NONE; }
+    public void clear() { start = paid = advanced = NONE; diamond=false; observed=null; }
 
     // WAITING, SUSPEND or explicit interruption cut the cycle. Ordinary IDLE at a legitimate
     // one-tick completion is intentionally different and lets that cycle finish.
@@ -58,6 +61,14 @@ public final class EicV1Presentation extends MachineTrait {
             state.start = now - boundary <= RENEW && previous >= boundary - RENEW ? boundary : now;
         }
         state.advanced = now;
+        var logic=m.getRecipeLogic();var rec=logic==null?null:logic.getLastRecipe();
+        // Native ADD wrappers may label the committed batch as dummy/raw. Inspect the real batch output before using its exemplar.
+        if(rec!=state.observed){state.observed=rec;state.diamond=false;
+            if(rec!=null){if(rec.id!=null && rec.id.getNamespace().equals("gtceu") && rec.id.getPath().equals("electric_implosion_compressor/diamond"))state.diamond=true;
+             else{var slots=rec.outputs.get(com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability.CAP);
+              if(slots!=null&&!slots.isEmpty()){boolean all=true;for(var slot:slots){if(!(slot.content instanceof net.minecraft.world.item.crafting.Ingredient ii)){all=false;break;}
+                var choices=ii.getItems();if(choices.length==0){all=false;break;}for(var item:choices)if(!item.is(net.minecraft.world.item.Items.DIAMOND)){all=false;break;}}
+                state.diamond=all;}}}}
         // The first accepted tick and changed cycle stamp sync immediately; continuous work
         // updates the short renewal window no more than once per four server ticks.
         if (state.start != oldStart || state.paid == NONE || now < state.paid || now - state.paid >= 4)

@@ -33,7 +33,7 @@ import static com.gtl.enhancedcore.common.structure.ShellImage.*;
  * A slot has no machine, chunk, player, level, geometry or collision-page references.
  * The index contains a few 8x8 cell entries, not one per occupied block or chunk. */
 final class ShellAudience {
-    private static final ResourceLocation FORGE = new ResourceLocation("gtceu", "star_ultimate_material_forge_factory");
+    private static final ResourceLocation FORGE = StellarForgeField.ID;
     private static final Matrix4f IDENTITY = new Matrix4f();
     private static final int MAX_DORMANT = 1024;
     private final HashMap<UUID, View> viewers = new HashMap<>();
@@ -279,9 +279,8 @@ final class ShellAudience {
                 if (chunk == null || !(chunk.getBlockEntities().get(p) instanceof IMachineBlockEntity holder)
                         || !(holder.getMetaMachine() instanceof WorkableMultiblockMachine m)
                         || !FORGE.equals(m.getDefinition().getId()) || !m.isFormed() || !m.getRecipeLogic().isWorking()) continue;
-                var place = DraconicModel.Placement.at(m, m.getFrontFacing(), m.getUpwardsFacing(), m.isFlipped(), 30, -106);
-                offer(m, Kind.FORGE, 0, place.origin(), place.basis().scale(-1, 1, -1),
-                        AABB.ofSize(place.center(), 94, 94, 94), Motion.STILL);
+                var field = StellarForgeField.of(m);
+                offer(m, Kind.FORGE, 0, field.placement().origin(), field.basis(), field.bounds(), Motion.STILL);
             }
         }
         prune(level);

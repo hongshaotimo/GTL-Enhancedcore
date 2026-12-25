@@ -37,7 +37,10 @@ public final class CircuitRecipeMerge {
     private CircuitRecipeMerge(Map<ResourceLocation, Recipe<?>> recipes) { this.recipes = recipes; }
 
     public static void apply(Map<ResourceLocation, Recipe<?>> recipes) {
-        new CircuitRecipeMerge(recipes).run();
+        var merge = new CircuitRecipeMerge(recipes);
+        merge.run();
+        // Compare the final circuit assignments and this reload's tag bindings before GT builds its lookup.
+        RedundantRecipes.remove(recipes, merge.materials);
     }
 
     private record Row(ResourceLocation id, GTRecipe recipe, boolean affected, int wire) {

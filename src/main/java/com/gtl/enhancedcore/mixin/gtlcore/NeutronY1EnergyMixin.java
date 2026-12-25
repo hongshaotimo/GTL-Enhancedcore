@@ -22,8 +22,11 @@ public abstract class NeutronY1EnergyMixin implements NeutronY1Presentation.Acce
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void enhanced$attachVisual(CallbackInfo ci) {
-        if (NeutronActivatorY1.ID.equals(enhanced$self().getDefinition().getId()))
-            enhanced$view = new NeutronY1Presentation(enhanced$self());
+        if (!NeutronActivatorY1.ID.equals(enhanced$self().getDefinition().getId())) return;
+        enhanced$view = new NeutronY1Presentation(enhanced$self());
+        // MachineTrait registers lifecycle callbacks, but LDLib sends only rooted fields.
+        var root = enhanced$self().getHolder().getRootStorage();
+        if (root != null) root.attach(enhanced$view.getSyncStorage());
     }
     @Inject(method = "onStructureFormed", at = @At("RETURN"))
     private void enhanced$readMatchedHeight(CallbackInfo ci) {

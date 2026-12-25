@@ -1,13 +1,11 @@
 package com.gtl.enhancedcore.client.renderer;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.system.MemoryStack;
 
@@ -18,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 final class RigidMachinePass implements AutoCloseable {
     private final GiantMachinePass pass = new GiantMachinePass();
     private final Matrix3f normals = new Matrix3f();
-    private int active, one, two, rgb, alpha, front, cull;
+    private int rgb, alpha, front, cull;
     private boolean started, red, green, blue, alphaWrite;
 
     static boolean compatible(ResourceLocation source, int program) {
@@ -34,17 +32,8 @@ final class RigidMachinePass implements AutoCloseable {
         }
     }
 
-    private static int bound(int unit) {
-        GlStateManager._activeTexture(unit);
-        return GL11.glGetInteger(GL11.GL_TEXTURE_BINDING_2D);
-    }
-
     void begin(ShaderInstance hardware, Matrix4f projection, float light, Matrix4f basis, int detail, int texture) {
         if (!started) {
-            active = GlStateManager._getActiveTexture();
-            one = bound(GL13.GL_TEXTURE1);
-            two = bound(GL13.GL_TEXTURE2);
-            GlStateManager._activeTexture(active);
             rgb = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_RGB);
             alpha = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_ALPHA);
             front = GL11.glGetInteger(GL11.GL_FRONT_FACE);
@@ -93,11 +82,6 @@ final class RigidMachinePass implements AutoCloseable {
             GL20.glBlendEquationSeparate(rgb, alpha);
             GL11.glFrontFace(front);
             GL11.glCullFace(cull);
-            GlStateManager._activeTexture(GL13.GL_TEXTURE1);
-            GlStateManager._bindTexture(one);
-            GlStateManager._activeTexture(GL13.GL_TEXTURE2);
-            GlStateManager._bindTexture(two);
-            GlStateManager._activeTexture(active);
         }
     }
 }

@@ -1,0 +1,12 @@
+# GTL-Enhancedcore 7.3.64 source snapshot
+
+This commit synchronizes the available project source and the required assets of the installed, tested 7.3.64 runtime. It does **not** certify a clean-build reproduction of that runtime.
+
+Runtime reference SHA-256: `d81d46735c6b175e43e1a468ce71902104f586892ad8c1b39d4d979e9ab7ded2`. The tested runtime had 7,249 JAR members.
+
+- Current production Java source files: 1757; additional original sources recovered from archived compile outputs whose class bytes match the runtime: 106.
+- 327 runtime Java SourceFile paths are still absent from this source snapshot; some existing shared source implementations also differ from the tested bytecode. No missing original source is silently substituted by a decompiler.
+- Runtime-only models, textures, effects, structure grids, collision and other required resources were recovered from the accepted runtime. Authored mesh and texture inputs were retained where the build packs them for distribution.
+- Build configuration records the dependency versions in the accepted runtime. A clean build and comprehensive source-to-bytecode equivalence have not been verified. Do not replace a working runtime with an unvalidated rebuild from this source snapshot.
+
+Known source recovery gaps include the original large fragment world collector drill routes/cache hook and the DT-3 multi-lane controller/tooltip implementation. Historical Git commits remain intact.

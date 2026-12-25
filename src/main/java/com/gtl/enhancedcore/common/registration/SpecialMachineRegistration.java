@@ -135,7 +135,7 @@ public final class SpecialMachineRegistration {
      * {@code gtlcore:block/casings/iridium_casing}
      * 与正面 overlay {@code gtceu:block/multiblock/gcym/large_packer}。
      *
-     * <p>结构：{@code high_flux_breeder_reactor.schem}（87 x 111 x 93），24 个仓室位，
+     * <p>结构：{@code high_flux_breeder_reactor.schem} HFBR-1（55 x 58 x 49），112 个候选仓位，
      * 支持维护仓、输入/输出仓、并行控制仓、激光靶仓、能源仓；仓室替换方块 {@code gtlcore:supercritical_turbine_casing}。
      */
     public static MultiblockMachineDefinition registerHighFluxBreederReactor() {

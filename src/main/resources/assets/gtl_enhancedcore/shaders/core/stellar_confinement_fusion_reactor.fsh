@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform mat3 NormalToWorld;
 uniform sampler2D Sampler1;
@@ -15,11 +16,10 @@ in vec3 localView;
 in vec3 localPos;
 in vec3 side;
 flat in vec4 material;
+uniform float OpticalSurface;
 out vec4 fragColor;
 vec3 plate(int k,int level){
- int w=64>>level;ivec2 cell=ivec2(k%4,k/4)*w;
- ivec2 p=level==0?ivec2(0):ivec2(256,256-8*w);
- return texelFetch(Sampler0,p+cell+ivec2(fract(uv)*float(w)),0).rgb;
+ return alloyTile(Sampler0,k,64,level,uv);
 }
 vec4 clouds(vec3 p){
  return .42*texture(Sampler1,p.yz+.29*p.x)+.33*texture(Sampler1,p.zx-.27*p.y)+.25*texture(Sampler1,p.xy+.45*p.z);
@@ -39,7 +39,7 @@ void main(){
     vec3 tint=k==14?vec3(.74,.30,.071):k==15?vec3(.07,.26,.42):vec3(.042,.147,.32);
     fragColor=vec4(Exposure*fog*tint*(.34+.42*turbulence),0.);return;
  }
- vec2 dd=fwidth(uv)*61.;float lod=clamp(log2(max(max(dd.x,dd.y),1.)),0.,6.);
+ float lod=alloyLod(uv,64.,6.);
  vec3 albedo=mix(plate(k,int(lod)),plate(k,min(int(lod)+1,6)),fract(lod));
  if(Pass>1.5){
     vec4 gas=clouds(vec3(x*.022,p.yz*.044)+.06*wav);float w=.27+.61*gas.b+.39*flow;
@@ -49,7 +49,7 @@ void main(){
  if(k<12){
     // Local plasma bounce remains additive to the ambient alloy response.
     bool trim=k==3 || k==5;
-    vec3 c=k<9 ? machinePanel(albedo,n,normalize(NormalToWorld*v),trim,lod,machineFace(n))
+    vec3 c=k<9 ? alloyPanel(albedo,n,normalize(NormalToWorld*v),trim,lod,machineFace(n))
                : albedo*(.75+.19*step(.5,State))+.11*material.rgb;
     vec3 delta=vec3(clamp(p.x,-46.,46.),0.,0.)-p;
     c+=step(.5,State)*vec3(.086,.38,.62)*max(0.,dot(normalize(delta),g))*(.30+.70*flow)*exp(-length(delta)*.052);
@@ -69,5 +69,5 @@ void main(){
  c+=vec3(.30,.34,.37)*ridges*(.15+.88*heat)+lens*.13;
  c+=vec3(.94,.69,.29)*pinch*(.38+.75*heat);
  c+=vec3(.97,.29,.066)*fres*(.48+.83*body.r);
- fragColor=vec4(c*(.88+.12*Exposure),1.);
+ fragColor=vec4(c*(.88+.12*Exposure),OpticalSurface);
 }

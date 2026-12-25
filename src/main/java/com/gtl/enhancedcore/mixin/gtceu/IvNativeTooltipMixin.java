@@ -29,9 +29,17 @@ public abstract class IvNativeTooltipMixin {
             return upstream;
         }
         if (id.getNamespace().equals("gtceu") && id.getPath().equals("eye_of_harmony")) {
-            return MachineTooltips.modify(upstream, "harmony_add", java.util.Map.of(
-                    "tooltip.gtl_enhancedcore.harmony_add.threads",
-                    new Object[]{com.gtl.enhancedcore.common.recipe.HarmonyAddRecipes.THREADS}));
+            var base = MachineTooltips.modify(upstream, "harmony_add",
+                    java.util.Map.of("tooltip.gtl_enhancedcore.harmony_add.threads",
+                            new Object[]{com.gtl.enhancedcore.common.recipe.HarmonyAddRecipes.THREADS}));
+            return enhanced$feedbackScopedRow(base, "tooltip.gtl_enhancedcore.harmony_add.threads",
+                    Component.translatable("tooltip.gtl_enhancedcore.harmony_add.parallel",
+                            com.gtl.enhancedcore.common.recipe.HarmonyAddRecipes.PARALLEL), false);
+        }
+        if (id.getNamespace().equals("gtceu") && id.getPath().equals("space_cosmic_probe_receivers")) {
+            var base = MachineTooltips.modifyWithRecipes(upstream, "add_threads", definition.getRecipeTypes());
+            return enhanced$feedbackScopedRow(base, "tooltip.gtl_enhancedcore.add_threads.threads",
+                    Component.translatable("tooltip.gtl_enhancedcore.probe_add_threads.threads"), true);
         }
         // ADD-only machines do not use the IV isolation page.
         if (IvMachineScope.addThreadOnly(id)) {
@@ -57,5 +65,20 @@ public abstract class IvNativeTooltipMixin {
             upstream = MachineTooltips.modifyWithRecipes(upstream, "forbidden_maintenance", definition.getRecipeTypes());
         }
         return upstream;
+    }
+    @org.spongepowered.asm.mixin.Unique
+    private static BiConsumer<ItemStack, List<Component>> enhanced$feedbackScopedRow(
+            BiConsumer<ItemStack, List<Component>> base, String anchor, Component row, boolean replace) {
+        return (stack, lines) -> {
+            int start = lines.size();
+            base.accept(stack, lines);
+            for (int i = start; i < lines.size(); i++) {
+                if (!MachineTooltips.containsKey(lines.get(i), anchor)) continue;
+                if (replace) lines.set(i, row.copy());
+                else lines.add(i + 1, row.copy());
+                return;
+            }
+            lines.add(row.copy());
+        };
     }
 }

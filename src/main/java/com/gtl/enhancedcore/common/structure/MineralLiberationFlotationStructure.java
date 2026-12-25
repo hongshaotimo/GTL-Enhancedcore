@@ -7,7 +7,7 @@ import com.gregtechceu.gtceu.api.pattern.Predicates;
 
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.requiredBlock;
 
-/** The supplied 65 x 37 x 85 blueprint; only its 184 marked cells accept machine parts. */
+/** The MLF-1 77 x 55 x 81 blueprint; only its 184 marked cells accept machine parts. */
 public final class MineralLiberationFlotationStructure {
     private static final String NAME = "mineral_liberation_flotation_complex";
 

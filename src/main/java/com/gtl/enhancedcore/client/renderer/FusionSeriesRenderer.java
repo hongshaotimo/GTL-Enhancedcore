@@ -8,7 +8,6 @@ import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.machine.FusionSeriesVisual;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.common.structure.PackedShm;
-import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -37,37 +36,33 @@ import org.gtlcore.gtlcore.api.machine.IGTLRenderDisabled;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
-/**
- * FRS-01. Separate client-only subscriber. No mixin, collision, base-model replacement,
- * vanilla-ring callback, or original-machine lighting override. Geometry is additive by actual stage.
+/** Native fusion hardware. Rigid movement and collision share the controller's pulse curve.
  */
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, value = Dist.CLIENT)
 public final class FusionSeriesRenderer {
     private static final String NAME = "fusion_reactor_series";
     private static final ResourceLocation TARGET = GTLEnhancedcore.id(NAME);
-    private static final String MESH_SHA = "ec185d4a1b5f86e9169561fbb22ebabba57a4162cd2cba9a0385c23fe51bf1b5";
-    private static final String LAYOUT_SHA = "05ddc4cc127d1a79ec15ec3b412799a5afe4fef223a3991cb7cde332df847e50";
+    private static final String MESH_SHA = "e989ad8e8aa365b229609330c38ef2e9ec2b9b2578199ad84ffd1866fa55997a";
+    private static final String LAYOUT_SHA = "cf2bbcbfd2b3c4b7a4cb0c791e611d0908e0d5bd7608cf2a69348aa8bd18ed53";
     private static final int[] STAGE = {1,1,1, 2,2,2, 3,3, 4,4, 5,5,5};
     private static final int[] MODE = {0,1,2, 0,1,2, 0,2, 0,2, 0,1,2};
-    private static final int[] SPIN = {0,1,-2, 0,-1,1, 0,1, 0,1, 0,-1,1};
-    private static final int[] AIR = {264,196,213,316,191};
-    // Include swept clearance, not only the highest solid. The tier-IV return bends crest two cells above its 15-block arms.
-    private static final int[] HEIGHT = {6,8,11,17,19};
+    private static final int[] SPIN = {0,1,-2, 0,-1,0, 0,0, 0,0, 0,-1,1};
+    private static final int[] AIR = {563,528,1037,454,564};
+    // Controller-relative FRS-1 extents include reserved air and the tier-IV return pipes.
+    private static final int[] RX={9,12,18,18,19}, MINZ={-18,-20,-20,-26,-26}, MAXZ={0,2,2,2,2};
+    private static final int[] HEIGHT = {8,13,19,24,31};
     private static final MachineResidency.Asset<Model> ASSET = new MachineResidency.Asset<>(
             Model::new, next -> {}, 1,
-            MachineTexture.Spec.atlas(GTLEnhancedcore.id("textures/formed/" + NAME + ".png")));
+            MachineTexture.Spec.mip(GTLEnhancedcore.id("textures/formed/" + NAME + ".png"), 6));
     private static final Map<FusionSeriesVisual, Motion> CLOCKS = new WeakHashMap<>();
-    private static final Matrix4f VIEW = new Matrix4f();
     private static ShaderInstance program;
-    private static boolean ready;
     private FusionSeriesRenderer() {}
 
-    @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static final class Registration {
         private Registration() {}
         @SubscribeEvent public static void shaders(RegisterShadersEvent event) {
+            GTLEnhancedcore.LOGGER.info("FRS-1 shader registration");
             program = null;
-            ready = false;
             CLOCKS.clear();
             try {
                 event.registerShader(new ShaderInstance(event.getResourceProvider(), TARGET,
@@ -81,6 +76,7 @@ public final class FusionSeriesRenderer {
                     }
                     program = loaded;
                     ASSET.enable();
+                    GTLEnhancedcore.LOGGER.info("FRS-1 shader and asset enabled");
                 });
             } catch (IOException | RuntimeException ex) {
                 GTLEnhancedcore.LOGGER.error("FRS-01: shader unavailable; leaving hardware blocks intact", ex);
@@ -101,7 +97,8 @@ public final class FusionSeriesRenderer {
         Model(MachineUpload<Model> resources) throws IOException {
             var meta = json(resources, ".json");
             var cells = json(resources, ".cells.json");
-            if (!"FRS-01".equals(meta.get("schema").getAsString())
+            if (!"FRS-1".equals(meta.get("revision").getAsString())
+                    || !"FRS-01".equals(meta.get("schema").getAsString())
                     || !"FRS-01".equals(cells.get("schema").getAsString())
                     || !TARGET.toString().equals(meta.get("machine").getAsString())
                     || !TARGET.toString().equals(cells.get("machine").getAsString())
@@ -113,8 +110,8 @@ public final class FusionSeriesRenderer {
             if (groups.size() != STAGE.length) throw new IOException("Wrong FRS batch count");
             byte[] payload;
             try (var raw = resources.open(GTLEnhancedcore.id("models/formed/" + NAME + ".bin.gz"))) {
-                payload = DirectSeriesMeshIntegrity.read(raw, 2_100_000, 6765470,
-                        "c000e2094deba24b3bf0df8114dee3436bdc87777c110f6bd5a06d5d30326e26");
+                payload = DirectSeriesMeshIntegrity.read(raw, 2_200_000, 7929350,
+                        "674609f4ca1494f9251131481872861518590b496519ebee9e8d869e5a2d00b7");
             }
             int faces = 0;
             try (var in = PackedShm.open(new ByteArrayInputStream(payload))) {
@@ -131,7 +128,7 @@ public final class FusionSeriesRenderer {
                             || group.get("turns").getAsInt() != SPIN[i] || group.get("triangles").getAsInt() != triangles)
                         throw new IOException("FRS-01 batch mismatch " + i);
                 }
-                if (faces != 130_400 || in.read() != -1) throw new IOException("Invalid FRS-01 trailer");
+                if (faces != 180_504 || in.read() != -1) throw new IOException("Invalid FRS-01 trailer");
             }
             var tiers = cells.getAsJsonArray("stages");
             if (tiers.size() != AIR.length) throw new IOException("FRS-01 clearance count");
@@ -145,7 +142,7 @@ public final class FusionSeriesRenderer {
                     if (p.size() != 3) throw new IOException("FRS-01 bad cell");
                     int x = p.get(0).getAsInt(), y = p.get(1).getAsInt(), z = p.get(2).getAsInt();
                     var offset = new BlockPos(x, y, z);
-                    if (x < -11 || x > 11 || y < -1 || y >= HEIGHT[i]-1 || z < -20 || z > 2 || !seen.add(offset))
+                    if (x < -RX[i] || x > RX[i] || y < -1 || y >= HEIGHT[i]-1 || z < MINZ[i] || z > MAXZ[i] || !seen.add(offset))
                         throw new IOException("FRS-01 out-of-envelope or duplicate cell");
                     positions.add(offset);
                 }
@@ -156,22 +153,15 @@ public final class FusionSeriesRenderer {
 
     /** No guessed north rotation: use the exact column/row/aisle directions used by BlockPattern. */
     private static DraconicModel.Placement placement(WorkableMultiblockMachine machine) {
-        var p = (BlockPatternAccessor) machine.getPattern();
-        var f = machine.getFrontFacing();
-        var u = machine.getUpwardsFacing();
-        boolean flip = machine.isFlipped();
-        return new DraconicModel.Placement(machine.getPos(),
-                p.enhanced$chamberOffset(1,0,0,f,u,flip),
-                p.enhanced$chamberOffset(0,1,0,f,u,flip),
-                p.enhanced$chamberOffset(0,0,1,f,u,flip));
+        return DraconicModel.Placement.patternAxes(machine);
     }
 
     private static AABB bounds(DraconicModel.Placement site, int tier) {
-        int radius = tier == 1 ? 9 : 11;
+        int i = tier - 1, radius = RX[i];
         var a = new Vector3f();
         var b = new Vector3f();
-        site.basis().transformAab(new Vector3f(-radius-.5f, -1.5f, -9.5f-radius),
-                new Vector3f(radius+.5f, HEIGHT[tier-1]-1.5f, -8.5f+radius), a, b);
+        site.basis().transformAab(new Vector3f(-radius-.5f, -1.5f, MINZ[i]-.5f),
+                new Vector3f(radius+.5f, HEIGHT[tier-1]-.5f, MAXZ[i]+.5f), a, b);
         return new AABB(a.x, a.y, a.z, b.x, b.y, b.z).move(site.center());
     }
 
@@ -181,7 +171,7 @@ public final class FusionSeriesRenderer {
         final BlockPos[] air;
         final BlockPos[] world;
         final BlockPos[] probes;
-        double phase, load, previous = Double.NaN;
+        double phase, load;
         long sample = Long.MIN_VALUE, extended = Long.MIN_VALUE;
         boolean clear;
         float sky, block;
@@ -195,11 +185,11 @@ public final class FusionSeriesRenderer {
                 var p = air[i];
                 world[i] = BlockPos.of(site.pos(p.getX(), p.getY(), p.getZ()));
             }
-            int y = HEIGHT[tier-1]-1, r = tier == 1 ? 10 : 12;
+            int y = HEIGHT[tier-1]-1, r = RX[tier-1]+1;
             probes = new BlockPos[]{
                     BlockPos.of(site.pos(0, 2, 1)), BlockPos.of(site.pos(0, y, -9)),
                     BlockPos.of(site.pos(-r, 2, -9)), BlockPos.of(site.pos(r, 2, -9)),
-                    BlockPos.of(site.pos(0, 2, -9-r)), BlockPos.of(site.pos(0, 3, -9))};
+                    BlockPos.of(site.pos(0, 2, MINZ[tier-1]-1)), BlockPos.of(site.pos(0, 3, -9))};
         }
 
         boolean unobstructed(ClientLevel level, long tick) {
@@ -225,50 +215,50 @@ public final class FusionSeriesRenderer {
             return clear = true;
         }
 
-        void reset() { phase = load = 0.; previous = Double.NaN; }
 
-        void animate(long tick, float partial, long pulse, boolean effects, boolean paused) {
-            if (!effects) { reset(); return; }
-            if (paused) return;
-            double now = tick + (double)partial;
-            if (Double.isNaN(previous) || now < previous || now - previous > 40.) {
-                reset();
-                previous = now - 1.;
+    }
+
+    public static boolean prepareFrsPreview() { return ASSET.preparePreview(); }
+    public static void configureFrsPreview(com.lowdragmc.lowdraglib.gui.widget.SceneWidget scene,
+          com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine machine, int layer, int tier) {
+        if(!(scene.getRenderer().world instanceof com.lowdragmc.lowdraglib.utils.TrackedDummyWorld)
+                || !(machine.getLevel() instanceof com.lowdragmc.lowdraglib.utils.TrackedDummyWorld)) return;
+        var access = (com.gtl.enhancedcore.client.preview.FormedMachinePreview.SceneAccess)scene.getRenderer();
+        access.enhanced$setFormedModel(null,-1); access.enhanced$setTierFrame(null);
+        if(layer!=-1 || tier<1 || tier>5 || !machine.isFormed()) return;
+        var place=DraconicModel.Placement.patternAxes(machine); var envelope=bounds(place,tier);
+        access.enhanced$setFormedModel(()->{
+            Model m=ASSET.model(); if(m==null || program==null) return;
+            var eye=place.center();
+            var frame=new Matrix4f(com.mojang.blaze3d.systems.RenderSystem.getModelViewMatrix())
+                    .translate((float)eye.x,(float)eye.y,(float)eye.z).mul(place.basis());
+            try(var pass=new GiantMachinePass()) {
+                pass.bind(program,ASSET.texture(0),com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix(),1f);
+                program.safeGetUniform("ModelViewMat").set(frame);
+                program.safeGetUniform("EyeLocal").set(23f,30f,33f);
+                program.safeGetUniform("KeyLocal").set(.38f,.79f,-.52f);
+                program.safeGetUniform("UpLocal").set(0f,1f,0f);
+                program.safeGetUniform("LightRGB").set(1f,1f,1f);
+                program.safeGetUniform("Phase").set(0f); program.safeGetUniform("Load").set(0f);
+                program.safeGetUniform("Emission").set(1f); program.safeGetUniform("Turns").set(0f);
+                program.apply();
+                for(int i=0;i<m.meshes.length;i++) if(STAGE[i]<=tier && MODE[i]!=2)m.meshes[i].draw();
             }
-            double dt = now - previous;
-            previous = now;
-            double old = load;
-            if (pulse == Long.MIN_VALUE) load = 0.;
-            else if (pulse <= tick + 2 && tick - pulse < 18) load = Math.min(1., load + dt / 8.);
-            else load = Math.max(0., load - dt / 12.);
-            phase += dt * ((1. - .5 * (old + load)) / 600. + .5 * (old + load) / 100.);
-            phase -= Math.floor(phase);
-        }
+        },Math.max(0,(int)Math.ceil(machine.getPos().getY()-envelope.minY)));
+        access.enhanced$setTierFrame(envelope);
+        com.gtl.enhancedcore.client.preview.FormedMachinePreview.refitTier(scene);
     }
 
     @SubscribeEvent public static void unload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ClientLevel) {
             CLOCKS.clear();
-            ready = false;
         }
     }
 
-    @SubscribeEvent public static void draw(RenderLevelStageEvent event) {
-        var stage = event.getStage();
-        boolean frame = stage == RenderLevelStageEvent.Stage.AFTER_BLOCK_ENTITIES;
-        if (!frame && stage != RenderLevelStageEvent.Stage.AFTER_LEVEL) return;
+    static void draw(RenderLevelStageEvent event, Matrix4f view, FusionSeriesVisual[] visible) {
+        if (program == null || visible.length == 0) return;
         Minecraft mc = Minecraft.getInstance();
         ClientLevel level = mc.level;
-        if (level == null || program == null || MachineShaders.shadow()) return;
-        if (frame) {
-            VIEW.set(event.getPoseStack().last().pose());
-            ready = true;
-        }
-        // A shader pack composites after the block entity pass. Never draw twice.
-        if (!ready || frame == MachineShaders.shaderPack()) return;
-        ready = false;
-        var visible = FusionSeriesVisual.snapshot();
-        if (visible.length == 0) return;
         var eye = event.getCamera().getPosition();
         long tick = level.getGameTime();
         float partial = mc.isPaused() ? 0 : Math.max(0, Math.min(Math.nextDown(1f), event.getPartialTick()));
@@ -296,20 +286,22 @@ public final class FusionSeriesRenderer {
                     motion = new Motion(site, tier, model.required[tier - 1]);
                     CLOCKS.put(visual, motion);
                 }
-                if (!motion.unobstructed(level, tick)) { motion.reset(); continue; }
-                motion.animate(tick, partial, visual.fusionVisualPulse(), effects, mc.isPaused());
-                render(pass, model, event, eye, sun, motion, day, effects);
+                if (!motion.unobstructed(level, tick)) continue;
+                var rotor = visual.rotor(tick, partial);
+                motion.phase = rotor.turns(false, tick, partial);
+                motion.load = effects ? rotor.load() : 0;
+                render(pass, model, event, view, eye, sun, motion, day, effects);
             }
         }
     }
 
-    private static void render(GiantMachinePass pass, Model model, RenderLevelStageEvent event, Vec3 eye,
+    private static void render(GiantMachinePass pass, Model model, RenderLevelStageEvent event, Matrix4f view, Vec3 eye,
                                Vector3f sun, Motion state, float day, boolean effects) {
         var site = state.site;
         var basis = site.basis();
         var inverse = basis.transpose3x3(new Matrix4f());
         var frame = new Matrix4f();
-        GiantMachinePass.worldFrame(frame, VIEW, eye, site.origin(), basis);
+        GiantMachinePass.worldFrame(frame, view, eye, site.origin(), basis);
         pass.bind(program, ASSET.texture(0), event.getProjectionMatrix(), 1f);
         program.safeGetUniform("ModelViewMat").set(frame);
         program.safeGetUniform("EyeLocal").set(inverse.transformDirection(eye.subtract(site.center()).toVector3f()));

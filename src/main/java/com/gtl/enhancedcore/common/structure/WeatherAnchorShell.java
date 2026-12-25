@@ -16,6 +16,7 @@ import java.util.zip.GZIPInputStream;
 
 /** Shared immutable sparse CTV1; each formed machine stores only its orientation and bounds. */
 public final class WeatherAnchorShell {
+    private final MovingShell moving = new MovingShell(MovingShell.Model.WEATHER);
     public static final String NAME = "weather_anchor";
     public static final net.minecraft.resources.ResourceLocation ID = GTLEnhancedcore.id(NAME);
     private static final String PATH = "/data/gtl_enhancedcore/collision/" + NAME + ".bin.gz";
@@ -44,6 +45,7 @@ public final class WeatherAnchorShell {
             layout = null;
             return;
         }
+        moving.update(mechanicalFrame(machine, 0));
         var place = placement(machine);
         if (layout != null && layout.placement.equals(place)) return;
         var basis = place.basis();
@@ -55,6 +57,10 @@ public final class WeatherAnchorShell {
         }
         for (int i=3; i<256; i++) masks[i] = masks[i&(i-1)] | masks[Integer.lowestOneBit(i)];
         layout = new Layout(place,basis.scale(-1,1,-1),bounds(place),masks);
+    }
+
+    public static float mechanicalFrame(WeatherAnchorMachine machine, float partial) {
+        return machine.isAnchoring() ? ((machine.getLevel().getGameTime() % 160) + partial) * 1.2f % 192f : 0;
     }
 
     public static AABB bounds(DraconicModel.Placement place) {
@@ -69,6 +75,7 @@ public final class WeatherAnchorShell {
         if (box.getXsize()>32 || box.getYsize()>32 || box.getZsize()>32) return true;
         long a=l.placement.localCell(BlockPos.containing(box.minX,box.minY,box.minZ));
         long b=l.placement.localCell(BlockPos.containing(box.maxX,box.maxY,box.maxZ));
+        if (moving.overlaps(a, b)) return true;
         for (int x=Math.min(BlockPos.getX(a),BlockPos.getX(b))>>3; x<=Math.max(BlockPos.getX(a),BlockPos.getX(b))>>3; x++)
             for (int y=Math.min(BlockPos.getY(a),BlockPos.getY(b))>>3; y<=Math.max(BlockPos.getY(a),BlockPos.getY(b))>>3; y++)
                 for (int z=Math.min(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z<=Math.max(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z++)
@@ -82,7 +89,8 @@ public final class WeatherAnchorShell {
         long cell = l.placement.localCell(pos);
         int x=BlockPos.getX(cell),y=BlockPos.getY(cell),z=BlockPos.getZ(cell);
         byte[] page=Geometry.PAGES.get(key(x>>3,y>>3,z>>3));
-        return page==null ? 0 : l.masks[page[((x&7)<<6)|((y&7)<<3)|(z&7)]&255];
+        int fixed = page == null ? 0 : page[((x&7)<<6)|((y&7)<<3)|(z&7)] & 255;
+        return l.masks[moving.merge(fixed, x, y, z)];
     }
 
     private static int key(int x,int y,int z) { return (x&255)<<16 | (y&255)<<8 | z&255; }

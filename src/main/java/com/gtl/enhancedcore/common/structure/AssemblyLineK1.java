@@ -14,13 +14,13 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
-/** AL-K1 r2 uses native connected blocks and a single repeatable work section. */
+/** ASL-1 uses original assembly-line predicates and a single repeatable work section. */
 public final class AssemblyLineK1 {
     public static final ResourceLocation ID = new ResourceLocation("gtceu", "assembly_line");
     static final String RESOURCE =
-            "/data/gtl_enhancedcore/structures/assembly_line/assembly_line_alk1.pattern.gz";
+            "/data/gtl_enhancedcore/structures/assembly_line/assembly_line_asl1.pattern.gz";
     private static final RelativeDirection[] AXES = {RelativeDirection.BACK, RelativeDirection.UP, RelativeDirection.RIGHT};
-    private static final int WORK = 5, MIN_REPEAT = 3, MAX_REPEAT = 15, AISLES = 11;
+    private static final int WORK = 16, MIN_REPEAT = 3, MAX_REPEAT = 15, AISLES = 33;
 
     private AssemblyLineK1() {}
 
@@ -52,7 +52,7 @@ public final class AssemblyLineK1 {
 
     private static BlockPattern fromPatchedVanilla(BlockPattern original) {
         if (!nativeLayout(original)) {
-            GTLEnhancedcore.LOGGER.warn("AL-K1: unfamiliar native predicate grid; retaining upstream assembly line");
+            GTLEnhancedcore.LOGGER.warn("ASL-1: unfamiliar native predicate grid; retaining upstream assembly line");
             return original;
         }
         var cells = ((BlockPatternAccessor) original).gtlEnhancedcore$getBlockMatches();
@@ -69,7 +69,21 @@ public final class AssemblyLineK1 {
                 .where('C', Predicates.blocks(GTBlocks.CASING_STAINLESS_CLEAN.get()))
                 .where('W', Predicates.blocks(GTBlocks.CASING_STEEL_GEARBOX.get()))
                 .where('K', Predicates.blocks(GTBlocks.CASING_BRONZE_GEARBOX.get()))
+                .where('L', designLamp("gtceu:orange_lamp")).where('Q', designLamp("gtceu:white_lamp"))
                 .where('.', Predicates.any()).where('*', Predicates.air()).build();
+    }
+
+    private static com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate designLamp(String key) {
+        var block=net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(new ResourceLocation(key));
+        if(block==null)throw new IllegalStateException("ASL-1 missing lamp "+key);
+        var state=block.defaultBlockState()
+          .setValue(com.gregtechceu.gtceu.common.block.LampBlock.INVERTED,true)
+          .setValue(com.gregtechceu.gtceu.common.block.LampBlock.LIGHT,true)
+          .setValue(com.gregtechceu.gtceu.common.block.LampBlock.BLOOM,false);
+        return new com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate(
+          world->world.getBlockState().is(block),
+          org.gtlcore.gtlcore.integration.terminal.StableBlockCandidates.mark(()->new com.lowdragmc.lowdraglib.utils.BlockInfo[]{
+            com.gtl.enhancedcore.integration.terminal.LampPlacement.info(state)}));
     }
 
     private static boolean repeats(int[][] repeats, int length, int middle) {
@@ -90,8 +104,8 @@ public final class AssemblyLineK1 {
         var access = (BlockPatternAccessor) pattern;
         int[] center = access.enhanced$getCenterOffset();
         var cells = access.gtlEnhancedcore$getBlockMatches();
-        return cells.length == AISLES && cells[0].length == 9 && cells[0][0].length == 7
-                && center[0] == 0 && center[1] == 1 && center[2] == 4
+        return cells.length == AISLES && cells[0].length == 18 && cells[0][0].length == 13
+                && center[0] == 0 && center[1] == 4 && center[2] == 15
                 && Arrays.equals(AXES, pattern.structureDir);
     }
 
@@ -103,7 +117,7 @@ public final class AssemblyLineK1 {
             if (matched.length != AISLES || matched[WORK] < MIN_REPEAT || matched[WORK] > MAX_REPEAT) return 0;
             for (int i = 0; i < AISLES; i++) if (i != WORK && matched[i] != 1) return 0;
             int count = matched[WORK] + 1;
-            var outlet = BlockPos.of(axes.pos(count, 0, 4));
+            var outlet = BlockPos.of(axes.pos(count, -2, 0));
             return outlet(machine, outlet) ? count : 0;
         }
         // Native fallback and dummy-world matchers can expose only the actual part positions.
@@ -111,7 +125,7 @@ public final class AssemblyLineK1 {
         for (var pos : machine.getPartPositions()) {
             long local = axes.localCell(pos);
             int x = BlockPos.getX(local);
-            if (x < 4 || x > 16 || BlockPos.getY(local) != 0 || BlockPos.getZ(local) != 4
+            if (x < 4 || x > 16 || BlockPos.getY(local) != -2 || BlockPos.getZ(local) != 0
                     || !outlet(machine, pos)) continue;
             if (count != 0) return 0;
             count = x;

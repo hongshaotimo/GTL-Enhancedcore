@@ -4,9 +4,11 @@ import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.item.AstralFlightRig;
+import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
 import org.joml.*;
+import java.lang.Math;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.system.MemoryStack;
 
@@ -28,6 +30,10 @@ final class OrbitalModel {
     private final FrustumIntersection frustum = new FrustumIntersection();
     private final Vector3f t = new Vector3f(), s = new Vector3f(), lo = new Vector3f(), hi = new Vector3f();
     private final Quaternionf q = new Quaternionf(), next = new Quaternionf();
+    // SC-2: the original scattering volume follows the core translation and contraction.
+    // Its optical radius is larger than the photosphere, including during standby.
+    private Node corona;
+    private final Vector4f sun = new Vector4f();
     private final Node[][] feathers = new Node[2][AstralFlightRig.COUNT];
 
     OrbitalModel(MachineUpload<?> assets, ResourceLocation id, Inventory expected) throws IOException {
@@ -56,6 +62,10 @@ final class OrbitalModel {
                         || (pass != 0 && pass != 2 && pass != 3) || meta.get("mesh").getAsInt() != mesh
                         || meta.get("tag").getAsInt() != pass || meta.get("mode").getAsInt() != mode) throw new IOException("Invalid node " + id + " #" + i);
                 var node = nodes[i] = new Node(mesh, mode, pass, meta.get("name").getAsString(), track(in,3), track(in,4), track(in,3), new Matrix4f());
+                if (name.equals("star_core_stripper") && pass == 3 && node.name.equals("散射域")) {
+                    if (corona != null) throw new IOException("Duplicate SC-2 corona");
+                    corona = node;
+                }
                 if (name.equals("astral_wings") && mode == 1) {
                     if (pass != 0 || !node.name.matches("[LR]_P[0-9]+_1"))
                         throw new IOException("Invalid AW-4 feather " + node.name);
@@ -65,6 +75,7 @@ final class OrbitalModel {
                     feathers[side][p] = node;
                 }
             }
+            if (name.equals("star_core_stripper") && corona == null) throw new IOException("Missing SC-2 corona");
             if (indices != expected.triangles * 3L || in.read() != -1) throw new IOException("Geometry inventory mismatch " + id);
             if (name.equals("astral_wings")) for (var wing : feathers) for (var part : wing)
                 if (part == null) throw new IOException("Missing wing part");
@@ -103,16 +114,16 @@ final class OrbitalModel {
     }
     private static float lerp(float[] v, int a, int w, float f) { return v[a] + (v[a + w] - v[a]) * f; }
     private static void vec(float[] v, int key, float f, Vector3f dst) {
-        int a = 3 * key;
-        if (v.length == 3) dst.set(v[0],v[1],v[2]);
+        int a = Math.min(3 * key, v.length - 3);
+        if (a == v.length - 3) dst.set(v[a],v[a+1],v[a+2]);
         else dst.set(lerp(v,a,3,f),lerp(v,a+1,3,f),lerp(v,a+2,3,f));
     }
     private void animate(Node n, float frame, float gain) {
-        int key = (int)frame; float f = frame-key;
+        int key = Math.max(0, (int)frame); float f = Math.max(0f, frame-key);
         vec(n.p,key,f,t); vec(n.s,key,f,s);
-        int a = n.q.length == 4 ? 0 : key*4;
+        int a = Math.min(n.q.length-4, key*4);
         q.set(n.q[a],n.q[a+1],n.q[a+2],n.q[a+3]);
-        if (n.q.length != 4) q.slerp(next.set(n.q[a+4],n.q[a+5],n.q[a+6],n.q[a+7]), f);
+        if (a+4 < n.q.length) q.slerp(next.set(n.q[a+4],n.q[a+5],n.q[a+6],n.q[a+7]), f);
         if (gain < 1.0f) {
             // X2R's jaw translations and optical X scale use the same key and rest blend.
             t.set(n.p[0] + gain * (t.x - n.p[0]), n.p[1] + gain * (t.y - n.p[1]), n.p[2] + gain * (t.z - n.p[2]));
@@ -121,6 +132,11 @@ final class OrbitalModel {
         }
         n.pose.translationRotateScale(t,q,s);
     }
+    void solarUniforms(net.minecraft.client.renderer.ShaderInstance shader, float phase) {
+        shader.safeGetUniform("StarBody").set(sun.x, sun.y, sun.z, sun.w);
+        shader.safeGetUniform("StarPhase").set(phase);
+    }
+
     int prepare(Matrix4f view, Matrix4f proj, int state, float frame) {
         return prepare(view, proj, state, frame, 1.0f);
     }
@@ -130,8 +146,16 @@ final class OrbitalModel {
         for (int i=0;i<fixed;i++) if ((visible[i] = frustum.testAab(meshes[i].min(),meshes[i].max()))) passes |= 1;
         for (int i=0;i<nodes.length;i++) {
             var n=nodes[i]; boolean draw = n.mode==0 || (n.mode & state)!=0;
-            if (draw) {
+            if (n == corona) {
+                animate(n, frame, gain);
+                sun.set(t.x, t.y, t.z, s.x);
+                // Scale before the frustum test so a visible rim survives an off-screen centre.
+                n.pose.scale(2.12f);
+                draw = GalaxyEffectSettings.quality() > 0 && s.x > .001f;
+            } else if (draw) {
                 animate(n,frame,gain);
+            }
+            if (draw) {
                 var mesh=meshes[n.mesh];
                 n.pose.transformAab(mesh.min(),mesh.max(),lo,hi);
                 draw = frustum.testAab(lo,hi);

@@ -14,8 +14,7 @@ public abstract class StellarForgeRendererMixin {
     private void stellar$renderer(CallbackInfoReturnable<MachineDefinition> cir) {
         var builder = (MachineBuilder<?>)(Object)this;
         var id = builder.id;
-        if (!id.getNamespace().equals("gtceu") || !id.getPath().equals("star_ultimate_material_forge_factory")) return;
-        // The renderer getter alone cannot register the block entity's render dispatcher.
-        builder.renderer(StellarForgeMachineRenderer::new).hasTESR(true);
+        if (!com.gtl.enhancedcore.common.structure.StellarForgeField.ID.equals(id)) return;
+        builder.renderer(StellarForgeMachineRenderer::new);
     }
 }

@@ -7,7 +7,7 @@ import org.joml.Matrix4f;
 /** AA-1 reuses the core's immutable sparse CTV1 reader, not FA-1 clock semantics. */
 final class AstrographCollision {
     static final AstrographCollision INSTANCE = load();
-    private final ThroneSurface fixed = surface("", 62940, 276219);
+    private final ThroneSurface fixed = surface("", 80289, 368043);
     private final ThroneSurface.Instance[][] phases = new ThroneSurface.Instance[AstrographMotion.PERIOD][5];
 
     private static AstrographCollision load() {
@@ -26,9 +26,9 @@ final class AstrographCollision {
 
     private AstrographCollision() throws IOException {
         var moving = new ThroneSurface[] {
-                surface("_d1_hour_east", 1231, 4808), surface("_d1_hour_west", 1231, 4808),
-                surface("_d2_press_0", 704, 2824), surface("_d2_press_1", 504, 2072),
-                surface("_d2_press_2", 332, 1368)
+                surface("_d1_hour_east", 1243, 5008), surface("_d1_hour_west", 1243, 5008),
+                surface("_d2_press_0", 704, 2848), surface("_d2_press_1", 504, 2088),
+                surface("_d2_press_2", 332, 1384)
         };
         // Server loads only the tail of SHM1. Keep the same exported quaternion samples as the renderer.
         try (var in = ModelPoseStream.open(ThroneRig.ASSET + AstrographMotion.PATH)) {

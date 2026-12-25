@@ -6,7 +6,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.List;
 
-/** Read the same translation key that FTB uses when hovering this particular image. */
+/** Read the image's editable hover lines for its caption. */
 @Mixin(value = ChapterImage.class, remap = false)
 public interface ChapterImageHoverAccessor {
     @Accessor("hover")

@@ -36,6 +36,8 @@ public abstract class GtlMegastructurePatternMixin {
         boolean replace = MachineOverrideConfig.current().replaceOriginalStructures();
         if (replace && CreateAggregation.ID.equals(definition.getId()))
             return StructurePatterns.markReplacement(definition.getId(), Suppliers.memoize(CreateAggregation::pattern));
+        if (replace && SpaceElevatorMaintenance.matches(definition.getId()) && GtlMegastructurePatterns.targets(definition.getId()))
+            return StructurePatterns.markReplacement(definition.getId(), SpaceElevatorMaintenance.replacementFactory(definition.getId(), original, enhance));
         if (enhance && SpaceElevatorMaintenance.matches(definition.getId()))
             return Suppliers.memoize(() -> {
                 var pattern = SpaceElevatorMaintenance.forbidden(original.get());

@@ -1,0 +1,2606 @@
+{
+  "machine": "gtceu:assembly_line",
+  "version": "ASL-1",
+  "coordinates": "Model XYZ west/up/south. From controller centre use (15-x,y-4,z-6) if facing SOUTH, upright and not flipped. Local origin is schematic (44,0,6).",
+  "gridSha256": "97ace55c4c8f0f638ab801a52094c4a4ed8f56e1bbd54310df67af2a84f2df6a",
+  "schematicSha256": "59db8b9ee3a04cb0fb7715b4e0a79fa961367e589ded906ba3cc9b2a465e8f74",
+  "fps": 20,
+  "frames": [
+    0,
+    788
+  ],
+  "states": {
+    "rest": 0,
+    "fill": [
+      0,
+      338
+    ],
+    "steady": [
+      338,
+      426
+    ],
+    "drain": [
+      426,
+      788
+    ]
+  },
+  "drive": {
+    "repeated": 13,
+    "inputs": 14,
+    "stations": [
+      12.0,
+      22.0,
+      32.0
+    ],
+    "stops": [
+      5.0,
+      12.0,
+      22.0,
+      32.0,
+      39.0
+    ],
+    "period": 88,
+    "feedStart": 74,
+    "exampleLots": 6,
+    "reelStepDeg": 60,
+    "strokeTop": 10.46,
+    "palletY": 5.2,
+    "stack": [
+      0.24,
+      0.68,
+      1.09,
+      1.83
+    ],
+    "loop": "relabel work groups by one per period and continue reel phase modulo 60 degrees"
+  },
+  "recipe": "gtceu:assembly_line/sensor_luv",
+  "timeBase": "visual",
+  "groups": {
+    "Housing": {
+      "layer": "solid",
+      "triangles": 16424,
+      "materials": [
+        "Steel",
+        "Gun",
+        "Nickel",
+        "Seal",
+        "Carbon",
+        "Ink",
+        "Gold",
+        "White",
+        "Copper",
+        "Bisque",
+        "Bronze",
+        "Signal",
+        "Space"
+      ]
+    },
+    "ReelL": {
+      "layer": "solid",
+      "triangles": 24660,
+      "materials": [
+        "Carbon",
+        "Nickel",
+        "Copper",
+        "Steel",
+        "Bronze",
+        "Clay",
+        "Gun",
+        "Seal",
+        "Ink",
+        "Space",
+        "White",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "ReelR": {
+      "layer": "solid",
+      "triangles": 24660,
+      "materials": [
+        "Carbon",
+        "Nickel",
+        "Copper",
+        "Steel",
+        "Bronze",
+        "Clay",
+        "Gun",
+        "Seal",
+        "Ink",
+        "Space",
+        "White",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "Press0": {
+      "layer": "solid",
+      "triangles": 884,
+      "materials": [
+        "Steel",
+        "Gun",
+        "Enamel",
+        "Ink",
+        "Signal",
+        "Bronze"
+      ]
+    },
+    "Spark0": {
+      "layer": "solid",
+      "triangles": 120,
+      "materials": [
+        "Signal",
+        "White"
+      ]
+    },
+    "Press1": {
+      "layer": "solid",
+      "triangles": 884,
+      "materials": [
+        "Steel",
+        "Gun",
+        "Enamel",
+        "Ink",
+        "Signal",
+        "Bronze"
+      ]
+    },
+    "Spark1": {
+      "layer": "solid",
+      "triangles": 120,
+      "materials": [
+        "Signal",
+        "White"
+      ]
+    },
+    "Press2": {
+      "layer": "solid",
+      "triangles": 884,
+      "materials": [
+        "Steel",
+        "Gun",
+        "Enamel",
+        "Ink",
+        "Signal",
+        "Bronze"
+      ]
+    },
+    "Spark2": {
+      "layer": "solid",
+      "triangles": 120,
+      "materials": [
+        "Signal",
+        "White"
+      ]
+    },
+    "LiftL": {
+      "layer": "solid",
+      "triangles": 184,
+      "materials": [
+        "Gun",
+        "Steel"
+      ]
+    },
+    "LiftR": {
+      "layer": "solid",
+      "triangles": 184,
+      "materials": [
+        "Gun",
+        "Steel"
+      ]
+    },
+    "Tray0": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Gold",
+        "Enamel"
+      ]
+    },
+    "Layer00": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer10": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer20": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    },
+    "Tray1": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "Layer01": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer11": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer21": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    },
+    "Tray2": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "Layer02": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer12": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer22": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    },
+    "Tray3": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "Layer03": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer13": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer23": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    },
+    "Tray4": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Gold",
+        "Enamel"
+      ]
+    },
+    "Layer04": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer14": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer24": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    },
+    "Tray5": {
+      "layer": "solid",
+      "triangles": 360,
+      "materials": [
+        "Seal",
+        "Steel",
+        "Enamel",
+        "Gold"
+      ]
+    },
+    "Layer05": {
+      "layer": "solid",
+      "triangles": 720,
+      "materials": [
+        "Gun",
+        "Nickel",
+        "Grid",
+        "Copper"
+      ]
+    },
+    "Layer15": {
+      "layer": "solid",
+      "triangles": 1860,
+      "materials": [
+        "Carbon",
+        "Bronze",
+        "Bisque",
+        "Nickel",
+        "Space",
+        "Ink"
+      ]
+    },
+    "Layer25": {
+      "layer": "solid",
+      "triangles": 2060,
+      "materials": [
+        "Enamel",
+        "Gun",
+        "Signal",
+        "Bronze",
+        "Steel",
+        "Nickel",
+        "Space",
+        "Ice",
+        "White"
+      ]
+    }
+  },
+  "tracks": {
+    "ReelL": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        10.6,
+        0.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "ReelR": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        39.0,
+        10.6,
+        0.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Press0": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Spark0": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        5.907,
+        1.79
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Press1": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Spark1": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        6.317,
+        1.79
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Press2": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Spark2": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        7.057,
+        1.79
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "LiftL": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.5,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "LiftR": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        39.0,
+        2.5,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray0": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer00": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer10": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer20": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray1": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer01": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer11": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer21": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray2": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer02": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer12": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer22": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray3": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer03": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer13": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer23": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray4": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer04": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer14": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer24": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Tray5": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        5.0,
+        2.55,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer05": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        12.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer15": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        22.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    },
+    "Layer25": {
+      "axis": [
+        0,
+        0,
+        1
+      ],
+      "pivot": [
+        32.0,
+        10.46,
+        3.0
+      ],
+      "parent": -1,
+      "keys": "SHM1 translation / xyzw / scale"
+    }
+  },
+  "shmRanges": {
+    "Housing": [
+      [
+        "Steel",
+        0,
+        7392
+      ],
+      [
+        "Gun",
+        7392,
+        16248
+      ],
+      [
+        "Nickel",
+        23640,
+        4176
+      ],
+      [
+        "Seal",
+        27816,
+        2340
+      ],
+      [
+        "Carbon",
+        30156,
+        1080
+      ],
+      [
+        "Ink",
+        31236,
+        10800
+      ],
+      [
+        "Gold",
+        42036,
+        2340
+      ],
+      [
+        "White",
+        44376,
+        1260
+      ],
+      [
+        "Copper",
+        45636,
+        84
+      ],
+      [
+        "Bisque",
+        45720,
+        84
+      ],
+      [
+        "Bronze",
+        45804,
+        1848
+      ],
+      [
+        "Signal",
+        47652,
+        1080
+      ],
+      [
+        "Space",
+        48732,
+        540
+      ]
+    ],
+    "ReelL": [
+      [
+        "Carbon",
+        0,
+        2220
+      ],
+      [
+        "Nickel",
+        2220,
+        7116
+      ],
+      [
+        "Copper",
+        9336,
+        2592
+      ],
+      [
+        "Steel",
+        11928,
+        4656
+      ],
+      [
+        "Bronze",
+        16584,
+        7908
+      ],
+      [
+        "Clay",
+        24492,
+        31104
+      ],
+      [
+        "Gun",
+        55596,
+        5748
+      ],
+      [
+        "Seal",
+        61344,
+        2868
+      ],
+      [
+        "Ink",
+        64212,
+        2724
+      ],
+      [
+        "Space",
+        66936,
+        1140
+      ],
+      [
+        "White",
+        68076,
+        1728
+      ],
+      [
+        "Enamel",
+        69804,
+        3096
+      ],
+      [
+        "Gold",
+        72900,
+        1080
+      ]
+    ],
+    "ReelR": [
+      [
+        "Carbon",
+        0,
+        2220
+      ],
+      [
+        "Nickel",
+        2220,
+        7116
+      ],
+      [
+        "Copper",
+        9336,
+        2592
+      ],
+      [
+        "Steel",
+        11928,
+        4656
+      ],
+      [
+        "Bronze",
+        16584,
+        7908
+      ],
+      [
+        "Clay",
+        24492,
+        31104
+      ],
+      [
+        "Gun",
+        55596,
+        5748
+      ],
+      [
+        "Seal",
+        61344,
+        2868
+      ],
+      [
+        "Ink",
+        64212,
+        2724
+      ],
+      [
+        "Space",
+        66936,
+        1140
+      ],
+      [
+        "White",
+        68076,
+        1728
+      ],
+      [
+        "Enamel",
+        69804,
+        3096
+      ],
+      [
+        "Gold",
+        72900,
+        1080
+      ]
+    ],
+    "Press0": [
+      [
+        "Steel",
+        0,
+        540
+      ],
+      [
+        "Gun",
+        540,
+        708
+      ],
+      [
+        "Enamel",
+        1248,
+        180
+      ],
+      [
+        "Ink",
+        1428,
+        180
+      ],
+      [
+        "Signal",
+        1608,
+        180
+      ],
+      [
+        "Bronze",
+        1788,
+        864
+      ]
+    ],
+    "Spark0": [
+      [
+        "Signal",
+        0,
+        180
+      ],
+      [
+        "White",
+        180,
+        180
+      ]
+    ],
+    "Press1": [
+      [
+        "Steel",
+        0,
+        540
+      ],
+      [
+        "Gun",
+        540,
+        708
+      ],
+      [
+        "Enamel",
+        1248,
+        180
+      ],
+      [
+        "Ink",
+        1428,
+        180
+      ],
+      [
+        "Signal",
+        1608,
+        180
+      ],
+      [
+        "Bronze",
+        1788,
+        864
+      ]
+    ],
+    "Spark1": [
+      [
+        "Signal",
+        0,
+        180
+      ],
+      [
+        "White",
+        180,
+        180
+      ]
+    ],
+    "Press2": [
+      [
+        "Steel",
+        0,
+        540
+      ],
+      [
+        "Gun",
+        540,
+        708
+      ],
+      [
+        "Enamel",
+        1248,
+        180
+      ],
+      [
+        "Ink",
+        1428,
+        180
+      ],
+      [
+        "Signal",
+        1608,
+        180
+      ],
+      [
+        "Bronze",
+        1788,
+        864
+      ]
+    ],
+    "Spark2": [
+      [
+        "Signal",
+        0,
+        180
+      ],
+      [
+        "White",
+        180,
+        180
+      ]
+    ],
+    "LiftL": [
+      [
+        "Gun",
+        0,
+        372
+      ],
+      [
+        "Steel",
+        372,
+        180
+      ]
+    ],
+    "LiftR": [
+      [
+        "Gun",
+        0,
+        372
+      ],
+      [
+        "Steel",
+        372,
+        180
+      ]
+    ],
+    "Tray0": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Gold",
+        360,
+        180
+      ],
+      [
+        "Enamel",
+        540,
+        540
+      ]
+    ],
+    "Layer00": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer10": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer20": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ],
+    "Tray1": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Enamel",
+        360,
+        540
+      ],
+      [
+        "Gold",
+        900,
+        180
+      ]
+    ],
+    "Layer01": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer11": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer21": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ],
+    "Tray2": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Enamel",
+        360,
+        540
+      ],
+      [
+        "Gold",
+        900,
+        180
+      ]
+    ],
+    "Layer02": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer12": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer22": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ],
+    "Tray3": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Enamel",
+        360,
+        540
+      ],
+      [
+        "Gold",
+        900,
+        180
+      ]
+    ],
+    "Layer03": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer13": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer23": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ],
+    "Tray4": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Gold",
+        360,
+        180
+      ],
+      [
+        "Enamel",
+        540,
+        540
+      ]
+    ],
+    "Layer04": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer14": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer24": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ],
+    "Tray5": [
+      [
+        "Seal",
+        0,
+        180
+      ],
+      [
+        "Steel",
+        180,
+        180
+      ],
+      [
+        "Enamel",
+        360,
+        540
+      ],
+      [
+        "Gold",
+        900,
+        180
+      ]
+    ],
+    "Layer05": [
+      [
+        "Gun",
+        0,
+        180
+      ],
+      [
+        "Nickel",
+        180,
+        180
+      ],
+      [
+        "Grid",
+        360,
+        180
+      ],
+      [
+        "Copper",
+        540,
+        1620
+      ]
+    ],
+    "Layer15": [
+      [
+        "Carbon",
+        0,
+        180
+      ],
+      [
+        "Bronze",
+        180,
+        180
+      ],
+      [
+        "Bisque",
+        360,
+        180
+      ],
+      [
+        "Nickel",
+        540,
+        1440
+      ],
+      [
+        "Space",
+        1980,
+        2520
+      ],
+      [
+        "Ink",
+        4500,
+        1080
+      ]
+    ],
+    "Layer25": [
+      [
+        "Enamel",
+        0,
+        180
+      ],
+      [
+        "Gun",
+        180,
+        744
+      ],
+      [
+        "Signal",
+        924,
+        744
+      ],
+      [
+        "Bronze",
+        1668,
+        564
+      ],
+      [
+        "Steel",
+        2232,
+        1392
+      ],
+      [
+        "Nickel",
+        3624,
+        864
+      ],
+      [
+        "Space",
+        4488,
+        564
+      ],
+      [
+        "Ice",
+        5052,
+        564
+      ],
+      [
+        "White",
+        5616,
+        564
+      ]
+    ]
+  },
+  "materialIndex": [
+    "Gun",
+    "Nickel",
+    "Steel",
+    "Enamel",
+    "Ink",
+    "Seal",
+    "Bronze",
+    "Copper",
+    "Carbon",
+    "Grid",
+    "Clay",
+    "Bisque",
+    "Space",
+    "Signal",
+    "White",
+    "Ice",
+    "Fire",
+    "Gold",
+    "Iris",
+    "Ion",
+    "BlueGlass",
+    "Heat",
+    "Mist",
+    "Purple"
+  ],
+  "metal": {
+    "Gun": [
+      "263449",
+      0.51,
+      0.4
+    ],
+    "Nickel": [
+      "a3b8c9",
+      0.68,
+      0.26
+    ],
+    "Steel": [
+      "718099",
+      0.65,
+      0.38
+    ],
+    "Enamel": [
+      "dfe5e5",
+      0.29,
+      0.32
+    ],
+    "Ink": [
+      "f58815",
+      0.52,
+      0.29
+    ],
+    "Seal": [
+      "0d1019",
+      0.24,
+      0.49
+    ],
+    "Bronze": [
+      "ad6131",
+      0.68,
+      0.28
+    ],
+    "Copper": [
+      "cb773b",
+      0.47,
+      0.34
+    ],
+    "Carbon": [
+      "191e28",
+      0.45,
+      0.5
+    ],
+    "Grid": [
+      "287472",
+      0.55,
+      0.35
+    ],
+    "Clay": [
+      "d28141",
+      0.08,
+      0.65
+    ],
+    "Bisque": [
+      "ffe2ac",
+      0.14,
+      0.39
+    ],
+    "Space": [
+      "284b70",
+      0.37,
+      0.26
+    ]
+  },
+  "emissive": {
+    "Signal": [
+      [
+        0.07,
+        0.85,
+        1
+      ],
+      1.41
+    ],
+    "White": [
+      [
+        0.78,
+        0.89,
+        1
+      ],
+      1.38
+    ],
+    "Ice": [
+      [
+        0.11,
+        0.38,
+        1
+      ],
+      1.37
+    ],
+    "Fire": [
+      [
+        1,
+        0.28,
+        0.035
+      ],
+      1.85
+    ],
+    "Gold": [
+      [
+        1,
+        0.62,
+        0.16
+      ],
+      1.7
+    ],
+    "Iris": [
+      [
+        0.65,
+        0.24,
+        1
+      ],
+      1.69
+    ],
+    "Ion": [
+      [
+        0.41,
+        0.73,
+        1
+      ],
+      1.54
+    ]
+  },
+  "film": {
+    "BlueGlass": [
+      [
+        0.015,
+        0.35,
+        0.97
+      ],
+      0.158,
+      0.32,
+      0.95
+    ],
+    "Heat": [
+      [
+        1,
+        0.27,
+        0.019
+      ],
+      0.26,
+      0.58,
+      0.85
+    ],
+    "Mist": [
+      [
+        0.18,
+        0.75,
+        1
+      ],
+      0.095,
+      0.32,
+      0.83
+    ],
+    "Purple": [
+      [
+        0.43,
+        0.15,
+        1
+      ],
+      0.2,
+      0.29,
+      0.91
+    ]
+  },
+  "transient": [
+    "Spark0",
+    "Spark1",
+    "Spark2"
+  ],
+  "mounts": [
+    {
+      "id": "Source.Lift",
+      "parent": "Housing",
+      "point": [
+        5.0,
+        2.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Out.Lift",
+      "parent": "Housing",
+      "point": [
+        39.0,
+        2.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "ReelL.Bearing",
+      "parent": "Housing",
+      "point": [
+        5.0,
+        10.6,
+        -2.5
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ReelR.Bearing",
+      "parent": "Housing",
+      "point": [
+        39.0,
+        10.6,
+        -2.5
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Station0.Base",
+      "parent": "Housing",
+      "point": [
+        12.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station1.Base",
+      "parent": "Housing",
+      "point": [
+        22.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station2.Base",
+      "parent": "Housing",
+      "point": [
+        32.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "anchors": [
+    {
+      "id": "Source.Lift",
+      "parent": "Housing",
+      "point": [
+        5.0,
+        2.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Out.Lift",
+      "parent": "Housing",
+      "point": [
+        39.0,
+        2.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "ReelL.Bearing",
+      "parent": "Housing",
+      "point": [
+        5.0,
+        10.6,
+        -2.5
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ReelL.Index",
+      "parent": "ReelL",
+      "point": [
+        3.92,
+        0.07,
+        0.69
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ReelR.Bearing",
+      "parent": "Housing",
+      "point": [
+        39.0,
+        10.6,
+        -2.5
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "ReelR.Index",
+      "parent": "ReelR",
+      "point": [
+        3.92,
+        0.07,
+        0.69
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "id": "Station0.Tool",
+      "parent": "Press0",
+      "point": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station0.Base",
+      "parent": "Housing",
+      "point": [
+        12.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station1.Tool",
+      "parent": "Press1",
+      "point": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station1.Base",
+      "parent": "Housing",
+      "point": [
+        22.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station2.Tool",
+      "parent": "Press2",
+      "point": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Station2.Base",
+      "parent": "Housing",
+      "point": [
+        32.0,
+        11.5,
+        3.0
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": "Lot0.Optic",
+      "parent": "Layer20",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Lot1.Optic",
+      "parent": "Layer21",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Lot2.Optic",
+      "parent": "Layer22",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Lot3.Optic",
+      "parent": "Layer23",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Lot4.Optic",
+      "parent": "Layer24",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "Lot5.Optic",
+      "parent": "Layer25",
+      "point": [
+        0,
+        1.73,
+        0
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "sha256": {
+    "assembly_line_asl1_i14.bin.gz": "17c7440102c39051381abd0d53f852ab8ebd697850c31c6f3fdddb6a17ac8b5d",
+    "assembly_line_asl1_i14.glb": "0e92e3a3aaf0267c857558266c1ae992d747d0826ea670090eda24d7069aa12a"
+  }
+}

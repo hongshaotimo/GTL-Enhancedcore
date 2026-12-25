@@ -41,6 +41,17 @@ public final class DraconicModel {
             return at(machine, machine.getFrontFacing(), machine.getUpwardsFacing(), machine.isFlipped(), 0, 0);
         }
 
+        /** Mesh coordinates relative to the controller in native pattern X/Y/Z order. */
+        public static Placement patternAxes(MultiblockControllerMachine machine) {
+            var pattern = (BlockPatternAccessor) machine.getPattern();
+            var front = machine.getFrontFacing();
+            var up = machine.getUpwardsFacing();
+            boolean flipped = machine.isFlipped();
+            return new Placement(machine.getPos(),
+                    pattern.enhanced$chamberOffset(1, 0, 0, front, up, flipped),
+                    pattern.enhanced$chamberOffset(0, 1, 0, front, up, flipped),
+                    pattern.enhanced$chamberOffset(0, 0, 1, front, up, flipped));
+        }
         static Placement at(MultiblockControllerMachine machine, Direction front, Direction up, boolean flipped,
                             int height, int forward) {
             var pattern = (BlockPatternAccessor) machine.getPattern();
@@ -54,6 +65,18 @@ public final class DraconicModel {
         public Matrix4f basis() {
             return new Matrix4f(x.getX(), x.getY(), x.getZ(), 0, y.getX(), y.getY(), y.getZ(), 0,
                     z.getX(), z.getY(), z.getZ(), 0, 0, 0, 0, 1);
+        }
+
+        int[] halfCellRotation() {
+            int[] masks = new int[256];
+            var basis = basis();
+            var v = new Vector3f();
+            for (int i = 0; i < 8; ++i) {
+                basis.transformDirection((i&1)*2-1, (i&2)-1, (i>>2)*2-1, v);
+                masks[1<<i] = 1 << ((v.x>0 ? 1 : 0) | (v.y>0 ? 2 : 0) | (v.z>0 ? 4 : 0));
+            }
+            for (int i = 3; i < 256; ++i) masks[i] = masks[i&(i-1)] | masks[Integer.lowestOneBit(i)];
+            return masks;
         }
 
         long localCell(BlockPos world) {

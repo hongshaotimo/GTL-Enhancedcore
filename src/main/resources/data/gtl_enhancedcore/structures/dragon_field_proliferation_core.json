@@ -1,8 +1,8 @@
 {
   "size": [
-    252,
+    249,
     108,
-    120
+    114
   ],
   "sourceSize": [
     252,
@@ -20,9 +20,9 @@
     -1
   ],
   "controllerPosition": [
-    126,
+    124,
     5,
-    112
+    106
   ],
   "bindings": {
     ".": {
@@ -75,17 +75,17 @@
     }
   },
   "counts": {
-    ".": 3201226,
-    "C": 1,
-    "X": 24,
+    " ": 267175,
+    ".": 2733987,
     "A": 4,
-    "R": 743,
-    "W": 8411,
+    "C": 1,
     "D": 27246,
     "H": 27361,
     "L": 728,
     "M": 8,
-    " ": 168
+    "R": 743,
+    "W": 8411,
+    "X": 24
   },
   "controller": "C",
   "hatches": [
@@ -94,9 +94,14 @@
   "diamondOreMarkers": 24,
   "hatchFallback": "gtlcore:dragon_strength_tritanium_casing",
   "sourceSha256": "34665a41a7f7686fdf3ff4be82992d7c633798a2530a3b9837e6435e5a88fe03",
-  "sha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259",
-  "gzipSha256": "d669cb64c0567adba7aea468be7cd9de611f507e20d314c0f6ee8a07dcdcc8e0",
-  "rawPatternSha256": "0186c2128246267a4d4958fb5c16eef8bc16a9dad037de8de2be8421083a3259",
+  "sha256": "2f3b2b3dd5d23f15db7f6a5c382ce3fefa0430605b64a49c78f054c8abbfd146",
+  "gzipSha256": "6380823426252e70c57e23335c05e709b93cf4732dd7432bbfb46879f76ca169",
+  "rawPatternSha256": "2f3b2b3dd5d23f15db7f6a5c382ce3fefa0430605b64a49c78f054c8abbfd146",
   "sourceRevision": "DF-3",
-  "sourceSchematic": "C:/IDEA/机器结构/dragon_field_proliferation_core/blueprint/dragon_field_proliferation_core.schem"
+  "sourceSchematic": "C:/IDEA/机器结构/dragon_field_proliferation_core/blueprint/dragon_field_proliferation_core.schem",
+  "trimOffsetXYZ": [
+    2,
+    0,
+    6
+  ]
 }

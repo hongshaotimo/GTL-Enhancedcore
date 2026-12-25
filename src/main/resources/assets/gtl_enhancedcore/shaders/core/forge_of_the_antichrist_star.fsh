@@ -15,6 +15,7 @@ uniform float Press;
 uniform float Quality;
 uniform float Heat;
 uniform float Layer;
+uniform float OpticalSurface;
 out vec4 fragColor;
 const float PI=3.14159265359;
 vec2 sphere(vec3 n){
@@ -101,7 +102,7 @@ void main(){
   // Local compression seams illuminate the four actual jaw contacts.
   float seam=pow(max(abs(N.x),abs(N.y)),27.);
   fire+=vec3(.6,.328,.121)*seam*(.235*Press+.89*Strike);
-  fragColor=vec4(fire,1.);
+  fragColor=vec4(fire,OpticalSurface);
  }else{
   float reach=size*(1.28+.21*power+.134*Strike);
   if(h>reach||h<size*.975)discard;

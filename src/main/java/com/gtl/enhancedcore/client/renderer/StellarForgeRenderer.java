@@ -3,7 +3,9 @@ package com.gtl.enhancedcore.client.renderer;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
-import net.minecraft.client.renderer.RenderType;
+import org.lwjgl.opengl.GL11;
+import org.lwjgl.opengl.GL14;
+import org.lwjgl.opengl.GL20;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterShadersEvent;
@@ -16,26 +18,14 @@ import java.util.List;
 
 /** Analytic photosphere plus depth-tested, bounded optical ribbons. No entities or particles. */
 @Mod.EventBusSubscriber(modid=GTLEnhancedcore.MOD_ID,bus=Mod.EventBusSubscriber.Bus.MOD,value=Dist.CLIENT)
-public final class StellarForgeRenderer extends RenderType {
+public final class StellarForgeRenderer {
     private static ShaderInstance star, flow;
-    private static final RenderType CORE = type("stellar_core",false,true);
-    private static final RenderType CORONA = type("stellar_corona",false,false);
-    private static final RenderType FLOW = type("stellar_flow",true,false);
     private static final float[][][] BOX = {
             {{1,-1,-1},{1,-1,1},{1,1,1},{1,1,-1}},{{-1,-1,1},{-1,-1,-1},{-1,1,-1},{-1,1,1}},
             {{-1,1,-1},{1,1,-1},{1,1,1},{-1,1,1}},{{-1,-1,1},{1,-1,1},{1,-1,-1},{-1,-1,-1}},
             {{1,-1,1},{-1,-1,1},{-1,1,1},{1,1,1}},{{-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1}}};
-    private StellarForgeRenderer() {
-        super("stellar_unused",DefaultVertexFormat.POSITION,VertexFormat.Mode.QUADS,256,false,false,()->{},()->{});
-    }
-    private static RenderType type(String name,boolean ribbon,boolean opaque) {
-        return create("gtl_enhancedcore_"+name,ribbon?DefaultVertexFormat.POSITION_COLOR_TEX:DefaultVertexFormat.POSITION,
-                VertexFormat.Mode.QUADS,32768,false,false,CompositeState.builder()
-                        .setShaderState(new ShaderStateShard(()->ribbon?flow:star))
-                        .setTransparencyState(TRANSLUCENT_TRANSPARENCY)
-                        .setDepthTestState(LEQUAL_DEPTH_TEST).setCullState(ribbon?NO_CULL:CULL)
-                        .setWriteMaskState(opaque?COLOR_DEPTH_WRITE:COLOR_WRITE).createCompositeState(false));
-    }
+    private StellarForgeRenderer() {}
+
     @SubscribeEvent public static void register(RegisterShadersEvent event) throws IOException {
         event.registerShader(new ShaderInstance(event.getResourceProvider(),GTLEnhancedcore.id("stellar_forge"),
                 DefaultVertexFormat.POSITION),loaded->star=loaded);
@@ -43,13 +33,18 @@ public final class StellarForgeRenderer extends RenderType {
                 DefaultVertexFormat.POSITION_COLOR_TEX),loaded->flow=loaded);
     }
     public static boolean ready() { return star != null && flow != null; }
-    public static void render(Matrix4f fieldView,double seconds,double distance) {
+    static void render(Matrix4f fieldView, Matrix4f projection, double seconds, double distance) {
         if (!ready() || Math.abs(fieldView.determinant()) < 1e-7F) return;
-        float phase = StellarForgeCycle.phase(seconds), opacity = 1f; // ADD has already culled the actual field sphere.
+        float phase = StellarForgeCycle.phase(seconds), opacity = 1f;
         var inverse = new Matrix4f(fieldView).invert();
         var eye = inverse.transformPosition(new Vector3f());
-        ShaderInstance previous = RenderSystem.getShader();
-        try {
+        int equation = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_RGB);
+        int alphaEquation = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_ALPHA);
+        // BufferUploader.drawWithShader overwrites ProjMat with the non-jittered global projection.
+        // The immediate buffer below uses the same event projection as the shell and native scene.
+        BufferUploader.reset();
+        try (var scope = new GiantMachinePass()) {
+            scope.begin(star, projection, 1);
             star.safeGetUniform("FieldViewMat").set(fieldView);
             star.safeGetUniform("InverseFieldViewMat").set(inverse);
             star.safeGetUniform("PhaseTime").set((float)seconds);
@@ -57,52 +52,75 @@ public final class StellarForgeRenderer extends RenderType {
             star.safeGetUniform("Pulse").set(StellarForgeCycle.pulse(phase));
             star.safeGetUniform("Visibility").set(opacity);
             star.safeGetUniform("Detail").set(distance < 150 ? 1 : 0);
-            drawStar(CORE,0,fieldView.determinant()<0);
-            drawStar(CORONA,1,fieldView.determinant()<0);
+            RenderSystem.enableCull();
+            drawStar(0, fieldView.determinant() < 0);
+            drawStar(1, fieldView.determinant() < 0);
+            RenderSystem.disableCull();
+            scope.begin(flow, projection, 1);
             flow.safeGetUniform("FieldViewMat").set(fieldView);
             flow.safeGetUniform("PhaseTime").set((float)seconds);
             flow.safeGetUniform("CyclePhase").set(phase);
             flow.safeGetUniform("Detail").set(distance < 150 ? 1 : 0);
-            FLOW.setupRenderState();
-            try {
-                int stride = StellarForgeCycle.stride(distance);
-                begin(0);
-                for (var path : StellarForgePaths.ARCS)
-                    ribbon(path,eye,.23F,.18F,.88F,1F,opacity*(.5F+.38F*StellarForgeCycle.pressure(phase)),stride);
-                end();
-                begin(1);
-                for (var path : StellarForgePaths.FEEDS) ribbon(path,eye,.18F,1F,.87F,.5F,opacity*.92F,1);
-                end();
-                begin(2);
-                for (var path : StellarForgePaths.CHANNELS) ribbon(path,eye,.21F,1F,.70F,.22F,opacity,1);
-                end();
-                begin(3);
-                for (var wave : StellarForgePaths.WAVES) {
-                    float alpha = opacity*StellarForgeCycle.wave(phase,wave.delay());
-                    if (alpha > .001F) ribbon(wave.path(),eye,.23F,1F,.64F,.13F,alpha,1);
-                }
-                end();
-            } finally { FLOW.clearRenderState(); }
-        } finally { RenderSystem.setShader(()->previous); }
-    }
-    private static void drawStar(RenderType type,int pass,boolean mirrored) {
-        type.setupRenderState();
-        try {
-            star.safeGetUniform("Pass").set(pass);
-            MachineEffectGeometry.vertices().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION);
-            for (var face : BOX) for (int i=0;i<4;i++) {
-                var p = face[mirrored?3-i:i]; MachineEffectGeometry.vertices().vertex(p[0]*15.1F,p[1]*15.1F,p[2]*15.1F).endVertex();
+            int stride = StellarForgeCycle.stride(distance);
+            begin(0);
+            for (var path : StellarForgePaths.ARCS)
+                ribbon(path,eye,.23F,.18F,.88F,1F,opacity*(.5F+.38F*StellarForgeCycle.pressure(phase)),stride);
+            end();
+            begin(1);
+            for (var path : StellarForgePaths.FEEDS) ribbon(path,eye,.18F,1F,.87F,.5F,opacity*.92F,1);
+            end();
+            begin(2);
+            for (var path : StellarForgePaths.CHANNELS) ribbon(path,eye,.21F,1F,.70F,.22F,opacity,1);
+            end();
+            begin(3);
+            for (var wave : StellarForgePaths.WAVES) {
+                float alpha = opacity*StellarForgeCycle.wave(phase,wave.delay());
+                if (alpha > .001F) ribbon(wave.path(),eye,.23F,1F,.64F,.13F,alpha,1);
             }
-            BufferUploader.drawWithShader(MachineEffectGeometry.vertices().end());
-        } finally { type.clearRenderState(); }
+            end();
+        } finally {
+            GL20.glBlendEquationSeparate(equation, alphaEquation);
+        }
     }
+
+    private static void additive() {
+        RenderSystem.depthMask(false);
+        RenderSystem.enableBlend();
+        GL20.glBlendEquationSeparate(GL14.GL_FUNC_ADD, GL14.GL_FUNC_ADD);
+        RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
+    }
+
+    private static void drawStar(int pass, boolean mirrored) {
+        star.safeGetUniform("Pass").set(pass);
+        star.apply();
+        if (pass == 0) {
+            RenderSystem.depthMask(true);
+            RenderSystem.disableBlend();
+        } else additive();
+        var buffer = MachineEffectGeometry.vertices();
+        buffer.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION);
+        for (var face : BOX) for (int i = 0; i < 4; i++) {
+            var p = face[mirrored ? 3 - i : i];
+            buffer.vertex(p[0] * 15.1F, p[1] * 15.1F, p[2] * 15.1F).endVertex();
+        }
+        BufferUploader.draw(buffer.end());
+        BufferUploader.reset();
+    }
+
     private static void begin(int kind) {
         flow.safeGetUniform("Kind").set(kind);
         MachineEffectGeometry.vertices().begin(VertexFormat.Mode.QUADS,DefaultVertexFormat.POSITION_COLOR_TEX);
     }
     private static void end() {
         var data = MachineEffectGeometry.vertices().end();
-        if (data.drawState().vertexCount()>0) BufferUploader.drawWithShader(data); else data.release();
+        if (data.drawState().vertexCount() == 0) {
+            data.release();
+            return;
+        }
+        flow.apply();
+        additive();
+        BufferUploader.draw(data);
+        BufferUploader.reset();
     }
     private static void ribbon(List<Vector3f> points,Vector3f eye,float width,float r,float g,float b,float alpha,int stride) {
         float distance=0;

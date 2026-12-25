@@ -9,6 +9,7 @@ uniform float Quality;
 uniform float Exposure;
 in vec3 work;
 in vec3 ray;
+uniform float OpticalSurface;
 out vec4 fragColor;
 const float PI=3.14159265359, TAU=6.28318530718;
 float sat(float x){return clamp(x,0.,1.);}
@@ -384,5 +385,5 @@ void main(){
  float mu=inside?1.:h;
  vec3 rim=mix(vec3(.078,.32,1.),vec3(1.,.51,.13),smoothstep(-.64,.84,p.x+p.y));
  sky+=rim*(.021*exp(-4.*mu)+.87*exp(-24.*mu)+.13*peak((mu-.154)*54.));
- fragColor=vec4(resolve(sky),1.);
+ fragColor=vec4(resolve(sky),OpticalSurface);
 }

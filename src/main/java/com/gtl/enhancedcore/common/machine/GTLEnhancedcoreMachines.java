@@ -63,6 +63,8 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MultiblockMachineDefinition mixingPlus;
     private static volatile MultiblockMachineDefinition integratedUniversalFactory;
     private static volatile MultiblockMachineDefinition nanoForgeSeries;
+    private static volatile MultiblockMachineDefinition oreCenter;
+    public static MultiblockMachineDefinition getOreCenter() { return oreCenter; }
     private static volatile boolean initialized;
 
     private GTLEnhancedcoreMachines() {
@@ -119,6 +121,7 @@ public final class GTLEnhancedcoreMachines {
                 PlusFactoryRegistration.mixingPlusRecipeTypes(), "gtceu:steel_pipe_casing");
         integratedUniversalFactory = IntegratedFactoryRegistration.register();
         nanoForgeSeries = NanoForgeSeriesRegistration.register();
+        oreCenter = com.gtl.enhancedcore.common.machine.ore.OreWorks.register();
         initialized = true;
         var definitions = all();
         long multiblocks = definitions.stream().filter(MultiblockMachineDefinition.class::isInstance).count();
@@ -290,7 +293,7 @@ public final class GTLEnhancedcoreMachines {
                 fusionReactorSeries,
                 compressedFusionReactorSeries,
                 stellarConfinementFusionReactor,
-                basicOrePlant, processingPlus, assemblingPlus, separatingPlus, mixingPlus, integratedUniversalFactory, nanoForgeSeries));
+                basicOrePlant, processingPlus, assemblingPlus, separatingPlus, mixingPlus, integratedUniversalFactory, nanoForgeSeries, oreCenter));
         for (MachineDefinition definition : crystalResonators) if (definition != null) result.add(definition);
         for (MachineDefinition definition : wirelessChargers) if (definition != null) result.add(definition);
         return List.copyOf(result);

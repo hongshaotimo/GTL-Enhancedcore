@@ -6,50 +6,6 @@
       8,
       5
     ],
-    "size": [
-      11,
-      8,
-      8
-    ],
-    "sourceSize": [
-      11,
-      8,
-      8
-    ],
-    "controllerPosition": [
-      5,
-      1,
-      7
-    ],
-    "sourceController": [
-      5,
-      1,
-      0
-    ],
-    "sourceNormal": [
-      0,
-      0,
-      -1
-    ],
-    "sourceSchematic": "SchemTool/input/electric_implosion_compressor.schem",
-    "revision": "EIC-V1",
-    "hatches": [
-      "X",
-      "M"
-    ],
-    "diamondOreMarkers": 49,
-    "sha256": "8c3bdb073bd941dd389d7b57662d7cf24b0de836460355fd2ef5940254baaf91",
-    "counts": {
-      "T": 222,
-      "F": 24,
-      "P": 24,
-      "G": 24,
-      "X": 48,
-      "S": 1,
-      "M": 1,
-      "A": 6
-    },
-    "hatchFallback": "gtceu:robust_machine_casing",
     "bindings": {
       " ": {
         "mode": "any"
@@ -115,7 +71,169 @@
           2
         ],
         "block": "gtceu:luv_muffler_hatch"
+      },
+      "B": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "N": {
+        "mode": "literal",
+        "block": "gtceu:solid_machine_casing",
+        "properties": {}
+      },
+      "J": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "K": {
+        "mode": "literal",
+        "block": "gtceu:tungstensteel_gearbox",
+        "properties": {}
+      },
+      "V": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "O": {
+        "mode": "literal",
+        "block": "gtceu:yellow_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "W": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:red_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "L": {
+        "mode": "literal",
+        "block": "gtceu:high_power_casing",
+        "properties": {}
       }
+    },
+    "controller": "S",
+    "hatches": [
+      "X",
+      "M"
+    ],
+    "sourceSize": [
+      43,
+      35,
+      25
+    ],
+    "size": [
+      43,
+      35,
+      25
+    ],
+    "sourceController": [
+      21,
+      2,
+      24
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      21,
+      2,
+      24
+    ],
+    "counts": {
+      " ": 26878,
+      "T": 3340,
+      "B": 1728,
+      "K": 74,
+      "O": 115,
+      "N": 963,
+      "V": 215,
+      "J": 348,
+      "X": 48,
+      "F": 24,
+      "D": 12,
+      "L": 18,
+      "G": 24,
+      "P": 24,
+      "W": 22,
+      "A": 3790,
+      "S": 1,
+      "M": 1
+    },
+    "sourceCounts": {
+      " ": 30668,
+      "T": 3340,
+      "B": 1728,
+      "K": 74,
+      "O": 115,
+      "N": 963,
+      "V": 215,
+      "J": 348,
+      "X": 48,
+      "F": 24,
+      "D": 12,
+      "L": 18,
+      "G": 24,
+      "P": 24,
+      "W": 22,
+      "S": 1,
+      "M": 1
+    },
+    "schematicCounts": {
+      " ": 30668,
+      "T": 3340,
+      "B": 1728,
+      "K": 74,
+      "O": 115,
+      "N": 963,
+      "V": 215,
+      "J": 348,
+      "X": 48,
+      "F": 24,
+      "D": 12,
+      "L": 18,
+      "G": 24,
+      "P": 24,
+      "W": 22,
+      "S": 1,
+      "M": 1
+    },
+    "diamondOreMarkers": 49,
+    "hatchFallback": "gtceu:robust_machine_casing",
+    "sourceSha256": "3a3c5c162193b6616a75f60c074b0354167965583337e405ff76d89e12c5a16e",
+    "sha256": "abe55e459b7ee4caf6697a2353b8efb4d54502306e0248031fbbc07414a58408",
+    "revision": "EIC-2",
+    "sourceRevision": "EIC-2",
+    "sourceSchematic": "SchemTool/input/EIC-2/electric_implosion_compressor.schem",
+    "rawPatternSha256": "abe55e459b7ee4caf6697a2353b8efb4d54502306e0248031fbbc07414a58408",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
     }
   }
 }

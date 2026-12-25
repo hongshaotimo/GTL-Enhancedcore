@@ -230,8 +230,15 @@ def packMeshes = tasks.register("packMeshes", JavaExec) {
     args authoredShm.absolutePath, packedShm.get().asFile.absolutePath
 }
 sourceSets.main.resources.exclude("$formedRoot/*.bin.gz")
+// The same manifest feeds the isolated client. Resource checks run even for a deployment
+// that skips the test suite. They require only the Python already used by the packer.
+def verifyGiantModels = tasks.register("verifyGiantModels", Exec) {
+    group = "verification"
+    description = "Check structure ownership, formed meshes, collision groups and shader bindings."
+    commandLine "python", "-B", "tools/structure_design/check_giant_models.py"
+}
 processResources {
-    dependsOn packMeshes
+    dependsOn verifyGiantModels, packMeshes
     from(packedShm) {
         into formedRoot
         // A previous incremental build may contain files for a retired model.
@@ -285,3 +292,18 @@ tasks.matching { it.name == "reobfJar" }.configureEach {
         }
     }
 }
+
+tasks.register("skyProbeCompile", JavaCompile) {
+    dependsOn classes
+    source fileTree("src/audit/java") { include "**/CivilSkyProbe*.java" }
+    classpath = sourceSets.main.output + configurations.compileClasspath
+    destinationDirectory = layout.buildDirectory.dir("skyProbeClasses")
+    options.compilerArgs.add("-proc:none")
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.register("skyProbe", Jar) {
+    archiveClassifier = "sky-probe"
+    from(tasks.named("skyProbeCompile").map { it.destinationDirectory })
+    from("src/audit/resources") { include "META-INF/mods.toml" }
+}
+reobf { skyProbe {} }

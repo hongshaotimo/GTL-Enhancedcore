@@ -245,7 +245,7 @@ public final class GTLStructures {
                 .where(' ', Predicates.any())
                 .build();
     }
-    /** Reviewed 2026-10-27 schematic: 47 x 55 x 48, 112 source hatch markers.
+    /** HFBR-1 reviewed schematic: 55 x 58 x 49, 112 source hatch markers.
      * Fixed palette is loaded by HighFluxBreederReactorStructure; all X slots share these limits. */
     public static BlockPattern highFluxBreederReactor(MultiblockMachineDefinition def) {
         return HighFluxBreederReactorStructure.create()

@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform mat3 NormalToWorld;
 uniform sampler2D Sampler1;
@@ -17,9 +18,7 @@ in vec3 side;
 flat in vec4 material;
 out vec4 fragColor;
 vec3 readPixel(int k,int level){
-    int w=64>>level;
-    ivec2 p=(level==0 ? ivec2(0) : ivec2(256,256-8*w))+ivec2(k%4,k/4)*w;
-    return texelFetch(Sampler0,p+ivec2(floor(fract(uv)*float(w))),0).rgb;
+    return alloyTile(Sampler0,k,64,level,uv);
 }
 float gate(float f,float a,float b,float c,float d){return smoothstep(a,b,f)*(1.-smoothstep(c,d,f));}
 #define FACTORY
@@ -35,7 +34,7 @@ void main(){
  int k=int(round(material.a*255.));float t=6.2831853*Frame/192.;float on=step(.5,State);
  vec3 n=normalize(normal);vec3 v=-normalize(ray);vec3 g=normalize(side);float eye=clamp(abs(dot(g,v)),0.,1.);
  float rim=pow(1.-eye,3.);vec3 wobble=vec3(sin(t),cos(t),sin(t*2.));
- vec2 dd=fwidth(uv)*52.;float lod=clamp(log2(max(max(dd.x,dd.y),1.)),0.,6.);
+ float lod=alloyLod(uv,64.,6.);
  vec3 tx=mix(readPixel(k,int(lod)),readPixel(k,min(int(lod)+1,6)),fract(lod));
  if(Pass>2.5){
   if(dot(ray,side)>0.)discard;
@@ -54,7 +53,7 @@ void main(){
  vec3 col=tx*(vec3(.46,.52,.61)+vec3(.71,.62,.52)*key+.35*bounce+.07*n.y);
  if(Pass<1.5 && k<9){
   bool trim=k==3 || k==5;
-  vec3 plate=machinePanel(tx,n,normalize(NormalToWorld*v),trim,lod,machineFace(n));
+  vec3 plate=alloyPanel(tx,n,normalize(NormalToWorld*v),trim,lod,machineFace(n));
   // Retain the cooler factory bounce under the polished mill finish.
   fragColor=vec4(mix(plate,col,.32)*Exposure,1.);return;
  }

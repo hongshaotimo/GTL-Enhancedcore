@@ -122,7 +122,7 @@ public final class NeutronY1Renderer {
                 var frame = new Matrix4f();
                 GiantMachinePass.worldFrame(frame, view, eye, center.x, center.y, center.z, basis);
                 draw(pass, asset, c.animation, frame, basis, projection, sun, up,
-                        c.sky * daylight, c.block, partial, effects);
+                        c.sky * daylight, c.block, info.shuttle(tick, partial), effects);
             }
         }
     }
@@ -140,7 +140,7 @@ public final class NeutronY1Renderer {
 
     private static void draw(GiantMachinePass pass, NeutronY1Mesh model, NeutronY1VisualState animation,
                              Matrix4f frame, Matrix4f basis, Matrix4f projection, Vector3f sun, Vector3f up,
-                             float sky, float block, float partial, boolean effects) {
+                             float sky, float block, float shuttle, boolean effects) {
         pass.bind(shader, ASSET.texture(0), projection, 1);
         shader.safeGetUniform("ModelViewMat").set(frame);
         shader.safeGetUniform("SunVS").set(sun);
@@ -152,7 +152,7 @@ public final class NeutronY1Renderer {
         try {
             RenderSystem.enableCull();
             GL11.glFrontFace(basis.determinant3x3() < 0 ? GL11.GL_CW : GL11.GL_CCW);
-            model.draw(shader, parts, animation, partial, effects ? 1 : 0, effects);
+            model.draw(shader, parts, animation, shuttle, effects ? 1 : 0, effects);
         } finally {
             GL11.glFrontFace(front);
             RenderSystem.disableCull();

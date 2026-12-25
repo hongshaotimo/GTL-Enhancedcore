@@ -204,7 +204,8 @@ public final class PreviewPreparation {
             long started = System.nanoTime();
             var indexed = PreviewGeometry.lookup(pages.definition);
             // A deferred tier selection is a single-use view. Never replace or cache it as the full machine.
-            boolean tierArt = com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(pages.definition.getId());
+            boolean tierArt = com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine.ID.equals(pages.definition.getId())
+                    || com.gtl.enhancedcore.common.machine.ore.OreWorks.ID.equals(pages.definition.getId());
             var cut = indexed == null && !tierArt ? null : StructureTierPreview.INSTANCE.takeCut(pages.definition);
             pages.deferredCut = cut != null;
             if (indexed != null && cut == null) {

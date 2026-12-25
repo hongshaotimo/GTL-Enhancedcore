@@ -73,6 +73,7 @@ public final class DraconicFrameRenderer {
             RenderSystem.setShaderTexture(0, BLACK);
             RenderSystem.setShaderTexture(1, lighting.texture(level, origin));
             Minecraft.getInstance().gameRenderer.lightTexture().turnOnLightLayer();
+            shader.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials() ? 2f : 1f);
             shader.safeGetUniform("SkyExposure").set(DraconicFrameLighting.skyExposure(level, partialTick, pack));
             shader.safeGetUniform("FaceShade").set(level.getShade(Direction.EAST, true), level.getShade(Direction.SOUTH, true),
                     level.getShade(Direction.UP, true), level.getShade(Direction.DOWN, true));

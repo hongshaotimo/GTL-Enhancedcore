@@ -36,6 +36,7 @@ public final class AddMutableMachineRegistration {
         applyQft();
         applyThreadStacking();
         applyWoodDistillation();
+        applyCosmicProbe();
     }
 
     private static void applyQft() {
@@ -71,6 +72,14 @@ public final class AddMutableMachineRegistration {
         // 进阶中子活化器由 GTLCore 的 AdditionalMultiBlockMachine 注册（不同于上面三台的 MultiBlockMachineA）。
         applyAddThreads(AdditionalMultiBlockMachine.ADVANCED_NEUTRON_ACTIVATOR, "advanced_neutron_activator",
                 holder -> new AdvancedNeutronActivatorMutableMachine(holder));
+    }
+
+    private static void applyCosmicProbe() {
+        var definition = org.gtlcore.gtlcore.common.data.machines.AdvancedMultiBlockMachineA.SPACE_COSMIC_PROBE_RECEIVERS;
+        if (definition == null) { GTLEnhancedcore.LOGGER.error("space_cosmic_probe_receivers definition missing"); return; }
+        definition.setMachineSupplier(holder -> new com.gtl.enhancedcore.common.machine.SpaceCosmicProbeMutableMachine(holder));
+        GTLEnhancedcore.LOGGER.info("space_cosmic_probe_receivers ADD native threads: {} base",
+                com.gtl.enhancedcore.common.machine.SpaceCosmicProbeMutableMachine.CROSS_RECIPE_THREADS);
     }
 
     private static void applyWoodDistillation() {

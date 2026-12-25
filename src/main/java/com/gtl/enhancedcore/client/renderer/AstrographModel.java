@@ -41,7 +41,7 @@ final class AstrographModel {
             var meta = JsonParser.parseReader(reader).getAsJsonObject();
             if (!"AA-1".equals(meta.get("revision").getAsString()) || meta.get("samples").getAsInt() != 577
                     || meta.get("ticks").getAsInt() != PERIOD || meta.get("shader_ticks").getAsInt() != COSMOS
-                    || meta.get("triangles").getAsInt() != 767532 || meta.get("mesh_count").getAsInt() != COUNT || meta.get("fixed").getAsInt() != FIXED
+                    || meta.get("triangles").getAsInt() != 872924 || meta.get("mesh_count").getAsInt() != COUNT || meta.get("fixed").getAsInt() != FIXED
                     || meta.get("dynamic_records").getAsInt() != COUNT - FIXED || meta.get("fps").getAsInt() != 24)
                 throw new IOException("Unexpected AA-1 timeline");
             var optics = JsonParser.parseReader(optical).getAsJsonObject();
@@ -69,9 +69,9 @@ final class AstrographModel {
                 if (i < FIXED) meshes[i].rigid();
                 indices += meshes[i].indexCount();
                 if (i < OPTICS) poses[i] = new Matrix4f();
-                if (i == OPTICS - 1 && indices != 554352 * 3L) throw new IOException("AA-1 hardware geometry");
+                if (i == OPTICS - 1 && indices != 659744 * 3L) throw new IOException("AA-1 hardware geometry");
             }
-            if (indices != 767532L * 3)
+            if (indices != 872924L * 3)
                 throw new IOException("Unexpected AA-1 geometry");
             motion = new AstrographMotion(in);
             for (int i = OPTICS; i < COUNT; i++)
@@ -136,7 +136,7 @@ final class AstrographModel {
         GL14.glBlendEquation(GL14.GL_FUNC_ADD);
         RenderSystem.blendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
         for (int i = 0; i < count; i++) draw(meshes[sorted[i]]);
-        RenderSystem.blendFunc(GL11.GL_ONE, GL11.GL_ONE);
+        RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
         for (int i = COUNT - 1; i >= end; i--) draw(meshes[sorted[i]]);
     }
 

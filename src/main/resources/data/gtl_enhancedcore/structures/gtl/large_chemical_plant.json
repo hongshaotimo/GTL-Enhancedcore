@@ -1,0 +1,198 @@
+{
+  "large_chemical_plant": {
+    "namespace": "gtceu",
+    "originalSize": [
+      11,
+      9,
+      11
+    ],
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "H": {
+        "mode": "air"
+      },
+      "K": {
+        "mode": "heating_coils"
+      },
+      "C": {
+        "mode": "original",
+        "sample": [
+          9,
+          1,
+          5
+        ]
+      },
+      "X": {
+        "mode": "original",
+        "sample": [
+          0,
+          0,
+          0
+        ],
+        "block": "gtceu:inert_machine_casing"
+      },
+      "P": {
+        "mode": "original",
+        "sample": [
+          2,
+          1,
+          2
+        ],
+        "block": "gtceu:ptfe_pipe_casing"
+      },
+      "J": {
+        "mode": "original",
+        "sample": [
+          2,
+          3,
+          4
+        ],
+        "block": "gtceu:tempered_glass"
+      },
+      "A": {
+        "mode": "literal",
+        "block": "gtceu:inert_machine_casing",
+        "properties": {}
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:robust_machine_casing",
+        "properties": {}
+      },
+      "I": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "B": {
+        "mode": "literal",
+        "block": "gtceu:black_metal_sheet",
+        "properties": {}
+      },
+      "D": {
+        "mode": "literal",
+        "block": "gtceu:cyan_metal_sheet",
+        "properties": {}
+      },
+      "V": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "F": {
+        "mode": "literal",
+        "block": "gtceu:cyan_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "W": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      }
+    },
+    "controller": "C",
+    "hatches": [
+      "X"
+    ],
+    "sourceSize": [
+      61,
+      36,
+      25
+    ],
+    "size": [
+      61,
+      36,
+      25
+    ],
+    "sourceController": [
+      30,
+      3,
+      24
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      30,
+      3,
+      24
+    ],
+    "counts": {
+      " ": 33224,
+      "I": 2186,
+      "B": 1710,
+      "X": 349,
+      "T": 4416,
+      "W": 72,
+      "D": 815,
+      "V": 521,
+      "K": 60,
+      "P": 686,
+      "H": 10105,
+      "J": 41,
+      "A": 700,
+      "F": 14,
+      "C": 1
+    },
+    "sourceCounts": {
+      " ": 43329,
+      "I": 2186,
+      "B": 1710,
+      "X": 349,
+      "T": 4416,
+      "W": 72,
+      "D": 815,
+      "V": 521,
+      "K": 60,
+      "P": 686,
+      "J": 41,
+      "A": 700,
+      "F": 14,
+      "C": 1
+    },
+    "schematicCounts": {
+      " ": 43329,
+      "I": 2186,
+      "B": 1710,
+      "X": 349,
+      "T": 4416,
+      "W": 72,
+      "D": 815,
+      "V": 521,
+      "K": 60,
+      "P": 686,
+      "J": 41,
+      "A": 700,
+      "F": 14,
+      "C": 1
+    },
+    "diamondOreMarkers": 349,
+    "hatchFallback": "gtceu:inert_machine_casing",
+    "sourceSha256": "88945ecd21d28144dc60ab2787772cff1eb2d7b25f6e0f3621a2448dfd564a70",
+    "sha256": "d559fdef801c939dcdb2d5caeafd3035247c901c720031bc96bb4d4efc0cfdf5",
+    "revision": "LCP-1",
+    "sourceRevision": "LCP-1",
+    "sourceSchematic": "SchemTool/input/LCP-1/large_chemical_plant.schem",
+    "rawPatternSha256": "d559fdef801c939dcdb2d5caeafd3035247c901c720031bc96bb4d4efc0cfdf5",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
+    }
+  }
+}

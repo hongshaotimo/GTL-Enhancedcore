@@ -13,7 +13,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-/** Full-cost legacy consumables, for old research/precision assembly and UIV only, not ADD upgrade payment. */
+/** Legacy IDs retained for save/load compatibility, not for acquisition, upgrades or display. */
 public final class FusionCoreItems {
     public static final List<String> VOLTAGES = List.of("luv", "zpm", "uv", "uhv", "uev");
     private static final Map<String, String> RETIRED = replacements();
@@ -30,9 +30,10 @@ public final class FusionCoreItems {
         return Map.copyOf(out);
     }
 
+    public static boolean retiredPart(String id) { return RETIRED.containsValue(id); }
     public static String replacement(String id) { return RETIRED.get(id); }
     public static void register(IEventBus bus) { ITEMS.register(bus); }
-    public static List<Item> visibleParts() { return PARTS.stream().map(RegistryObject::get).toList(); }
+    public static List<Item> visibleParts() { return List.of(); }
 
     /** Commands, old schematics and layout markers can't make these process recipes. */
     public static final class RetiredController extends MultiblockControllerMachine {

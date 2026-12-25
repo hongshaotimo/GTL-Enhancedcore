@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -88,7 +89,12 @@ public final class StellarShell {
             for (int mask = 3; mask < 256; mask++) {
                 rotated[mask] = rotated[mask & (mask-1)] | rotated[Integer.lowestOneBit(mask)];
             }
-            bounds = AABB.ofSize(center, 560, 560, 560);
+            // Authored SHM sweep: x +/-249.16, y -120.12..128.12, z -142.80..120.79.
+            // A 560-cell cube still enclosed the camera when looking away from the short axis.
+            var lo = new Vector3f();
+            var hi = new Vector3f();
+            basis.transformAab(new Vector3f(-260, -138, -156), new Vector3f(260, 138, 156), lo, hi);
+            bounds = new AABB(lo.x, lo.y, lo.z, hi.x, hi.y, hi.z).move(center);
         }
         int next = machine.isFieldActive() ? Math.floorMod(machine.getLevel().getGameTime() - machine.getFieldStart(), 480) : 0;
         if (next != phase) {

@@ -106,6 +106,12 @@
       ]
     },
     {
+      "name": "OpticalSurface",
+      "type": "float",
+      "count": 1,
+      "values": [1.0]
+    },
+    {
       "name": "Exposure",
       "type": "float",
       "count": 1,

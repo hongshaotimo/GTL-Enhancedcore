@@ -2,7 +2,7 @@ package com.gtl.enhancedcore.common.structure;
 
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 
-/** Reviewed 2026-10-27 schematic, width x height x depth: 47 x 55 x 48. */
+/** HFBR-1: 55 × 58 × 49, controller (27, 2, 48), 112 candidate slots. */
 public final class HighFluxBreederReactorStructure {
     private HighFluxBreederReactorStructure() {}
 

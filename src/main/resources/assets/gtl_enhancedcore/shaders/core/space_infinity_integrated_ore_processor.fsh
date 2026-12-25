@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform mat3 NormalToWorld;
 uniform sampler2D Sampler1;
@@ -18,9 +19,7 @@ flat in vec3 side;
 flat in vec4 material;
 out vec4 fragColor;
 vec3 readPixel(int k,int level){
-    int w=64>>level;
-    ivec2 p=(level==0 ? ivec2(0) : ivec2(256,256-8*w))+ivec2(k%4,k/4)*w;
-    return texelFetch(Sampler0,p+ivec2(floor(fract(uv)*float(w))),0).rgb;
+    return alloyTile(Sampler0,k,64,level,uv);
 }
 float gate(float f,float a,float b,float c,float d){return smoothstep(a,b,f)*(1.-smoothstep(c,d,f));}
 
@@ -91,14 +90,14 @@ void main(){
         fragColor=vec4(gem,1.);return;
     }
     if(k==9 || k==10){fragColor=vec4(mineral(k==10,view,hot,f),1.);return;}
-    vec2 a=64.*dFdx(uv),b=64.*dFdy(uv);float lod=clamp(.5*log2(max(1.,max(dot(a,a),dot(b,b)))),0.,6.);
+    float lod=alloyLod(uv,64.,6.);
     vec3 tex=mix(readPixel(k,int(lod)),readPixel(k,min(6,int(lod)+1)),fract(lod));
     vec3 n=normalize(normal);vec3 u=normalize(side);float lambert=dot(n*n,vec3(.61,n.y>0.?1.:.47,.8));
     if(work.x>0.)fire=vec3(.051,.65,1.);vec3 source=vec3(sign(work.x)*108.,12.,0.)-work;float d=length(source);float back=clamp(dot(normalize(source),u),.0,1.);
     vec3 col;
     if(k<8){
         bool trim=k==6 || k==7;
-        col=machinePanel(tex,n,normalize(NormalToWorld*view),trim,lod,lambert)*Exposure;
+        col=alloyPanel(mix(tex,vec3(.26,.345,.46),trim?.39:.19),n,normalize(NormalToWorld*view),trim,lod,lambert)*Exposure;
     } else {
         float gloss=pow(max(dot(normalize(vec3(-.48,.84,.21)+view),u),0.),26.);
         float rim=pow(1.-abs(clamp(dot(view,u),-1.,1.)),3.);

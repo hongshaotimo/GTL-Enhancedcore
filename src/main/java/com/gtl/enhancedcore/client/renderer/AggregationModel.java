@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.nio.FloatBuffer;
 import java.util.zip.GZIPInputStream;
 
-/** CAL1 geometry is converted on the decoder, then shared by all controllers. CAL1 is packed by tools/import_create_aggregation.py. */
+/** Indexed steel sectors (CAL2) and the original triangle stream (CAL1) share motion and optical tracks. */
 final class AggregationModel {
     private static final int BATCH = 32;
     private final Mesh[] meshes;
@@ -53,22 +53,30 @@ final class AggregationModel {
         String path = "/assets/gtl_enhancedcore/models/formed/create_aggregation.cal.gz";
         try (var stream = AggregationModel.class.getResourceAsStream(path);
              var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream, 32768)))) {
-            if (in.readInt() != 0x43414c31) throw new IOException("Invalid CAL1 model");
+            int version = in.readInt();
+            if (version != 0x43414c31 && version != 0x43414c32) throw new IOException("Invalid CAL model");
             meshes = new Mesh[in.readUnsignedShort()];
             nodes = new Node[in.readUnsignedShort()];
-            for (int i = 0; i < meshes.length; i++) meshes[i] = new Mesh(ShmMesh.readTriangles(in, assets));
+            for (int i = 0; i < meshes.length; i++) {
+                meshes[i] = new Mesh(version == 0x43414c32 ? ShmMesh.read(in, assets) : ShmMesh.readTriangles(in, assets));
+            }
             for (int i = 0; i < nodes.length; i++) {
                 int parent = in.readShort(), mesh = in.readShort(), fx = in.readUnsignedByte();
+                if (parent < -1 || parent >= i || mesh < -1 || mesh >= meshes.length)
+                    throw new IOException("Invalid CAL attachment");
                 float[] p = track(in, 3), q = track(in, 4), s = track(in, 3);
                 boolean moving = p.length > 3 || q.length > 4 || s.length > 3 || parent >= 0 && nodes[parent].moving;
                 nodes[i] = new Node(parent, mesh, fx, p, q, s, moving, new Matrix4f(), new Matrix3f(), new Vector3f(), new Vector3f());
                 if (!moving) transform(nodes[i], 0, 0);
             }
+            if (in.read() != -1) throw new IOException("Trailing CAL payload");
         }
     }
 
     private static float[] track(DataInputStream in, int width) throws IOException {
-        var values = new float[width * in.readUnsignedShort()];
+        int size = in.readUnsignedShort();
+        if (size != 1 && size != 577) throw new IOException("Unexpected CAL track length");
+        var values = new float[width * size];
         for (int i = 0; i < values.length; i++) values[i] = in.readFloat();
         return values;
     }

@@ -8,7 +8,7 @@ import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.client.renderer.MachineShaders;
 import com.gtl.enhancedcore.common.structure.MachineViewRange;
-import com.gtl.enhancedcore.common.machine.FactoryPresentation;
+import com.gtl.enhancedcore.common.structure.UhvLayout;
 import com.lowdragmc.lowdraglib.utils.TrackedDummyWorld;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -69,12 +69,6 @@ public final class UhvMachineRenderer {
                 && inView(Axes.of(machine).world(layout.envelope, entity.getBlockPos()), eye);
     }
 
-    private static boolean working(WorkableMultiblockMachine machine, int quality) {
-        var logic = machine.getRecipeLogic();
-        return quality > 0 && logic != null && logic.isWorkingEnabled() && logic.isWorking()
-                && !logic.isWaiting() && !IGTLRenderDisabled.isRenderDisabled(machine);
-    }
-
     // Only choose a work layer for the controller's real recipe. Unknown or idle types show the hardware alone.
     private static int mode(UhvLayout layout, WorkableMultiblockMachine machine) {
         var recipe = machine.getRecipeLogic().getLastRecipe();
@@ -97,21 +91,18 @@ public final class UhvMachineRenderer {
         var layout = UhvLayout.active(machine);
         if (layout == null) return;
         if (!layout.matches(machine)) return;
-        var model = layout.model();
+        var model = UhvModel.model(layout.name);
         if (model.parts().length == 0) return;
         var axes = Axes.of(machine);
         var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var pos = entity.getBlockPos();
         if (!inView(axes.world(layout.envelope, pos), camera)) return;
         int quality = GalaxyEffectSettings.quality();
-        boolean running = layout == UhvLayout.DECAY
-                ? quality > 0 && !IGTLRenderDisabled.isRenderDisabled(machine)
-                        && FactoryPresentation.fourthBatchWorking(machine, entity.getLevel().getGameTime(), 10)
-                : working(machine, quality);
-        int mode = running ? mode(layout, machine) : -1;
-        double seconds = (entity.getLevel().getGameTime() + (pos.asLong() & 31L) + partial) / 20.0;
+        boolean moving = layout.moving(machine);
+        int mode = moving && quality > 0 && !IGTLRenderDisabled.isRenderDisabled(machine) ? mode(layout, machine) : -1;
+        double seconds = UhvLayout.seconds(machine, partial);
         UhvModelDraw.draw(model, axes, pose, source, entity, light, overlay,
-                axes.local(camera.subtract(Vec3.atCenterOf(pos))), mode, null, quality, seconds);
+                axes.local(camera.subtract(Vec3.atCenterOf(pos))), mode, null, quality, seconds, moving);
     }
 
     private static final class Preview {
@@ -126,14 +117,14 @@ public final class UhvMachineRenderer {
         if (!machine.isFormed() || !(machine.getLevel() instanceof TrackedDummyWorld)) return;
         var layout = UhvLayout.active(machine);
         if (layout == null || !layout.matches(machine)) return;
-        var model = layout.model();
+        var model = UhvModel.model(layout.name);
         if (model.parts().length == 0) return;
         var origin = machine.getPos();
         var pose = new PoseStack();
         pose.translate(origin.getX(), origin.getY(), origin.getZ());
         UhvModelDraw.draw(model, Axes.of(machine), pose, Preview.BUFFER, null,
                 net.minecraft.client.renderer.LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                null, -1, null, 2, 0);
+                null, -1, null, 2, 0, false);
         Preview.BUFFER.endBatch();
     }
 

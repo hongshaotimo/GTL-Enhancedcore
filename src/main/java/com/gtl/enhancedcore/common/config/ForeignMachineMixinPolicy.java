@@ -11,6 +11,7 @@ public final class ForeignMachineMixinPolicy {
             "gtceu.GtlMegastructurePatternMixin", "gtceu.LucidEtchdreamerPreviewMixin",
             "gtlcore.client.LucidSparsePreviewShapeMixin",
             "gtladditions.AntientropyBlueprintStructureMixin",
+            "gtladditions.DoorOfCreatePassageMixin", "mc.GateTeleportAccessor",
             "gtladditions.MeridianClockMixin",
             "gtladditions.AstrographClockMixin", "gtladditions.client.AstrographNativeRendererMixin",
             "gtladditions.client.AntientropyBlueprintRenderMixin",
@@ -56,6 +57,8 @@ public final class ForeignMachineMixinPolicy {
     private ForeignMachineMixinPolicy() {}
 
     public static boolean shouldApply(MachineOverrideConfig.Settings settings, String mixinClassName) {
+        int boundary = ForeignStructureMixinBoundary.decision(settings, mixinClassName);
+        if (boundary >= 0) return boundary != 0;
         String name = mixinClassName.startsWith(PREFIX) ? mixinClassName.substring(PREFIX.length()) : mixinClassName;
         if (PERSONAL_WORLD_LIFECYCLE_MIXINS.contains(name)) return true;
         if (name.equals("gtceu.GtlMegastructurePatternMixin") || name.equals("gtceu.AssemblyLinePatternBufferMixin"))

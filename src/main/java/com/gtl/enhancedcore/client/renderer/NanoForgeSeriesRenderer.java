@@ -1,67 +1,23 @@
 package com.gtl.enhancedcore.client.renderer;
-
-import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
-import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
-import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
-import com.gtl.enhancedcore.GTLEnhancedcore;
-import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
-import com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine;
-import com.gtl.enhancedcore.common.structure.DraconicModel;
-import com.gtl.enhancedcore.common.structure.NanoForgeSeriesPattern;
-import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import java.io.IOException;
-import java.util.Arrays;
-import java.util.List;
-import java.util.stream.IntStream;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.ShaderInstance;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.RegisterShadersEvent;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
-import org.gtlcore.gtlcore.api.machine.IGTLRenderDisabled;
-import org.joml.Matrix4f;
-import org.joml.Vector3f;
-import org.lwjgl.opengl.GL11;
-import org.lwjgl.opengl.GL30;
-
-/** Each zone is native-depth-tested and gated by its actual air cells; no world masking or added lighting. */
+import com.gregtechceu.gtceu.api.machine.multiblock.*;import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
+import com.gtl.enhancedcore.GTLEnhancedcore;import com.gtl.enhancedcore.common.structure.*;import com.gtl.enhancedcore.common.machine.NanoForgeSeriesMachine;
+import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
+import com.mojang.blaze3d.platform.GlStateManager;import com.mojang.blaze3d.vertex.DefaultVertexFormat;import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.*;import java.util.stream.*;import java.io.IOException;import net.minecraft.client.Minecraft;import net.minecraft.client.renderer.ShaderInstance;
+import net.minecraft.core.BlockPos;import net.minecraft.world.phys.*;import net.minecraft.world.level.LightLayer;import net.minecraftforge.api.distmarker.Dist;import net.minecraftforge.client.event.*;import net.minecraftforge.eventbus.api.SubscribeEvent;import net.minecraftforge.fml.common.Mod;
+import org.gtlcore.gtlcore.api.machine.IGTLRenderDisabled;import org.joml.Matrix4f;import org.joml.Vector3f;import org.lwjgl.opengl.GL11;
 @Mod.EventBusSubscriber(modid=GTLEnhancedcore.MOD_ID,value=Dist.CLIENT,bus=Mod.EventBusSubscriber.Bus.MOD)
-public final class NanoForgeSeriesRenderer {
-    private static final RelativeDirection[] AXES={RelativeDirection.LEFT,RelativeDirection.UP,RelativeDirection.FRONT};
-    private static final List<MachineResidency.Asset<NanoForgeSeriesMesh>> ASSETS=IntStream.rangeClosed(1,4)
-            .mapToObj(t -> new MachineResidency.Asset<NanoForgeSeriesMesh>(load -> new NanoForgeSeriesMesh(load,t),
-                    ignored -> {},1,MachineTexture.Spec.atlas(GTLEnhancedcore.id(NanoForgeSeriesMesh.ATLAS)))).toList();
-    private static ShaderInstance program;
-    private NanoForgeSeriesRenderer() {}
-    public record Layout(Vec3 center,Matrix4f basis,AABB bounds) {}
-    private record Energy(float phase,float load,float pilot) {}
-
-    @SubscribeEvent public static void shaders(RegisterShadersEvent event) {
-        program=null;
-        try {
-            event.registerShader(new ShaderInstance(event.getResourceProvider(),GTLEnhancedcore.id(NanoForgeSeriesMesh.NAME),
-                    DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),shader -> {
-                for (String u:new String[]{"ModelViewMat","ProjMat","SunVS","UpVS","AmbientRGB","DirectRGB","Cycle","Load","Stage","Pilot"})
-                    if (shader.getUniform(u)==null) return;
-                program=shader;
-                for (var a:ASSETS) a.enable();
-            });
-        } catch (IOException | RuntimeException e) {
-            GTLEnhancedcore.LOGGER.warn("NFS-H1 shader not available; retaining every block surface",e);
-        }
-    }
-
+public final class NanoForgeSeriesRenderer{
+ private static final RelativeDirection[] AXES={RelativeDirection.LEFT,RelativeDirection.UP,RelativeDirection.FRONT};
+ public record Layout(Vec3 center,Matrix4f basis,AABB bounds){}
+ private static final MachineResidency.Asset<Boolean> PALETTE=new MachineResidency.Asset<>(u->Boolean.TRUE,v->{},24,maps());
+ private static final List<MachineResidency.Asset<NanoForgeSeriesMesh>> STAGES=IntStream.rangeClosed(1,4).mapToObj(t->new MachineResidency.Asset<NanoForgeSeriesMesh>(u->new NanoForgeSeriesMesh(u,t),v->{},1,MachineTexture.Spec.mip(GTLEnhancedcore.id("textures/formed/nano_forge_series/grain.png"),8))).toList();
+ private static ShaderInstance program;
+ static MachineTexture.Spec[] maps(){var s=new MachineTexture.Spec[24];for(int i=0;i<12;i++){String base="textures/formed/nano_forge_series/"+NanoForgeSeriesMesh.METALS[i].toLowerCase(Locale.ROOT);
+  s[2*i]=MachineTexture.Spec.mip(GTLEnhancedcore.id(base+".png"),9);s[2*i+1]=MachineTexture.Spec.mip(GTLEnhancedcore.id(base+"_orm.png"),9);}return s;}
+ @SubscribeEvent public static void shaders(RegisterShadersEvent e){program=null;try{e.registerShader(new ShaderInstance(e.getResourceProvider(),GTLEnhancedcore.id("nano_forge_series"),DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL),p->{
+  for(var u:new String[]{"Mode","ModelViewMat","ProjMat","Light","Weights0","Weights1","OpticalSurface"})if(p.getUniform(u)==null)return;program=p;PALETTE.enable();for(var a:STAGES)a.enable();});}
+ catch(IOException|RuntimeException ex){GTLEnhancedcore.LOGGER.warn("NFS-1 shader unavailable; retaining blocks",ex);}}
     private static DraconicModel.Placement placement(MultiblockControllerMachine n) {
         if (!(n instanceof NanoForgeSeriesMachine)) return null;
         var p=n.getPattern();
@@ -73,133 +29,39 @@ public final class NanoForgeSeriesRenderer {
                 || g[0][0].length != NanoForgeSeriesPattern.W || c[0] != NanoForgeSeriesPattern.X
                 || c[1] != NanoForgeSeriesPattern.Y || c[2] != NanoForgeSeriesPattern.Z || !g[c[2]][c[1]][c[0]].isController)
             return null;
-        return DraconicModel.Placement.ofPatternOrigin(n);
+        return com.gtl.enhancedcore.common.structure.Nfs1Contacts.placement(n,n.getFrontFacing(),n.getUpwardsFacing(),n.isFlipped());
     }
     private static AABB bounds(DraconicModel.Placement place,Vector3f lo,Vector3f hi) {
         var a=new Vector3f();var b=new Vector3f();
         place.basis().transformAab(lo,hi,a,b);
         return new AABB(a.x,a.y,a.z,b.x,b.y,b.z).move(place.center());
     }
-    // The matching tier's occupied block extents unioned with its signed mesh-clearance cells.
-    // All four use the same native controller origin; a variant must not borrow the terminal box.
-    private static final float[][] PREVIEW_EXTENTS = {
-            {-15.5f,-12.5f,-1.5f,15.5f,16.5f,29.5f},
-            {-24.5f,-14.5f,-1.5f,23.5f,21.5f,47.5f},
-            {-32.5f,-35.5f,-11.5f,34.5f,37.5f,55.5f},
-            {-49.5f,-80.5f,-27.5f,50.5f,76.5f,73.5f}
-    };
-    public static Layout layout(MultiblockControllerMachine n,int tier) {
-        if (tier<1 || tier>PREVIEW_EXTENTS.length) return null;
-        var p=placement(n);
-        var box=PREVIEW_EXTENTS[tier-1];
-        return p==null ? null : new Layout(p.center(),p.basis(),
-                bounds(p,new Vector3f(box[0],box[1],box[2]),new Vector3f(box[3],box[4],box[5])));
-    }
 
-    static void world(RenderLevelStageEvent event,Matrix4f view,WorkableMultiblockMachine[] machines) {
-        ClientLevel level=Minecraft.getInstance().level;
-        if (level==null || program==null || machines.length==0 || !depth()) return;
-        var mc=Minecraft.getInstance();
-        float pt=mc.isPaused() ? 0 : Math.min(Math.max(event.getPartialTick(),0),Math.nextDown(1f));
-        long tick=level.getGameTime();
-        float clock=level.getTimeOfDay(pt)*(float)(2*Math.PI);
-        float daylight=level.dimensionType().hasSkyLight() ? clamp(level.getSkyDarken(pt)) : 0;
-        float weather=1f-.44f*level.getRainLevel(pt)-.19f*level.getThunderLevel(pt);
-        var sun=view.transformDirection(new Vector3f(-(float)Math.sin(clock),(float)Math.cos(clock),-.32f)).normalize();
-        var up=view.transformDirection(new Vector3f(0,1,0)).normalize();
-        var modelView=new Matrix4f();
-        var eye=event.getCamera().getPosition();
-        boolean fx=GalaxyEffectSettings.quality()>0;
-        try (var pass=new GiantMachinePass()) {
-            for (var candidate:machines) {
-                if (!(candidate instanceof NanoForgeSeriesMachine n) || n.getLevel()!=level
-                        || n.getHolder().self().isRemoved() || IGTLRenderDisabled.isRenderDisabled(n)) continue;
-                int tier=n.visualTier();
-                if (tier<1 || tier>4) continue;
-                var place=placement(n);
-                if (place==null || !MachineView.visible(event,bounds(place,new Vector3f(-50,-81,-28),new Vector3f(51,77,74)))) continue;
-                var asset=ASSETS.get(tier-1);var model=asset.model();
-                if (model==null) continue;
-                Energy e=clock(n,tick,pt,fx);
-                GiantMachinePass.worldFrame(modelView,view,eye,place.origin(),place.basis());
-                for (var zone:model.zones) {
-                    var m=zone.mesh();
-                    if (!MachineView.visible(event,bounds(place,m.min(),m.max())) || !clear(level,place,zone.air())) continue;
-                    float sky=0,block=0;
-                    for (var l:zone.lamps()) {
-                        var p=BlockPos.of(place.pos(l.getX(),l.getY(),l.getZ()));
-                        sky+=level.getBrightness(LightLayer.SKY,p);block+=level.getBrightness(LightLayer.BLOCK,p);
-                    }
-                    sky/=zone.lamps().length*15f;block/=zone.lamps().length*15f;
-                    pass.bind(program,asset.texture(0),event.getProjectionMatrix(),1f);
-                    setup(modelView,sun,up,sky*daylight,block,weather,e,tier);
-                    m.draw();
-                }
-            }
-        }
-    }
-
-    private static boolean clear(ClientLevel level,DraconicModel.Placement place,BlockPos[] air) {
-        LevelChunk chunk=null;
-        int cx=Integer.MAX_VALUE,cz=Integer.MAX_VALUE;
-        var p=new BlockPos.MutableBlockPos();
-        // Per render, not a stale timed cache: a newly placed decorative block must never intersect a fitting.
-        for (var q:air) {
-            long pos=place.pos(q.getX(),q.getY(),q.getZ());
-            p.set(BlockPos.getX(pos),BlockPos.getY(pos),BlockPos.getZ(pos));
-            if ((p.getX()>>4)!=cx || (p.getZ()>>4)!=cz) {
-                cx=p.getX()>>4;cz=p.getZ()>>4;
-                chunk=level.getChunkSource().getChunk(cx,cz,ChunkStatus.FULL,false);
-                if (chunk==null) return false;
-            }
-            if (chunk==null || !chunk.getBlockState(p).isAir()) return false;
-        }
-        return true;
-    }
-
-    private static Energy clock(NanoForgeSeriesMachine n,long server,float dt,boolean fx) {
-        float pilot=fx ? .78f+.22f*(float)Math.cos(((server%53)+dt)*(2*Math.PI/53d)) : 0f;
-        long start=n.firstPaid(), last=n.lastPaid();
-        var logic=n.getRecipeLogic();
-        if (!fx || logic==null || !logic.isWorkingEnabled() || logic.isWaiting()
-                || start==NanoForgeSeriesMachine.NEVER || last==NanoForgeSeriesMachine.NEVER
-                || start>server+3 || last<start || last>server+3) return new Energy(0,0,pilot);
-        float age=Math.max(0,server-start+dt);
-        float recent=Math.max(0,server-last+dt);
-        float load=clamp(.32f+age/6f)*(1f-clamp((recent-5f)/6f));
-        float travel=(age/NanoForgeSeriesMachine.PERIOD)%1f;
-        return new Energy(travel,load,pilot);
-    }
-    private static float clamp(float f) { return Math.max(0,Math.min(1,f)); }
-    private static boolean depth() {
-        if (GL11.glGetInteger(GL30.GL_DRAW_FRAMEBUFFER_BINDING)==0) return GL11.glGetInteger(GL11.GL_DEPTH_BITS)>0;
-        return GL30.glGetFramebufferAttachmentParameteri(GL30.GL_DRAW_FRAMEBUFFER,GL30.GL_DEPTH_ATTACHMENT,
-                GL30.GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)!=GL11.GL_NONE;
-    }
-    private static void setup(Matrix4f frame,Vector3f sun,Vector3f up,float sky,float block,float weather,Energy motion,int stage) {
-        program.safeGetUniform("ModelViewMat").set(frame);
-        program.safeGetUniform("SunVS").set(sun);
-        program.safeGetUniform("UpVS").set(up);
-        program.safeGetUniform("AmbientRGB").set(.066f+Math.max(.64f*sky,.72f*block),
-                .075f+Math.max(.69f*sky,.55f*block),.089f+Math.max(.75f*sky,.40f*block));
-        program.safeGetUniform("DirectRGB").set(.98f*sky*weather,.92f*sky*weather,.85f*sky*weather);
-        program.safeGetUniform("Cycle").set(motion.phase());
-        program.safeGetUniform("Load").set(motion.load());
-        program.safeGetUniform("Stage").set((float)stage);
-        program.safeGetUniform("Pilot").set(motion.pilot());
-        program.apply();
-    }
-
-    /** Draw only the selected cumulative tier. World graphics and the native ADD block filter are unchanged. */
-    public static void preview(int tier,Matrix4f frame,Matrix4f basis,Matrix4f projection) {
-        if (program==null || tier<1 || tier>ASSETS.size()) return;
-        var a=ASSETS.get(tier-1);var m=a.model();if (m==null) return;
-        var view=RenderSystem.getModelViewMatrix();
-        try (var pass=new GiantMachinePass()) {
-            pass.bind(program,a.texture(0),projection,1f);
-            setup(frame,view.transformDirection(new Vector3f(.38f,.79f,-.52f)).normalize(),
-                    view.transformDirection(new Vector3f(0,1,0)).normalize(),1,0,1,new Energy(0,0,.83f),tier);
-            for (var z:m.zones) z.mesh().draw();
-        }
-    }
+ private static final float[][] EX={{-10.5000000f,-16.5000000f,-11.5000000f,10.5000000f,16.5000000f,26.5000000f},{-29.5000000f,-16.5000000f,-11.5000000f,29.5000000f,16.5000000f,26.5000000f},{-29.5000000f,-41.5000000f,-11.5000000f,29.5000000f,41.5000000f,26.5000000f},{-40.5000000f,-68.5000000f,-43.5000000f,40.5000000f,68.5000000f,33.5000000f}};
+ public static Layout layout(MultiblockControllerMachine m,int tier){if(tier<1||tier>4)return null; var p=placement(m);if(p==null)return null;var a=EX[tier-1];
+ return new Layout(p.center(),p.basis(),bounds(p,new Vector3f(a[0],a[1],a[2]),new Vector3f(a[3],a[4],a[5])));}
+ static void world(RenderLevelStageEvent e,Matrix4f view,WorkableMultiblockMachine[] machines){
+ var mc=Minecraft.getInstance();var level=mc.level;if(level==null||program==null)return;float dt=mc.isPaused()?0:Math.min(Math.max(e.getPartialTick(),0),Math.nextDown(1f));
+ try(var pass=new GiantMachinePass()){for(var w:machines){if(!(w instanceof NanoForgeSeriesMachine n)||n.getLevel()!=level||!n.isFormed()||n.getHolder().self().isRemoved()||IGTLRenderDisabled.isRenderDisabled(n))continue;
+ int tier=n.visualTier();var l=layout(n,tier);if(l==null||!MachineView.visible(e,l.bounds))continue;
+ long t=level.getGameTime();float f=Nfs1Motion.frame(n,t,dt),gain=Nfs1Motion.gain(n,t,dt);var mv=new Matrix4f();var p=l.center;GiantMachinePass.worldFrame(mv,view,e.getCamera().getPosition(),p.x,p.y,p.z,l.basis);
+ var at=BlockPos.containing(l.center);float sky=level.getBrightness(LightLayer.SKY,at)/15f,bl=level.getBrightness(LightLayer.BLOCK,at)/15f;
+ float day=level.dimensionType().hasSkyLight()?level.getSkyDarken(dt):0f;float light=.16f+.84f*Math.max(bl,sky*day);
+ var m=STAGES.get(tier-1).model();if(m==null)continue;float[] zoneLight=new float[m.lamps.length];var pl=placement(n);
+ for(int j=0;j<zoneLight.length;j++){var pt=m.lamps[j];var cell=BlockPos.of(pl.pos(pt[0],pt[1],pt[2]));zoneLight[j]=level.hasChunkAt(cell)?.16f+.84f*Math.max(level.getBrightness(LightLayer.BLOCK,cell)/15f,day*level.getBrightness(LightLayer.SKY,cell)/15f):light;}
+ draw(pass,tier,mv,e.getProjectionMatrix(),light,zoneLight,f,GalaxyEffectSettings.quality()>0?gain:0f);}}}
+ public static void preview(int tier,Matrix4f mv,Matrix4f basis,Matrix4f projection){if(tier<1||tier>4||program==null)return;try(var pass=new Nfs1PreviewPass(program)){draw(null,tier,mv,projection,1,null,0,0);}}
+ static boolean draw(GiantMachinePass pass,int tier,Matrix4f mv,Matrix4f proj,float light,float[] zoneLight,float frame,float gain){var p=program;if(p==null)return false;
+ var m=STAGES.get(tier-1).model();var maps=PALETTE.model();if(m==null||maps==null)return false;
+ if(pass!=null)pass.begin(p,proj,light);else{p.safeGetUniform("Exposure").set(light);GlStateManager._glUseProgram(p.getId());}p.setSampler("GrainMap",STAGES.get(tier-1).texture(0));p.safeGetUniform("Light").set(light);p.safeGetUniform("ProjMat").set(proj);p.safeGetUniform("OpticalSurface").set(pass!=null&&GiantMachinePass.writingMaterials()?2f:1f);
+ for(int i=0;i<m.groupIndex.length;i++){int g=m.groupIndex[i];m.pose[i].set(mv).translate(Nfs1Motion.slide(g,frame),0,0).rotateY(Nfs1Motion.angle(g,frame));}
+ int prior=-1;for(var s:m.solids){int mat=s.mat();if(s.group()!=prior){prior=s.group();p.safeGetUniform("Light").set(zoneLight==null?light:zoneLight[prior]);p.safeGetUniform("ModelViewMat").set(m.pose[prior]);}
+ if(mat<12){p.setSampler("BaseMap",PALETTE.texture(mat*2));p.setSampler("OrmMap",PALETTE.texture(mat*2+1));p.safeGetUniform("Mode").set(0);}
+ else p.safeGetUniform("Mode").set(1);var c=m.colors[mat];p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]);p.apply();s.mesh().riftRange(s.first(),s.count());}
+ if(gain<=.00001f)return true;int[] keys=NanoForgeSeriesMesh.KEYS;int i=0;while(i<14&&frame>=keys[i+1])i++;int page=i/5;float u=(frame-keys[i])/(keys[i+1]-keys[i]);float[] weights=new float[6];weights[i%5]=1-u;weights[i%5+1]=u;
+ p.safeGetUniform("ModelViewMat").set(mv);p.safeGetUniform("Weights0").set(weights[0],weights[1],weights[2],weights[3]);p.safeGetUniform("Weights1").set(weights[4],weights[5],0f);
+ p.safeGetUniform("Mode").set(5);RenderSystem.depthMask(false);RenderSystem.enableBlend();GlStateManager._blendFuncSeparate(GL11.GL_ONE,GL11.GL_ONE,GL11.GL_ZERO,GL11.GL_ONE);
+ try{for(var s:m.fields){if(s.segment()!=page)continue;var c=m.colors[s.mat()];p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]*gain);p.apply();s.mesh().aepRange(0,s.mesh().indexCount());}}finally{RenderSystem.depthMask(true);RenderSystem.disableBlend();}
+ return true;}
+ private NanoForgeSeriesRenderer(){}
 }

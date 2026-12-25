@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 in vec3 n;
 in vec3 pos;
 in vec3 sight;
@@ -21,12 +22,6 @@ uniform float Heat;
 const float PI=3.1415926536;
 const float rough[16]=float[16](.41,.32,.38,.33,.39,.37,.285,.28,.18,.24,.30,.32,.25,.24,.21,.2);
 const float metal[16]=float[16](.71,.90,.66,.55,.75,.79,.81,.71,.42,.24,.21,.63,.27,.29,.35,.06);
-vec4 readTile(int id,vec2 q){
- vec2 base=vec2(id%4,id/4);
- vec2 uv=(base+clamp(fract(q),vec2(.0012),vec2(.9988)))*.25;
- vec2 dx=dFdx(q)*.25,dy=dFdy(q)*.25;
- return textureGrad(Sampler0,uv,dx,dy);
-}
 vec3 coat(vec3 N,vec3 V,vec3 L,vec3 col,float r,float m){
  vec3 H=normalize(V+L);
  float nv=max(.091,dot(N,V)),nl=max(0.,dot(N,L)),nh=max(0.,dot(N,H));
@@ -39,23 +34,18 @@ vec3 coat(vec3 N,vec3 V,vec3 L,vec3 col,float r,float m){
 }
 void main(){
  int id=int(m.a*255.+.5);
- vec4 a=readTile(id,st);
+ float mip=alloyLod(st,float(textureSize(Sampler0,0).x)*.25,7.);
+ vec4 a=casingAtlas(Sampler0,id,fract(st),mip);
  float r=rough[id],mt=metal[id];
  vec3 V=normalize(sight);
  vec3 N=normalize(n);
- // Screen-space surface gradient of micro scratches. No prebaked directional light in the texture.
+ // The height channel drives broad roughness. Filtered relief lives in part space.
  vec3 pt=NormalToWorld*pos;
- vec3 dpdx=dFdx(pt),dpdy=dFdy(pt),tx=cross(dpdy,N),ty=cross(N,dpdx);
- float h=a.a,d=dot(dpdx,tx);
- vec3 pert=(tx*dFdx(h)+ty*dFdy(h))*sign(d)/max(1e-7,abs(d));
- N=normalize(N-.0081*pert/(1.+.012*length(pert)));
- r=clamp(r+.17*(.55-h),.18,.64);
+ r=clamp(r+.085*(.55-a.a),.30,.70);
  vec3 R=reflect(-V,N);
- vec3 col=pow(max(a.rgb,.001),vec3(2.12));
+ vec3 col=millStock(pow(max(a.rgb,.001),vec3(2.12)),id);
  float fres=pow(1.-clamp(dot(V,N),0.,1.),4.);
- float footprint=max(length(dFdx(st)),length(dFdy(st)));
- float mip=max(0.,log2(max(1.,footprint*float(textureSize(Sampler0,0).x)*.25)));
- vec3 lit=machineLight(col,N,V,mt,r,mip,machineFace(N));
+ vec3 lit=alloyLight(col,N,V,mt,r,mip,machineFace(N));
  float radius=length(pos);
  float host=1.-step(.5,Kind);
  vec3 light=normalize(-pt+vec3(.0001,.0002,.0003));

@@ -7,6 +7,7 @@ import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.structure.AssemblyLineK1;
 import com.gtl.enhancedcore.common.structure.DesulfurizerDs01;
 import com.gtl.enhancedcore.common.structure.FourthBatchPatterns;
+import com.gtl.enhancedcore.common.structure.FactoryFittings;
 import com.gtl.enhancedcore.common.structure.LargeCrackerLr01;
 import com.gtl.enhancedcore.common.structure.StructurePatterns;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
@@ -23,12 +24,24 @@ public final class FactoryPresentation extends MachineTrait {
     public static final long NO_PULSE = Long.MIN_VALUE;
     private static final ManagedFieldHolder FIELDS = new ManagedFieldHolder(FactoryPresentation.class);
     @DescSynced private long lastWorkTick = NO_PULSE;
+    @DescSynced private double phase;
+    @DescSynced private float drive;
+
+    public FactoryFittings.Travel travel(FactoryFittings rig, long tick, float partial) {
+        return rig.sample(phase, drive, lastWorkTick, tick, partial);
+    }
+
+    private void park() {
+        phase = drive = 0;
+        lastWorkTick = NO_PULSE;
+    }
     @DescSynced private int assemblyInputs;
     @DescSynced private int fourthBatchFormation;
 
     public interface Access { FactoryPresentation enhanced$factoryPresentation(); }
 
     public static boolean targets(ResourceLocation id) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(id)) return false;
         return SMELTER.equals(id) || AssemblyLineK1.ID.equals(id) || GAS.equals(id)
                 || DesulfurizerDs01.ID.equals(id) || SAMPLER.equals(id)
                 || WOOD.equals(id) || LargeCrackerLr01.ID.equals(id) || CHEMICAL.equals(id)
@@ -48,20 +61,20 @@ public final class FactoryPresentation extends MachineTrait {
     public void formed(WorkableMultiblockMachine controller) {
         var id = controller.getDefinition().getId();
         if (FourthBatchPatterns.targets(id)) {
-            lastWorkTick = NO_PULSE;
+            park();
             fourthBatchFormation++;
             return;
         }
         if (!AssemblyLineK1.ID.equals(id)) return;
         int matched = AssemblyLineK1.matchedInputs(controller);
         if (assemblyInputs != matched) {
-            lastWorkTick = NO_PULSE;
+            park();
             assemblyInputs = matched;
         }
     }
 
     public void invalid() {
-        lastWorkTick = NO_PULSE;
+        park();
         assemblyInputs = 0;
     }
 
@@ -71,7 +84,12 @@ public final class FactoryPresentation extends MachineTrait {
         if (!(machine instanceof WorkableMultiblockMachine controller) || controller.getLevel() == null
                 || controller.isRemote() || !FourthBatchPatterns.targets(controller.getDefinition().getId())) return;
         var presentation = of(controller);
-        if (presentation != null && presentation.lastWorkTick != NO_PULSE) presentation.lastWorkTick = NO_PULSE;
+        if (presentation != null && presentation.lastWorkTick != NO_PULSE) {
+            var rig = FactoryFittings.of(machine.getDefinition().getId());
+            if (rig != null) presentation.phase = presentation.travel(rig, machine.getLevel().getGameTime(), 0).phase();
+            presentation.drive = 0;
+            presentation.lastWorkTick = NO_PULSE;
+        }
     }
 
     public static boolean fourthBatchWorking(WorkableMultiblockMachine machine, long tick, int hold) {
@@ -97,7 +115,7 @@ public final class FactoryPresentation extends MachineTrait {
                 || !(controller instanceof Access access)) return;
         var presentation = access.enhanced$factoryPresentation();
         if (presentation == null || !controller.isFormed() || controller.getLevel() == null
-                || controller.isRemote() || !MachineOverrideConfig.current().replaceOriginalStructures()) return;
+                || controller.isRemote() || !com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allowMachine(machine)) return;
         var id = controller.getDefinition().getId();
         if (AssemblyLineK1.ID.equals(id) ? presentation.assemblyInputs < 4
                 : FourthBatchPatterns.NCF.equals(id) ? !FourthBatchPatterns.neutronSelected()
@@ -106,6 +124,14 @@ public final class FactoryPresentation extends MachineTrait {
         long last = presentation.lastWorkTick;
         // Several short jobs may advance in one tick. Bound network churn without dropping
         // the start of a distinct visible cycle or changing any recipe result.
-        if (last == NO_PULSE || now < last || now - last >= 4) presentation.lastWorkTick = now;
+        if (last == NO_PULSE || now < last || now - last >= 4) {
+            var rig = FactoryFittings.of(id);
+            if (rig != null) {
+                var position = presentation.travel(rig, now, 0);
+                presentation.phase = position.phase();
+                presentation.drive = position.gain();
+            }
+            presentation.lastWorkTick = now;
+        }
     }
 }

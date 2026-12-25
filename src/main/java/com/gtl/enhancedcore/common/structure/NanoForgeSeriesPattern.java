@@ -146,14 +146,21 @@ public final class NanoForgeSeriesPattern {
         if (level == null) return unloaded;
         boolean terminal = stage == MAX;
         boolean staging = !terminal && machine.getStructureTierTrait().getUnlockedTier() == MAX;
-        for (int cell : terminal ? Ports.ALL : Ports.MAIN) {
-            var p = layout().position(cell, machine, flip);
+        var ports = terminal ? Ports.ALL : Ports.MAIN;
+        for(int index = 0; index < ports.length; index++) {
+            var p = layout().position(ports[index], machine, flip);
             if (!level.hasChunkAt(p)) return unloaded;
             var b = level.getBlockState(p).getBlock();
             boolean special = galaxy(b);
             boolean gal = special && terminalGalaxyConfigured();
-            boolean right = terminal ? b == Stock.HYPER || gal : b == Stock.NAQ || staging && (b == Stock.HYPER || gal);
-            if (!right && (special || !stockPart(b))) return Component.translatable("gui.gtl_enhancedcore.nano_forge_series.ports", p.getX(),p.getY(),p.getZ());
+            boolean late = index >= Ports.MAIN.length;
+            // Already-formed 21 shared ports may keep legal naquadah casing after terminal promotion.
+            // Only the three newly available positions require hyper casing or an eligible functional hatch.
+            boolean right = !late && b == Stock.NAQ || (terminal || staging) && (b == Stock.HYPER || gal);
+            if (!right && (special || !stockPart(b))) {
+                String key = !terminal ? "ports" : late ? "ports_new" : "ports_shared";
+                return Component.translatable("gui.gtl_enhancedcore.nano_forge_series." + key, p.getX(),p.getY(),p.getZ());
+            }
         }
         return null;
     }

@@ -1,0 +1,17 @@
+{
+  "machine": "gtladditions:arcane_cache_vault",
+  "symbol": "T",
+  "count": 48,
+  "physical": "gtceu:naquadah_coil_block",
+  "mode": "literal + required local context write",
+  "contextKey": "CoilType",
+  "effective": "kubejs:uruium_coil_block",
+  "temperature": 273,
+  "priorSampleZYX": [
+    6,
+    2,
+    7
+  ],
+  "mandatoryIntegration": true,
+  "patternSha256": "18b2a44c60cea904e800cdf41d9a071281f27915b53b876dd96881d7dee7e6c9"
+}

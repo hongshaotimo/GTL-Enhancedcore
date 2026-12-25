@@ -37,11 +37,11 @@ public final class OrbitalRenderer {
     private static final Matrix4f FRAME=new Matrix4f();
     private static final Matrix3f WORLD_NORMAL=new Matrix3f();
     private static final Map<Spec, Asset> MACHINES=Map.of(
-            Spec.STRIPPER,new Asset(Spec.STRIPPER.id,new OrbitalModel.Inventory(53,1,125,254646)),
-            Spec.DRAGON,new Asset(Spec.DRAGON.id,new OrbitalModel.Inventory(23,8,15,430092)),
-            Spec.FUSION,new Asset(Spec.FUSION.id,new OrbitalModel.Inventory(35,10,34,447906)),
-            Spec.FACTORY,new Asset(Spec.FACTORY.id,new OrbitalModel.Inventory(21,5,16,166176)),
-            Spec.BOILER,new Asset(Spec.BOILER.id,new OrbitalModel.Inventory(31,16,15,55660),true),
+            Spec.STRIPPER,new Asset(Spec.STRIPPER.id,new OrbitalModel.Inventory(65,1,125,306230)),
+            Spec.DRAGON,new Asset(Spec.DRAGON.id,new OrbitalModel.Inventory(23,8,15,432802)),
+            Spec.FUSION,new Asset(Spec.FUSION.id,new OrbitalModel.Inventory(35,10,34,449446)),
+            Spec.FACTORY,new Asset(Spec.FACTORY.id,new OrbitalModel.Inventory(21,5,16,188592)),
+            Spec.BOILER,new Asset(Spec.BOILER.id,new OrbitalModel.Inventory(31,16,15,63628),true),
             Spec.FISSION,new Asset(Spec.FISSION.id,new OrbitalModel.Inventory(30,24,6,25028),true),
             Spec.SAMPLER,new Asset(Spec.SAMPLER.id,new OrbitalModel.Inventory(3,1,2,5484),true),
             Spec.GREENHOUSE,new Asset(Spec.GREENHOUSE.id,new OrbitalModel.Inventory(15,9,6,14766),true),
@@ -160,6 +160,11 @@ public final class OrbitalRenderer {
                 shader.safeGetUniform("NormalToWorld").set(normal);
                 shader.safeGetUniform("State").set((float)state);
                 shader.safeGetUniform("Frame").set(frame);
+                if (spec == Spec.STRIPPER) {
+                    var mc = Minecraft.getInstance();
+                    float ticks = mc.level == null ? 0 : (mc.level.getGameTime() & 511) + mc.getFrameTime();
+                    model.solarUniforms(shader, GalaxyEffectSettings.quality() > 0 ? ticks * .0122718463f : 0f);
+                }
                 for (int p=0;p<4;p++) if ((passes & (1<<p))!=0) {
                     shader.safeGetUniform("Pass").set((float)p);
                     shader.safeGetUniform("Exposure").set(p==0?light:light*glow);
@@ -233,7 +238,8 @@ public final class OrbitalRenderer {
                     continue;
                 }
                 int state=frame>=0 && effects?1:0;
-                if (state==0) frame=0;
+                // Quality controls light and decorative particles. Keep rigid parts on the physical clock.
+                if (frame<0) frame=0;
                 if (shell.spec==Spec.FACTORY && effects && !shell.factoryRunning()) state=0;
                 int passes=asset.model.prepare(FRAME,proj,state,frame);
                 if (shell.spec==Spec.DRAGON && !effects) {
@@ -251,7 +257,7 @@ public final class OrbitalRenderer {
                 float frame = image.orbit.frame(image.running(), image.motion.has(
                         com.gtl.enhancedcore.common.structure.ShellImage.IDLE), image.time(), partial);
                 int state = frame >= 0 && effects ? 1 : 0;
-                if (state == 0) frame = 0;
+                if (frame < 0) frame = 0;
                 if (spec == Spec.FACTORY && effects && !image.orbit.factoryRunning()) state = 0;
                 int passes = asset.model.prepare(modelView, proj, state, frame);
                 if (spec == Spec.DRAGON && !effects) {
@@ -320,8 +326,11 @@ public final class OrbitalRenderer {
                 state.clock.reset(pulse);
                 return;
             }
-            pose = state.clock.sampler(tick, partial, effects && enabled,
-                    actual, pulse);
+            var travel = presentation == null ? com.gtl.enhancedcore.common.structure.FactoryFittings.Travel.PARK
+                    : presentation.travel(com.gtl.enhancedcore.common.structure.FactoryFittings.SAMPLER, tick, partial);
+            boolean paid = pulse != FactoryPresentation.NO_PULSE && pulse >= tick - 12 && pulse <= tick + 6;
+            pose = new OrbitalStationMotion.Pose(effects && enabled && (actual || paid) ? 1 : 0,
+                    travel.frame(192), 1);
         }
         var site = fissionLight(shell, level, layout.placement());
         fissionUniforms(asset, level.dimensionType().hasSkyLight() ? level.getSkyDarken(partial) : 0,

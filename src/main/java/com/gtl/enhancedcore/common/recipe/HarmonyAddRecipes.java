@@ -10,6 +10,7 @@ import com.gtladd.gtladditions.api.machine.IHarmonyMachineExtension;
 import com.gtladd.gtladditions.mixin.gtlcore.machine.HarmonyMachineAccessor;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
@@ -28,6 +29,7 @@ import org.gtlcore.gtlcore.common.machine.multiblock.electric.HarmonyMachine;
 /** ADD allocation for the Eye of Harmony only. */
 public final class HarmonyAddRecipes {
     public static final int THREADS = 2;
+    public static final int PARALLEL = 5;
     public static final String RECIPE_COUNT = "gtleHarmonyAddRecipeCount";
 
     private HarmonyAddRecipes() {}
@@ -61,7 +63,7 @@ public final class HarmonyAddRecipes {
         }
         candidates.sort(Comparator.comparing(recipe -> recipe.id.toString()));
         if (lock.isLock() && lock.getLockRecipe() == null && !candidates.isEmpty()) {
-            lock.setLockRecipe(candidates.getFirst());
+            lock.setLockRecipe(candidates.get(0));
             candidates.subList(1, candidates.size()).clear();
         }
         // Split ADD 3.6.10's prepareAndConsumeRecipe: output space and wireless startup
@@ -73,15 +75,28 @@ public final class HarmonyAddRecipes {
             if (!RecipeRunnerHelper.matchRecipeInput(owner, recipe) || !recipe.checkConditions(logic).isSuccess()) continue;
             var copy = ((IHarmonyMachineExtension) owner).applyCreateDataOutput(recipe);
             copy.duration = (int) (4800.0 / Math.pow(2.0, access.getOc()));
-            long parallel = IParallelLogic.getMaxParallel(owner, copy, 1L);
+            long unitCost = access.invokeGetStartupEnergy();
+            int limit = affordableParallel(access.getHydrogen(), access.getHelium(),
+                    WirelessEnergyManager.getUserEU(access.getUserid()), unitCost);
+            if (limit <= 0) continue;
+            long parallel = IParallelLogic.getMaxParallel(owner, copy, limit);
             if (parallel <= 0) continue;
-            var scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(copy, parallel);
+            // Check combined worst-case output space before a single chance roll. Reduce rather than
+            // needlessly refusing a payable smaller batch.
+            GTRecipe scaled = null;
+            while (parallel > 0) {
+                var candidate = RecipeCalculationHelper.INSTANCE.multipleRecipe(copy, parallel);
+                var pending = new ArrayList<>(paid); pending.add(candidate);
+                if (RecipeRunnerHelper.matchRecipeOutput(owner, merge(pending))) { scaled = candidate; break; }
+                parallel--;
+            }
+            if (scaled == null) continue;
             var input = RecipeRunnerHelper.prepareRecipeInput(owner, scaled);
             if (input == null) continue;
             var rolled = IParallelLogic.getRecipeOutputChance(owner, scaled);
             paid.add(rolled);
-            if (!RecipeRunnerHelper.matchRecipeOutput(owner, merge(paid)) || !pay(owner, access, input, rolled)) {
-                paid.removeLast();
+            if (!RecipeRunnerHelper.matchRecipeOutput(owner, merge(paid)) || !pay(owner, access, input, rolled, parallel, unitCost)) {
+                paid.remove(paid.size()-1);
                 continue;
             }
             total += parallel;
@@ -94,25 +109,35 @@ public final class HarmonyAddRecipes {
         return batch;
     }
 
-    // Preserve the enhanced two-thread startup contract. Core fix5 rolls back a failed input transfer.
+    // Keep two independent admissions and pay every actual parallel operation. Input-transfer failure refunds exactly.
     private static final long STARTUP_GAS = 1_024_000_000L;
 
+    public static int affordableParallel(long hydrogen, long helium, BigInteger balance, long unitCost) {
+        if (hydrogen < 0 || helium < 0 || unitCost < 0 || balance == null || balance.signum() < 0) return 0;
+        long gas = Math.min(hydrogen / STARTUP_GAS, helium / STARTUP_GAS);
+        int cap = (int)Math.min(PARALLEL, gas);
+        return unitCost == 0 ? cap : balance.divide(BigInteger.valueOf(unitCost)).min(BigInteger.valueOf(cap)).intValueExact();
+    }
+
     private static boolean pay(HarmonyMachine owner, HarmonyMachineAccessor access,
-                               RecipeRunner.InputMatch input, GTRecipe rolled) {
+                               RecipeRunner.InputMatch input, GTRecipe rolled, long parallel, long unitCost) {
         var user = access.getUserid();
-        long cost = access.invokeGetStartupEnergy();
-        if (!WirelessEnergyManager.addEUToGlobalEnergyMap(user, -cost, owner)) return false;
+        if (parallel < 1 || parallel > affordableParallel(access.getHydrogen(), access.getHelium(),
+                WirelessEnergyManager.getUserEU(user), unitCost)) return false;
+        BigInteger cost = BigInteger.valueOf(unitCost).multiply(BigInteger.valueOf(parallel));
+        long gas = Math.multiplyExact(STARTUP_GAS, parallel);
+        if (!WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost.negate(), owner)) return false;
         if (!input.consume(rolled)) {
             WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost, owner);
             return false;
         }
-        access.setHydrogen(access.getHydrogen() - STARTUP_GAS);
-        access.setHelium(access.getHelium() - STARTUP_GAS);
+        access.setHydrogen(access.getHydrogen() - gas);
+        access.setHelium(access.getHelium() - gas);
         return true;
     }
 
     private static GTRecipe merge(List<GTRecipe> recipes) {
-        GTRecipe result = recipes.getFirst().copy();
+        GTRecipe result = recipes.get(0).copy();
         result.data = result.data.copy();
         result.inputs.clear();
         result.outputs.clear();
@@ -137,9 +162,11 @@ public final class HarmonyAddRecipes {
     public static void appendDisplay(HarmonyMachine machine, List<Component> lines) {
         if (!enabled(machine) || !machine.isFormed()) return;
         lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_threads", THREADS));
+        lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_parallel", PARALLEL));
         var logic = machine.getRecipeLogic();
         var recipe = logic.getLastRecipe();
         int active = recipe != null && !logic.isIdle() && !logic.isSuspend() ? recipe.data.getInt(RECIPE_COUNT) : 0;
         lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_active", active));
+        lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_operations", active == 0 ? 0L : IGTRecipe.of(recipe).getRealParallels()));
     }
 }

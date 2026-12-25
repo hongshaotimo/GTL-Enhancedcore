@@ -56,8 +56,11 @@ final class ConfigRulesScreen extends ConfigPage {
                 result = StartupConfig.update(original, new StartupConfig.Settings(structures, enhancements, automatic,
                         Integer.parseInt(background), Integer.parseInt(builder), Integer.parseInt(mapRaster)));
             } else if (kind == ConfigCatalog.COMMON) {
-                result = "[claim_replacement_terminal]\nenabled=" + enabled + "\nreplace_interval_ticks="
-                        + Integer.parseInt(interval) + "\n";
+                // Keep all unrelated sections and their comments, including the local sky.
+                var common = new com.electronwill.nightconfig.toml.TomlParser().parse(new java.io.StringReader(original));
+                common.set("claim_replacement_terminal.enabled", enabled);
+                common.set("claim_replacement_terminal.replace_interval_ticks", Integer.parseInt(interval));
+                result = new com.electronwill.nightconfig.toml.TomlWriter().writeToString(common);
             } else {
                 result = com.gtl.enhancedcore.client.config.PreviewLayerConfig.update(original, previewLayers);
             }

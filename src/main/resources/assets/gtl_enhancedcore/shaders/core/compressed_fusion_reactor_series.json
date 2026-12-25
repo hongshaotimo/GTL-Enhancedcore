@@ -130,6 +130,14 @@
       "values": [
         1.0
       ]
+    },
+    {
+      "name": "OpticalSurface",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1
+      ]
     }
   ]
 }

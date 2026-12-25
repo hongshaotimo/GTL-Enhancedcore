@@ -1,0 +1,688 @@
+{
+  "schema": 1,
+  "entries": {
+    "gtceu:advanced_hyper_reactor": [
+      {
+        "fingerprint": "f01897502fe83f549c4a61e8f4b702ec22b3c9fa8550487c1f00dfa45993f5fa",
+        "path": "gtceu_advanced_hyper_reactor-f01897502fe83f54.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          11,
+          16,
+          11
+        ]
+      }
+    ],
+    "gtceu:advanced_infinite_driller": [
+      {
+        "fingerprint": "7f843a0a79caa44d50e1d394f50090bb3b3deb076324bf0424f4d92f4b4e8231",
+        "path": "gtceu_advanced_infinite_driller-7f843a0a79caa44d.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          25,
+          42,
+          26
+        ]
+      }
+    ],
+    "gtceu:advanced_rare_earth_centrifugal": [
+      {
+        "fingerprint": "da935fbb259a50070b7c7df124526a6e9f1537928a216bfdf6ae65ccc90e7150",
+        "path": "gtceu_advanced_rare_earth_centrifugal-da935fbb259a5007.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          23,
+          13,
+          24
+        ]
+      },
+      {
+        "fingerprint": "ff184aa7c4449c08e9f2b13652fef03c527f8620cd89f8366b6888a4f10fab26",
+        "path": "gtceu_advanced_rare_earth_centrifugal-ff184aa7c4449c08.mask.gz",
+        "maskSha256": "7d0e9c331517e7e2b28a544d1a5b5d073946ce54a258d2c9f0335e4ed5c142a9",
+        "count": 6,
+        "shape": [
+          23,
+          13,
+          24
+        ]
+      }
+    ],
+    "gtceu:annihilate_generator": [
+      {
+        "fingerprint": "8895138cd1fbbd68de6fdbe5284b6e1ad6c67ba1363d92ffb0071fe16d0eb68d",
+        "path": "gtceu_annihilate_generator-8895138cd1fbbd68.mask.gz",
+        "maskSha256": "66a6de264634cbf9535eaceb0f38148b1146a84314926bfb7cbba1bf5c8c2913",
+        "count": 729,
+        "shape": [
+          121,
+          112,
+          109
+        ]
+      }
+    ],
+    "gtceu:bedrock_drilling_rig": [
+      {
+        "fingerprint": "9db4dc1e4618b8ee228b367608f95f1c218a6fc4a871351bd5d44a9790723ede",
+        "path": "gtceu_bedrock_drilling_rig-9db4dc1e4618b8ee.mask.gz",
+        "maskSha256": "d80390b8fb6a95e5b0d94c44c1fa6c65c34c565b71a9668fcab01ba0e9835079",
+        "count": 2,
+        "shape": [
+          11,
+          9,
+          11
+        ]
+      }
+    ],
+    "gtceu:chemical_distort": [
+      {
+        "fingerprint": "6064925bdf0b4ebad180ce1f9e006e262989c1765fec6b98eb9410a8e46f47b3",
+        "path": "gtceu_chemical_distort-6064925bdf0b4eba.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          11,
+          28,
+          11
+        ]
+      }
+    ],
+    "gtceu:dimensionally_transcendent_dirt_forge": [
+      {
+        "fingerprint": "15540bedc32b6a3910ad70ab50fd1c8a49fc01a1c1ed44acbd8ac101e6205b2d",
+        "path": "gtceu_dimensionally_transcendent_dirt_forge-15540bedc32b6a39.mask.gz",
+        "maskSha256": "0178741a71326afea9159082d58845b8d736f66b9541bef873b14aa1ff4af7cd",
+        "count": 192,
+        "shape": [
+          33,
+          24,
+          33
+        ]
+      }
+    ],
+    "gtceu:dimensionally_transcendent_plasma_forge": [
+      {
+        "fingerprint": "aafa1d83c9bcc9bff281b4e9ac29aadb145c9870f48f447a14728e16d368b971",
+        "path": "gtceu_dimensionally_transcendent_plasma_forge-aafa1d83c9bcc9bf.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          33,
+          24,
+          33
+        ]
+      }
+    ],
+    "gtceu:dimensionally_transcendent_steam_oven": [
+      {
+        "fingerprint": "15540bedc32b6a3910ad70ab50fd1c8a49fc01a1c1ed44acbd8ac101e6205b2d",
+        "path": "gtceu_dimensionally_transcendent_steam_oven-15540bedc32b6a39.mask.gz",
+        "maskSha256": "0178741a71326afea9159082d58845b8d736f66b9541bef873b14aa1ff4af7cd",
+        "count": 192,
+        "shape": [
+          33,
+          24,
+          33
+        ]
+      }
+    ],
+    "gtceu:dyson_sphere": [
+      {
+        "fingerprint": "044ae45d9c8f99e99811e517c1bea62016f07827ca4dc432ffd1764d88f76b50",
+        "path": "gtceu_dyson_sphere-044ae45d9c8f99e9.mask.gz",
+        "maskSha256": "6800e42bdccabe4d02927fb47e482a9c6c80291d361ecade519a70a78d5056c0",
+        "count": 519,
+        "shape": [
+          31,
+          27,
+          32
+        ]
+      }
+    ],
+    "gtceu:large_block_conversion_room": [
+      {
+        "fingerprint": "4769c62f1a0ac3c45d5cf9d38fe3d904e58203b66d3133ffbde3c5914e31e43b",
+        "path": "gtceu_large_block_conversion_room-4769c62f1a0ac3c4.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          11,
+          10,
+          11
+        ]
+      }
+    ],
+    "gtceu:large_chemical_plant": [
+      {
+        "fingerprint": "94ac2bde1593723d323509f8afdbf76afec87e7cae80e872a8697b4c0714fa9f",
+        "path": "gtceu_large_chemical_plant-94ac2bde1593723d.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          11,
+          9,
+          11
+        ]
+      }
+    ],
+    "gtceu:large_incubator": [
+      {
+        "fingerprint": "4d8cfcf5584e0620745917cb22a706f7b6438ae0ee966c7e3dfd08b932b15c9c",
+        "path": "gtceu_large_incubator-4d8cfcf5584e0620.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          13,
+          7,
+          13
+        ]
+      }
+    ],
+    "gtceu:luv_compressed_fusion_reactor": [
+      {
+        "fingerprint": "5ad0e1c4b7f55c247d397ad3ab51ad0ceca84edb07c29fc4b91ab6316b81c6b7",
+        "path": "gtceu_luv_compressed_fusion_reactor-5ad0e1c4b7f55c24.mask.gz",
+        "maskSha256": "4bc340ee40f98686ebb0abd19f7a03639ebf25da962e86986d99823dd51aba05",
+        "count": 164,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      }
+    ],
+    "gtceu:molecular_assembler_matrix": [
+      {
+        "fingerprint": "f4750d93455bc67ece94054d67c3edade33b6d00b997160f2c84bfa9f41fa5f4",
+        "path": "gtceu_molecular_assembler_matrix-f4750d93455bc67e.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          37,
+          19,
+          37
+        ]
+      }
+    ],
+    "gtceu:petrochemical_plant": [
+      {
+        "fingerprint": "3ec3174ef0621db7c063e9d265d63d9c36176be52063cf32f7eefa9e931b1dd9",
+        "path": "gtceu_petrochemical_plant-3ec3174ef0621db7.mask.gz",
+        "maskSha256": "30bf77db04203195b46ad11cb1d41e6eaa1649370443339978b872087962e09c",
+        "count": 47,
+        "shape": [
+          10,
+          14,
+          11
+        ]
+      },
+      {
+        "fingerprint": "de140d1f978b95ba1c3bd8cda949aab4f0882e91fe5e667f11440e8e4761d9f4",
+        "path": "gtceu_petrochemical_plant-de140d1f978b95ba.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          10,
+          14,
+          11
+        ]
+      }
+    ],
+    "gtceu:space_cosmic_probe_receivers": [
+      {
+        "fingerprint": "e784f68a7a80a312854bcad594d650c96bcd0dbdfbce2d8e1141d8183e03e5e2",
+        "path": "gtceu_space_cosmic_probe_receivers-e784f68a7a80a312.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          37,
+          31,
+          38
+        ]
+      }
+    ],
+    "gtceu:space_elevator": [
+      {
+        "fingerprint": "7c74e276984465322001b01c546ccf46f2a7bd442c61d801f75c5d32424645b2",
+        "path": "gtceu_space_elevator-7c74e27698446532.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          35,
+          43,
+          35
+        ]
+      }
+    ],
+    "gtceu:space_probe_surface_reception": [
+      {
+        "fingerprint": "481bb0442004d8a980d33f196bfa8ebdeb85f7bd0b202e74a050ae46d2a9dfb8",
+        "path": "gtceu_space_probe_surface_reception-481bb0442004d8a9.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          15,
+          10,
+          15
+        ]
+      }
+    ],
+    "gtceu:stellar_forge": [
+      {
+        "fingerprint": "976198990f61a66feea5828170f6d70c4042ec3cfd46722730f8246e8096b547",
+        "path": "gtceu_stellar_forge-976198990f61a66f.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          15,
+          9,
+          15
+        ]
+      }
+    ],
+    "gtceu:super_computation": [
+      {
+        "fingerprint": "8bcf2b4c966e2654ccf7c7bca79cded66cb1bc85983d1436e0e1b0770d190723",
+        "path": "gtceu_super_computation-8bcf2b4c966e2654.mask.gz",
+        "maskSha256": "9f69f866110e56d4c423b4479a2e091691b0097aab765ed0f89cacf617b89860",
+        "count": 124,
+        "shape": [
+          15,
+          9,
+          15
+        ]
+      }
+    ],
+    "gtceu:suprachronal_assembly_line": [
+      {
+        "fingerprint": "c8fabe65f7bbf489af2826de72339b82fef181317307d86cc424aee484f181c1",
+        "path": "gtceu_suprachronal_assembly_line-c8fabe65f7bbf489.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          35,
+          131,
+          35
+        ]
+      }
+    ],
+    "gtceu:uev_compressed_fusion_reactor": [
+      {
+        "fingerprint": "1260aebdf6717ff0e3c12bafc233a23e59fbaf5e979b2741508154b5ee345af2",
+        "path": "gtceu_uev_compressed_fusion_reactor-1260aebdf6717ff0.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      },
+      {
+        "fingerprint": "5ad0e1c4b7f55c247d397ad3ab51ad0ceca84edb07c29fc4b91ab6316b81c6b7",
+        "path": "gtceu_uev_compressed_fusion_reactor-5ad0e1c4b7f55c24.mask.gz",
+        "maskSha256": "4bc340ee40f98686ebb0abd19f7a03639ebf25da962e86986d99823dd51aba05",
+        "count": 164,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      }
+    ],
+    "gtceu:uhv_compressed_fusion_reactor": [
+      {
+        "fingerprint": "5ad0e1c4b7f55c247d397ad3ab51ad0ceca84edb07c29fc4b91ab6316b81c6b7",
+        "path": "gtceu_uhv_compressed_fusion_reactor-5ad0e1c4b7f55c24.mask.gz",
+        "maskSha256": "4bc340ee40f98686ebb0abd19f7a03639ebf25da962e86986d99823dd51aba05",
+        "count": 164,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      }
+    ],
+    "gtceu:uv_compressed_fusion_reactor": [
+      {
+        "fingerprint": "5ad0e1c4b7f55c247d397ad3ab51ad0ceca84edb07c29fc4b91ab6316b81c6b7",
+        "path": "gtceu_uv_compressed_fusion_reactor-5ad0e1c4b7f55c24.mask.gz",
+        "maskSha256": "4bc340ee40f98686ebb0abd19f7a03639ebf25da962e86986d99823dd51aba05",
+        "count": 164,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      }
+    ],
+    "gtceu:zpm_compressed_fusion_reactor": [
+      {
+        "fingerprint": "5ad0e1c4b7f55c247d397ad3ab51ad0ceca84edb07c29fc4b91ab6316b81c6b7",
+        "path": "gtceu_zpm_compressed_fusion_reactor-5ad0e1c4b7f55c24.mask.gz",
+        "maskSha256": "4bc340ee40f98686ebb0abd19f7a03639ebf25da962e86986d99823dd51aba05",
+        "count": 164,
+        "shape": [
+          47,
+          7,
+          47
+        ]
+      }
+    ],
+    "gtl_enhancedcore:causality_terminal": [
+      {
+        "fingerprint": "bb98450fab5df026c4c573bfa97ea35de74d09939ea03426fa5f62272d74a45a",
+        "path": "gtl_enhancedcore_causality_terminal-bb98450fab5df026.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          209,
+          185,
+          191
+        ]
+      }
+    ],
+    "gtl_enhancedcore:compressed_fusion_reactor_series": [
+      {
+        "fingerprint": "de4ae0587c72d729988f34ee846a022fbf41dbf88ea27b14400d54b93ae8997f",
+        "path": "gtl_enhancedcore_compressed_fusion_reactor_series-de4ae0587c72d729.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          75,
+          53,
+          66
+        ]
+      }
+    ],
+    "gtl_enhancedcore:dragon_field_proliferation_core": [
+      {
+        "fingerprint": "78bb44a4a3bcde6073a16a68fe3423e2bb9fe5a562cfa709a0ca3a300191893c",
+        "path": "gtl_enhancedcore_dragon_field_proliferation_core-78bb44a4a3bcde60.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          252,
+          108,
+          120
+        ]
+      }
+    ],
+    "gtl_enhancedcore:extreme_reactor": [
+      {
+        "fingerprint": "9ef7150ff802cb17d712fade9fb4361ce4dd557f7356f3f0f7dce56df98a5a6a",
+        "path": "gtl_enhancedcore_extreme_reactor-9ef7150ff802cb17.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          41,
+          41,
+          41
+        ]
+      }
+    ],
+    "gtl_enhancedcore:fusion_reactor_series": [
+      {
+        "fingerprint": "41d47cb10e914118c995384f7064500bf537989e41879a11494289064c5ef06e",
+        "path": "gtl_enhancedcore_fusion_reactor_series-41d47cb10e914118.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          39,
+          31,
+          29
+        ]
+      }
+    ],
+    "gtl_enhancedcore:hadron_catalytic_refinery": [
+      {
+        "fingerprint": "8d573c34a896ee3b012ac2014917ec615d1d11fb3ab3a7649911c787dcb3e3ef",
+        "path": "gtl_enhancedcore_hadron_catalytic_refinery-8d573c34a896ee3b.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          17,
+          25,
+          17
+        ]
+      }
+    ],
+    "gtl_enhancedcore:high_flux_breeder_reactor": [
+      {
+        "fingerprint": "483530a06d2be4c8aece0d7ae8a238192547dcc3ecafcfffb658888a6eaa3a9b",
+        "path": "gtl_enhancedcore_high_flux_breeder_reactor-483530a06d2be4c8.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          55,
+          58,
+          49
+        ]
+      }
+    ],
+    "gtl_enhancedcore:infinity_singularity_compressor": [
+      {
+        "fingerprint": "69470e7b7b56185bc1b48c8677059cf143c489ca31a029204e9fc22cd92fc59d",
+        "path": "gtl_enhancedcore_infinity_singularity_compressor-69470e7b7b56185b.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          283,
+          116,
+          283
+        ]
+      }
+    ],
+    "gtl_enhancedcore:lanthanide_refining_hub": [
+      {
+        "fingerprint": "f7c26791f3ccaab0d135ca5acda1b62b1314dcd4581ef2a97f251be1f06b2ecd",
+        "path": "gtl_enhancedcore_lanthanide_refining_hub-f7c26791f3ccaab0.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          57,
+          47,
+          71
+        ]
+      }
+    ],
+    "gtl_enhancedcore:large_furnace": [
+      {
+        "fingerprint": "fbb65b25308edc4dceba904acbe95068003b103f964bd07513c72c3b747d6534",
+        "path": "gtl_enhancedcore_large_furnace-fbb65b25308edc4d.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          11,
+          13,
+          12
+        ]
+      }
+    ],
+    "gtl_enhancedcore:nano_forge_series": [
+      {
+        "fingerprint": "ab83e48fefd7a5c81772cd8817adcf31cf89ea644c8447f509f1d2e0cd016bdb",
+        "path": "gtl_enhancedcore_nano_forge_series-ab83e48fefd7a5c8.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          100,
+          157,
+          101
+        ]
+      }
+    ],
+    "gtl_enhancedcore:neutron_control_factory": [
+      {
+        "fingerprint": "c5974389fefa146130e83bb04a776e32035fe2ceff3825e8a0395f5dcfde37b8",
+        "path": "gtl_enhancedcore_neutron_control_factory-c5974389fefa1461.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          23,
+          21,
+          21
+        ]
+      }
+    ],
+    "gtl_enhancedcore:plasma_machine_tool": [
+      {
+        "fingerprint": "7105bcfa7703739179b3f602160a8945208a26d07945fc65b7e968f3d9789bee",
+        "path": "gtl_enhancedcore_plasma_machine_tool-7105bcfa77037391.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          17,
+          12,
+          23
+        ]
+      }
+    ],
+    "gtl_enhancedcore:platinum_refining_matrix": [
+      {
+        "fingerprint": "9674ece424989a08f7922173df4b6f10af096a469362dee3a788fa9975e20272",
+        "path": "gtl_enhancedcore_platinum_refining_matrix-9674ece424989a08.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          29,
+          19,
+          33
+        ]
+      }
+    ],
+    "gtl_enhancedcore:quantum_mass_spectrum_array": [
+      {
+        "fingerprint": "a23ce7b039e7f1abcd4d9f12a33cb9c3f4a43d332811d30da89ad04ff58df112",
+        "path": "gtl_enhancedcore_quantum_mass_spectrum_array-a23ce7b039e7f1ab.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          23,
+          13,
+          19
+        ]
+      }
+    ],
+    "gtl_enhancedcore:star_core_stripper": [
+      {
+        "fingerprint": "7af7bff0b19642d0f3e051c1eda159fbaf3fa2c1ce916e9d9d88171a636114e5",
+        "path": "gtl_enhancedcore_star_core_stripper-7af7bff0b19642d0.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          123,
+          123,
+          73
+        ]
+      }
+    ],
+    "gtl_enhancedcore:stellar_confinement_fusion_reactor": [
+      {
+        "fingerprint": "0648c602bfd8f6e0377cffa43e3fc452f4cefa8aaca2865f96256ab17e593c3d",
+        "path": "gtl_enhancedcore_stellar_confinement_fusion_reactor-0648c602bfd8f6e0.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          213,
+          103,
+          125
+        ]
+      }
+    ],
+    "gtl_enhancedcore:superconducting_fusion_assembler": [
+      {
+        "fingerprint": "e73769154e474caf68ac31e9cb1969de388eaf6dfdea310997814e3bc60e9b78",
+        "path": "gtl_enhancedcore_superconducting_fusion_assembler-e73769154e474caf.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          21,
+          14,
+          21
+        ]
+      }
+    ],
+    "gtl_enhancedcore:universal_joint_factory": [
+      {
+        "fingerprint": "439200f55448dd0a13712c2ca9d3cc5246eb9bb0e7d8e6a305a2df5c179eeeab",
+        "path": "gtl_enhancedcore_universal_joint_factory-439200f55448dd0a.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          107,
+          65,
+          40
+        ]
+      }
+    ],
+    "gtl_enhancedcore:void_constrained_mining_field": [
+      {
+        "fingerprint": "8717845df2aa387ec20f45fde538a57bdd27eb2af43837f4c9b3b482159db297",
+        "path": "gtl_enhancedcore_void_constrained_mining_field-8717845df2aa387e.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          103,
+          61,
+          62
+        ]
+      }
+    ],
+    "gtl_enhancedcore:weather_anchor": [
+      {
+        "fingerprint": "8d3e50e64838d69a8a680c690909631fb6c50aaf9c28b573b5fc0475248aebc3",
+        "path": "gtl_enhancedcore_weather_anchor-8d3e50e64838d69a.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          23,
+          29,
+          23
+        ]
+      }
+    ],
+    "gtladditions:exotic_chemical_complex": [
+      {
+        "fingerprint": "c90df3d7cae56fc60ce7a3372ce190255173a9dba21a4ed0576de129b461735e",
+        "path": "gtladditions_exotic_chemical_complex-c90df3d7cae56fc6.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          87,
+          49,
+          87
+        ]
+      }
+    ],
+    "gtladditions:inferno_cleft_smelting_vault": [
+      {
+        "fingerprint": "b0679f5f193ed247f15b4f4f75e349231761c63d8729c77c5ce50ad0c5e6bc76",
+        "path": "gtladditions_inferno_cleft_smelting_vault-b0679f5f193ed247.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          17,
+          46,
+          17
+        ]
+      }
+    ],
+    "gtladditions:space_elevator_mkii": [
+      {
+        "fingerprint": "be45d8d50a2286a498cea7d688214753a72867efb0ce0bd07b293ea885d1ea9f",
+        "path": "gtladditions_space_elevator_mkii-be45d8d50a2286a4.mask.gz",
+        "maskSha256": "d7e06b7e55b502d2d1951c8d793414d9b52c1dee92132ff112c0980c691a2e53",
+        "count": 0,
+        "shape": [
+          89,
+          91,
+          89
+        ]
+      }
+    ]
+  }
+}

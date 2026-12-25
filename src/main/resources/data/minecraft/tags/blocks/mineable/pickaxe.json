@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "gtl_enhancedcore:multiblock_builder"
+    "gtl_enhancedcore:multiblock_builder",
+    "gtl_enhancedcore:me_quest_relay"
   ]
 }

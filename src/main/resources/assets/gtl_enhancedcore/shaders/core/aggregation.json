@@ -1,11 +1,85 @@
 {
   "vertex": "gtl_enhancedcore:aggregation",
   "fragment": "gtl_enhancedcore:aggregation",
-  "attributes": ["Position", "UV0", "Color", "Normal"],
-  "samplers": [{"name": "Sampler0"}],
+  "attributes": [
+    "Position",
+    "UV0",
+    "Color",
+    "Normal"
+  ],
+  "samplers": [
+    {
+      "name": "Sampler0"
+    },
+    {
+      "name": "AlloyEnvironment"
+    },
+    {
+      "name": "AlloyRelief"
+    }
+  ],
   "uniforms": [
-    {"name": "ModelViewMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
-    {"name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]},
-    {"name": "Exposure", "type": "float", "count": 1, "values": [1]}
+    {
+      "name": "ModelViewMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "ProjMat",
+      "type": "matrix4x4",
+      "count": 16,
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    {
+      "name": "Exposure",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1
+      ]
+    },
+    {
+      "name": "FinishReady",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
+      ]
+    }
   ]
 }

@@ -1,0 +1,814 @@
+{
+  "id": "gtceu:advanced_assembly_line",
+  "version": "AAL-1",
+  "basis": [
+    "+X",
+    "+Y",
+    "+Z"
+  ],
+  "front": "+Z",
+  "controller": [
+    35,
+    3,
+    40
+  ],
+  "pieces": {
+    "head": {
+      "size": [
+        52,
+        43,
+        41
+      ],
+      "sha256": "1fbf0c86edcbef55241a392e44e2759aec670e70d89a3196cf5d67a01c9a2ec1"
+    },
+    "repeat": {
+      "size": [
+        1,
+        43,
+        41
+      ],
+      "sha256": "b313dfd8c5b85ccbf420359d00106898fe843be980a9a88aa331a6f9221998ff"
+    },
+    "tail": {
+      "size": [
+        52,
+        43,
+        41
+      ],
+      "sha256": "46a0dd752d74f9d140e8a05d556326383d1091f0b7c004bdc44a6e0847e59a2b"
+    }
+  },
+  "min": 7,
+  "max": 63,
+  "roles": {
+    "I": "head and middle native I",
+    "Y": "native Y",
+    "O": "native tail O",
+    "F": "native F",
+    "D": "native D",
+    "T": "countBlock Unit",
+    "A": "native A",
+    "G": "native G",
+    "R": "native R",
+    "controller": "@ = original S",
+    "rest": "literal except space = any"
+  },
+  "blocks": {
+    "B": "gtceu:robust_machine_casing",
+    "C": "gtceu:solid_machine_casing",
+    "A": "gtceu:assembly_line_casing",
+    "T": "gtlcore:advanced_assembly_line_unit",
+    "G": "gtceu:assembly_line_grating",
+    "R": "gtceu:laminated_glass",
+    "K": "gtceu:computer_heat_vent",
+    "H": "gtceu:orange_lamp",
+    "Q": "gtceu:white_lamp",
+    "J": "gtceu:heat_vent",
+    "E": "gtceu:clean_machine_casing",
+    "V": "gtceu:tungstensteel_pipe_casing",
+    "W": "kubejs:high_strength_concrete"
+  },
+  "entries": [
+    {
+      "repeat": 7,
+      "T": 9,
+      "inputs": 8,
+      "speed": 91,
+      "size": [
+        111,
+        43,
+        41
+      ],
+      "nonair": 25287,
+      "sha256": "cfa394d7fc0c1066208867648220040cfc9803b7e23ac6f59cd564099922320c"
+    },
+    {
+      "repeat": 8,
+      "T": 10,
+      "inputs": 9,
+      "speed": 90,
+      "size": [
+        112,
+        43,
+        41
+      ],
+      "nonair": 25442,
+      "sha256": "baaef5b162ddb506e69a86bae242bce6a980938433a3b5ac2928f4a7b285ab72"
+    },
+    {
+      "repeat": 9,
+      "T": 11,
+      "inputs": 10,
+      "speed": 89,
+      "size": [
+        113,
+        43,
+        41
+      ],
+      "nonair": 25597,
+      "sha256": "770ca697d4f0626bf7f21c45dc28bf22b35177bd835897800a7742aed90e1a83"
+    },
+    {
+      "repeat": 10,
+      "T": 12,
+      "inputs": 11,
+      "speed": 88,
+      "size": [
+        114,
+        43,
+        41
+      ],
+      "nonair": 25752,
+      "sha256": "5f0e974b7d95735b1c7775a8b371d787b76e08e876fe993041b60e9d35719186"
+    },
+    {
+      "repeat": 11,
+      "T": 13,
+      "inputs": 12,
+      "speed": 87,
+      "size": [
+        115,
+        43,
+        41
+      ],
+      "nonair": 25907,
+      "sha256": "bbebbabf3a61dc8e5acee5a8861a6e6e2bf6af42952adebb5ea4a065c9d55174"
+    },
+    {
+      "repeat": 12,
+      "T": 14,
+      "inputs": 13,
+      "speed": 86,
+      "size": [
+        116,
+        43,
+        41
+      ],
+      "nonair": 26062,
+      "sha256": "0865a0d6eb10ae2f9901ffc246ea53de9f5047123b7a7a1560eb1aa8057516ca"
+    },
+    {
+      "repeat": 13,
+      "T": 15,
+      "inputs": 14,
+      "speed": 85,
+      "size": [
+        117,
+        43,
+        41
+      ],
+      "nonair": 26217,
+      "sha256": "8864a0a50a3339ec95268d1866e75704f107702120b5da8b8ed3c5fcde0b992d"
+    },
+    {
+      "repeat": 14,
+      "T": 16,
+      "inputs": 15,
+      "speed": 84,
+      "size": [
+        118,
+        43,
+        41
+      ],
+      "nonair": 26372,
+      "sha256": "626a92aa944f0a727c717f89a38e3e96e9025d6a39996e93e429bc25f6d2a143"
+    },
+    {
+      "repeat": 15,
+      "T": 17,
+      "inputs": 16,
+      "speed": 83,
+      "size": [
+        119,
+        43,
+        41
+      ],
+      "nonair": 26527,
+      "sha256": "e8593f6cd82873e5c6fafbcbed26cc9394d231458711bd869eea9548c61db369"
+    },
+    {
+      "repeat": 16,
+      "T": 18,
+      "inputs": 17,
+      "speed": 82,
+      "size": [
+        120,
+        43,
+        41
+      ],
+      "nonair": 26682,
+      "sha256": "ef78c98b29636ebea7a54d17dbf2c0c9beed065e9710200cee123d456ffa2fb9"
+    },
+    {
+      "repeat": 17,
+      "T": 19,
+      "inputs": 18,
+      "speed": 81,
+      "size": [
+        121,
+        43,
+        41
+      ],
+      "nonair": 26837,
+      "sha256": "3735afe120f33d9185557270ab3e2eb093e10cda1254caa1b043127ad1778ccd"
+    },
+    {
+      "repeat": 18,
+      "T": 20,
+      "inputs": 19,
+      "speed": 80,
+      "size": [
+        122,
+        43,
+        41
+      ],
+      "nonair": 26992,
+      "sha256": "ad1275c9d278e29ae0785be0ea11ff2c636d63ec82a54d6b6aff7839b461d9a2"
+    },
+    {
+      "repeat": 19,
+      "T": 21,
+      "inputs": 20,
+      "speed": 79,
+      "size": [
+        123,
+        43,
+        41
+      ],
+      "nonair": 27147,
+      "sha256": "c2bbfec9712ea339ceba5f19c860a02ae2d576cf94e59c71b3aa1a1a6ce47fce"
+    },
+    {
+      "repeat": 20,
+      "T": 22,
+      "inputs": 21,
+      "speed": 78,
+      "size": [
+        124,
+        43,
+        41
+      ],
+      "nonair": 27302,
+      "sha256": "217f69d22dc1caaf7df7b0ce28ae1e69abb8ab473137b29b2a40345f01bd0b77"
+    },
+    {
+      "repeat": 21,
+      "T": 23,
+      "inputs": 22,
+      "speed": 77,
+      "size": [
+        125,
+        43,
+        41
+      ],
+      "nonair": 27457,
+      "sha256": "3b0b65a5d7ced43dbf51d59316aa4bb6dca1ec5d9e0c378cef5e2391e6c34eea"
+    },
+    {
+      "repeat": 22,
+      "T": 24,
+      "inputs": 23,
+      "speed": 76,
+      "size": [
+        126,
+        43,
+        41
+      ],
+      "nonair": 27612,
+      "sha256": "a037be147d2209d8bd4e14b5ceb27cbab4653b5d37df4eb6a8b3b279b08b1d3a"
+    },
+    {
+      "repeat": 23,
+      "T": 25,
+      "inputs": 24,
+      "speed": 75,
+      "size": [
+        127,
+        43,
+        41
+      ],
+      "nonair": 27767,
+      "sha256": "200a44dbc3dd7186b7c6a8398fea203707f7ee47a4adb8fc9fbe0d5be3898aa9"
+    },
+    {
+      "repeat": 24,
+      "T": 26,
+      "inputs": 25,
+      "speed": 74,
+      "size": [
+        128,
+        43,
+        41
+      ],
+      "nonair": 27922,
+      "sha256": "efbb378e2ffebaf5ea456d682dbf2f6a8c96be545c0703c9c68ffc2780f50fa3"
+    },
+    {
+      "repeat": 25,
+      "T": 27,
+      "inputs": 26,
+      "speed": 73,
+      "size": [
+        129,
+        43,
+        41
+      ],
+      "nonair": 28077,
+      "sha256": "ebdd8d03f49d258cdd864dbae77ab4405a6f310c7d15302ea168087cb14491f6"
+    },
+    {
+      "repeat": 26,
+      "T": 28,
+      "inputs": 27,
+      "speed": 72,
+      "size": [
+        130,
+        43,
+        41
+      ],
+      "nonair": 28232,
+      "sha256": "d498ec66dac69a85f0f13fb8d99a1b9d3235688a156939042d17830593381aad"
+    },
+    {
+      "repeat": 27,
+      "T": 29,
+      "inputs": 28,
+      "speed": 71,
+      "size": [
+        131,
+        43,
+        41
+      ],
+      "nonair": 28387,
+      "sha256": "65fc8a47dbb81e38d8246a6f9f5b559e886920e835e5b26c91b44e728b6c7f98"
+    },
+    {
+      "repeat": 28,
+      "T": 30,
+      "inputs": 29,
+      "speed": 70,
+      "size": [
+        132,
+        43,
+        41
+      ],
+      "nonair": 28542,
+      "sha256": "21485a606b0adc3962b94efb6b9df47f6fee288ab29fc2aabd285989779871c8"
+    },
+    {
+      "repeat": 29,
+      "T": 31,
+      "inputs": 30,
+      "speed": 69,
+      "size": [
+        133,
+        43,
+        41
+      ],
+      "nonair": 28697,
+      "sha256": "f4175cd43e8b84759a40aa43045b41ce744c1290a49285409083059ba510c7e7"
+    },
+    {
+      "repeat": 30,
+      "T": 32,
+      "inputs": 31,
+      "speed": 68,
+      "size": [
+        134,
+        43,
+        41
+      ],
+      "nonair": 28852,
+      "sha256": "e792c381f134885f6d8973fcca77525bf916e1f1f83af379d11987b54cab8a32"
+    },
+    {
+      "repeat": 31,
+      "T": 33,
+      "inputs": 32,
+      "speed": 67,
+      "size": [
+        135,
+        43,
+        41
+      ],
+      "nonair": 29007,
+      "sha256": "8a3eeeb7923e6a74c52c3d18bc4ec925be7ee254eb604f5614efe797010147ed"
+    },
+    {
+      "repeat": 32,
+      "T": 34,
+      "inputs": 33,
+      "speed": 66,
+      "size": [
+        136,
+        43,
+        41
+      ],
+      "nonair": 29162,
+      "sha256": "534f0e1f7c52b96bbd13536229d1ba6c648d408c270fc4403a96f3de9c45aeec"
+    },
+    {
+      "repeat": 33,
+      "T": 35,
+      "inputs": 34,
+      "speed": 65,
+      "size": [
+        137,
+        43,
+        41
+      ],
+      "nonair": 29317,
+      "sha256": "6ddabc106f04ef8708d7b323d49d4a0227d3959f8f007734d414c4bacf31c63e"
+    },
+    {
+      "repeat": 34,
+      "T": 36,
+      "inputs": 35,
+      "speed": 64,
+      "size": [
+        138,
+        43,
+        41
+      ],
+      "nonair": 29472,
+      "sha256": "ddf2bf0f3a60d6b98bb7359ae711b08a829cde04f1e3c8ff5a17dfdfcc04687e"
+    },
+    {
+      "repeat": 35,
+      "T": 37,
+      "inputs": 36,
+      "speed": 63,
+      "size": [
+        139,
+        43,
+        41
+      ],
+      "nonair": 29627,
+      "sha256": "1acb1b1a058dd156617c2cba6c4aa67b8ceea0715b8f06e9f575414e90afd278"
+    },
+    {
+      "repeat": 36,
+      "T": 38,
+      "inputs": 37,
+      "speed": 62,
+      "size": [
+        140,
+        43,
+        41
+      ],
+      "nonair": 29782,
+      "sha256": "628a6038ad8958d048b576aedf97b90a23b9a45b93b5c6e6b3e52d2688901cab"
+    },
+    {
+      "repeat": 37,
+      "T": 39,
+      "inputs": 38,
+      "speed": 61,
+      "size": [
+        141,
+        43,
+        41
+      ],
+      "nonair": 29937,
+      "sha256": "c28ba055ceca68b3dda77659a5a6bec2e7147d365187a9ba2174ded6e468bada"
+    },
+    {
+      "repeat": 38,
+      "T": 40,
+      "inputs": 39,
+      "speed": 60,
+      "size": [
+        142,
+        43,
+        41
+      ],
+      "nonair": 30092,
+      "sha256": "2b27158be94559d2a02634711bfdbba142daa995f0e14ec345351c92aa044896"
+    },
+    {
+      "repeat": 39,
+      "T": 41,
+      "inputs": 40,
+      "speed": 59,
+      "size": [
+        143,
+        43,
+        41
+      ],
+      "nonair": 30247,
+      "sha256": "a804d25e94a621ee90533791ae562f7d0d329fe2aa9b1b2b7732e4b19fcadc7e"
+    },
+    {
+      "repeat": 40,
+      "T": 42,
+      "inputs": 41,
+      "speed": 58,
+      "size": [
+        144,
+        43,
+        41
+      ],
+      "nonair": 30402,
+      "sha256": "ab22078456f82f5df038f68aee0537b9246e75041c9b591e47bbb1ac17b39b57"
+    },
+    {
+      "repeat": 41,
+      "T": 43,
+      "inputs": 42,
+      "speed": 57,
+      "size": [
+        145,
+        43,
+        41
+      ],
+      "nonair": 30557,
+      "sha256": "badfd590a7f9fad60695d86bbfce71abc8c00c40cab929255dcc4cb91e4d8cfa"
+    },
+    {
+      "repeat": 42,
+      "T": 44,
+      "inputs": 43,
+      "speed": 56,
+      "size": [
+        146,
+        43,
+        41
+      ],
+      "nonair": 30712,
+      "sha256": "c3f51cb7c59277235a0ee9ee75e6ef29b6521e6cea6cd21e1a8772f884bf500b"
+    },
+    {
+      "repeat": 43,
+      "T": 45,
+      "inputs": 44,
+      "speed": 55,
+      "size": [
+        147,
+        43,
+        41
+      ],
+      "nonair": 30867,
+      "sha256": "aeb6b72f4e208dbe1453f2217e9c5626c704b0b33c7ae8bf2b1c5db1c74efc5e"
+    },
+    {
+      "repeat": 44,
+      "T": 46,
+      "inputs": 45,
+      "speed": 54,
+      "size": [
+        148,
+        43,
+        41
+      ],
+      "nonair": 31022,
+      "sha256": "530bd66c05a61ac577664478435b59f235104dc0d9d57210b8a4f1b23451c459"
+    },
+    {
+      "repeat": 45,
+      "T": 47,
+      "inputs": 46,
+      "speed": 53,
+      "size": [
+        149,
+        43,
+        41
+      ],
+      "nonair": 31177,
+      "sha256": "6620f5eb15ccb55fecf569dcfeea971db75faf9adbfa98166c750b19171ebaa9"
+    },
+    {
+      "repeat": 46,
+      "T": 48,
+      "inputs": 47,
+      "speed": 52,
+      "size": [
+        150,
+        43,
+        41
+      ],
+      "nonair": 31332,
+      "sha256": "c246be745ef5cd8b626c10432ca7ef16911f64c22ecad23885b310e841786271"
+    },
+    {
+      "repeat": 47,
+      "T": 49,
+      "inputs": 48,
+      "speed": 51,
+      "size": [
+        151,
+        43,
+        41
+      ],
+      "nonair": 31487,
+      "sha256": "829842b14de4f431b180f9b6fcc8bd502cd9362094dc698936846707035f014b"
+    },
+    {
+      "repeat": 48,
+      "T": 50,
+      "inputs": 49,
+      "speed": 50,
+      "size": [
+        152,
+        43,
+        41
+      ],
+      "nonair": 31642,
+      "sha256": "31713c2dc620ff028238e5ade856ca86608ef552709fd485461c629a965a6d74"
+    },
+    {
+      "repeat": 49,
+      "T": 51,
+      "inputs": 50,
+      "speed": 49,
+      "size": [
+        153,
+        43,
+        41
+      ],
+      "nonair": 31797,
+      "sha256": "ffde2e03e2a7431d1b37848cc1a5d541c4dec4c1a4f9c4f459cd1b68b7d27cbe"
+    },
+    {
+      "repeat": 50,
+      "T": 52,
+      "inputs": 51,
+      "speed": 48,
+      "size": [
+        154,
+        43,
+        41
+      ],
+      "nonair": 31952,
+      "sha256": "eec66c688acc1b58894857effbb255d8d2f5173c61f43e27cccb10ef9a1cd53b"
+    },
+    {
+      "repeat": 51,
+      "T": 53,
+      "inputs": 52,
+      "speed": 47,
+      "size": [
+        155,
+        43,
+        41
+      ],
+      "nonair": 32107,
+      "sha256": "f348e77f80eb75b95c7586665ade224a57f19293cd46c816dc83b78dad22a59f"
+    },
+    {
+      "repeat": 52,
+      "T": 54,
+      "inputs": 53,
+      "speed": 46,
+      "size": [
+        156,
+        43,
+        41
+      ],
+      "nonair": 32262,
+      "sha256": "45edaafeffd0552351494af6839be08cce2dee4d4ddbf8b4a5d747050b279663"
+    },
+    {
+      "repeat": 53,
+      "T": 55,
+      "inputs": 54,
+      "speed": 45,
+      "size": [
+        157,
+        43,
+        41
+      ],
+      "nonair": 32417,
+      "sha256": "7f4671c68bcbc4367e96d4d5b78ff53fdc8c0c71db9f4cb829b4cae25bb128c1"
+    },
+    {
+      "repeat": 54,
+      "T": 56,
+      "inputs": 55,
+      "speed": 44,
+      "size": [
+        158,
+        43,
+        41
+      ],
+      "nonair": 32572,
+      "sha256": "b05ba5b4fe68672b4090ab6d249377dc9953c6ff7107aa9604c3732aa32a0ba7"
+    },
+    {
+      "repeat": 55,
+      "T": 57,
+      "inputs": 56,
+      "speed": 43,
+      "size": [
+        159,
+        43,
+        41
+      ],
+      "nonair": 32727,
+      "sha256": "ee4bce121b8d5994dd5c0a48b4ddce0acd0c85711dcfbc80172eee13dfb27935"
+    },
+    {
+      "repeat": 56,
+      "T": 58,
+      "inputs": 57,
+      "speed": 42,
+      "size": [
+        160,
+        43,
+        41
+      ],
+      "nonair": 32882,
+      "sha256": "fe6b8764482e55062e2a7c2a492cd4deecdf5fba2ed420ad2e8dea2979c26cfb"
+    },
+    {
+      "repeat": 57,
+      "T": 59,
+      "inputs": 58,
+      "speed": 41,
+      "size": [
+        161,
+        43,
+        41
+      ],
+      "nonair": 33037,
+      "sha256": "b23fea933e12f581550bf6a4549f770a5f430bc9681b597a0195e370471797c9"
+    },
+    {
+      "repeat": 58,
+      "T": 60,
+      "inputs": 59,
+      "speed": 40,
+      "size": [
+        162,
+        43,
+        41
+      ],
+      "nonair": 33192,
+      "sha256": "86ce355809fc3acf5754585ce97425bd683ad8f136b904baeb06891726c66e1d"
+    },
+    {
+      "repeat": 59,
+      "T": 61,
+      "inputs": 60,
+      "speed": 39,
+      "size": [
+        163,
+        43,
+        41
+      ],
+      "nonair": 33347,
+      "sha256": "fa7d8ebc74a8e73325d9493c00198f262432a7ccfcf7da35bfe87fe1809f7792"
+    },
+    {
+      "repeat": 60,
+      "T": 62,
+      "inputs": 61,
+      "speed": 38,
+      "size": [
+        164,
+        43,
+        41
+      ],
+      "nonair": 33502,
+      "sha256": "1c6abff46b3881dcbaf076920bf6fc0144ba5994356b4d405629ad776c74886d"
+    },
+    {
+      "repeat": 61,
+      "T": 63,
+      "inputs": 62,
+      "speed": 37,
+      "size": [
+        165,
+        43,
+        41
+      ],
+      "nonair": 33657,
+      "sha256": "a6eaa16e949df945b7263c43d816f6d6e195b9f86119fd65b62347a49b6c797e"
+    },
+    {
+      "repeat": 62,
+      "T": 64,
+      "inputs": 63,
+      "speed": 36,
+      "size": [
+        166,
+        43,
+        41
+      ],
+      "nonair": 33812,
+      "sha256": "4ed3cf5046208df0021ff63da29886fff5ec2df576e4d9327a263ef73880350e"
+    },
+    {
+      "repeat": 63,
+      "T": 65,
+      "inputs": 64,
+      "speed": 35,
+      "size": [
+        167,
+        43,
+        41
+      ],
+      "nonair": 33967,
+      "sha256": "ebdf3bc5678ede6c3db2f2b7f7d14cde8f627449a3acc30a571820d6cd4fa3cb"
+    }
+  ]
+}

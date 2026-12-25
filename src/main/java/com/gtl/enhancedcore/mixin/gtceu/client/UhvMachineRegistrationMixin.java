@@ -15,7 +15,7 @@ public abstract class UhvMachineRegistrationMixin {
     @Inject(method = "register()Lcom/gregtechceu/gtceu/api/machine/MachineDefinition;", at = @At("HEAD"))
     private void enhanced$registerUhvAttachment(CallbackInfoReturnable<MachineDefinition> cir) {
         var builder = (MachineBuilder<?>) (Object) this;
-        if (MachineOverrideConfig.current().replaceOriginalStructures() && UhvMachineRenderer.targets(builder.id))
+        if (com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(builder.id) && UhvMachineRenderer.targets(builder.id))
             builder.hasTESR(true);
     }
 }

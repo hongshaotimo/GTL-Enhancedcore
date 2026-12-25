@@ -42,48 +42,48 @@ final class IntegratedFactoryRegression {
                 .equals(manifest.get("sourceSha256").getAsString()), "original schematic retained");
         check(manifest.getAsJsonObject("counts").get("J").getAsInt() == 4,
                 "archived WorldEdit schematic records its four original lamps");
-        // UJ-2 retains the archived panel coordinates, not the old factory body.
+        // UJF-2 retains the archived panel coordinates, not the old factory body.
         var root = Path.of("src/main/resources/data/gtl_enhancedcore/structures");
         String resource = NAME + ".pattern.gz";
         check(Files.mismatch(root.resolve(resource), root.resolve("hollow").resolve(resource)) == -1,
-                "UJ-2 normal and hollow blueprints are identical");
+                "UJF-2 normal and hollow blueprints are identical");
         var aisles = new ArrayList<String[]>();
         StructureData.read(Files.newInputStream(root.resolve(resource))).forEachAisle(aisles::add);
-        check(aisles.size() == 49, "49 deep");
-        var payload = new StringBuilder("49 31 49\n");
+        check(aisles.size() == 40, "40 deep");
+        var payload = new StringBuilder("107 65 40\n");
         var counts = new HashMap<String, Integer>();
         for (int z = 0; z < aisles.size(); z++) {
             var rows = aisles.get(z);
-            check(rows.length == 31, "31 high");
+            check(rows.length == 65, "65 high");
             for (int y = 0; y < rows.length; y++) {
                 String row = rows[y];
-                check(row.length() == 49, "49 wide");
+                check(row.length() == 107, "107 wide");
                 payload.append(row).append('\n');
                 for (int x = 0; x < row.length(); x++) {
                     char c = row.charAt(x);
                     counts.merge(String.valueOf(c), 1, Integer::sum);
-                    boolean panel = z == 48 && x >= 19 && x <= 29 && y >= 9 && y <= 21;
+                    boolean panel = z == 39 && x >= 88 && x <= 98 && y >= 2 && y <= 14;
                     if (panel) {
-                        int radius = Math.max(Math.abs(x - 24), Math.abs(y - 15));
-                        check(c == (radius == 0 ? 'C' : radius == 3 ? 'X' : 'Q'), "UJ-2 central panel and port ring");
-                    } else check("ADMR.".indexOf(c) >= 0, "only casings, polished stone and required air outside the panel");
+                        int radius = Math.max(Math.abs(x - 93), Math.abs(y - 8));
+                        check(c == (radius == 0 ? 'C' : radius == 3 ? 'X' : 'Q'), "UJF-2 central panel and port ring");
+                    } else check("ADWBOF. ".indexOf(c) >= 0, "only specified sheet/casing/lamp/air outside panel");
                 }
             }
         }
         String digest = hash(payload.toString().getBytes(StandardCharsets.US_ASCII));
         var hollow = JsonParser.parseString(Files.readString(root.resolve("hollow/manifest.json")))
                 .getAsJsonObject().getAsJsonObject("resources").getAsJsonObject("/data/gtl_enhancedcore/structures/" + resource);
-        check(digest.equals("860e107384da6dcd0c3f17ba7d0d68d025d1141bdf25e00dfae61f26da34a961")
+        check(digest.equals("d3a6d604d802e425a07085a91e39c9b7781f96451da94528cf016c7fff743286")
                         && digest.equals(hollow.get("sourceSha256").getAsString())
-                        && digest.equals(hollow.get("optimizedSha256").getAsString()), "reviewed UJ-2 geometry hash");
-        check(hollow.get("opaqueSymbols").getAsString().equals("ADMR") && hollow.get("remaining").getAsInt() == 8968,
-                "UJ-2 fixed opaque palette and protected grid");
-        check(counts.equals(java.util.Map.of("A", 8, "D", 753, "M", 3776, "R", 4288, ".", 65463, "C", 1, "X", 24, "Q", 118)),
-                "UJ-2 solid palette, required air and panel counts");
+                        && digest.equals(hollow.get("optimizedSha256").getAsString()), "reviewed UJF-2 geometry hash");
+        check(hollow.get("opaqueSymbols").getAsString().equals("ADWBO") && hollow.get("remaining").getAsInt() == 1963,
+                "UJF-2 fixed opaque palette and protected grid");
+        check(counts.equals(java.util.Map.ofEntries(java.util.Map.entry(" ", 160845),java.util.Map.entry("W", 1476),java.util.Map.entry("B", 263),java.util.Map.entry(".", 115392),java.util.Map.entry("O", 65),java.util.Map.entry("F", 8),java.util.Map.entry("D", 4),java.util.Map.entry("A", 4),java.util.Map.entry("Q", 118),java.util.Map.entry("X", 24),java.util.Map.entry("C", 1))),
+                "UJF-2 solid palette, required air and panel counts");
         for (String symbol : Set.of("C", "X", "Q"))
             check(counts.get(symbol) == manifest.getAsJsonObject("counts").get(symbol).getAsInt(),
                     "original panel count retained for " + symbol);
-        check(counts.get("C") == 1 && aisles.get(48)[15].charAt(24) == 'C', "unique controller at the original height");
+        check(counts.get("C") == 1 && aisles.get(39)[8].charAt(93) == 'C', "unique new controller position");
         check(counts.get("X") == 24 && counts.get("Q") == 118, "142 central panel hatch positions");
         String source = source("common/structure/IntegratedFactoryStructure.java");
         for (String ability : Set.of("MAINTENANCE", "INPUT_ENERGY")) check(source.contains("PartAbility." + ability), "allowed hatch " + ability);
@@ -98,10 +98,10 @@ final class IntegratedFactoryRegression {
                 && !source.contains("lamps().or(abilities)"), "panel predicates share global quotas; lamps reject hatches");
         check(source.contains(".where('A', requiredBlock(\"gtlcore:multi_functional_casing\"))")
                         && source.contains(".where('D', requiredBlock(\"gtceu:solid_machine_casing\"))")
-                        && source.contains(".where('M', requiredBlock(\"gtceu:polished_marble\"))")
-                        && source.contains(".where('R', requiredBlock(\"gtceu:polished_red_granite\"))")
+                        && source.contains(".where('W', requiredBlock(\"gtceu:white_metal_sheet\"))")
+                        && source.contains(".where('B', requiredBlock(\"gtceu:black_metal_sheet\"))") && source.contains(".where('O', requiredBlock(\"gtceu:orange_metal_sheet\"))") && source.contains(".where('F', lamps)")
                         && source.contains(".where('.', Predicates.air())") && !source.contains("Predicates.any()"),
-                "UJ-2 fixed materials and required air");
+                "UJF-2 fixed materials and required air");
     }
 
     private static void recipeEngine() throws Exception {
@@ -151,7 +151,7 @@ final class IntegratedFactoryRegression {
 
     private static void registration() throws Exception {
         String builder = source("common/registration/IntegratedFactoryRegistration.java");
-        check(builder.contains(".pattern(IntegratedFactoryStructure::create)"), "joint factory uses UJ-2");
+        check(builder.contains(".pattern(IntegratedFactoryStructure::create)"), "joint factory uses UJF-2");
         var types = new HashSet<String>();
         var matcher = Pattern.compile("(?:GTRecipeTypes|GTLRecipeTypes)\\.([A-Z_]+)").matcher(builder);
         int count = 0;

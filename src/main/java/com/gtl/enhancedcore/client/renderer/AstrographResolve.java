@@ -24,7 +24,7 @@ final class AstrographResolve implements AutoCloseable {
     private boolean warned, srgb;
     private final ModelProjection window = new ModelProjection();
     private Vector4f region;
-    private int regionLocation;
+    private int regionLocation, layerLocation;
 
     private static int compile(int type, String source) {
         int shader = GL20.glCreateShader(type);
@@ -52,9 +52,11 @@ final class AstrographResolve implements AutoCloseable {
             f = compile(GL20.GL_FRAGMENT_SHADER, """
                     #version 150
                     uniform sampler2D Scene;
+                    uniform int Layer; // 0 display, 1 opaque material, 2 transparent light
                     out vec4 fragColor;
                     void main(){
                         vec4 c = texelFetch(Scene, ivec2(gl_FragCoord.xy), 0);
+                        if (Layer == 1 && c.a < .999 || Layer == 2 && c.a >= .999) discard;
                         vec3 a = max(c.rgb * .96, vec3(0.));
                         vec3 rgb = a*(1.74*a+.118)/(a*(1.69*a+.57)+.168);
                         vec3 mapped = pow(clamp(rgb,0.,1.),vec3(1./2.2));
@@ -62,6 +64,8 @@ final class AstrographResolve implements AutoCloseable {
                         // second addition would clip the entire galaxy white; retain its hue instead.
                         float peak = max(mapped.r,max(mapped.g,mapped.b));
                         float coverage = max(clamp(c.a,0.,1.),peak*(1.65-.65*peak));
+                        if (Layer == 1) coverage = c.a > 1.001 ? 2. : 1.;
+                        if (Layer == 2) coverage = min(coverage, .98);
                         fragColor = vec4(mapped,coverage);
                     }
                     """);
@@ -71,6 +75,7 @@ final class AstrographResolve implements AutoCloseable {
             GL20.glLinkProgram(program);
             if (GL20.glGetProgrami(program, GL20.GL_LINK_STATUS) != GL11.GL_TRUE)
                 throw new IllegalStateException("AA-1 resolve: " + GL20.glGetProgramInfoLog(program));
+            layerLocation = GL20.glGetUniformLocation(program, "Layer");
             regionLocation = GL20.glGetUniformLocation(program, "Region");
             array = GL30.glGenVertexArrays();
             target = GL30.glGenFramebuffers();
@@ -153,6 +158,16 @@ final class AstrographResolve implements AutoCloseable {
             GlStateManager._glBindVertexArray(array);
             GlStateManager._glUseProgram(program);
             GL20.glUniform4f(regionLocation, region.x, region.y, region.z, region.w);
+            // A planet can be partly covered by translucent rings. Preserve its optical
+            // marker through the local HDR resolve, without using 2 as a blend factor.
+            boolean materials = GiantMachinePass.writingMaterials();
+            if (materials) {
+                RenderSystem.disableBlend();
+                GL20.glUniform1i(layerLocation, 1);
+                GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
+                RenderSystem.enableBlend();
+            }
+            GL20.glUniform1i(layerLocation, materials ? 2 : 0);
             GL11.glDrawArrays(GL11.GL_TRIANGLE_STRIP, 0, 4);
         } finally {
             GlStateManager._glUseProgram(current);

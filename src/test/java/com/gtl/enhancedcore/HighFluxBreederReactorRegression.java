@@ -25,7 +25,7 @@ public final class HighFluxBreederReactorRegression {
         return assertions;
     }
 
-    /** 结构与用户提供的 .schem 一致：47 x 55 x 48，控制器唯一，112 个仓室位。 */
+    /** 结构与用户提供的 .schem 一致：55 x 58 x 49，控制器唯一，112 个仓室位。 */
     private static void geometry() throws Exception {
         var aisles = new ArrayList<String[]>();
         try (var input = Files.newInputStream(Path.of(
@@ -44,7 +44,7 @@ public final class HighFluxBreederReactorRegression {
         }
         check(controllers == 1, "The structure has exactly one controller");
         check(ports == 112, "The reviewed blueprint marks exactly 112 port positions");
-        check(aisles.size() == 48 && aisles.getFirst().length == 55 && aisles.getFirst()[0].length() == 47,
+        check(aisles.size() == 49 && aisles.getFirst().length == 58 && aisles.getFirst()[0].length() == 55 && aisles.get(48)[2].charAt(27) == 'C',
                 "Current reviewed schematic dimensions");
 
         // 每个出现在结构里的字符都必须有谓词绑定，否则 FactoryBlockPattern.build() 抛异常。

@@ -1,7 +1,7 @@
 {
   "size": [
-    213,
-    103,
+    211,
+    100,
     125
   ],
   "sourceSize": [
@@ -20,7 +20,7 @@
     -1
   ],
   "controllerPosition": [
-    106,
+    105,
     10,
     124
   ],
@@ -92,20 +92,21 @@
     }
   },
   "counts": {
-    ".": 2580078,
-    "C": 1,
-    "X": 40,
+    " ": 47372,
+    ".": 2427831,
     "A": 55,
-    "N": 42562,
-    "S": 12906,
+    "B": 48,
+    "C": 1,
     "D": 28990,
     "H": 36980,
     "L": 3752,
     "M": 100,
-    "W": 11078,
+    "N": 42562,
     "O": 8052,
+    "S": 12906,
     "T": 17733,
-    "B": 48
+    "W": 11078,
+    "X": 40
   },
   "sourceCounts": {
     ".": 2580078,
@@ -134,9 +135,14 @@
   "diamondOreMarkers": 40,
   "hatchFallback": "gtlcore:iridium_casing",
   "sourceSha256": "da1cb1fee6b2f09c7bd2e3d1d7de8f2b78da71eae7a2230d18a3d37540810bfb",
-  "sha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
-  "gzipSha256": "54f98866af30b02b8c61e9707f66608d2098a2c37ef9227864c4f63e8dbfbf14",
-  "rawPatternSha256": "2a06e8df9ac66ee6698e83887bdb3cf1c5c94e182dd66324421224b4afd2787c",
+  "sha256": "0df0deb2025b96138b5c6d47fbd027619bdeacc237d2bab6efe9b95a5d679f00",
+  "gzipSha256": "b35d732492043bec1988c6ab8bdf038c8c5a6c64b0b19e856997b8ecfe16c173",
+  "rawPatternSha256": "0df0deb2025b96138b5c6d47fbd027619bdeacc237d2bab6efe9b95a5d679f00",
   "sourceRevision": "SF-5",
-  "sourceSchematic": "C:/IDEA/机器结构/stellar_confinement_fusion_reactor/blueprint/stellar_confinement_fusion_reactor.schem"
+  "sourceSchematic": "C:/IDEA/机器结构/stellar_confinement_fusion_reactor/blueprint/stellar_confinement_fusion_reactor.schem",
+  "trimOffsetXYZ": [
+    1,
+    0,
+    0
+  ]
 }

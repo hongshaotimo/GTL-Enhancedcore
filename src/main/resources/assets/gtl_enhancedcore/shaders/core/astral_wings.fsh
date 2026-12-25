@@ -1,5 +1,6 @@
 #version 150
 #moj_import <gtl_enhancedcore:machine_finish.glsl>
+#moj_import <gtl_enhancedcore:industrial_metal.glsl>
 uniform sampler2D Sampler0;
 uniform mat3 NormalToWorld;
 uniform sampler2D Sampler1;
@@ -17,9 +18,7 @@ in vec3 side;
 flat in vec4 material;
 out vec4 fragColor;
 vec3 readPixel(int k,int level){
-    int w=64>>level;
-    ivec2 p=(level==0 ? ivec2(0) : ivec2(256,256-8*w))+ivec2(k%4,k/4)*w;
-    return texelFetch(Sampler0,p+ivec2(floor(fract(uv)*float(w))),0).rgb;
+    return alloyTile(Sampler0,k,64,level,uv);
 }
 float gate(float f,float a,float b,float c,float d){return smoothstep(a,b,f)*(1.-smoothstep(c,d,f));}
 #define WINGS
@@ -35,7 +34,7 @@ void main(){
  int k=int(round(material.a*255.));float t=6.2831853*Frame/192.;float on=step(.5,State);
  vec3 n=normalize(normal);vec3 v=-normalize(ray);vec3 g=normalize(side);float eye=clamp(abs(dot(g,v)),0.,1.);
  float rim=pow(1.-eye,3.);vec3 wobble=vec3(sin(t),cos(t),sin(t*2.));
- vec2 dd=fwidth(uv)*52.;float lod=clamp(log2(max(max(dd.x,dd.y),1.)),0.,6.);
+ float lod=alloyLod(uv,64.,6.);
  vec3 tx=mix(readPixel(k,int(lod)),readPixel(k,min(int(lod)+1,6)),fract(lod));
  if(Pass>.5) discard;
  float key=max(0.,dot(n,normalize(vec3(-.45,.71,.69))));
@@ -83,7 +82,7 @@ void main(){
  }else if(k>=9) col=col*.69+material.rgb*(.19+.52*on);
  else {
    bool trim=k==3 || k==4;
-   vec3 plate=machinePlate(tx,n,normalize(NormalToWorld*v),trim?.86:.63,trim?.3:.46,lod,machineFace(n));
+   vec3 plate=alloyPlate(tx,n,normalize(NormalToWorld*v),trim?.86:.63,trim?.3:.46,lod,machineFace(n));
    // The gilded filaments continue to pick up light from the adjacent vanes.
    if(k==3)col=mix(plate,tx*(.77+.25*sun)+vec3(1.,.8,.49)*(.065+.14*rim),.48);
    else col=mix(plate,col,.24)*Exposure;

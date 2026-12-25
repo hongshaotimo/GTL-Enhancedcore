@@ -26,7 +26,7 @@ public final class IvMachineScope {
             "mega_presser", "mega_distillery", "holy_separator", "cooling_tower",
             "mage_assembler", "super_blast_smelter", "superconducting_electromagnetism",
             "atomic_energy_excitation_plant", "gravitation_shockburst", "huge_incubator",
-            "dimensionally_transcendent_mixer");
+            "dimensionally_transcendent_mixer", "mega_alloy_blast_smelter");
 
     /**
      * 非 {@code gtceu} 命名空间的原生隔离目标（用户 2026-10-14 指定）。
@@ -87,7 +87,7 @@ public final class IvMachineScope {
      */
     public static final Set<String> ADD_THREAD_ONLY_IDS = Set.of(
             "star_ultimate_material_forge_factory", "super_particle_collider", "advanced_sps_crafting",
-            "advanced_neutron_activator");
+            "advanced_neutron_activator", "space_cosmic_probe_receivers");
 
     /** 是否只需 ADD 跨配方线程（不进 IV 隔离）。 */
     public static boolean addThreadOnly(ResourceLocation id) {
@@ -101,7 +101,9 @@ public final class IvMachineScope {
 
     /** 128 条 ADD 跨配方线程基准（不含 Ω，供定义级显示使用）。 */
     public static int addThreadBaseline(String path) {
-        return ADD_THREAD_ONLY_IDS.contains(path) ? NATIVE_CROSS_RECIPE_THREADS : 0;
+        return "space_cosmic_probe_receivers".equals(path)
+                ? com.gtl.enhancedcore.common.machine.SpaceCosmicProbeMutableMachine.CROSS_RECIPE_THREADS
+                : ADD_THREAD_ONLY_IDS.contains(path) ? NATIVE_CROSS_RECIPE_THREADS : 0;
     }
     public static boolean nativeTarget(Object machine) {
         return machine instanceof WorkableElectricMultiblockMachine electric
@@ -128,6 +130,9 @@ public final class IvMachineScope {
         if (unlimitedParallel(machine)) return Integer.MAX_VALUE;
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return 1;
         if (machine instanceof ParallelMachine parallel) return Math.max(1, parallel.getMaxParallel());
+        // MABS's actual modifier uses PARALLEL_HATCH, not a coil-temperature-derived count.
+        if (machine.getDefinition().getId().equals(new ResourceLocation("gtceu", "mega_alloy_blast_smelter")))
+            return Math.max(1, GTLRecipeModifiers.getHatchParallel(machine));
         if (machine instanceof CoilWorkableElectricMultiblockMachine coil)
             return Math.max(1, (int)Math.min(Integer.MAX_VALUE, Math.pow(2, coil.getCoilType().getCoilTemperature() / 900.0)));
         return Math.max(1, GTLRecipeModifiers.getHatchParallel(machine));

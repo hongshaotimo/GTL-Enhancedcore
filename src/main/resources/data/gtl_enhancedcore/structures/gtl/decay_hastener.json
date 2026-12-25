@@ -6,30 +6,30 @@
       5,
       5
     ],
-    "size": [
-      15,
-      9,
-      19
-    ],
     "sourceSize": [
-      15,
-      9,
-      19
+      49,
+      29,
+      23
+    ],
+    "size": [
+      49,
+      29,
+      23
     ],
     "sourceController": [
-      7,
-      1,
-      1
+      24,
+      2,
+      22
     ],
     "sourceNormal": [
       0,
       0,
-      -1
+      1
     ],
     "controllerPosition": [
-      7,
-      1,
-      17
+      24,
+      2,
+      22
     ],
     "bindings": {
       "C": {
@@ -93,30 +93,52 @@
         "mode": "literal",
         "block": "gtceu:solid_machine_casing",
         "properties": {}
+      },
+      "P": {
+        "mode": "literal",
+        "block": "gtceu:purple_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
+      },
+      "H": {
+        "mode": "literal",
+        "block": "gtceu:cyan_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
       }
     },
+    "counts": {
+      " ": 26528,
+      "B": 435,
+      "S": 1464,
+      "T": 2217,
+      "I": 1775,
+      "X": 97,
+      "L": 36,
+      "P": 54,
+      "F": 26,
+      "U": 1,
+      "H": 49,
+      "C": 1
+    },
+    "diamondOreMarkers": 97,
+    "sourceSha256": "0c0a3dceaa7b3bbca0b6c20cca34c68db0b599e6724f74d09e3093c81340e866",
+    "sha256": "6aab249a732e0e251ded03f861603f8cce88caecf002942b02a18e6a663071d0",
+    "rawPatternSha256": "c99bbebb64f60af7359aa23b7f21ac23181fd743871f0345c5eee3c68630ca03",
+    "sourceRevision": "DH-2",
+    "sourceSchematic": "SchemTool/input/decay_hastener.schem",
     "hatchFallback": "gtlcore:hyper_mechanical_casing",
     "controller": "C",
     "hatches": [
       "X"
-    ],
-    "counts": {
-      " ": 1756,
-      "I": 245,
-      "T": 237,
-      "X": 97,
-      "S": 140,
-      "B": 30,
-      "F": 26,
-      "L": 32,
-      "U": 1,
-      "C": 1
-    },
-    "diamondOreMarkers": 97,
-    "sourceRevision": "DH-1",
-    "sourceSchematic": "blueprint/decay_hastener.schem",
-    "sourceSha256": "0e5abfad8b7b39491d7f538ed35d036fdf5cb5a6658a97a0e23d94752a351fbf",
-    "sha256": "2277990d5e2b1ffee67131832e111879adffdd7dbb4ec0482e817b91e655d244",
-    "rawPatternSha256": "d5f0200ee4d6681cd3a02f6cf5d667589053ac65d6b093dc90c5acd09526b8c1"
+    ]
   }
 }

@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.gtl.enhancedcore.mixin.receivercompat",
+  "compatibilityLevel": "JAVA_17",
+  "plugin": "com.gtl.enhancedcore.compat.wireless.WirelessNeutronCompatibilityPlugin",
+  "mixins": [
+    "NeutronReceiverCoverMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

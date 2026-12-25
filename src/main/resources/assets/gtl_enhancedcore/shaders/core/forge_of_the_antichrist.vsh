@@ -3,7 +3,10 @@
 in vec3 Position;
 in vec2 UV0;
 in vec4 Color;
-in vec3 Normal;
+in vec4 Normal;
+out vec4 stockPoint;
+out vec3 stockNormal;
+out vec3 stockSurface;
 uniform mat4 ProjMat;
 uniform mat4 ModelViewMat;
 uniform mat3 NormalToWorld;
@@ -17,8 +20,11 @@ void main(){
  mat4 part=Parts[gl_InstanceID];
  vec4 p=part*vec4(Position,1.);
  pos=p.xyz;
- n=normalize(NormalToWorld*mat3(part)*Normal);
+ n=normalize(NormalToWorld*mat3(part)*Normal.xyz);
  sight=NormalToWorld*machineObserver(ModelViewMat,ProjMat,pos);
  st=UV0;m=Color;
+ stockPoint=vec4(Position,Normal.w);
+ stockNormal=Normal.xyz;
+ stockSurface=NormalToWorld*p.xyz;
  gl_Position=ProjMat*ModelViewMat*p;
 }

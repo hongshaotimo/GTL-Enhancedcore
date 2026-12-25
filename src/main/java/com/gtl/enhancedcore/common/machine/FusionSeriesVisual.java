@@ -8,7 +8,7 @@ import java.util.WeakHashMap;
  * Common-only render contract. Server class loading must never reference client objects.
  * Implementations call track/untrack on the physical client from onLoad/onUnload.
  */
-public interface FusionSeriesVisual {
+public interface FusionSeriesVisual extends FittingMotion.Reactor {
     /** Actual formed stage 1..5, never the immediately payable or merely unlocked stage. */
     int fusionVisualTier();
 

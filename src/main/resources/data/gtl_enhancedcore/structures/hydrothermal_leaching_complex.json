@@ -1,30 +1,5 @@
 {
   "namespace": "gtl_enhancedcore",
-  "sourceSize": [
-    109,
-    73,
-    145
-  ],
-  "size": [
-    109,
-    73,
-    145
-  ],
-  "sourceController": [
-    12,
-    12,
-    9
-  ],
-  "sourceNormal": [
-    0,
-    0,
-    -1
-  ],
-  "controllerPosition": [
-    96,
-    12,
-    135
-  ],
   "bindings": {
     " ": {
       "mode": "any"
@@ -40,16 +15,6 @@
       "block": "gtlcore:hyper_mechanical_casing",
       "properties": {}
     },
-    "B": {
-      "mode": "literal",
-      "block": "gtlcore:lafium_mechanical_casing",
-      "properties": {}
-    },
-    "D": {
-      "mode": "literal",
-      "block": "gtlcore:molecular_casing",
-      "properties": {}
-    },
     "E": {
       "mode": "literal",
       "block": "gtceu:inert_machine_casing",
@@ -58,11 +23,6 @@
     "F": {
       "mode": "literal",
       "block": "gtceu:ptfe_pipe_casing",
-      "properties": {}
-    },
-    "G": {
-      "mode": "literal",
-      "block": "gtceu:tungstensteel_pipe_casing",
       "properties": {}
     },
     "I": {
@@ -75,23 +35,6 @@
       "block": "gtlcore:iridium_casing",
       "properties": {}
     },
-    "K": {
-      "mode": "literal",
-      "block": "gtceu:laminated_glass",
-      "properties": {}
-    },
-    "L": {
-      "mode": "literal",
-      "block": "kubejs:titansteel_coil_block",
-      "properties": {
-        "active": "false"
-      }
-    },
-    "N": {
-      "mode": "literal",
-      "block": "gtceu:advanced_computer_casing",
-      "properties": {}
-    },
     "O": {
       "mode": "literal",
       "block": "gtceu:computer_heat_vent",
@@ -102,18 +45,18 @@
       "block": "gtceu:white_lamp",
       "properties": {
         "bloom": "false",
-        "inverted": "true",
         "lit": "true",
+        "inverted": "true",
         "powered": "false"
       }
     },
     "Q": {
       "mode": "literal",
-      "block": "gtceu:blue_lamp",
+      "block": "gtceu:cyan_lamp",
       "properties": {
         "bloom": "false",
-        "inverted": "true",
         "lit": "true",
+        "inverted": "true",
         "powered": "false"
       }
     },
@@ -122,39 +65,82 @@
       "block": "gtceu:orange_lamp",
       "properties": {
         "bloom": "false",
-        "inverted": "true",
         "lit": "true",
+        "inverted": "true",
         "powered": "false"
       }
     },
     "S": {
       "mode": "literal",
-      "block": "gtceu:vibration_safe_casing",
+      "block": "gtceu:robust_machine_casing",
+      "properties": {}
+    },
+    "W": {
+      "mode": "literal",
+      "block": "kubejs:high_strength_concrete",
+      "properties": {}
+    },
+    "N": {
+      "mode": "literal",
+      "block": "gtceu:clean_machine_casing",
+      "properties": {}
+    },
+    "B": {
+      "mode": "literal",
+      "block": "gtceu:secure_maceration_casing",
+      "properties": {}
+    },
+    "T": {
+      "mode": "literal",
+      "block": "gtceu:heat_vent",
       "properties": {}
     }
   },
+  "sourceSize": [
+    146,
+    98,
+    84
+  ],
+  "size": [
+    146,
+    98,
+    84
+  ],
+  "sourceController": [
+    69,
+    8,
+    83
+  ],
+  "sourceNormal": [
+    0,
+    0,
+    1
+  ],
+  "controllerPosition": [
+    69,
+    8,
+    83
+  ],
   "counts": {
-    " ": 935440,
-    "A": 48357,
-    "J": 7515,
-    "S": 109728,
-    "F": 15576,
-    "G": 6133,
-    "P": 214,
-    "B": 3169,
-    "E": 17060,
-    "I": 1724,
-    "L": 6436,
-    "Q": 83,
-    "R": 321,
-    "O": 588,
-    "D": 402,
-    "K": 797,
-    "N": 197,
+    " ": 1080630,
+    "W": 11982,
+    "S": 35343,
+    "A": 12536,
+    "B": 15699,
+    "T": 6390,
+    "N": 11470,
+    "I": 3610,
+    "P": 37,
+    "R": 988,
+    "E": 6718,
+    "F": 11679,
+    "J": 2847,
+    "O": 1335,
     "X": 24,
+    "Q": 583,
     "C": 1
   },
   "diamondOreMarkers": 24,
-  "sourceSha256": "308289db409ceff32d96da935de4ae53464c266f5ef428f3ff60b248cfbafd3b",
-  "sha256": "81b97dd863e3b299ca51a88b31b68907abda92bece8297459420e3108569a3e1"
+  "sourceSha256": "a25edc100b91d0ec3cf5bebe05710160d144050b39e3dfce2c8a5817e711b29e",
+  "sha256": "4fa7024b50b7999d6b04a0cba0f815c9c29fc35164df2cc07f0ae8497d16ad52"
 }

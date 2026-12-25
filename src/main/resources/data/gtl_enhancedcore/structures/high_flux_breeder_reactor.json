@@ -1,28 +1,28 @@
 {
   "sourceSize": [
-    47,
     55,
-    48
+    58,
+    49
   ],
   "size": [
-    47,
     55,
-    48
+    58,
+    49
   ],
   "sourceController": [
-    23,
-    9,
-    8
+    27,
+    2,
+    48
   ],
   "sourceNormal": [
     0,
     0,
-    -1
+    1
   ],
   "controllerPosition": [
-    23,
-    9,
-    39
+    27,
+    2,
+    48
   ],
   "bindings": {
     " ": {
@@ -47,11 +47,6 @@
     "D": {
       "mode": "literal",
       "block": "gtlcore:iridium_casing",
-      "properties": {}
-    },
-    "E": {
-      "mode": "literal",
-      "block": "gtceu:laminated_glass",
       "properties": {}
     },
     "F": {
@@ -84,11 +79,6 @@
         "powered": "false"
       }
     },
-    "J": {
-      "mode": "literal",
-      "block": "gtceu:yellow_metal_sheet",
-      "properties": {}
-    },
     "K": {
       "mode": "literal",
       "block": "gtlcore:fission_fuel_assembly",
@@ -105,38 +95,31 @@
     }
   },
   "counts": {
-    " ": 102331,
+    " ": 135462,
+    "B": 9893,
+    "D": 2470,
+    "A": 7623,
+    "L": 319,
+    "F": 108,
+    "I": 73,
     "X": 112,
-    "A": 10564,
-    "B": 8716,
-    "F": 204,
-    "G": 99,
-    "D": 873,
-    "J": 33,
-    "E": 470,
-    "L": 172,
-    "K": 476,
-    "I": 29,
+    "K": 244,
+    "G": 5,
     "C": 1
   },
   "diamondOreMarkers": 112,
-  "sourceSha256": "9491dab677483480da69912419a19b1b1c452651568814a8cb8a5349f9e089fa",
-  "sha256": "dff2585b4152e28457bfd9629d948778d012434675883481fc0ae03633f5be46",
+  "sourceSha256": "4123a2ff3fecfb84d9c95bbb59105941309a7e8039780c48682ffd8e16116ea5",
+  "sha256": "14eae998f5e6506eb7d86833aa2f83d3db6b2fa4f764f93fc43e43378af6985a",
+  "sourceRevision": "HFBR-1",
   "sourceSchematic": "SchemTool/input/high_flux_breeder_reactor.schem",
-  "sourceRevision": "user-request-20261027",
   "markerAccess": [
     {
       "sourcePosition": [
-        23,
-        9,
-        8
+        27,
+        2,
+        48
       ],
       "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ],
         [
           0,
           0,
@@ -146,8 +129,36 @@
     },
     {
       "sourcePosition": [
+        9,
+        1,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        9,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        9,
         3,
-        8,
         0
       ],
       "airDirections": [
@@ -160,8 +171,8 @@
     },
     {
       "sourcePosition": [
+        9,
         4,
-        8,
         0
       ],
       "airDirections": [
@@ -174,8 +185,8 @@
     },
     {
       "sourcePosition": [
-        5,
-        8,
+        10,
+        1,
         0
       ],
       "airDirections": [
@@ -188,8 +199,8 @@
     },
     {
       "sourcePosition": [
-        6,
-        8,
+        10,
+        2,
         0
       ],
       "airDirections": [
@@ -202,120 +213,8 @@
     },
     {
       "sourcePosition": [
-        7,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        8,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        38,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        39,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        40,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        41,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        42,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        43,
-        8,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
+        10,
         3,
-        9,
         0
       ],
       "airDirections": [
@@ -328,8 +227,8 @@
     },
     {
       "sourcePosition": [
+        10,
         4,
-        9,
         0
       ],
       "airDirections": [
@@ -342,8 +241,8 @@
     },
     {
       "sourcePosition": [
-        5,
-        9,
+        11,
+        1,
         0
       ],
       "airDirections": [
@@ -356,8 +255,22 @@
     },
     {
       "sourcePosition": [
-        6,
-        9,
+        11,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        11,
+        2,
         0
       ],
       "airDirections": [
@@ -370,8 +283,22 @@
     },
     {
       "sourcePosition": [
-        7,
-        9,
+        11,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        11,
+        3,
         0
       ],
       "airDirections": [
@@ -384,8 +311,22 @@
     },
     {
       "sourcePosition": [
-        8,
-        9,
+        11,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        11,
+        4,
         0
       ],
       "airDirections": [
@@ -398,8 +339,22 @@
     },
     {
       "sourcePosition": [
-        38,
-        9,
+        11,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        12,
+        1,
         0
       ],
       "airDirections": [
@@ -412,8 +367,22 @@
     },
     {
       "sourcePosition": [
-        39,
-        9,
+        12,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        12,
+        2,
         0
       ],
       "airDirections": [
@@ -426,8 +395,22 @@
     },
     {
       "sourcePosition": [
-        40,
-        9,
+        12,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        12,
+        3,
         0
       ],
       "airDirections": [
@@ -440,8 +423,22 @@
     },
     {
       "sourcePosition": [
-        41,
-        9,
+        12,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        12,
+        4,
         0
       ],
       "airDirections": [
@@ -454,22 +451,22 @@
     },
     {
       "sourcePosition": [
-        42,
-        9,
-        0
+        12,
+        4,
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
-        43,
-        9,
+        13,
+        1,
         0
       ],
       "airDirections": [
@@ -483,20 +480,10 @@
     {
       "sourcePosition": [
         13,
-        9,
-        47
+        1,
+        48
       ],
       "airDirections": [
-        [
-          -1,
-          0,
-          0
-        ],
-        [
-          0,
-          -1,
-          0
-        ],
         [
           0,
           0,
@@ -506,348 +493,8 @@
     },
     {
       "sourcePosition": [
-        14,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        15,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        16,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        17,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          1,
-          0,
-          0
-        ],
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        29,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          -1,
-          0,
-          0
-        ],
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        30,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        31,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        32,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        33,
-        9,
-        47
-      ],
-      "airDirections": [
-        [
-          1,
-          0,
-          0
-        ],
-        [
-          0,
-          -1,
-          0
-        ],
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        3,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        4,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        5,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        6,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        7,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        8,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        38,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        39,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        40,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        41,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        42,
-        10,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        43,
-        10,
+        13,
+        2,
         0
       ],
       "airDirections": [
@@ -861,8 +508,64 @@
     {
       "sourcePosition": [
         13,
-        10,
-        47
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        13,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        13,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        13,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        13,
+        4,
+        48
       ],
       "airDirections": [
         [
@@ -875,133 +578,7 @@
     {
       "sourcePosition": [
         14,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        15,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        16,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        17,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        29,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        30,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        31,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        32,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        33,
-        10,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        3,
-        11,
+        1,
         0
       ],
       "airDirections": [
@@ -1014,163 +591,9 @@
     },
     {
       "sourcePosition": [
-        4,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        5,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        6,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        7,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        8,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        38,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        39,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        40,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        41,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        42,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        43,
-        11,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        13,
-        11,
-        47
+        14,
+        1,
+        48
       ],
       "airDirections": [
         [
@@ -1183,133 +606,7 @@
     {
       "sourcePosition": [
         14,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        15,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        16,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        17,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        29,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        30,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        31,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        32,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        33,
-        11,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        3,
-        12,
+        2,
         0
       ],
       "airDirections": [
@@ -1322,163 +619,9 @@
     },
     {
       "sourcePosition": [
-        4,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        5,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        6,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        7,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        8,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        38,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        39,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        40,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        41,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        42,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        43,
-        12,
-        0
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          -1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        13,
-        12,
-        47
+        14,
+        2,
+        48
       ],
       "airDirections": [
         [
@@ -1491,8 +634,50 @@
     {
       "sourcePosition": [
         14,
-        12,
-        47
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        14,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        14,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        14,
+        4,
+        48
       ],
       "airDirections": [
         [
@@ -1505,8 +690,106 @@
     {
       "sourcePosition": [
         15,
-        12,
-        47
+        1,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        15,
+        4,
+        48
       ],
       "airDirections": [
         [
@@ -1519,8 +802,50 @@
     {
       "sourcePosition": [
         16,
-        12,
-        47
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        16,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        16,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        16,
+        4,
+        48
       ],
       "airDirections": [
         [
@@ -1533,8 +858,8 @@
     {
       "sourcePosition": [
         17,
-        12,
-        47
+        1,
+        48
       ],
       "airDirections": [
         [
@@ -1546,9 +871,9 @@
     },
     {
       "sourcePosition": [
-        29,
-        12,
-        47
+        17,
+        2,
+        48
       ],
       "airDirections": [
         [
@@ -1560,148 +885,148 @@
     },
     {
       "sourcePosition": [
-        30,
-        12,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        31,
-        12,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        32,
-        12,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
-        33,
-        12,
-        47
-      ],
-      "airDirections": [
-        [
-          0,
-          0,
-          1
-        ]
-      ]
-    },
-    {
-      "sourcePosition": [
+        17,
         3,
-        13,
-        0
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
+        17,
         4,
-        13,
-        0
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
-        5,
-        13,
-        0
+        37,
+        1,
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
-        6,
-        13,
-        0
+        37,
+        2,
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
-        7,
-        13,
-        0
+        37,
+        3,
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
-        8,
-        13,
-        0
+        37,
+        4,
+        48
       ],
       "airDirections": [
         [
           0,
           0,
-          -1
+          1
         ]
       ]
     },
     {
       "sourcePosition": [
         38,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        38,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        38,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        38,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        1,
         0
       ],
       "airDirections": [
@@ -1715,7 +1040,105 @@
     {
       "sourcePosition": [
         39,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        39,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        1,
         0
       ],
       "airDirections": [
@@ -1729,7 +1152,105 @@
     {
       "sourcePosition": [
         40,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        40,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        1,
         0
       ],
       "airDirections": [
@@ -1743,7 +1264,105 @@
     {
       "sourcePosition": [
         41,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        41,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        1,
         0
       ],
       "airDirections": [
@@ -1757,7 +1376,105 @@
     {
       "sourcePosition": [
         42,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        42,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        1,
         0
       ],
       "airDirections": [
@@ -1771,7 +1488,203 @@
     {
       "sourcePosition": [
         43,
-        13,
+        1,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        2,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        3,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        43,
+        4,
+        48
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        44,
+        1,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        44,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        44,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        44,
+        4,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        45,
+        1,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        45,
+        2,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        45,
+        3,
+        0
+      ],
+      "airDirections": [
+        [
+          0,
+          0,
+          -1
+        ]
+      ]
+    },
+    {
+      "sourcePosition": [
+        45,
+        4,
         0
       ],
       "airDirections": [

@@ -1,0 +1,224 @@
+{
+  "circuit_assembly_line": {
+    "namespace": "gtceu",
+    "originalSize": [
+      3,
+      3,
+      18
+    ],
+    "bindings": {
+      "D": {
+        "mode": "literal",
+        "block": "gtlcore:pikyonium_machine_casing",
+        "properties": {}
+      },
+      "A": {
+        "mode": "literal",
+        "block": "gtceu:laminated_glass",
+        "properties": {}
+      },
+      "E": {
+        "mode": "literal",
+        "block": "kubejs:machine_casing_circuit_assembly_line",
+        "properties": {}
+      },
+      "B": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "I": {
+        "mode": "literal",
+        "block": "gtceu:watertight_casing",
+        "properties": {}
+      },
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:heat_vent",
+        "properties": {}
+      },
+      "P": {
+        "mode": "literal",
+        "block": "gtceu:plascrete",
+        "properties": {}
+      },
+      "N": {
+        "mode": "literal",
+        "block": "gtceu:frostproof_machine_casing",
+        "properties": {}
+      },
+      "L": {
+        "mode": "literal",
+        "block": "gtceu:orange_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      "H": {
+        "mode": "literal",
+        "block": "gtceu:cyan_lamp",
+        "properties": {
+          "bloom": "false",
+          "lit": "true",
+          "inverted": "true",
+          "powered": "false"
+        }
+      },
+      " ": {
+        "mode": "any"
+      },
+      "@": {
+        "mode": "nativeCAL",
+        "letter": "a"
+      },
+      "#": {
+        "mode": "nativeCAL",
+        "letter": "b",
+        "fallback": "gtlcore:pikyonium_machine_casing"
+      },
+      "d": {
+        "mode": "nativeCAL",
+        "letter": "d",
+        "required": true
+      },
+      "f": {
+        "mode": "nativeCAL",
+        "letter": "f",
+        "required": true
+      },
+      "g": {
+        "mode": "nativeCAL",
+        "letter": "g",
+        "required": true
+      },
+      "i": {
+        "mode": "nativeCAL",
+        "letter": "b",
+        "fallback": "gtlcore:pikyonium_machine_casing",
+        "patch": "IMPORT_ITEMS if enhanceOriginalMachines"
+      },
+      "j": {
+        "mode": "nativeCAL",
+        "letter": "b",
+        "fallback": "gtlcore:pikyonium_machine_casing",
+        "patch": "IMPORT_ITEMS if enhanceOriginalMachines"
+      },
+      "u": {
+        "mode": "nativeCAL",
+        "letter": "b",
+        "fallback": "gtlcore:pikyonium_machine_casing",
+        "patch": "IMPORT_FLUIDS if enhanceOriginalMachines"
+      },
+      "v": {
+        "mode": "nativeCAL",
+        "letter": "b",
+        "fallback": "gtlcore:pikyonium_machine_casing",
+        "patch": "IMPORT_FLUIDS if enhanceOriginalMachines"
+      }
+    },
+    "controller": "@",
+    "hatches": [
+      "#",
+      "d",
+      "i",
+      "j",
+      "u",
+      "v",
+      "f",
+      "g"
+    ],
+    "sourceSize": [
+      69,
+      28,
+      25
+    ],
+    "size": [
+      69,
+      28,
+      25
+    ],
+    "sourceController": [
+      34,
+      2,
+      24
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      34,
+      2,
+      24
+    ],
+    "counts": {
+      " ": 37700,
+      "I": 4726,
+      "D": 1103,
+      "P": 714,
+      "B": 2508,
+      "T": 649,
+      "N": 618,
+      "H": 36,
+      "u": 1,
+      "A": 100,
+      "g": 1,
+      "L": 16,
+      "v": 1,
+      "#": 61,
+      "i": 16,
+      "d": 16,
+      "j": 16,
+      "E": 16,
+      "@": 1,
+      "f": 1
+    },
+    "sourceCounts": {
+      " ": 37700,
+      "I": 4726,
+      "D": 1103,
+      "P": 714,
+      "B": 2508,
+      "T": 649,
+      "N": 618,
+      "H": 36,
+      "#": 113,
+      "A": 100,
+      "L": 16,
+      "E": 16,
+      "@": 1
+    },
+    "schematicCounts": {
+      " ": 37700,
+      "I": 4726,
+      "D": 1103,
+      "P": 714,
+      "B": 2508,
+      "T": 649,
+      "N": 618,
+      "H": 36,
+      "#": 113,
+      "A": 100,
+      "L": 16,
+      "E": 16,
+      "@": 1
+    },
+    "diamondOreMarkers": 113,
+    "hatchFallback": "gtlcore:pikyonium_machine_casing",
+    "sourceSha256": "d7d9fad462ba507443ff3475f05995338327296105beff9c97cbf9d71b6cd4e8",
+    "sha256": "1625f332a887675e32bf24343c7f6b9275ab3dc481b04e7a819f130ef6a2bd63",
+    "sourceRevision": "CAL-1",
+    "sourceSchematic": "SchemTool/input/CAL-1/circuit_assembly_line.schem",
+    "rawPatternSha256": "1625f332a887675e32bf24343c7f6b9275ab3dc481b04e7a819f130ef6a2bd63",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
+    }
+  }
+}

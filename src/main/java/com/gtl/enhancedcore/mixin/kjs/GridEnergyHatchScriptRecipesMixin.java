@@ -24,7 +24,9 @@ public abstract class GridEnergyHatchScriptRecipesMixin {
     }, cancellable = true, require = 2)
     private void enhancedcore$gridHatches(CallbackInfoReturnable<Recipe<?>> cir) {
         var id = getOrCreateId();
-        var rewritten = GridEnergyHatchRecipes.rewrite(id, json);
+        if (com.gtl.enhancedcore.common.recipe.FusionCoreRecipes.obsolete(json)) { cir.setReturnValue(null); return; }
+        var fused = com.gtl.enhancedcore.common.recipe.FusionCoreRecipes.rewriteOne(json);
+        var rewritten = GridEnergyHatchRecipes.rewrite(id, fused);
         if (rewritten != json) cir.setReturnValue(rewritten == null ? null : GridEnergyHatchRecipes.read(id, rewritten));
     }
 }

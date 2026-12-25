@@ -1,0 +1,4347 @@
+{
+  "machine": "gtladditions:skeleton_shift_rift_engine",
+  "version": "SR-1.1",
+  "coordinates": "XYZ-east-up-south, grid centre (27,28,0); add 26 to Y relative to controller",
+  "gridSha256": "4bfd081ebfaec0df9a2b28a73d176c94b758e7bc8234bddaa7011855ed1eb04b",
+  "fps": 24,
+  "frames": [
+    0,
+    288
+  ],
+  "states": {
+    "standby": [
+      0,
+      48
+    ],
+    "start": [
+      48,
+      72
+    ],
+    "run": [
+      72,
+      216
+    ],
+    "stop": [
+      216,
+      240
+    ],
+    "settled": [
+      240,
+      288
+    ]
+  },
+  "markers": {
+    "displayIdle": 24,
+    "displayRun": 110
+  },
+  "groups": {
+    "Housing": {
+      "layer": "solid",
+      "triangles": 83784,
+      "materials": [
+        "Gasket",
+        "Nickel",
+        "Oxide",
+        "Carbide",
+        "Lens",
+        "Machined",
+        "Bushing",
+        "Scarlet",
+        "Vermilion",
+        "Emitter"
+      ]
+    },
+    "West.Mid": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "West.Top": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "West.Low": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "East.Mid": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "East.Top": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "East.Low": {
+      "layer": "solid",
+      "triangles": 1856,
+      "materials": [
+        "Machined",
+        "Bushing",
+        "Oxide",
+        "Emitter",
+        "Scarlet",
+        "Carbide",
+        "Lens",
+        "Nickel",
+        "Gasket"
+      ]
+    },
+    "Rift.North": {
+      "layer": "occluder",
+      "triangles": 11520,
+      "materials": [
+        "Field"
+      ]
+    },
+    "Rift.South": {
+      "layer": "occluder",
+      "triangles": 11520,
+      "materials": [
+        "Field"
+      ]
+    },
+    "Cleft.Hot": {
+      "layer": "optical",
+      "triangles": 4608,
+      "materials": [
+        "Ion"
+      ]
+    },
+    "Cleft.Filaments": {
+      "layer": "optical",
+      "triangles": 8000,
+      "materials": [
+        "Edge",
+        "Corona",
+        "Stress"
+      ]
+    },
+    "Shear.Branches": {
+      "layer": "optical",
+      "triangles": 7664,
+      "materials": [
+        "Fibre",
+        "Stress",
+        "Corona"
+      ]
+    },
+    "Tension.West.Mid": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Tension.West.Top": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Tension.West.Low": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Tension.Polar": {
+      "layer": "optical",
+      "triangles": 192,
+      "materials": [
+        "Ion"
+      ]
+    },
+    "Tension.East.Mid": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Tension.East.Top": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Tension.East.Low": {
+      "layer": "optical",
+      "triangles": 1216,
+      "materials": [
+        "Fibre",
+        "Corona"
+      ]
+    },
+    "Shear.Crescents": {
+      "layer": "optical",
+      "triangles": 10080,
+      "materials": [
+        "Stress",
+        "Corona"
+      ]
+    },
+    "Shear.Splinters": {
+      "layer": "optical",
+      "triangles": 664,
+      "materials": [
+        "Stress",
+        "Flake"
+      ]
+    },
+    "Shear.Dust": {
+      "layer": "optical",
+      "triangles": 1768,
+      "materials": [
+        "Dust",
+        "Debris"
+      ]
+    },
+    "Return.Current": {
+      "layer": "optical",
+      "triangles": 2240,
+      "materials": [
+        "Debris",
+        "Stress"
+      ]
+    },
+    "Shear.Orbit": {
+      "layer": "optical",
+      "triangles": 1760,
+      "materials": [
+        "Debris",
+        "Stress"
+      ]
+    }
+  },
+  "shmRanges": {
+    "Housing": [
+      [
+        "Gasket",
+        0,
+        11616
+      ],
+      [
+        "Nickel",
+        11616,
+        51864
+      ],
+      [
+        "Oxide",
+        63480,
+        66888
+      ],
+      [
+        "Carbide",
+        130368,
+        30360
+      ],
+      [
+        "Lens",
+        160728,
+        19992
+      ],
+      [
+        "Machined",
+        180720,
+        28296
+      ],
+      [
+        "Bushing",
+        209016,
+        22440
+      ],
+      [
+        "Scarlet",
+        231456,
+        14328
+      ],
+      [
+        "Vermilion",
+        245784,
+        3864
+      ],
+      [
+        "Emitter",
+        249648,
+        1704
+      ]
+    ],
+    "West.Mid": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ],
+    "West.Top": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ],
+    "West.Low": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ],
+    "East.Mid": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ],
+    "East.Top": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ],
+    "East.Low": [
+      [
+        "Machined",
+        0,
+        1572
+      ],
+      [
+        "Bushing",
+        1572,
+        1728
+      ],
+      [
+        "Oxide",
+        3300,
+        180
+      ],
+      [
+        "Emitter",
+        3480,
+        180
+      ],
+      [
+        "Scarlet",
+        3660,
+        180
+      ],
+      [
+        "Carbide",
+        3840,
+        180
+      ],
+      [
+        "Lens",
+        4020,
+        180
+      ],
+      [
+        "Nickel",
+        4200,
+        1104
+      ],
+      [
+        "Gasket",
+        5304,
+        264
+      ]
+    ]
+  },
+  "materialIndex": [
+    "Oxide",
+    "Carbide",
+    "Scarlet",
+    "Vermilion",
+    "Machined",
+    "Nickel",
+    "Bushing",
+    "Gasket",
+    "Lens",
+    "Emitter",
+    "Corona",
+    "Edge",
+    "Ion",
+    "Stress",
+    "Fibre",
+    "Debris",
+    "Dust",
+    "Field",
+    "Flake"
+  ],
+  "metal": {
+    "Oxide": [
+      "181920",
+      0.68,
+      0.42
+    ],
+    "Carbide": [
+      "36373f",
+      0.79,
+      0.35
+    ],
+    "Scarlet": [
+      "98131b",
+      0.48,
+      0.37
+    ],
+    "Vermilion": [
+      "c82927",
+      0.55,
+      0.35
+    ],
+    "Machined": [
+      "93959e",
+      0.88,
+      0.27
+    ],
+    "Nickel": [
+      "575760",
+      0.84,
+      0.34
+    ],
+    "Bushing": [
+      "4a292a",
+      0.7,
+      0.38
+    ],
+    "Gasket": [
+      "110f16",
+      0.21,
+      0.61
+    ]
+  },
+  "emissive": {
+    "Lens": [
+      [
+        1,
+        0.011,
+        0.003
+      ],
+      1.47
+    ],
+    "Emitter": [
+      [
+        1,
+        0.113,
+        0.055
+      ],
+      5.3
+    ],
+    "Corona": [
+      [
+        1,
+        0.006,
+        0.002
+      ],
+      3.1
+    ],
+    "Edge": [
+      [
+        1,
+        0.069,
+        0.026
+      ],
+      7
+    ],
+    "Ion": [
+      [
+        1,
+        0.48,
+        0.27
+      ],
+      13
+    ],
+    "Stress": [
+      [
+        1,
+        0.028,
+        0.009
+      ],
+      3.6
+    ],
+    "Fibre": [
+      [
+        1,
+        0.1,
+        0.046
+      ],
+      6.5
+    ],
+    "Debris": [
+      [
+        1,
+        0.12,
+        0.038
+      ],
+      7.0
+    ],
+    "Dust": [
+      [
+        1,
+        0.24,
+        0.1
+      ],
+      3.4
+    ],
+    "Field": [
+      [
+        1.0,
+        1.0,
+        1.0
+      ],
+      2.45
+    ],
+    "Flake": [
+      [
+        0.084,
+        0.002,
+        0.003
+      ],
+      1
+    ]
+  },
+  "mounts": [
+    {
+      "part": "West.Mid.Gasket",
+      "face": "north",
+      "xyz": [
+        -17,
+        0,
+        3.5
+      ],
+      "halfSize": [
+        0.475,
+        1.37
+      ],
+      "blockZ": 4
+    },
+    {
+      "part": "West.Top.Gasket",
+      "face": "north",
+      "xyz": [
+        -14.14,
+        10,
+        5.5
+      ],
+      "halfSize": [
+        1.32,
+        1.37
+      ],
+      "blockZ": 6
+    },
+    {
+      "part": "West.Low.Gasket",
+      "face": "north",
+      "xyz": [
+        -14.14,
+        -10,
+        5.5
+      ],
+      "halfSize": [
+        1.32,
+        1.37
+      ],
+      "blockZ": 6
+    },
+    {
+      "part": "SouthPole.Gasket",
+      "face": "north",
+      "xyz": [
+        0,
+        -20,
+        6.5
+      ],
+      "halfSize": [
+        1.35,
+        0.44
+      ],
+      "blockZ": 7
+    },
+    {
+      "part": "East.Mid.Gasket",
+      "face": "north",
+      "xyz": [
+        17,
+        0,
+        3.5
+      ],
+      "halfSize": [
+        0.475,
+        1.37
+      ],
+      "blockZ": 4
+    },
+    {
+      "part": "East.Top.Gasket",
+      "face": "north",
+      "xyz": [
+        14.14,
+        10,
+        5.5
+      ],
+      "halfSize": [
+        1.32,
+        1.37
+      ],
+      "blockZ": 6
+    },
+    {
+      "part": "East.Low.Gasket",
+      "face": "north",
+      "xyz": [
+        14.14,
+        -10,
+        5.5
+      ],
+      "halfSize": [
+        1.32,
+        1.37
+      ],
+      "blockZ": 6
+    },
+    {
+      "part": "NorthPole.Gasket",
+      "face": "north",
+      "xyz": [
+        0,
+        20,
+        3.5
+      ],
+      "halfSize": [
+        1.35,
+        0.44
+      ],
+      "blockZ": 4
+    }
+  ],
+  "anchors": [
+    {
+      "id": "West.Mid.Tip",
+      "parent": "West.Mid",
+      "point": [
+        -5.4,
+        0,
+        1.75
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=0",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "West.Top.Tip",
+      "parent": "West.Top",
+      "point": [
+        -3.7300000000000004,
+        10,
+        1.75
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=10",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "West.Low.Tip",
+      "parent": "West.Low",
+      "point": [
+        -3.7300000000000004,
+        -10,
+        1.75
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=-10",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "SouthPole.Tip",
+      "parent": "Housing",
+      "point": [
+        0,
+        -17.41,
+        1.75
+      ],
+      "direction": [
+        0,
+        1,
+        0
+      ],
+      "reach": 0.66,
+      "collision": false
+    },
+    {
+      "id": "East.Mid.Tip",
+      "parent": "East.Mid",
+      "point": [
+        5.4,
+        0,
+        1.75
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=0",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "East.Top.Tip",
+      "parent": "East.Top",
+      "point": [
+        3.7300000000000004,
+        10,
+        1.75
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=10",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "East.Low.Tip",
+      "parent": "East.Low",
+      "point": [
+        3.7300000000000004,
+        -10,
+        1.75
+      ],
+      "direction": [
+        -1,
+        0,
+        0
+      ],
+      "target": "Fault edge at y=-10",
+      "reach": 9.0,
+      "collision": false
+    },
+    {
+      "id": "NorthPole.Tip",
+      "parent": "Housing",
+      "point": [
+        0,
+        17.41,
+        1.75
+      ],
+      "direction": [
+        0,
+        -1,
+        0
+      ],
+      "reach": 0.66,
+      "collision": false
+    }
+  ],
+  "field": {
+    "file": "skeleton_shift_rift_engine.rift.gz",
+    "sha256": "ddc769f66ed26bc31adc23b7b6f214c951c3ca2080985c461511c748a4276f52",
+    "arrays": [
+      {
+        "group": "Rift.North",
+        "material": "Field",
+        "vertices": 5983,
+        "triangles": 11520,
+        "position3": [
+          0,
+          71796
+        ],
+        "uv2": [
+          71796,
+          47864
+        ],
+        "indices": [
+          119660,
+          138240
+        ],
+        "morphs": [
+          [
+            257900,
+            71796
+          ],
+          [
+            329696,
+            71796
+          ],
+          [
+            401492,
+            71796
+          ],
+          [
+            473288,
+            71796
+          ],
+          [
+            545084,
+            71796
+          ]
+        ]
+      },
+      {
+        "group": "Rift.South",
+        "material": "Field",
+        "vertices": 5983,
+        "triangles": 11520,
+        "position3": [
+          616880,
+          71796
+        ],
+        "uv2": [
+          688676,
+          47864
+        ],
+        "indices": [
+          736540,
+          138240
+        ],
+        "morphs": [
+          [
+            874780,
+            71796
+          ],
+          [
+            946576,
+            71796
+          ],
+          [
+            1018372,
+            71796
+          ],
+          [
+            1090168,
+            71796
+          ],
+          [
+            1161964,
+            71796
+          ]
+        ]
+      },
+      {
+        "group": "Cleft.Hot",
+        "material": "Ion",
+        "vertices": 2702,
+        "triangles": 4608,
+        "position3": [
+          1233760,
+          32424
+        ],
+        "uv2": [
+          1266184,
+          21616
+        ],
+        "indices": [
+          1287800,
+          55296
+        ],
+        "morphs": [
+          [
+            1343096,
+            32424
+          ],
+          [
+            1375520,
+            32424
+          ],
+          [
+            1407944,
+            32424
+          ],
+          [
+            1440368,
+            32424
+          ],
+          [
+            1472792,
+            32424
+          ]
+        ]
+      },
+      {
+        "group": "Cleft.Filaments",
+        "material": "Edge",
+        "vertices": 1930,
+        "triangles": 2848,
+        "position3": [
+          1505216,
+          23160
+        ],
+        "uv2": [
+          1528376,
+          15440
+        ],
+        "indices": [
+          1543816,
+          34176
+        ],
+        "morphs": [
+          [
+            1577992,
+            23160
+          ],
+          [
+            1601152,
+            23160
+          ],
+          [
+            1624312,
+            23160
+          ],
+          [
+            1647472,
+            23160
+          ],
+          [
+            1670632,
+            23160
+          ]
+        ]
+      },
+      {
+        "group": "Cleft.Filaments",
+        "material": "Corona",
+        "vertices": 1810,
+        "triangles": 2688,
+        "position3": [
+          1693792,
+          21720
+        ],
+        "uv2": [
+          1715512,
+          14480
+        ],
+        "indices": [
+          1729992,
+          32256
+        ],
+        "morphs": [
+          [
+            1762248,
+            21720
+          ],
+          [
+            1783968,
+            21720
+          ],
+          [
+            1805688,
+            21720
+          ],
+          [
+            1827408,
+            21720
+          ],
+          [
+            1849128,
+            21720
+          ]
+        ]
+      },
+      {
+        "group": "Cleft.Filaments",
+        "material": "Stress",
+        "vertices": 1650,
+        "triangles": 2464,
+        "position3": [
+          1870848,
+          19800
+        ],
+        "uv2": [
+          1890648,
+          13200
+        ],
+        "indices": [
+          1903848,
+          29568
+        ],
+        "morphs": [
+          [
+            1933416,
+            19800
+          ],
+          [
+            1953216,
+            19800
+          ],
+          [
+            1973016,
+            19800
+          ],
+          [
+            1992816,
+            19800
+          ],
+          [
+            2012616,
+            19800
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Branches",
+        "material": "Fibre",
+        "vertices": 1470,
+        "triangles": 2240,
+        "position3": [
+          2032416,
+          17640
+        ],
+        "uv2": [
+          2050056,
+          11760
+        ],
+        "indices": [
+          2061816,
+          26880
+        ],
+        "morphs": [
+          [
+            2088696,
+            17640
+          ],
+          [
+            2106336,
+            17640
+          ],
+          [
+            2123976,
+            17640
+          ],
+          [
+            2141616,
+            17640
+          ],
+          [
+            2159256,
+            17640
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Branches",
+        "material": "Stress",
+        "vertices": 2520,
+        "triangles": 3840,
+        "position3": [
+          2176896,
+          30240
+        ],
+        "uv2": [
+          2207136,
+          20160
+        ],
+        "indices": [
+          2227296,
+          46080
+        ],
+        "morphs": [
+          [
+            2273376,
+            30240
+          ],
+          [
+            2303616,
+            30240
+          ],
+          [
+            2333856,
+            30240
+          ],
+          [
+            2364096,
+            30240
+          ],
+          [
+            2394336,
+            30240
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Branches",
+        "material": "Corona",
+        "vertices": 1080,
+        "triangles": 1584,
+        "position3": [
+          2424576,
+          12960
+        ],
+        "uv2": [
+          2437536,
+          8640
+        ],
+        "indices": [
+          2446176,
+          19008
+        ],
+        "morphs": [
+          [
+            2465184,
+            12960
+          ],
+          [
+            2478144,
+            12960
+          ],
+          [
+            2491104,
+            12960
+          ],
+          [
+            2504064,
+            12960
+          ],
+          [
+            2517024,
+            12960
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Mid",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2529984,
+          2340
+        ],
+        "uv2": [
+          2532324,
+          1560
+        ],
+        "indices": [
+          2533884,
+          3648
+        ],
+        "morphs": [
+          [
+            2537532,
+            2340
+          ],
+          [
+            2539872,
+            2340
+          ],
+          [
+            2542212,
+            2340
+          ],
+          [
+            2544552,
+            2340
+          ],
+          [
+            2546892,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Mid",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2549232,
+          7020
+        ],
+        "uv2": [
+          2556252,
+          4680
+        ],
+        "indices": [
+          2560932,
+          10944
+        ],
+        "morphs": [
+          [
+            2571876,
+            7020
+          ],
+          [
+            2578896,
+            7020
+          ],
+          [
+            2585916,
+            7020
+          ],
+          [
+            2592936,
+            7020
+          ],
+          [
+            2599956,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Top",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2606976,
+          2340
+        ],
+        "uv2": [
+          2609316,
+          1560
+        ],
+        "indices": [
+          2610876,
+          3648
+        ],
+        "morphs": [
+          [
+            2614524,
+            2340
+          ],
+          [
+            2616864,
+            2340
+          ],
+          [
+            2619204,
+            2340
+          ],
+          [
+            2621544,
+            2340
+          ],
+          [
+            2623884,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Top",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2626224,
+          7020
+        ],
+        "uv2": [
+          2633244,
+          4680
+        ],
+        "indices": [
+          2637924,
+          10944
+        ],
+        "morphs": [
+          [
+            2648868,
+            7020
+          ],
+          [
+            2655888,
+            7020
+          ],
+          [
+            2662908,
+            7020
+          ],
+          [
+            2669928,
+            7020
+          ],
+          [
+            2676948,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Low",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2683968,
+          2340
+        ],
+        "uv2": [
+          2686308,
+          1560
+        ],
+        "indices": [
+          2687868,
+          3648
+        ],
+        "morphs": [
+          [
+            2691516,
+            2340
+          ],
+          [
+            2693856,
+            2340
+          ],
+          [
+            2696196,
+            2340
+          ],
+          [
+            2698536,
+            2340
+          ],
+          [
+            2700876,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.West.Low",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2703216,
+          7020
+        ],
+        "uv2": [
+          2710236,
+          4680
+        ],
+        "indices": [
+          2714916,
+          10944
+        ],
+        "morphs": [
+          [
+            2725860,
+            7020
+          ],
+          [
+            2732880,
+            7020
+          ],
+          [
+            2739900,
+            7020
+          ],
+          [
+            2746920,
+            7020
+          ],
+          [
+            2753940,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Tension.Polar",
+        "material": "Ion",
+        "vertices": 126,
+        "triangles": 192,
+        "position3": [
+          2760960,
+          1512
+        ],
+        "uv2": [
+          2762472,
+          1008
+        ],
+        "indices": [
+          2763480,
+          2304
+        ],
+        "morphs": [
+          [
+            2765784,
+            1512
+          ],
+          [
+            2767296,
+            1512
+          ],
+          [
+            2768808,
+            1512
+          ],
+          [
+            2770320,
+            1512
+          ],
+          [
+            2771832,
+            1512
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Mid",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2773344,
+          2340
+        ],
+        "uv2": [
+          2775684,
+          1560
+        ],
+        "indices": [
+          2777244,
+          3648
+        ],
+        "morphs": [
+          [
+            2780892,
+            2340
+          ],
+          [
+            2783232,
+            2340
+          ],
+          [
+            2785572,
+            2340
+          ],
+          [
+            2787912,
+            2340
+          ],
+          [
+            2790252,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Mid",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2792592,
+          7020
+        ],
+        "uv2": [
+          2799612,
+          4680
+        ],
+        "indices": [
+          2804292,
+          10944
+        ],
+        "morphs": [
+          [
+            2815236,
+            7020
+          ],
+          [
+            2822256,
+            7020
+          ],
+          [
+            2829276,
+            7020
+          ],
+          [
+            2836296,
+            7020
+          ],
+          [
+            2843316,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Top",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2850336,
+          2340
+        ],
+        "uv2": [
+          2852676,
+          1560
+        ],
+        "indices": [
+          2854236,
+          3648
+        ],
+        "morphs": [
+          [
+            2857884,
+            2340
+          ],
+          [
+            2860224,
+            2340
+          ],
+          [
+            2862564,
+            2340
+          ],
+          [
+            2864904,
+            2340
+          ],
+          [
+            2867244,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Top",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2869584,
+          7020
+        ],
+        "uv2": [
+          2876604,
+          4680
+        ],
+        "indices": [
+          2881284,
+          10944
+        ],
+        "morphs": [
+          [
+            2892228,
+            7020
+          ],
+          [
+            2899248,
+            7020
+          ],
+          [
+            2906268,
+            7020
+          ],
+          [
+            2913288,
+            7020
+          ],
+          [
+            2920308,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Low",
+        "material": "Fibre",
+        "vertices": 195,
+        "triangles": 304,
+        "position3": [
+          2927328,
+          2340
+        ],
+        "uv2": [
+          2929668,
+          1560
+        ],
+        "indices": [
+          2931228,
+          3648
+        ],
+        "morphs": [
+          [
+            2934876,
+            2340
+          ],
+          [
+            2937216,
+            2340
+          ],
+          [
+            2939556,
+            2340
+          ],
+          [
+            2941896,
+            2340
+          ],
+          [
+            2944236,
+            2340
+          ]
+        ]
+      },
+      {
+        "group": "Tension.East.Low",
+        "material": "Corona",
+        "vertices": 585,
+        "triangles": 912,
+        "position3": [
+          2946576,
+          7020
+        ],
+        "uv2": [
+          2953596,
+          4680
+        ],
+        "indices": [
+          2958276,
+          10944
+        ],
+        "morphs": [
+          [
+            2969220,
+            7020
+          ],
+          [
+            2976240,
+            7020
+          ],
+          [
+            2983260,
+            7020
+          ],
+          [
+            2990280,
+            7020
+          ],
+          [
+            2997300,
+            7020
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Crescents",
+        "material": "Stress",
+        "vertices": 1920,
+        "triangles": 3024,
+        "position3": [
+          3004320,
+          23040
+        ],
+        "uv2": [
+          3027360,
+          15360
+        ],
+        "indices": [
+          3042720,
+          36288
+        ],
+        "morphs": [
+          [
+            3079008,
+            23040
+          ],
+          [
+            3102048,
+            23040
+          ],
+          [
+            3125088,
+            23040
+          ],
+          [
+            3148128,
+            23040
+          ],
+          [
+            3171168,
+            23040
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Crescents",
+        "material": "Corona",
+        "vertices": 4480,
+        "triangles": 7056,
+        "position3": [
+          3194208,
+          53760
+        ],
+        "uv2": [
+          3247968,
+          35840
+        ],
+        "indices": [
+          3283808,
+          84672
+        ],
+        "morphs": [
+          [
+            3368480,
+            53760
+          ],
+          [
+            3422240,
+            53760
+          ],
+          [
+            3476000,
+            53760
+          ],
+          [
+            3529760,
+            53760
+          ],
+          [
+            3583520,
+            53760
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Splinters",
+        "material": "Stress",
+        "vertices": 126,
+        "triangles": 168,
+        "position3": [
+          3637280,
+          1512
+        ],
+        "uv2": [
+          3638792,
+          1008
+        ],
+        "indices": [
+          3639800,
+          2016
+        ],
+        "morphs": [
+          [
+            3641816,
+            1512
+          ],
+          [
+            3643328,
+            1512
+          ],
+          [
+            3644840,
+            1512
+          ],
+          [
+            3646352,
+            1512
+          ],
+          [
+            3647864,
+            1512
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Splinters",
+        "material": "Flake",
+        "vertices": 372,
+        "triangles": 496,
+        "position3": [
+          3649376,
+          4464
+        ],
+        "uv2": [
+          3653840,
+          2976
+        ],
+        "indices": [
+          3656816,
+          5952
+        ],
+        "morphs": [
+          [
+            3662768,
+            4464
+          ],
+          [
+            3667232,
+            4464
+          ],
+          [
+            3671696,
+            4464
+          ],
+          [
+            3676160,
+            4464
+          ],
+          [
+            3680624,
+            4464
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Dust",
+        "material": "Dust",
+        "vertices": 882,
+        "triangles": 1176,
+        "position3": [
+          3685088,
+          10584
+        ],
+        "uv2": [
+          3695672,
+          7056
+        ],
+        "indices": [
+          3702728,
+          14112
+        ],
+        "morphs": [
+          [
+            3716840,
+            10584
+          ],
+          [
+            3727424,
+            10584
+          ],
+          [
+            3738008,
+            10584
+          ],
+          [
+            3748592,
+            10584
+          ],
+          [
+            3759176,
+            10584
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Dust",
+        "material": "Debris",
+        "vertices": 444,
+        "triangles": 592,
+        "position3": [
+          3769760,
+          5328
+        ],
+        "uv2": [
+          3775088,
+          3552
+        ],
+        "indices": [
+          3778640,
+          7104
+        ],
+        "morphs": [
+          [
+            3785744,
+            5328
+          ],
+          [
+            3791072,
+            5328
+          ],
+          [
+            3796400,
+            5328
+          ],
+          [
+            3801728,
+            5328
+          ],
+          [
+            3807056,
+            5328
+          ]
+        ]
+      },
+      {
+        "group": "Return.Current",
+        "material": "Debris",
+        "vertices": 420,
+        "triangles": 640,
+        "position3": [
+          3812384,
+          5040
+        ],
+        "uv2": [
+          3817424,
+          3360
+        ],
+        "indices": [
+          3820784,
+          7680
+        ],
+        "morphs": [
+          [
+            3828464,
+            5040
+          ],
+          [
+            3833504,
+            5040
+          ],
+          [
+            3838544,
+            5040
+          ],
+          [
+            3843584,
+            5040
+          ],
+          [
+            3848624,
+            5040
+          ]
+        ]
+      },
+      {
+        "group": "Return.Current",
+        "material": "Stress",
+        "vertices": 1050,
+        "triangles": 1600,
+        "position3": [
+          3853664,
+          12600
+        ],
+        "uv2": [
+          3866264,
+          8400
+        ],
+        "indices": [
+          3874664,
+          19200
+        ],
+        "morphs": [
+          [
+            3893864,
+            12600
+          ],
+          [
+            3906464,
+            12600
+          ],
+          [
+            3919064,
+            12600
+          ],
+          [
+            3931664,
+            12600
+          ],
+          [
+            3944264,
+            12600
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Orbit",
+        "material": "Debris",
+        "vertices": 315,
+        "triangles": 480,
+        "position3": [
+          3956864,
+          3780
+        ],
+        "uv2": [
+          3960644,
+          2520
+        ],
+        "indices": [
+          3963164,
+          5760
+        ],
+        "morphs": [
+          [
+            3968924,
+            3780
+          ],
+          [
+            3972704,
+            3780
+          ],
+          [
+            3976484,
+            3780
+          ],
+          [
+            3980264,
+            3780
+          ],
+          [
+            3984044,
+            3780
+          ]
+        ]
+      },
+      {
+        "group": "Shear.Orbit",
+        "material": "Stress",
+        "vertices": 840,
+        "triangles": 1280,
+        "position3": [
+          3987824,
+          10080
+        ],
+        "uv2": [
+          3997904,
+          6720
+        ],
+        "indices": [
+          4004624,
+          15360
+        ],
+        "morphs": [
+          [
+            4019984,
+            10080
+          ],
+          [
+            4030064,
+            10080
+          ],
+          [
+            4040144,
+            10080
+          ],
+          [
+            4050224,
+            10080
+          ],
+          [
+            4060304,
+            10080
+          ]
+        ]
+      }
+    ],
+    "weightChannels": [
+      "Open",
+      "Drift",
+      "Bend",
+      "Curl",
+      "Pulse"
+    ],
+    "keys": [
+      0.0,
+      0.5,
+      0.41000000000000003,
+      0.5,
+      0.455
+    ],
+    "weights": [
+      [
+        0.0,
+        0.5,
+        0.41,
+        0.5,
+        0.455
+      ],
+      [
+        0.0,
+        0.4960743,
+        0.4100857,
+        0.4902602,
+        0.4560667
+      ],
+      [
+        0.0,
+        0.492156,
+        0.4103425,
+        0.4809822,
+        0.4592161
+      ],
+      [
+        0.0,
+        0.4882526,
+        0.41077,
+        0.4726057,
+        0.4642991
+      ],
+      [
+        0.0,
+        0.4843717,
+        0.4113673,
+        0.465528,
+        0.4710746
+      ],
+      [
+        0.0,
+        0.4805204,
+        0.4121334,
+        0.4600845,
+        0.4792213
+      ],
+      [
+        0.0,
+        0.4767063,
+        0.4130667,
+        0.4565333,
+        0.4883531
+      ],
+      [
+        0.0,
+        0.4729365,
+        0.4141655,
+        0.4550428,
+        0.4980371
+      ],
+      [
+        0.0,
+        0.4692182,
+        0.4154277,
+        0.4556837,
+        0.5078142
+      ],
+      [
+        0.0,
+        0.4655585,
+        0.4168508,
+        0.4584254,
+        0.5172208
+      ],
+      [
+        0.0,
+        0.4619644,
+        0.4184323,
+        0.4631382,
+        0.5258109
+      ],
+      [
+        0.0,
+        0.4584426,
+        0.420169,
+        0.4695984,
+        0.5331775
+      ],
+      [
+        0.0,
+        0.455,
+        0.4220577,
+        0.4775,
+        0.5389711
+      ],
+      [
+        0.0,
+        0.451643,
+        0.4240948,
+        0.4864682,
+        0.5429173
+      ],
+      [
+        0.0,
+        0.4483781,
+        0.4262763,
+        0.496078,
+        0.5448288
+      ],
+      [
+        0.0,
+        0.4452115,
+        0.4285982,
+        0.5058737,
+        0.544615
+      ],
+      [
+        0.0,
+        0.4421491,
+        0.431056,
+        0.5153909,
+        0.5422862
+      ],
+      [
+        0.0,
+        0.4391969,
+        0.433645,
+        0.5241785,
+        0.5379526
+      ],
+      [
+        0.0,
+        0.4363604,
+        0.4363604,
+        0.5318198,
+        0.5318198
+      ],
+      [
+        0.0,
+        0.433645,
+        0.4391969,
+        0.5379526,
+        0.5241785
+      ],
+      [
+        0.0,
+        0.431056,
+        0.4421491,
+        0.5422862,
+        0.5153909
+      ],
+      [
+        0.0,
+        0.4285982,
+        0.4452115,
+        0.544615,
+        0.5058737
+      ],
+      [
+        0.0,
+        0.4262763,
+        0.4483781,
+        0.5448288,
+        0.496078
+      ],
+      [
+        0.0,
+        0.4240948,
+        0.451643,
+        0.5429173,
+        0.4864682
+      ],
+      [
+        0.0,
+        0.4220577,
+        0.455,
+        0.5389711,
+        0.4775
+      ],
+      [
+        0.0,
+        0.420169,
+        0.4584426,
+        0.5331775,
+        0.4695984
+      ],
+      [
+        0.0,
+        0.4184323,
+        0.4619644,
+        0.5258109,
+        0.4631382
+      ],
+      [
+        0.0,
+        0.4168508,
+        0.4655585,
+        0.5172208,
+        0.4584254
+      ],
+      [
+        0.0,
+        0.4154277,
+        0.4692182,
+        0.5078142,
+        0.4556837
+      ],
+      [
+        0.0,
+        0.4141655,
+        0.4729365,
+        0.4980371,
+        0.4550428
+      ],
+      [
+        0.0,
+        0.4130667,
+        0.4767063,
+        0.4883531,
+        0.4565333
+      ],
+      [
+        0.0,
+        0.4121334,
+        0.4805204,
+        0.4792213,
+        0.4600845
+      ],
+      [
+        0.0,
+        0.4113673,
+        0.4843717,
+        0.4710746,
+        0.465528
+      ],
+      [
+        0.0,
+        0.41077,
+        0.4882526,
+        0.4642991,
+        0.4726057
+      ],
+      [
+        0.0,
+        0.4103425,
+        0.492156,
+        0.4592161,
+        0.4809822
+      ],
+      [
+        0.0,
+        0.4100857,
+        0.4960743,
+        0.4560667,
+        0.4902602
+      ],
+      [
+        0.0,
+        0.41,
+        0.5,
+        0.455,
+        0.5
+      ],
+      [
+        0.0,
+        0.4100857,
+        0.5039257,
+        0.4560667,
+        0.5097398
+      ],
+      [
+        0.0,
+        0.4103425,
+        0.507844,
+        0.4592161,
+        0.5190178
+      ],
+      [
+        0.0,
+        0.41077,
+        0.5117474,
+        0.4642991,
+        0.5273943
+      ],
+      [
+        0.0,
+        0.4113673,
+        0.5156283,
+        0.4710746,
+        0.534472
+      ],
+      [
+        0.0,
+        0.4121334,
+        0.5194796,
+        0.4792213,
+        0.5399155
+      ],
+      [
+        0.0,
+        0.4130667,
+        0.5232937,
+        0.4883531,
+        0.5434667
+      ],
+      [
+        0.0,
+        0.4141655,
+        0.5270635,
+        0.4980371,
+        0.5449572
+      ],
+      [
+        0.0,
+        0.4154277,
+        0.5307818,
+        0.5078142,
+        0.5443163
+      ],
+      [
+        0.0,
+        0.4168508,
+        0.5344415,
+        0.5172208,
+        0.5415746
+      ],
+      [
+        0.0,
+        0.4184323,
+        0.5380356,
+        0.5258109,
+        0.5368618
+      ],
+      [
+        0.0,
+        0.420169,
+        0.5415574,
+        0.5331775,
+        0.5304016
+      ],
+      [
+        0.0,
+        0.4220577,
+        0.545,
+        0.5389711,
+        0.5225
+      ],
+      [
+        0.0050637,
+        0.4223438,
+        0.5494725,
+        0.5451146,
+        0.5142246
+      ],
+      [
+        0.0196759,
+        0.4196681,
+        0.556249,
+        0.5537472,
+        0.5047023
+      ],
+      [
+        0.0429688,
+        0.4146215,
+        0.5655132,
+        0.5639985,
+        0.4915744
+      ],
+      [
+        0.0740741,
+        0.4077909,
+        0.5773726,
+        0.5739573,
+        0.4730817
+      ],
+      [
+        0.1121238,
+        0.3997518,
+        0.5918605,
+        0.5809794,
+        0.4484105
+      ],
+      [
+        0.15625,
+        0.3910614,
+        0.6089386,
+        0.5820907,
+        0.4179093
+      ],
+      [
+        0.2055845,
+        0.3822516,
+        0.6284998,
+        0.574438,
+        0.3831558
+      ],
+      [
+        0.2592593,
+        0.3738232,
+        0.6503717,
+        0.5557366,
+        0.3468649
+      ],
+      [
+        0.3164062,
+        0.3662389,
+        0.6743208,
+        0.5246649,
+        0.3126518
+      ],
+      [
+        0.3761574,
+        0.3599186,
+        0.700057,
+        0.4811611,
+        0.2846709
+      ],
+      [
+        0.4376447,
+        0.355233,
+        0.7272386,
+        0.4265892,
+        0.2671707
+      ],
+      [
+        0.5,
+        0.3525,
+        0.7554775,
+        0.36375,
+        0.2640081
+      ],
+      [
+        0.5623553,
+        0.3519792,
+        0.7843452,
+        0.296734,
+        0.2781741
+      ],
+      [
+        0.6238426,
+        0.353869,
+        0.813379,
+        0.2306232,
+        0.3113803
+      ],
+      [
+        0.6835938,
+        0.3583025,
+        0.8420881,
+        0.1710664,
+        0.3637512
+      ],
+      [
+        0.7407407,
+        0.3653454,
+        0.8699605,
+        0.123767,
+        0.43366
+      ],
+      [
+        0.7944155,
+        0.3749935,
+        0.89647,
+        0.0939278,
+        0.5177295
+      ],
+      [
+        0.84375,
+        0.3871711,
+        0.9210833,
+        0.0857084,
+        0.6110091
+      ],
+      [
+        0.8878762,
+        0.4017301,
+        0.9432669,
+        0.1017466,
+        0.7073176
+      ],
+      [
+        0.9259259,
+        0.4184497,
+        0.9624949,
+        0.1427963,
+        0.7997295
+      ],
+      [
+        0.9570312,
+        0.4370364,
+        0.978256,
+        0.207521,
+        0.881166
+      ],
+      [
+        0.9803241,
+        0.4571252,
+        0.9900609,
+        0.2924744,
+        0.9450401
+      ],
+      [
+        0.9949363,
+        0.4782809,
+        0.99745,
+        0.3922789,
+        0.9858987
+      ],
+      [
+        1.0,
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      [
+        1.0,
+        0.5218097,
+        0.9995241,
+        0.6082198,
+        0.988148
+      ],
+      [
+        1.0,
+        0.5435779,
+        0.9980973,
+        0.7113091,
+        0.9531539
+      ],
+      [
+        1.0,
+        0.5652631,
+        0.9957224,
+        0.8043807,
+        0.8966767
+      ],
+      [
+        1.0,
+        0.5868241,
+        0.9924039,
+        0.8830222,
+        0.8213938
+      ],
+      [
+        1.0,
+        0.6082198,
+        0.988148,
+        0.9435054,
+        0.7308743
+      ],
+      [
+        1.0,
+        0.6294095,
+        0.9829629,
+        0.9829629,
+        0.6294095
+      ],
+      [
+        1.0,
+        0.6503529,
+        0.9768585,
+        0.9995241,
+        0.5218097
+      ],
+      [
+        1.0,
+        0.6710101,
+        0.9698463,
+        0.9924039,
+        0.4131759
+      ],
+      [
+        1.0,
+        0.6913417,
+        0.9619398,
+        0.9619398,
+        0.3086583
+      ],
+      [
+        1.0,
+        0.7113091,
+        0.9531539,
+        0.909576,
+        0.2132118
+      ],
+      [
+        1.0,
+        0.7308743,
+        0.9435054,
+        0.8377951,
+        0.1313613
+      ],
+      [
+        1.0,
+        0.75,
+        0.9330127,
+        0.75,
+        0.0669873
+      ],
+      [
+        1.0,
+        0.7686498,
+        0.9216957,
+        0.6503529,
+        0.0231415
+      ],
+      [
+        1.0,
+        0.7867882,
+        0.909576,
+        0.5435779,
+        0.0019027
+      ],
+      [
+        1.0,
+        0.8043807,
+        0.8966767,
+        0.4347369,
+        0.0042776
+      ],
+      [
+        1.0,
+        0.8213938,
+        0.8830222,
+        0.3289899,
+        0.0301537
+      ],
+      [
+        1.0,
+        0.8377951,
+        0.8686387,
+        0.2313502,
+        0.0783043
+      ],
+      [
+        1.0,
+        0.8535534,
+        0.8535534,
+        0.1464466,
+        0.1464466
+      ],
+      [
+        1.0,
+        0.8686387,
+        0.8377951,
+        0.0783043,
+        0.2313502
+      ],
+      [
+        1.0,
+        0.8830222,
+        0.8213938,
+        0.0301537,
+        0.3289899
+      ],
+      [
+        1.0,
+        0.8966767,
+        0.8043807,
+        0.0042776,
+        0.4347369
+      ],
+      [
+        1.0,
+        0.909576,
+        0.7867882,
+        0.0019027,
+        0.5435779
+      ],
+      [
+        1.0,
+        0.9216957,
+        0.7686498,
+        0.0231415,
+        0.6503529
+      ],
+      [
+        1.0,
+        0.9330127,
+        0.75,
+        0.0669873,
+        0.75
+      ],
+      [
+        1.0,
+        0.9435054,
+        0.7308743,
+        0.1313613,
+        0.8377951
+      ],
+      [
+        1.0,
+        0.9531539,
+        0.7113091,
+        0.2132118,
+        0.909576
+      ],
+      [
+        1.0,
+        0.9619398,
+        0.6913417,
+        0.3086583,
+        0.9619398
+      ],
+      [
+        1.0,
+        0.9698463,
+        0.6710101,
+        0.4131759,
+        0.9924039
+      ],
+      [
+        1.0,
+        0.9768585,
+        0.6503529,
+        0.5218097,
+        0.9995241
+      ],
+      [
+        1.0,
+        0.9829629,
+        0.6294095,
+        0.6294095,
+        0.9829629
+      ],
+      [
+        1.0,
+        0.988148,
+        0.6082198,
+        0.7308743,
+        0.9435054
+      ],
+      [
+        1.0,
+        0.9924039,
+        0.5868241,
+        0.8213938,
+        0.8830222
+      ],
+      [
+        1.0,
+        0.9957224,
+        0.5652631,
+        0.8966767,
+        0.8043807
+      ],
+      [
+        1.0,
+        0.9980973,
+        0.5435779,
+        0.9531539,
+        0.7113091
+      ],
+      [
+        1.0,
+        0.9995241,
+        0.5218097,
+        0.988148,
+        0.6082198
+      ],
+      [
+        1.0,
+        1.0,
+        0.5,
+        1.0,
+        0.5
+      ],
+      [
+        1.0,
+        0.9995241,
+        0.4781903,
+        0.988148,
+        0.3917802
+      ],
+      [
+        1.0,
+        0.9980973,
+        0.4564221,
+        0.9531539,
+        0.2886909
+      ],
+      [
+        1.0,
+        0.9957224,
+        0.4347369,
+        0.8966767,
+        0.1956193
+      ],
+      [
+        1.0,
+        0.9924039,
+        0.4131759,
+        0.8213938,
+        0.1169778
+      ],
+      [
+        1.0,
+        0.988148,
+        0.3917802,
+        0.7308743,
+        0.0564946
+      ],
+      [
+        1.0,
+        0.9829629,
+        0.3705905,
+        0.6294095,
+        0.0170371
+      ],
+      [
+        1.0,
+        0.9768585,
+        0.3496471,
+        0.5218097,
+        0.0004759
+      ],
+      [
+        1.0,
+        0.9698463,
+        0.3289899,
+        0.4131759,
+        0.0075961
+      ],
+      [
+        1.0,
+        0.9619398,
+        0.3086583,
+        0.3086583,
+        0.0380602
+      ],
+      [
+        1.0,
+        0.9531539,
+        0.2886909,
+        0.2132118,
+        0.090424
+      ],
+      [
+        1.0,
+        0.9435054,
+        0.2691257,
+        0.1313613,
+        0.1622049
+      ],
+      [
+        1.0,
+        0.9330127,
+        0.25,
+        0.0669873,
+        0.25
+      ],
+      [
+        1.0,
+        0.9216957,
+        0.2313502,
+        0.0231415,
+        0.3496471
+      ],
+      [
+        1.0,
+        0.909576,
+        0.2132118,
+        0.0019027,
+        0.4564221
+      ],
+      [
+        1.0,
+        0.8966767,
+        0.1956193,
+        0.0042776,
+        0.5652631
+      ],
+      [
+        1.0,
+        0.8830222,
+        0.1786062,
+        0.0301537,
+        0.6710101
+      ],
+      [
+        1.0,
+        0.8686387,
+        0.1622049,
+        0.0783043,
+        0.7686498
+      ],
+      [
+        1.0,
+        0.8535534,
+        0.1464466,
+        0.1464466,
+        0.8535534
+      ],
+      [
+        1.0,
+        0.8377951,
+        0.1313613,
+        0.2313502,
+        0.9216957
+      ],
+      [
+        1.0,
+        0.8213938,
+        0.1169778,
+        0.3289899,
+        0.9698463
+      ],
+      [
+        1.0,
+        0.8043807,
+        0.1033233,
+        0.4347369,
+        0.9957224
+      ],
+      [
+        1.0,
+        0.7867882,
+        0.090424,
+        0.5435779,
+        0.9980973
+      ],
+      [
+        1.0,
+        0.7686498,
+        0.0783043,
+        0.6503529,
+        0.9768585
+      ],
+      [
+        1.0,
+        0.75,
+        0.0669873,
+        0.75,
+        0.9330127
+      ],
+      [
+        1.0,
+        0.7308743,
+        0.0564946,
+        0.8377951,
+        0.8686387
+      ],
+      [
+        1.0,
+        0.7113091,
+        0.0468461,
+        0.909576,
+        0.7867882
+      ],
+      [
+        1.0,
+        0.6913417,
+        0.0380602,
+        0.9619398,
+        0.6913417
+      ],
+      [
+        1.0,
+        0.6710101,
+        0.0301537,
+        0.9924039,
+        0.5868241
+      ],
+      [
+        1.0,
+        0.6503529,
+        0.0231415,
+        0.9995241,
+        0.4781903
+      ],
+      [
+        1.0,
+        0.6294095,
+        0.0170371,
+        0.9829629,
+        0.3705905
+      ],
+      [
+        1.0,
+        0.6082198,
+        0.011852,
+        0.9435054,
+        0.2691257
+      ],
+      [
+        1.0,
+        0.5868241,
+        0.0075961,
+        0.8830222,
+        0.1786062
+      ],
+      [
+        1.0,
+        0.5652631,
+        0.0042776,
+        0.8043807,
+        0.1033233
+      ],
+      [
+        1.0,
+        0.5435779,
+        0.0019027,
+        0.7113091,
+        0.0468461
+      ],
+      [
+        1.0,
+        0.5218097,
+        0.0004759,
+        0.6082198,
+        0.011852
+      ],
+      [
+        1.0,
+        0.5,
+        0.0,
+        0.5,
+        0.0
+      ],
+      [
+        1.0,
+        0.4781903,
+        0.0004759,
+        0.3917802,
+        0.011852
+      ],
+      [
+        1.0,
+        0.4564221,
+        0.0019027,
+        0.2886909,
+        0.0468461
+      ],
+      [
+        1.0,
+        0.4347369,
+        0.0042776,
+        0.1956193,
+        0.1033233
+      ],
+      [
+        1.0,
+        0.4131759,
+        0.0075961,
+        0.1169778,
+        0.1786062
+      ],
+      [
+        1.0,
+        0.3917802,
+        0.011852,
+        0.0564946,
+        0.2691257
+      ],
+      [
+        1.0,
+        0.3705905,
+        0.0170371,
+        0.0170371,
+        0.3705905
+      ],
+      [
+        1.0,
+        0.3496471,
+        0.0231415,
+        0.0004759,
+        0.4781903
+      ],
+      [
+        1.0,
+        0.3289899,
+        0.0301537,
+        0.0075961,
+        0.5868241
+      ],
+      [
+        1.0,
+        0.3086583,
+        0.0380602,
+        0.0380602,
+        0.6913417
+      ],
+      [
+        1.0,
+        0.2886909,
+        0.0468461,
+        0.090424,
+        0.7867882
+      ],
+      [
+        1.0,
+        0.2691257,
+        0.0564946,
+        0.1622049,
+        0.8686387
+      ],
+      [
+        1.0,
+        0.25,
+        0.0669873,
+        0.25,
+        0.9330127
+      ],
+      [
+        1.0,
+        0.2313502,
+        0.0783043,
+        0.3496471,
+        0.9768585
+      ],
+      [
+        1.0,
+        0.2132118,
+        0.090424,
+        0.4564221,
+        0.9980973
+      ],
+      [
+        1.0,
+        0.1956193,
+        0.1033233,
+        0.5652631,
+        0.9957224
+      ],
+      [
+        1.0,
+        0.1786062,
+        0.1169778,
+        0.6710101,
+        0.9698463
+      ],
+      [
+        1.0,
+        0.1622049,
+        0.1313613,
+        0.7686498,
+        0.9216957
+      ],
+      [
+        1.0,
+        0.1464466,
+        0.1464466,
+        0.8535534,
+        0.8535534
+      ],
+      [
+        1.0,
+        0.1313613,
+        0.1622049,
+        0.9216957,
+        0.7686498
+      ],
+      [
+        1.0,
+        0.1169778,
+        0.1786062,
+        0.9698463,
+        0.6710101
+      ],
+      [
+        1.0,
+        0.1033233,
+        0.1956193,
+        0.9957224,
+        0.5652631
+      ],
+      [
+        1.0,
+        0.090424,
+        0.2132118,
+        0.9980973,
+        0.4564221
+      ],
+      [
+        1.0,
+        0.0783043,
+        0.2313502,
+        0.9768585,
+        0.3496471
+      ],
+      [
+        1.0,
+        0.0669873,
+        0.25,
+        0.9330127,
+        0.25
+      ],
+      [
+        1.0,
+        0.0564946,
+        0.2691257,
+        0.8686387,
+        0.1622049
+      ],
+      [
+        1.0,
+        0.0468461,
+        0.2886909,
+        0.7867882,
+        0.090424
+      ],
+      [
+        1.0,
+        0.0380602,
+        0.3086583,
+        0.6913417,
+        0.0380602
+      ],
+      [
+        1.0,
+        0.0301537,
+        0.3289899,
+        0.5868241,
+        0.0075961
+      ],
+      [
+        1.0,
+        0.0231415,
+        0.3496471,
+        0.4781903,
+        0.0004759
+      ],
+      [
+        1.0,
+        0.0170371,
+        0.3705905,
+        0.3705905,
+        0.0170371
+      ],
+      [
+        1.0,
+        0.011852,
+        0.3917802,
+        0.2691257,
+        0.0564946
+      ],
+      [
+        1.0,
+        0.0075961,
+        0.4131759,
+        0.1786062,
+        0.1169778
+      ],
+      [
+        1.0,
+        0.0042776,
+        0.4347369,
+        0.1033233,
+        0.1956193
+      ],
+      [
+        1.0,
+        0.0019027,
+        0.4564221,
+        0.0468461,
+        0.2886909
+      ],
+      [
+        1.0,
+        0.0004759,
+        0.4781903,
+        0.011852,
+        0.3917802
+      ],
+      [
+        1.0,
+        0.0,
+        0.5,
+        0.0,
+        0.5
+      ],
+      [
+        1.0,
+        0.0004759,
+        0.5218097,
+        0.011852,
+        0.6082198
+      ],
+      [
+        1.0,
+        0.0019027,
+        0.5435779,
+        0.0468461,
+        0.7113091
+      ],
+      [
+        1.0,
+        0.0042776,
+        0.5652631,
+        0.1033233,
+        0.8043807
+      ],
+      [
+        1.0,
+        0.0075961,
+        0.5868241,
+        0.1786062,
+        0.8830222
+      ],
+      [
+        1.0,
+        0.011852,
+        0.6082198,
+        0.2691257,
+        0.9435054
+      ],
+      [
+        1.0,
+        0.0170371,
+        0.6294095,
+        0.3705905,
+        0.9829629
+      ],
+      [
+        1.0,
+        0.0231415,
+        0.6503529,
+        0.4781903,
+        0.9995241
+      ],
+      [
+        1.0,
+        0.0301537,
+        0.6710101,
+        0.5868241,
+        0.9924039
+      ],
+      [
+        1.0,
+        0.0380602,
+        0.6913417,
+        0.6913417,
+        0.9619398
+      ],
+      [
+        1.0,
+        0.0468461,
+        0.7113091,
+        0.7867882,
+        0.909576
+      ],
+      [
+        1.0,
+        0.0564946,
+        0.7308743,
+        0.8686387,
+        0.8377951
+      ],
+      [
+        1.0,
+        0.0669873,
+        0.75,
+        0.9330127,
+        0.75
+      ],
+      [
+        1.0,
+        0.0783043,
+        0.7686498,
+        0.9768585,
+        0.6503529
+      ],
+      [
+        1.0,
+        0.090424,
+        0.7867882,
+        0.9980973,
+        0.5435779
+      ],
+      [
+        1.0,
+        0.1033233,
+        0.8043807,
+        0.9957224,
+        0.4347369
+      ],
+      [
+        1.0,
+        0.1169778,
+        0.8213938,
+        0.9698463,
+        0.3289899
+      ],
+      [
+        1.0,
+        0.1313613,
+        0.8377951,
+        0.9216957,
+        0.2313502
+      ],
+      [
+        1.0,
+        0.1464466,
+        0.8535534,
+        0.8535534,
+        0.1464466
+      ],
+      [
+        1.0,
+        0.1622049,
+        0.8686387,
+        0.7686498,
+        0.0783043
+      ],
+      [
+        1.0,
+        0.1786062,
+        0.8830222,
+        0.6710101,
+        0.0301537
+      ],
+      [
+        1.0,
+        0.1956193,
+        0.8966767,
+        0.5652631,
+        0.0042776
+      ],
+      [
+        1.0,
+        0.2132118,
+        0.909576,
+        0.4564221,
+        0.0019027
+      ],
+      [
+        1.0,
+        0.2313502,
+        0.9216957,
+        0.3496471,
+        0.0231415
+      ],
+      [
+        1.0,
+        0.25,
+        0.9330127,
+        0.25,
+        0.0669873
+      ],
+      [
+        1.0,
+        0.2691257,
+        0.9435054,
+        0.1622049,
+        0.1313613
+      ],
+      [
+        1.0,
+        0.2886909,
+        0.9531539,
+        0.090424,
+        0.2132118
+      ],
+      [
+        1.0,
+        0.3086583,
+        0.9619398,
+        0.0380602,
+        0.3086583
+      ],
+      [
+        1.0,
+        0.3289899,
+        0.9698463,
+        0.0075961,
+        0.4131759
+      ],
+      [
+        1.0,
+        0.3496471,
+        0.9768585,
+        0.0004759,
+        0.5218097
+      ],
+      [
+        1.0,
+        0.3705905,
+        0.9829629,
+        0.0170371,
+        0.6294095
+      ],
+      [
+        1.0,
+        0.3917802,
+        0.988148,
+        0.0564946,
+        0.7308743
+      ],
+      [
+        1.0,
+        0.4131759,
+        0.9924039,
+        0.1169778,
+        0.8213938
+      ],
+      [
+        1.0,
+        0.4347369,
+        0.9957224,
+        0.1956193,
+        0.8966767
+      ],
+      [
+        1.0,
+        0.4564221,
+        0.9980973,
+        0.2886909,
+        0.9531539
+      ],
+      [
+        1.0,
+        0.4781903,
+        0.9995241,
+        0.3917802,
+        0.988148
+      ],
+      [
+        1.0,
+        0.5,
+        1.0,
+        0.5,
+        1.0
+      ],
+      [
+        0.9949363,
+        0.5217191,
+        0.99745,
+        0.6077211,
+        0.9858987
+      ],
+      [
+        0.9803241,
+        0.5428748,
+        0.9900609,
+        0.7075256,
+        0.9450401
+      ],
+      [
+        0.9570312,
+        0.5629636,
+        0.978256,
+        0.792479,
+        0.881166
+      ],
+      [
+        0.9259259,
+        0.5815503,
+        0.9624949,
+        0.8572037,
+        0.7997295
+      ],
+      [
+        0.8878762,
+        0.5982699,
+        0.9432669,
+        0.8982534,
+        0.7073176
+      ],
+      [
+        0.84375,
+        0.6128289,
+        0.9210833,
+        0.9142916,
+        0.6110091
+      ],
+      [
+        0.7944155,
+        0.6250065,
+        0.89647,
+        0.9060722,
+        0.5177295
+      ],
+      [
+        0.7407407,
+        0.6346546,
+        0.8699605,
+        0.876233,
+        0.43366
+      ],
+      [
+        0.6835938,
+        0.6416975,
+        0.8420881,
+        0.8289336,
+        0.3637512
+      ],
+      [
+        0.6238426,
+        0.646131,
+        0.813379,
+        0.7693768,
+        0.3113803
+      ],
+      [
+        0.5623553,
+        0.6480208,
+        0.7843452,
+        0.703266,
+        0.2781741
+      ],
+      [
+        0.5,
+        0.6475,
+        0.7554775,
+        0.63625,
+        0.2640081
+      ],
+      [
+        0.4376447,
+        0.644767,
+        0.7272386,
+        0.5734108,
+        0.2671707
+      ],
+      [
+        0.3761574,
+        0.6400814,
+        0.700057,
+        0.5188389,
+        0.2846709
+      ],
+      [
+        0.3164062,
+        0.6337611,
+        0.6743208,
+        0.4753351,
+        0.3126518
+      ],
+      [
+        0.2592593,
+        0.6261768,
+        0.6503717,
+        0.4442634,
+        0.3468649
+      ],
+      [
+        0.2055845,
+        0.6177484,
+        0.6284998,
+        0.425562,
+        0.3831558
+      ],
+      [
+        0.15625,
+        0.6089386,
+        0.6089386,
+        0.4179093,
+        0.4179093
+      ],
+      [
+        0.1121238,
+        0.6002482,
+        0.5918605,
+        0.4190206,
+        0.4484105
+      ],
+      [
+        0.0740741,
+        0.5922091,
+        0.5773726,
+        0.4260427,
+        0.4730817
+      ],
+      [
+        0.0429688,
+        0.5853785,
+        0.5655132,
+        0.4360015,
+        0.4915744
+      ],
+      [
+        0.0196759,
+        0.5803319,
+        0.556249,
+        0.4462528,
+        0.5047023
+      ],
+      [
+        0.0050637,
+        0.5776562,
+        0.5494725,
+        0.4548854,
+        0.5142246
+      ],
+      [
+        0.0,
+        0.5779423,
+        0.545,
+        0.4610289,
+        0.5225
+      ],
+      [
+        0.0,
+        0.579831,
+        0.5415574,
+        0.4668225,
+        0.5304016
+      ],
+      [
+        0.0,
+        0.5815677,
+        0.5380356,
+        0.4741891,
+        0.5368618
+      ],
+      [
+        0.0,
+        0.5831492,
+        0.5344415,
+        0.4827792,
+        0.5415746
+      ],
+      [
+        0.0,
+        0.5845723,
+        0.5307818,
+        0.4921858,
+        0.5443163
+      ],
+      [
+        0.0,
+        0.5858345,
+        0.5270635,
+        0.5019629,
+        0.5449572
+      ],
+      [
+        0.0,
+        0.5869333,
+        0.5232937,
+        0.5116469,
+        0.5434667
+      ],
+      [
+        0.0,
+        0.5878666,
+        0.5194796,
+        0.5207787,
+        0.5399155
+      ],
+      [
+        0.0,
+        0.5886327,
+        0.5156283,
+        0.5289254,
+        0.534472
+      ],
+      [
+        0.0,
+        0.58923,
+        0.5117474,
+        0.5357009,
+        0.5273943
+      ],
+      [
+        0.0,
+        0.5896575,
+        0.507844,
+        0.5407839,
+        0.5190178
+      ],
+      [
+        0.0,
+        0.5899143,
+        0.5039257,
+        0.5439333,
+        0.5097398
+      ],
+      [
+        0.0,
+        0.59,
+        0.5,
+        0.545,
+        0.5
+      ],
+      [
+        0.0,
+        0.5899143,
+        0.4960743,
+        0.5439333,
+        0.4902602
+      ],
+      [
+        0.0,
+        0.5896575,
+        0.492156,
+        0.5407839,
+        0.4809822
+      ],
+      [
+        0.0,
+        0.58923,
+        0.4882526,
+        0.5357009,
+        0.4726057
+      ],
+      [
+        0.0,
+        0.5886327,
+        0.4843717,
+        0.5289254,
+        0.465528
+      ],
+      [
+        0.0,
+        0.5878666,
+        0.4805204,
+        0.5207787,
+        0.4600845
+      ],
+      [
+        0.0,
+        0.5869333,
+        0.4767063,
+        0.5116469,
+        0.4565333
+      ],
+      [
+        0.0,
+        0.5858345,
+        0.4729365,
+        0.5019629,
+        0.4550428
+      ],
+      [
+        0.0,
+        0.5845723,
+        0.4692182,
+        0.4921858,
+        0.4556837
+      ],
+      [
+        0.0,
+        0.5831492,
+        0.4655585,
+        0.4827792,
+        0.4584254
+      ],
+      [
+        0.0,
+        0.5815677,
+        0.4619644,
+        0.4741891,
+        0.4631382
+      ],
+      [
+        0.0,
+        0.579831,
+        0.4584426,
+        0.4668225,
+        0.4695984
+      ],
+      [
+        0.0,
+        0.5779423,
+        0.455,
+        0.4610289,
+        0.4775
+      ],
+      [
+        0.0,
+        0.5759052,
+        0.451643,
+        0.4570827,
+        0.4864682
+      ],
+      [
+        0.0,
+        0.5737237,
+        0.4483781,
+        0.4551712,
+        0.496078
+      ],
+      [
+        0.0,
+        0.5714018,
+        0.4452115,
+        0.455385,
+        0.5058737
+      ],
+      [
+        0.0,
+        0.568944,
+        0.4421491,
+        0.4577138,
+        0.5153909
+      ],
+      [
+        0.0,
+        0.566355,
+        0.4391969,
+        0.4620474,
+        0.5241785
+      ],
+      [
+        0.0,
+        0.5636396,
+        0.4363604,
+        0.4681802,
+        0.5318198
+      ],
+      [
+        0.0,
+        0.5608031,
+        0.433645,
+        0.4758215,
+        0.5379526
+      ],
+      [
+        0.0,
+        0.5578509,
+        0.431056,
+        0.4846091,
+        0.5422862
+      ],
+      [
+        0.0,
+        0.5547885,
+        0.4285982,
+        0.4941263,
+        0.544615
+      ],
+      [
+        0.0,
+        0.5516219,
+        0.4262763,
+        0.503922,
+        0.5448288
+      ],
+      [
+        0.0,
+        0.548357,
+        0.4240948,
+        0.5135318,
+        0.5429173
+      ],
+      [
+        0.0,
+        0.545,
+        0.4220577,
+        0.5225,
+        0.5389711
+      ],
+      [
+        0.0,
+        0.5415574,
+        0.420169,
+        0.5304016,
+        0.5331775
+      ],
+      [
+        0.0,
+        0.5380356,
+        0.4184323,
+        0.5368618,
+        0.5258109
+      ],
+      [
+        0.0,
+        0.5344415,
+        0.4168508,
+        0.5415746,
+        0.5172208
+      ],
+      [
+        0.0,
+        0.5307818,
+        0.4154277,
+        0.5443163,
+        0.5078142
+      ],
+      [
+        0.0,
+        0.5270635,
+        0.4141655,
+        0.5449572,
+        0.4980371
+      ],
+      [
+        0.0,
+        0.5232937,
+        0.4130667,
+        0.5434667,
+        0.4883531
+      ],
+      [
+        0.0,
+        0.5194796,
+        0.4121334,
+        0.5399155,
+        0.4792213
+      ],
+      [
+        0.0,
+        0.5156283,
+        0.4113673,
+        0.534472,
+        0.4710746
+      ],
+      [
+        0.0,
+        0.5117474,
+        0.41077,
+        0.5273943,
+        0.4642991
+      ],
+      [
+        0.0,
+        0.507844,
+        0.4103425,
+        0.5190178,
+        0.4592161
+      ],
+      [
+        0.0,
+        0.5039257,
+        0.4100857,
+        0.5097398,
+        0.4560667
+      ],
+      [
+        0.0,
+        0.5,
+        0.41,
+        0.5,
+        0.455
+      ]
+    ]
+  },
+  "sha256": {
+    "skeleton_shift_rift_engine.bin.gz": "89deb9d497bcb6e21b5b53534022832545e111afc208c60f52ff3d0f698005ce",
+    "skeleton_shift_rift_engine.glb": "019e3fdef25b4757f5c21ad816790ff2f097748571125755a9c199c76a65251d"
+  }
+}

@@ -9,7 +9,13 @@
   ],
   "samplers": [
     {
-      "name": "Sampler0"
+      "name": "BaseMap"
+    },
+    {
+      "name": "OrmMap"
+    },
+    {
+      "name": "GrainMap"
     }
   ],
   "uniforms": [
@@ -60,75 +66,59 @@
       ]
     },
     {
-      "name": "SunVS",
-      "type": "float",
-      "count": 3,
+      "name": "Mode",
+      "type": "int",
+      "count": 1,
       "values": [
-        0.38,
-        0.79,
-        -0.52
+        0
       ]
     },
     {
-      "name": "UpVS",
+      "name": "Light",
       "type": "float",
-      "count": 3,
+      "count": 1,
+      "values": [
+        1
+      ]
+    },
+    {
+      "name": "OpticalSurface",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1
+      ]
+    },
+    {
+      "name": "Weights0",
+      "type": "float",
+      "count": 4,
       "values": [
         0,
-        1,
+        0,
+        0,
         0
       ]
     },
     {
-      "name": "AmbientRGB",
+      "name": "Weights1",
       "type": "float",
       "count": 3,
       "values": [
-        0.64,
-        0.7,
-        0.77
+        0.0,
+        0.0,
+        0.0
       ]
     },
     {
-      "name": "DirectRGB",
+      "name": "Emission",
       "type": "float",
-      "count": 3,
+      "count": 4,
       "values": [
-        0.9,
-        0.84,
-        0.76
-      ]
-    },
-    {
-      "name": "Cycle",
-      "type": "float",
-      "count": 1,
-      "values": [
+        0,
+        0,
+        0,
         0
-      ]
-    },
-    {
-      "name": "Load",
-      "type": "float",
-      "count": 1,
-      "values": [
-        0
-      ]
-    },
-    {
-      "name": "Stage",
-      "type": "float",
-      "count": 1,
-      "values": [
-        1
-      ]
-    },
-    {
-      "name": "Pilot",
-      "type": "float",
-      "count": 1,
-      "values": [
-        1
       ]
     }
   ]

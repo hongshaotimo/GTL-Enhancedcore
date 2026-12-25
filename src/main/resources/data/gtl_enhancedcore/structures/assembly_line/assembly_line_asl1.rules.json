@@ -1,0 +1,873 @@
+{
+  "machine": "gtceu:assembly_line",
+  "revision": "ASL-1",
+  "axes": [
+    "BACK",
+    "UP",
+    "RIGHT"
+  ],
+  "size": [
+    13,
+    18,
+    33
+  ],
+  "repeatAisle": 16,
+  "range": [
+    3,
+    15
+  ],
+  "centerOffset": [
+    0,
+    4,
+    15
+  ],
+  "bindings": {
+    "H": "gtceu:solid_machine_casing",
+    "B": "gtceu:frostproof_machine_casing",
+    "C": "gtceu:clean_machine_casing",
+    "W": "gtceu:steel_gearbox",
+    "K": "gtceu:bronze_gearbox",
+    "T": "gtceu:assembly_line_unit",
+    "A": "gtceu:assembly_line_casing",
+    "G": "gtceu:assembly_line_grating",
+    "R": "gtceu:laminated_glass",
+    "L": "gtceu:orange_lamp",
+    "Q": "gtceu:white_lamp"
+  },
+  "original": {
+    "S": [
+      0,
+      2,
+      0
+    ],
+    "F": [
+      0,
+      0,
+      0
+    ],
+    "I": [
+      0,
+      0,
+      1
+    ],
+    "O": [
+      2,
+      0,
+      1
+    ],
+    "D": [
+      1,
+      2,
+      0
+    ],
+    "Y": [
+      0,
+      3,
+      1
+    ],
+    "A": [
+      0,
+      2,
+      1
+    ],
+    "G": [
+      0,
+      2,
+      2
+    ],
+    "T": [
+      0,
+      1,
+      1
+    ],
+    "R": [
+      0,
+      1,
+      0
+    ]
+  },
+  "sha256": "9b73bad04eda320793d6e25a852bd34797f395a9e0c7c3d89c518a0328804612",
+  "gzip": "f186391b2e345f1c0cacf2a0a896d31fa7c9e300142b9f4b68bbe501ef6b9b6b",
+  "variants": {
+    "4": {
+      "size": [
+        35,
+        18,
+        13
+      ],
+      "n": 3,
+      "inputs": 4,
+      "controller": [
+        19,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        34,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 2838,
+        "H": 1267,
+        "B": 864,
+        "W": 392,
+        "C": 304,
+        "G": 214,
+        "*": 2150,
+        "K": 50,
+        "L": 42,
+        "R": 27,
+        "Q": 7,
+        "F": 10,
+        "I": 4,
+        "Y": 5,
+        "A": 5,
+        "T": 5,
+        "S": 1,
+        "D": 4,
+        "O": 1
+      },
+      "blocks": 3202,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "38a3c7efc7d5853f47e2d0083280a751729f1060cf087a5117c42374405fdd29",
+      "voxelSha256": "08154b86c3c61c2e71a8cf79579b44504c8b93c9f67b06628749e752ab8adf03",
+      "patternSha256": "b7a90625d328a2c718bb823dcda691140dfe69b24a5134f578524060b656afb8"
+    },
+    "5": {
+      "size": [
+        36,
+        18,
+        13
+      ],
+      "n": 4,
+      "inputs": 5,
+      "controller": [
+        20,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        35,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 2924,
+        "H": 1302,
+        "B": 892,
+        "W": 392,
+        "C": 312,
+        "G": 224,
+        "*": 2206,
+        "K": 50,
+        "L": 42,
+        "R": 30,
+        "Q": 8,
+        "F": 12,
+        "I": 5,
+        "Y": 6,
+        "A": 6,
+        "T": 6,
+        "S": 1,
+        "D": 5,
+        "O": 1
+      },
+      "blocks": 3294,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "4962a55a203f40464c1e3a785faa2095667dad37f46b86d973572a972603b9d4",
+      "voxelSha256": "5b9eb3d4ab891907114ff66fc3fdb0df3fb54274dcff9b1dbf37d09a80f6e6af",
+      "patternSha256": "2b770ddd02ff98f9566f0d857708c81d7d894946c45bd5afee745b5c39f2b0a6"
+    },
+    "6": {
+      "size": [
+        37,
+        18,
+        13
+      ],
+      "n": 5,
+      "inputs": 6,
+      "controller": [
+        21,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        36,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3010,
+        "H": 1337,
+        "B": 920,
+        "W": 392,
+        "C": 320,
+        "G": 234,
+        "*": 2262,
+        "K": 50,
+        "L": 42,
+        "R": 33,
+        "Q": 9,
+        "F": 14,
+        "I": 6,
+        "Y": 7,
+        "A": 7,
+        "T": 7,
+        "S": 1,
+        "D": 6,
+        "O": 1
+      },
+      "blocks": 3386,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "6802454a7b6f46c3c36702e917ffc82ab5816fb85979b0ca04d2b157fc22233c",
+      "voxelSha256": "bc5448401f9eaef335853392913f639a28cc096d8bb9fd9188f7f6236409ef5a",
+      "patternSha256": "1b0851b741cb64cdfb56068115cb01454d547ffed934d6f27704b93ae2bdfe21"
+    },
+    "7": {
+      "size": [
+        38,
+        18,
+        13
+      ],
+      "n": 6,
+      "inputs": 7,
+      "controller": [
+        22,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        37,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3096,
+        "H": 1372,
+        "B": 948,
+        "W": 392,
+        "C": 328,
+        "G": 244,
+        "*": 2318,
+        "K": 50,
+        "L": 42,
+        "R": 36,
+        "Q": 10,
+        "F": 16,
+        "I": 7,
+        "Y": 8,
+        "A": 8,
+        "T": 8,
+        "S": 1,
+        "D": 7,
+        "O": 1
+      },
+      "blocks": 3478,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "9558b05dbf8e3ac06e70caf151c38fc3a06017cf52e4d8f7996a00310be414c4",
+      "voxelSha256": "6b410d2505903f518914ed2b6a81cc7c4ae7b777bc298054c0e23985c18abaa3",
+      "patternSha256": "ed95c7f362ebf738ed17cadd02ba4547ef735c7c76b433b004bc0fdb6ef9fac8"
+    },
+    "8": {
+      "size": [
+        39,
+        18,
+        13
+      ],
+      "n": 7,
+      "inputs": 8,
+      "controller": [
+        23,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        38,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3182,
+        "H": 1407,
+        "B": 976,
+        "W": 392,
+        "C": 336,
+        "G": 254,
+        "*": 2374,
+        "K": 50,
+        "L": 42,
+        "R": 39,
+        "Q": 11,
+        "F": 18,
+        "I": 8,
+        "Y": 9,
+        "A": 9,
+        "T": 9,
+        "S": 1,
+        "D": 8,
+        "O": 1
+      },
+      "blocks": 3570,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "8049ae3b0b8e3375a0828fcba9fed9aaf062dd61fc160ace7aa2ddf18f50fadc",
+      "voxelSha256": "6aac6078d9d18d5ace8c5fae803e16a893aa9a439f8f284623fbc1b29c4ae93d",
+      "patternSha256": "de5224e3137fe6c4c8873417f8e4c6929f8f9844a7aaf49e76e7b569e5b33a97"
+    },
+    "9": {
+      "size": [
+        40,
+        18,
+        13
+      ],
+      "n": 8,
+      "inputs": 9,
+      "controller": [
+        24,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        39,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3268,
+        "H": 1442,
+        "B": 1004,
+        "W": 392,
+        "C": 344,
+        "G": 264,
+        "*": 2430,
+        "K": 50,
+        "L": 42,
+        "R": 42,
+        "Q": 12,
+        "F": 20,
+        "I": 9,
+        "Y": 10,
+        "A": 10,
+        "T": 10,
+        "S": 1,
+        "D": 9,
+        "O": 1
+      },
+      "blocks": 3662,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "e0c79c094d25f21f45f247a4362ee26617a6de7f6c5a148d43354f498ef69a08",
+      "voxelSha256": "e0e920ea93d4c0bc9dfbceb71145210f6b2f93999b3540c52e828228c92d9542",
+      "patternSha256": "7642d34780358459f58b03576c591623684f5a248993ff53043e05d3e3826b34"
+    },
+    "10": {
+      "size": [
+        41,
+        18,
+        13
+      ],
+      "n": 9,
+      "inputs": 10,
+      "controller": [
+        25,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        40,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3354,
+        "H": 1477,
+        "B": 1032,
+        "W": 392,
+        "C": 352,
+        "G": 274,
+        "*": 2486,
+        "K": 50,
+        "L": 42,
+        "R": 45,
+        "Q": 13,
+        "F": 22,
+        "I": 10,
+        "Y": 11,
+        "A": 11,
+        "T": 11,
+        "S": 1,
+        "D": 10,
+        "O": 1
+      },
+      "blocks": 3754,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "efa46745b2604df22b559d910c5802205d24eea6684cda063efa67a61a357d29",
+      "voxelSha256": "c47724cacf7b8968475c4b0efff1ef2af97b3aba35e72f55dff91d9d1cc4b996",
+      "patternSha256": "119ea1779ce70a06e34a6196522fe80d8ee1b87675b0c7c2f12bf037ca556d2e"
+    },
+    "11": {
+      "size": [
+        42,
+        18,
+        13
+      ],
+      "n": 10,
+      "inputs": 11,
+      "controller": [
+        26,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        41,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3440,
+        "H": 1512,
+        "B": 1060,
+        "W": 392,
+        "C": 360,
+        "G": 284,
+        "*": 2542,
+        "K": 50,
+        "L": 42,
+        "R": 48,
+        "Q": 14,
+        "F": 24,
+        "I": 11,
+        "Y": 12,
+        "A": 12,
+        "T": 12,
+        "S": 1,
+        "D": 11,
+        "O": 1
+      },
+      "blocks": 3846,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "e8ab812a25b3205e93b1c8f1a489c579910ef268273fea230ced27d49949f797",
+      "voxelSha256": "aeb324bc4f8898a57aa8b5e868897c611ee9f37556a8c3e4622d21a505d2c7b2",
+      "patternSha256": "3f8a83fcf7e41b803f932b4967178cf7815810019ed5abd50a460093661e27c5"
+    },
+    "12": {
+      "size": [
+        43,
+        18,
+        13
+      ],
+      "n": 11,
+      "inputs": 12,
+      "controller": [
+        27,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        42,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3526,
+        "H": 1547,
+        "B": 1088,
+        "W": 392,
+        "C": 368,
+        "G": 294,
+        "*": 2598,
+        "K": 50,
+        "L": 42,
+        "R": 51,
+        "Q": 15,
+        "F": 26,
+        "I": 12,
+        "Y": 13,
+        "A": 13,
+        "T": 13,
+        "S": 1,
+        "D": 12,
+        "O": 1
+      },
+      "blocks": 3938,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "ec03c3711de331264459903879c8bdd47980b933cf63784116e4c3d58f4e085e",
+      "voxelSha256": "bf5bcc99659209ad97577c1405cd068f0774562a55c2d8d40398a0ff7e2a41be",
+      "patternSha256": "9cb26a70ee9a93d6bc582a5e80ef7cc8617afdbbb6d7bf8076c2c20947d757f8"
+    },
+    "13": {
+      "size": [
+        44,
+        18,
+        13
+      ],
+      "n": 12,
+      "inputs": 13,
+      "controller": [
+        28,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        43,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3612,
+        "H": 1582,
+        "B": 1116,
+        "W": 392,
+        "C": 376,
+        "G": 304,
+        "*": 2654,
+        "K": 50,
+        "L": 42,
+        "R": 54,
+        "Q": 16,
+        "F": 28,
+        "I": 13,
+        "Y": 14,
+        "A": 14,
+        "T": 14,
+        "S": 1,
+        "D": 13,
+        "O": 1
+      },
+      "blocks": 4030,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "abd7f02504d76ae09f9acc804d0f514bad9c1942302cc65ed4f7bf9f1e09f3b4",
+      "voxelSha256": "70467d9c63b2ef1be0c872c5dd73ccc4e1932c712f1cd36d38d6bf7897348214",
+      "patternSha256": "704c1740003cc5ba16ea149907dbbd18c41b4679afcad4492e76d3870961e032"
+    },
+    "14": {
+      "size": [
+        45,
+        18,
+        13
+      ],
+      "n": 13,
+      "inputs": 14,
+      "controller": [
+        29,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        44,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3698,
+        "H": 1617,
+        "B": 1144,
+        "W": 392,
+        "C": 384,
+        "G": 314,
+        "*": 2710,
+        "K": 50,
+        "L": 42,
+        "R": 57,
+        "Q": 17,
+        "F": 30,
+        "I": 14,
+        "Y": 15,
+        "A": 15,
+        "T": 15,
+        "S": 1,
+        "D": 14,
+        "O": 1
+      },
+      "blocks": 4122,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "59db8b9ee3a04cb0fb7715b4e0a79fa961367e589ded906ba3cc9b2a465e8f74",
+      "voxelSha256": "ddff706914345405cffb54ec0ff4c91b9508891952d1883dd408f0ff8c1386c7",
+      "patternSha256": "97ace55c4c8f0f638ab801a52094c4a4ed8f56e1bbd54310df67af2a84f2df6a"
+    },
+    "15": {
+      "size": [
+        46,
+        18,
+        13
+      ],
+      "n": 14,
+      "inputs": 15,
+      "controller": [
+        30,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        45,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3784,
+        "H": 1652,
+        "B": 1172,
+        "W": 392,
+        "C": 392,
+        "G": 324,
+        "*": 2766,
+        "K": 50,
+        "L": 42,
+        "R": 60,
+        "Q": 18,
+        "F": 32,
+        "I": 15,
+        "Y": 16,
+        "A": 16,
+        "T": 16,
+        "S": 1,
+        "D": 15,
+        "O": 1
+      },
+      "blocks": 4214,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "216eaa78edba51bed016dbb949d16b1513f1470f5a248576b0ea6e6e7c0dd655",
+      "voxelSha256": "020342e5f619c8002cbfc4fce5e39335d583b5f82cfb237db0562482c77f5952",
+      "patternSha256": "851dde6b6a97615cc49cdc40cfcbb9b589fb603b6a9e6b486fede8c9b246bea7"
+    },
+    "16": {
+      "size": [
+        47,
+        18,
+        13
+      ],
+      "n": 15,
+      "inputs": 16,
+      "controller": [
+        31,
+        4,
+        12
+      ],
+      "output": [
+        15,
+        2,
+        12
+      ],
+      "origin": [
+        46,
+        0,
+        6
+      ],
+      "localOrigin": [
+        0,
+        0,
+        6
+      ],
+      "localController": [
+        15,
+        4,
+        12
+      ],
+      "counts": {
+        ".": 3870,
+        "H": 1687,
+        "B": 1200,
+        "W": 392,
+        "C": 400,
+        "G": 334,
+        "*": 2822,
+        "K": 50,
+        "L": 42,
+        "R": 63,
+        "Q": 19,
+        "F": 34,
+        "I": 16,
+        "Y": 17,
+        "A": 17,
+        "T": 17,
+        "S": 1,
+        "D": 16,
+        "O": 1
+      },
+      "blocks": 4306,
+      "symbols": " @#HBCWKTAGRLQ",
+      "sha256": "cafbf4cd4c52ae049f82126ef9c97dec73a49d44278d18803700aa46becf6767",
+      "voxelSha256": "d3a62a877bded18e4ff6dd0fad0746984d728e951776d42352af65d84b131834",
+      "patternSha256": "c4aa1e244103aac0c71677439113931d8656339535db01a99e9bf6916087bf5d"
+    }
+  }
+}

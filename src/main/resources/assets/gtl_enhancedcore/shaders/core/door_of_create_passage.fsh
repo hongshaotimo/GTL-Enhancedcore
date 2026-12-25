@@ -10,6 +10,7 @@ uniform float Quality;
 uniform float Exposure;
 in vec3 localPos;
 in vec3 eye;
+uniform float OpticalSurface;
 out vec4 fragColor;
 const float tau=6.28318530718;
 float sat(float x){return clamp(x,0.,1.);}
@@ -75,5 +76,5 @@ void main(){
  vec3 c=env*(.35+.70*Drive)+mist*(.34+.73*Drive);
  c+=vec3(.019,.043,.078)*(1.-Drive);
  c+=(hash(gl_FragCoord.xy)-.5)/255.;
- fragColor=vec4(compress(c*Exposure),1.);
+ fragColor=vec4(compress(c*Exposure),OpticalSurface);
 }

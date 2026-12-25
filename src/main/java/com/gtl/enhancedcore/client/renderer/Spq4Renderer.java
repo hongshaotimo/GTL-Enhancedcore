@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.pattern.util.RelativeDirection;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.machine.Spq4Presentation;
+import com.gtl.enhancedcore.common.machine.FittingMotion;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -50,7 +51,7 @@ public final class Spq4Renderer {
     private static int parts = -1;
     private static final long NONE = Spq4Presentation.NONE;
     private static final MachineResidency.Asset<Spq4Mesh> ASSET = new MachineResidency.Asset<>(Spq4Mesh::new,
-            ignored -> {}, 1, MachineTexture.Spec.atlas(GTLEnhancedcore.id(Spq4Mesh.ATLAS)));
+            ignored -> {}, 1, new MachineTexture.Spec(GTLEnhancedcore.id(Spq4Mesh.ATLAS), 0, 0, GL11.GL_RGBA8, 6, true));
 
     private Spq4Renderer() {}
     public static MachineResidency.Asset<?> previewAsset() { return ASSET; }
@@ -90,11 +91,7 @@ public final class Spq4Renderer {
         if (g.length != Spq4Presentation.D || g[0].length != Spq4Presentation.H || g[0][0].length != Spq4Presentation.W
                 || c[0] != Spq4Presentation.X || c[1] != Spq4Presentation.Y || c[2] != Spq4Presentation.Z
                 || !g[c[2]][c[1]][c[0]].isController) return null;
-        var f = machine.getFrontFacing();
-        var u = machine.getUpwardsFacing();
-        var flip = machine.isFlipped();
-        return new DraconicModel.Placement(machine.getPos(), access.enhanced$chamberOffset(1,0,0,f,u,flip),
-                access.enhanced$chamberOffset(0,1,0,f,u,flip), access.enhanced$chamberOffset(0,0,1,f,u,flip));
+        return DraconicModel.Placement.patternAxes(machine);
     }
 
     private static AABB bounds(DraconicModel.Placement p, Vector3f lo, Vector3f hi) {
@@ -147,10 +144,14 @@ public final class Spq4Renderer {
                 motion = new Motion(site, pulse.formation(), mesh);
                 MOTIONS.put(machine, motion);
             }
-            if (!motion.clear(level, tick)) { motion.clock.cut(pulse.paid()); continue; }
+            if (!motion.clear(level, tick)) continue;
             var logic = machine.getRecipeLogic();
             boolean allow = fx && logic != null && logic.isWorkingEnabled() && !logic.isWaiting();
-            var frame = motion.clock.sample(tick, partial, pulse.start(), pulse.paid(), allow);
+            float phase = FittingMotion.collider(tick, partial, pulse.start(), pulse.paid());
+            float age = phase * Spq4Presentation.PERIOD;
+            float gain = allow ? Math.max(0f, Math.min(1f, Math.min(age / Spq4Presentation.ATTACK,
+                    (Spq4Presentation.PERIOD - age) / Spq4Presentation.RELEASE))) : 0f;
+            var frame = new Frame(phase, gain);
             float sky = daylight * motion.sky, block = motion.block;
             ordered.add(new Draw(mesh, site.basis(), site.origin(), frame, sky, block, envelope.getCenter().distanceToSqr(eye)));
         }
@@ -249,48 +250,12 @@ public final class Spq4Renderer {
         static final Frame COLD = new Frame(0f, 0f);
     }
 
-    private static final class Clock {
-        long fence = NONE, resumed = NONE, tick = NONE;
-        boolean cut;
-        void cut(long pulse) {
-            cut = true;
-            fence = Math.max(fence, pulse);
-            resumed = NONE;
-        }
-
-        Frame sample(long now, float partial, long source, long pulse, boolean allow) {
-            if (now < tick) { fence = resumed = NONE; cut = false; }
-            tick = now;
-            if (!allow) { cut(pulse); return Frame.COLD; }
-            if (source == NONE || pulse == NONE || pulse > now + 6 || source > now) return Frame.COLD;
-            if (cut) {
-                if (pulse <= fence || pulse < now - Spq4Presentation.RENEW) return Frame.COLD;
-                resumed = pulse;
-                cut = false;
-            }
-            long start = Math.max(source, resumed);
-            double elapsed = now - start + (double) partial;
-            if (elapsed < 0) return Frame.COLD;
-            // At most one predicted boundary, and only with a recently paid server tick.
-            // The next actual server cycle stamp takes over when it arrives.
-            if (elapsed >= Spq4Presentation.PERIOD) {
-                if (elapsed >= Spq4Presentation.PERIOD * 2 || pulse < start + Spq4Presentation.PERIOD - Spq4Presentation.RENEW)
-                    return Frame.COLD;
-                elapsed -= Spq4Presentation.PERIOD;
-            }
-            float load = (float)Math.max(0, Math.min(1, Math.min(elapsed / Spq4Presentation.ATTACK,
-                    (Spq4Presentation.PERIOD - elapsed) / Spq4Presentation.RELEASE)));
-            return new Frame((float)(elapsed / Spq4Presentation.PERIOD), load);
-        }
-    }
-
     private record ChunkCells(int x, int z, ArrayList<BlockPos> cells) {}
 
     private static final class Motion {
         final DraconicModel.Placement site;
         final int epoch;
         final Spq4Mesh mesh;
-        final Clock clock = new Clock();
         final Map<Long, ChunkCells> chunks = new HashMap<>();
         final BlockPos[] fringe;
         final LongOpenHashSet cellKeys = new LongOpenHashSet();

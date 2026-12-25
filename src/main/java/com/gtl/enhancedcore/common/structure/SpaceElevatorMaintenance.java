@@ -19,6 +19,11 @@ public final class SpaceElevatorMaintenance {
                 || id.toString().equals("gtladditions:space_elevator_mkii"));
     }
 
+    /** Preserve the original hatch predicates before replacing either elevator's geometry. */
+    public static java.util.function.Supplier<BlockPattern> replacementFactory(ResourceLocation id, java.util.function.Supplier<BlockPattern> orig, boolean enhance) {
+        return GtlMegastructurePatterns.wrapFactory(orig, p -> GtlMegastructurePatterns.replace(id, enhance ? forbidden(p) : p));
+    }
+
     public static BlockPattern forbidden(BlockPattern original) {
         Map<SimplePredicate, SimplePredicate> parts = new IdentityHashMap<>();
         return ResourcePatternRows.remap(original, rule -> {

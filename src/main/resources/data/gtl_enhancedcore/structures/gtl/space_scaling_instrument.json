@@ -1,0 +1,782 @@
+{
+  "space_scaling_instrument": {
+    "namespace": "gtladditions",
+    "originalSize": [
+      15,
+      29,
+      15
+    ],
+    "sourceSize": [
+      69,
+      55,
+      71
+    ],
+    "size": [
+      69,
+      55,
+      71
+    ],
+    "sourceController": [
+      34,
+      8,
+      0
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      -1
+    ],
+    "controllerPosition": [
+      34,
+      8,
+      70
+    ],
+    "bindings": {
+      " ": {
+        "mode": "any"
+      },
+      "@": {
+        "mode": "original",
+        "sample": [
+          14,
+          9,
+          7
+        ]
+      },
+      "#": {
+        "mode": "hatch",
+        "sample": [
+          0,
+          9,
+          4
+        ],
+        "block": "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing",
+        "fallback": "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing"
+      },
+      "H": {
+        "mode": "casing",
+        "block": "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing",
+        "sample": [
+          0,
+          9,
+          4
+        ]
+      },
+      "U": {
+        "mode": "original",
+        "block": "kubejs:uruium_coil_block",
+        "sample": [
+          6,
+          2,
+          7
+        ],
+        "previewFirst": "kubejs:uruium_coil_block"
+      },
+      "A": {
+        "mode": "original",
+        "block": "gtceu:atomic_casing",
+        "sample": [
+          1,
+          11,
+          4
+        ]
+      },
+      "B": {
+        "mode": "original",
+        "block": "gtlcore:antifreeze_heatproof_machine_casing",
+        "sample": [
+          4,
+          10,
+          4
+        ]
+      },
+      "P": {
+        "mode": "original",
+        "block": "kubejs:neutronium_pipe_casing",
+        "sample": [
+          6,
+          8,
+          6
+        ]
+      },
+      "D": {
+        "mode": "original",
+        "block": "gtlcore:dimension_injection_casing",
+        "sample": [
+          1,
+          9,
+          2
+        ]
+      },
+      "T": {
+        "mode": "original",
+        "block": "gtlcore:dimensionally_transcendent_casing",
+        "sample": [
+          1,
+          10,
+          3
+        ]
+      },
+      "C": {
+        "mode": "original",
+        "block": "gtceu:advanced_computer_casing",
+        "sample": [
+          4,
+          8,
+          4
+        ]
+      },
+      "F": {
+        "mode": "original",
+        "block": "kubejs:force_field_glass",
+        "sample": [
+          5,
+          2,
+          7
+        ]
+      },
+      "G": {
+        "mode": "original",
+        "block": "kubejs:neutronium_gearbox",
+        "sample": [
+          4,
+          9,
+          6
+        ]
+      },
+      "V": {
+        "mode": "original",
+        "block": "gtceu:uhv_hermetic_casing",
+        "sample": [
+          2,
+          10,
+          4
+        ]
+      },
+      "I": {
+        "mode": "original",
+        "block": "gtlcore:iridium_casing",
+        "sample": [
+          0,
+          7,
+          1
+        ]
+      },
+      "M": {
+        "mode": "original",
+        "block": "gtlcore:molecular_casing",
+        "sample": [
+          2,
+          9,
+          2
+        ]
+      },
+      "J": {
+        "mode": "original",
+        "block": "gtceu:fusion_glass",
+        "sample": [
+          2,
+          12,
+          5
+        ]
+      },
+      "N": {
+        "mode": "original",
+        "block": "gtlcore:naquadah_alloy_casing",
+        "sample": [
+          1,
+          8,
+          1
+        ]
+      },
+      "Q": {
+        "mode": "original",
+        "block": "gtceu:quantanium_frame",
+        "sample": [
+          1,
+          9,
+          5
+        ]
+      },
+      "S": {
+        "mode": "original",
+        "block": "gtceu:sterilizing_filter_casing",
+        "sample": [
+          3,
+          7,
+          5
+        ]
+      },
+      "K": {
+        "mode": "original",
+        "block": "kubejs:molecular_coil",
+        "sample": [
+          3,
+          10,
+          4
+        ]
+      },
+      "Y": {
+        "mode": "original",
+        "block": "gtlcore:pikyonium_machine_casing",
+        "sample": [
+          5,
+          9,
+          6
+        ]
+      },
+      "X": {
+        "mode": "original",
+        "block": "gtceu:naquadah_alloy_frame",
+        "sample": [
+          4,
+          2,
+          6
+        ]
+      },
+      "O": {
+        "mode": "original",
+        "block": "kubejs:hollow_casing",
+        "sample": [
+          7,
+          2,
+          7
+        ]
+      },
+      "W": {
+        "mode": "literal",
+        "block": "gtceu:clean_machine_casing",
+        "properties": {}
+      },
+      "L": {
+        "mode": "literal",
+        "block": "gtceu:stable_machine_casing",
+        "properties": {}
+      },
+      "R": {
+        "mode": "literal",
+        "block": "gtceu:light_blue_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
+      },
+      "E": {
+        "mode": "literal",
+        "block": "gtceu:white_lamp",
+        "properties": {
+          "bloom": "false",
+          "inverted": "true",
+          "lit": "true",
+          "powered": "false"
+        }
+      }
+    },
+    "counts": {
+      " ": 246161,
+      "N": 5462,
+      "T": 5484,
+      "P": 514,
+      "W": 3850,
+      "I": 4976,
+      "V": 364,
+      "F": 80,
+      "G": 40,
+      "H": 324,
+      "X": 116,
+      "Q": 120,
+      "J": 80,
+      "K": 252,
+      "M": 240,
+      "A": 192,
+      "B": 160,
+      "Y": 336,
+      "D": 498,
+      "U": 48,
+      "O": 50,
+      "S": 48,
+      "#": 32,
+      "E": 4,
+      "L": 8,
+      "R": 4,
+      "@": 1,
+      "C": 1
+    },
+    "diamondOreMarkers": 32,
+    "controller": "@",
+    "hatches": [
+      "#"
+    ],
+    "hatchFallback": "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing",
+    "sourceRevision": "SS-2",
+    "sourceSchematic": "schematics/space_scaling_instrument.schem",
+    "sourceSha256": "1d6e1cffbf1e37eab1e993174aab6962f2be8f7bef195e3abec35c98a4ab8416",
+    "sha256": "988c7a7026d68e3bdf080bab1a5dee444ce53dbeea857b5800af26ea677cbd62",
+    "markerAccess": [
+      {
+        "sourcePosition": [
+          34,
+          8,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          29,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          29,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          29,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          29,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          30,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          30,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          30,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          30,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          31,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          31,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          31,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          31,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          32,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          32,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          32,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          32,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          36,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          36,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          36,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          36,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          37,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          37,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          37,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          37,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          38,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          38,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          38,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          38,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          39,
+          6,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          39,
+          7,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          39,
+          9,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      },
+      {
+        "sourcePosition": [
+          39,
+          10,
+          0
+        ],
+        "airDirections": [
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      }
+    ]
+  }
+}

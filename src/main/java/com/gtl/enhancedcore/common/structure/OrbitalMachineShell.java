@@ -2,6 +2,8 @@ package com.gtl.enhancedcore.common.structure;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import net.minecraft.resources.ResourceLocation;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -18,10 +20,10 @@ import java.util.zip.GZIPInputStream;
 public final class OrbitalMachineShell {
     public enum Spec {
         STRIPPER("star_core_stripper", -111, -34, 61.5f, 61.5f, 122.5f, 36.5f, 36.5f, 486, 17059),
-        DRAGON("dragon_field_proliferation_core", -5, -53, 126.5f, 125.5f, 107.5f, 59.5f, 60.5f, 555, 20491),
-        FUSION("stellar_confinement_fusion_reactor", -10, -62, 106.5f, 106.5f, 102.5f, 62.5f, 62.5f, 484, 20900),
-        FACTORY("universal_joint_factory", -15, -24, 24.5f, 24.5f, 30.5f, 24.5f, 24.5f, 128, 3397),
-        BOILER("dimensionally_transcendent_steam_boiler", 0, 0, 42.5f, 42.5f, 62.5f, 68.5f, 0.5f, 186, 2920),
+        DRAGON("dragon_field_proliferation_core", -5, -53, 126.5f, 125.5f, 107.5f, 59.5f, 60.5f, 556, 20585),
+        FUSION("stellar_confinement_fusion_reactor", -10, -62, 106.5f, 106.5f, 102.5f, 62.5f, 62.5f, 484, 20918),
+        FACTORY("universal_joint_factory", -15, -24, 24.5f, 24.5f, 30.5f, 24.5f, 24.5f, 128, 3446),
+        BOILER("dimensionally_transcendent_steam_boiler", 0, 0, 42.5f, 42.5f, 62.5f, 68.5f, 0.5f, 186, 2926),
         FISSION("fission_reactor", 0, 0, 8.5f, 8.5f, 12.5f, 10.5f, 2.5f, 16, 106),
         SAMPLER("large_fragment_world_collection_machine", 0, 0, 6.5f, 6.5f, 12.25f, 8.5f, 0.5f, 0, 0),
         GREENHOUSE("large_greenhouse", 0, 0, 8.5f, 8.5f, 8.5f, 12.5f, 3.5f, 4, 58),
@@ -78,11 +80,19 @@ public final class OrbitalMachineShell {
     public final Spec spec;
     private volatile Layout layout;
     public final Animation animation;
+    private final MovingShell moving;
 
     OrbitalMachineShell(MultiblockControllerMachine machine, Spec spec) {
         this.machine = machine;
         this.spec = spec;
         animation = new Animation(spec);
+        moving = switch (spec) {
+            case STRIPPER -> new MovingShell(MovingShell.Model.STRIPPER);
+            case FACTORY -> new MovingShell(MovingShell.Model.JOINT);
+            case FUSION -> new MovingShell(MovingShell.Model.FUSION);
+            case DRAGON -> new MovingShell(MovingShell.Model.DRAGON);
+            default -> null;
+        };
     }
     public Layout layout() { return layout; }
     public boolean factoryRunning() { return animation.factoryRunning(); }
@@ -187,6 +197,13 @@ public final class OrbitalMachineShell {
             layout = null; animation.reset();
             return;
         }
+        if (moving != null) {
+            var logic = spec != Spec.DRAGON && machine instanceof WorkableMultiblockMachine w ? w.getRecipeLogic() : null;
+            boolean enabled = logic != null && logic.isWorkingEnabled();
+            float pose = frame(enabled && logic.isWorking(), enabled && logic.getStatus() == RecipeLogic.Status.IDLE,
+                    machine.getLevel().getGameTime(), 0);
+            moving.update(Math.max(0, pose));
+        }
         var place = spec.placement(machine);
         if (layout != null && layout.placement.equals(place)) return;
         var pages = spec.geometry();
@@ -208,6 +225,7 @@ public final class OrbitalMachineShell {
         if (box.getXsize()>32 || box.getYsize()>32 || box.getZsize()>32) return true;
         long a=l.placement.localCell(BlockPos.containing(box.minX,box.minY,box.minZ));
         long b=l.placement.localCell(BlockPos.containing(box.maxX,box.maxY,box.maxZ));
+        if (moving != null && moving.overlaps(a, b)) return true;
         for (int x=Math.min(BlockPos.getX(a),BlockPos.getX(b))>>3; x<=Math.max(BlockPos.getX(a),BlockPos.getX(b))>>3; x++)
             for (int y=Math.min(BlockPos.getY(a),BlockPos.getY(b))>>3; y<=Math.max(BlockPos.getY(a),BlockPos.getY(b))>>3; y++)
                 for (int z=Math.min(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z<=Math.max(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z++)
@@ -221,7 +239,8 @@ public final class OrbitalMachineShell {
         long cell = l.placement.localCell(pos);
         int x=BlockPos.getX(cell),y=BlockPos.getY(cell),z=BlockPos.getZ(cell);
         byte[] page=l.pages.get(key(x>>3,y>>3,z>>3));
-        return page==null ? 0 : l.masks[page[((x&7)<<6)|((y&7)<<3)|(z&7)]&255];
+        int fixed = page == null ? 0 : page[((x&7)<<6)|((y&7)<<3)|(z&7)] & 255;
+        return l.masks[moving == null ? fixed : moving.merge(fixed, x, y, z)];
     }
 
     private static int key(int x,int y,int z) { return (x&255)<<16 | (y&255)<<8 | z&255; }

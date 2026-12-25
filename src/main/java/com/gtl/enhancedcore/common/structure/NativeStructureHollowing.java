@@ -27,6 +27,7 @@ public final class NativeStructureHollowing {
     private NativeStructureHollowing() {}
 
     public static BlockPattern optimize(ResourceLocation id, BlockPattern original) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(id)) return original;
         if (id == null || original == null || AddStructureOwnership.owns(id)
                 || id.getNamespace().equals("gtl_enhancedcore")) return original;
         TraceabilityPredicate[][][] source = ((BlockPatternAccessor) original).gtlEnhancedcore$getBlockMatches();
@@ -39,6 +40,9 @@ public final class NativeStructureHollowing {
         var groups = ((org.gtlcore.gtlcore.api.pattern.BlockPatternAccessor) original).gtlcore$groups();
         if (groups != null && groups.isGrouped()) return original; // group order is not independent aisle expansion
         for (int[] range : original.aisleRepetitions) if (range[0] == 0) return original;
+        int[] indexed = OfflineNativeHollowing.positions(id, source, original.aisleRepetitions,
+                width, height, depth, NativeStructureHollowing::isFixedOpaque);
+        if (indexed != null) return applyIndexed(id, original, source, width, height, indexed);
         var classified = new java.util.IdentityHashMap<TraceabilityPredicate, Boolean>();
         boolean[] opaque = new boolean[total];
         for (int z = 0; z < depth; z++) {
@@ -68,6 +72,26 @@ public final class NativeStructureHollowing {
         REMOVED.put(id, removed);
         return ResourcePatternRows.rebuild(original, optimized);
     }
+
+    private static BlockPattern applyIndexed(ResourceLocation id, BlockPattern original,
+                                                TraceabilityPredicate[][][] source, int width, int height, int[] indexed) {
+        if (indexed.length == 0) {
+            REMOVED.putIfAbsent(id, 0);
+            return original;
+        }
+        var copy = source.clone();
+        int layerSize = width * height;
+        for (int cell : indexed) {
+            int z = cell / layerSize, y = (cell / width) % height, x = cell % width;
+            if (copy[z] == source[z]) copy[z] = source[z].clone();
+            if (copy[z][y] == source[z][y]) copy[z][y] = source[z][y].clone();
+            copy[z][y][x] = Predicates.any();
+        }
+        REMOVED.put(id, indexed.length);
+        return ResourcePatternRows.rebuild(original, copy);
+    }
+
+    static boolean usedOffline(ResourceLocation id) { return OfflineNativeHollowing.used(id); }
 
     public static Map<ResourceLocation, Integer> removedCellsByMachine() {
         return Map.copyOf(REMOVED);

@@ -6,6 +6,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.machine.FactoryPresentation;
+import com.gtl.enhancedcore.common.structure.FactoryFittings;
 import com.gtl.enhancedcore.common.structure.AssemblyLineK1;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.common.structure.DesulfurizerDs01;
@@ -69,7 +70,7 @@ public final class FactoryAttachmentRenderer {
             };
             var texture = GTLEnhancedcore.id("textures/" + file + ".png");
             all[i] = new MachineResidency.Asset<>(input -> new FactoryAttachmentMesh(input, count), next -> {},
-                    1, MachineTexture.Spec.atlas(texture));
+                    1, i == 0 || i == GAS_SLOT ? MachineTexture.Spec.mip(texture, 6) : MachineTexture.Spec.atlas(texture));
         }
         return all;
     }
@@ -161,18 +162,21 @@ public final class FactoryAttachmentRenderer {
         if (inputs == 0) {
             if (!FactoryPresentation.SMELTER.equals(machine.getDefinition().getId())
                     || !StructurePatterns.usesReplacement(machine.getDefinition())) return null;
-            var base = DraconicModel.Placement.ofPatternOrigin(machine);
             // Unlike the orbital GLBs, the smelter SHM was authored +X toward LEFT
             // and uses an odd-handed north basis. Adjust winding only at draw.
-            site = new DraconicModel.Placement(base.origin(), base.x().multiply(-1), base.y(), base.z());
+            site = FactoryFittings.of(machine.getDefinition().getId()).placement(machine);
             low = new Vector3f(-5.5f, -1.5f, -.5f);
             high = new Vector3f(5.5f, 6.5f, 5.72f);
         } else if (inputs == GAS_SLOT) {
             if (!FactoryPresentation.GAS.equals(machine.getDefinition().getId())
                     || !StructurePatterns.usesReplacement(machine.getDefinition())
                     || machine.getFrontFacing() != Direction.NORTH || machine.isFlipped()) return null;
-            var base = DraconicModel.Placement.ofPatternOrigin(machine);
-            site = new DraconicModel.Placement(base.origin(), base.x().multiply(-1), base.y(), base.z());
+            // The existing GT predicate may put the controller inside the duct (6,3,3).
+            // Keep the model, lights and clearance in the drawing's front datum (6,1,7).
+            var pattern = (BlockPatternAccessor) machine.getPattern();
+            var grid = pattern.gtlEnhancedcore$getBlockMatches();
+            if (grid.length != 8 || grid[0].length != 9 || grid[0][0].length != 13) return null;
+            site = FactoryFittings.GAS.placement(machine);
             low = new Vector3f(-6.5f, -1.5f, -.5f);
             high = new Vector3f(6.5f, 7.75f, 7.5f);
         } else if (inputs == DESULFURIZER_SLOT) {
@@ -189,8 +193,7 @@ public final class FactoryAttachmentRenderer {
             var center = pattern.enhanced$getCenterOffset();
             if (cells.length != 43 || cells[0].length != 42 || cells[0][0].length != 45
                     || center[0] != 22 || center[1] != 2 || center[2] != 40) return null;
-            var base = DraconicModel.Placement.ofPatternOrigin(machine);
-            site = new DraconicModel.Placement(base.origin(), base.x().multiply(-1), base.y(), base.z());
+            site = FactoryFittings.of(machine.getDefinition().getId()).placement(machine);
             low = new Vector3f(-22.5f, -2.5f, -2.5f);
             high = new Vector3f(22.5f, 39.5f, 40.5f);
         } else if (inputs == CRACKER_SLOT) {
@@ -253,15 +256,15 @@ public final class FactoryAttachmentRenderer {
                     state.lighting = sample(level, site, inputs);
                     state.probe = tick;
                 }
-                long pulse = data.lastWorkTick();
-                if (!state.clear) {
-                    state.reset(pulse);
-                    continue;
-                }
-                var logic = machine.getRecipeLogic();
-                boolean working = logic != null && logic.isWorkingEnabled() && logic.isWorking() && !logic.isWaiting()
-                        && fresh(pulse, tick, 7);
-                var animation = state.frame(inputs, tick, partial, pulse, working, effects);
+                if (!state.clear) continue;
+                var drive = FactoryFittings.of(id);
+                if (drive == null) continue;
+                var pose = data.travel(drive, tick, partial);
+                int keys = inputs == 0 ? 96 : inputs == WOOD_SLOT ? 144 : 120;
+                float threshold = inputs == 0 ? .18f : inputs == WOOD_SLOT ? .12f : .14f;
+                float idle = inputs == DESULFURIZER_SLOT ? .14f : assembly ? .115f : 0;
+                var animation = new Frame(pose.frame(keys), effects ? Math.max(idle, pose.gain()) : 0,
+                        effects && pose.gain() > threshold, pose.gain());
                 var basis = site.basis();
                 var center = site.center();
                 var modelView = new Matrix4f();
@@ -284,7 +287,7 @@ public final class FactoryAttachmentRenderer {
         var eye = new Matrix4f(frame).invert().transformPosition(new Vector3f());
         try (var pass = new GiantMachinePass()) {
             float idle = !effects ? 0 : inputs == DESULFURIZER_SLOT ? .14f : inputs >= 4 && inputs <= 16 ? .115f : 0;
-            draw(pass, asset, model, inputs, new Frame(0, idle, false),
+            draw(pass, asset, model, inputs, new Frame(0, idle, false, 0),
                     frame, basis, projection, eye, new Vector3f(.45f, .83f, -.38f),
                     lighting, 1, previewView, true);
         }
@@ -333,7 +336,7 @@ public final class FactoryAttachmentRenderer {
             RenderSystem.enableCull();
             GL11.glFrontFace(basis.determinant3x3() < 0 ? GL11.GL_CW : GL11.GL_CCW);
             model.draw(shader, ds ? desulfurizerParts : cracker ? crackerParts : assemblyParts,
-                    work.sample(), work.gain(), work.workOnly());
+                    work.sample(), work.mechanicalGain(), work.workOnly());
             if (wood || gas && work.workOnly()) {
                 int equationRGB = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_RGB);
                 int equationAlpha = GL11.glGetInteger(GL20.GL_BLEND_EQUATION_ALPHA);
@@ -358,93 +361,22 @@ public final class FactoryAttachmentRenderer {
         }
     }
 
-    private record Frame(float sample, float gain, boolean workOnly) {}
+    private record Frame(float sample, float gain, boolean workOnly, float mechanicalGain) {}
     private record Lights(float sky, float block) {}
 
     private static float clamp(float value) { return Math.max(0, Math.min(1, value)); }
-    private static boolean fresh(long pulse, long tick, long tolerance) {
-        return pulse != FactoryPresentation.NO_PULSE && pulse <= tick + 6 && pulse >= tick - tolerance;
-    }
-
     private static final class Motion {
         DraconicModel.Placement site;
         int inputs;
-        long probe = Long.MIN_VALUE, lastPulse = FactoryPresentation.NO_PULSE;
-        Lights lighting = new Lights(0, 0);
-        boolean clear, rolling;
-        double time = Double.NaN, hold = Double.NEGATIVE_INFINITY, gain, phase;
+        long probe = Long.MIN_VALUE;
+        Lights lighting;
+        boolean clear;
 
         boolean needsProbe(long tick) { return probe == Long.MIN_VALUE || tick < probe || tick - probe >= 5; }
-
         void relocate(DraconicModel.Placement next, int count) {
-            site = next; inputs = count; probe = Long.MIN_VALUE;
-            reset(FactoryPresentation.NO_PULSE);
-        }
-
-        void reset(long pulse) {
-            time = Double.NaN;
-            hold = Double.NEGATIVE_INFINITY;
-            gain = phase = 0;
-            rolling = false;
-            lastPulse = pulse;
-        }
-
-        Frame frame(int inputs, long tick, float partial, long pulse, boolean working, boolean fx) {
-            double now = tick + (double) partial;
-            if (!fx) {
-                if (inputs == GAS_SLOT) {
-                    gain = 0;
-                    hold = Double.NEGATIVE_INFINITY;
-                    time = now;
-                    lastPulse = pulse;
-                    return new Frame(Math.min((float) (phase * 1.2), Math.nextDown(120f)), 0, false);
-                }
-                reset(pulse);
-                return new Frame(0, 0, false);
-            }
-            if (Double.isFinite(time) && now < time - 1) reset(pulse);
-            double elapsed = Double.isNaN(time) ? 0 : Math.max(0, now - time);
-            time = Double.isNaN(time) ? now : Math.max(now, time);
-            boolean start = pulse != lastPulse && fresh(pulse, tick, 12);
-            lastPulse = pulse;
-            if (inputs == 0) {
-                if (start && now > hold && gain == 0) elapsed = Math.min(1, elapsed);
-                if (working || start) hold = now + 12;
-                gain = now <= hold ? Math.min(1, gain + elapsed / 6) : Math.max(0, gain - elapsed / 9);
-                float sample = (Math.floorMod(tick, 80L) + partial) * 1.2f;
-                return new Frame(sample, (float) gain, gain > .18);
-            }
-            if (inputs == GAS_SLOT) {
-                if (start && now > hold && gain == 0) elapsed = Math.min(1, elapsed);
-                if (working || start) hold = now + 14;
-                double before = gain;
-                gain = now <= hold ? Math.min(1, gain + elapsed / 10) : Math.max(0, gain - elapsed / 14);
-                phase = (phase + (before + gain) * .5 * elapsed) % 100.0;
-                return new Frame(Math.min((float) (phase * 1.2), Math.nextDown(120f)), (float) gain, gain > .14);
-            }
-            if (inputs == WOOD_SLOT) {
-                if (start && now > hold && gain == 0) elapsed = Math.min(1, elapsed);
-                if (working || start) hold = now + 18;
-                double before = gain;
-                gain = now <= hold ? Math.min(1, gain + elapsed / 12) : Math.max(0, gain - elapsed / 16);
-                phase = (phase + (before + gain) * .5 * elapsed) % 110.0;
-                return new Frame(Math.min((float) (phase * 144. / 110.), Math.nextDown(144f)), (float) gain, gain > .12);
-            }
-            if (!rolling && (working || start)) {
-                rolling = true;
-                phase = 0;
-                elapsed = 0;
-            }
-            if (rolling) {
-                phase += elapsed * (working ? 1 : 4);
-                if (working) phase %= 100;
-                else if (phase >= 100) {
-                    rolling = false;
-                    phase = 0;
-                }
-            }
-            return rolling ? new Frame(Math.min((float) (phase * 1.2), Math.nextDown(120f)), 1, true)
-                    : new Frame(0, inputs == DESULFURIZER_SLOT ? .14f : inputs == CRACKER_SLOT ? 0f : .115f, false);
+            site = next;
+            inputs = count;
+            probe = Long.MIN_VALUE;
         }
     }
 

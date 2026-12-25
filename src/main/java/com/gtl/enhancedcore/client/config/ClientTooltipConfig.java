@@ -14,15 +14,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraftforge.registries.ForgeRegistries;
 
-@Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, value = Dist.CLIENT)
+/** Legacy editor utilities. No startup, file creation or tooltip subscription. */
 public final class ClientTooltipConfig {
     private static TooltipOverrides config = new TooltipOverrides(Map.of());
     private static EditableConfigFile file;
@@ -154,7 +150,6 @@ public final class ClientTooltipConfig {
         }
         return style;
     }
-    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onTooltip(ItemTooltipEvent event) {
         if (ORIGINAL.get()) return;
         var id = ForgeRegistries.ITEMS.getKey(event.getItemStack().getItem());

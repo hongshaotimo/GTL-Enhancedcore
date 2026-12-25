@@ -80,8 +80,7 @@ public final class WeatherAnchorRenderer {
                 GiantMachinePass.worldFrame(FRAME, view, eye, layout.placement().origin(), basis);
                 int modes = shell.machine.getSelectedModes();
                 int mask = effects && shell.machine.isAnchoring() && WeatherAnchorModes.isValid(modes) ? modes : 0;
-                float frame = mask == 0 ? 0 : ((shell.machine.getLevel().getGameTime() % WeatherAnchorModel.PERIOD)
-                        + partial) * 1.2f % 192f;
+                float frame = WeatherAnchorShell.mechanicalFrame(shell.machine, partial);
                 draw(pass, FRAME, basis, projection, light, mask, frame);
             }
             for (var image : ShellClient.images(Kind.WEATHER)) {
@@ -125,7 +124,7 @@ public final class WeatherAnchorRenderer {
                     GL20.glBlendEquationSeparate(GL14.GL_FUNC_ADD, GL14.GL_FUNC_ADD);
                     if (pass == 1) RenderSystem.blendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA,
                             GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
-                    else RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ONE);
+                    else RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
                 }
                 model.draw(parts, pass);
             }

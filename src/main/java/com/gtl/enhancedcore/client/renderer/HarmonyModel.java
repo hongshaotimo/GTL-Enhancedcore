@@ -15,6 +15,7 @@ import static com.gtl.enhancedcore.GTLEnhancedcore.id;
 import static com.gtl.enhancedcore.common.structure.HarmonyMotion.*;
 
 final class HarmonyModel {
+    private static final int TRIANGLES = 879_768;
     private final ShmMesh[] meshes = new ShmMesh[COUNT];
     private final Matrix4f[] poses = new Matrix4f[SPHERE];
     private final HarmonyMotion motion;
@@ -30,7 +31,7 @@ final class HarmonyModel {
             var meta = JsonParser.parseReader(reader).getAsJsonObject();
             if (!"EH-2".equals(meta.get("revision").getAsString()) || meta.get("samples").getAsInt() != 385
                     || meta.get("ticks").getAsInt() != PERIOD || meta.get("shader_ticks").getAsInt() != COSMOS
-                    || meta.get("triangles").getAsInt() != 760096 || meta.get("mesh_count").getAsInt() != COUNT || meta.get("fixed").getAsInt() != FIXED
+                    || meta.get("triangles").getAsInt() != TRIANGLES || meta.get("mesh_count").getAsInt() != COUNT || meta.get("fixed").getAsInt() != FIXED
                     || meta.get("dynamic_records").getAsInt() != COUNT - FIXED || meta.get("fps").getAsInt() != 24)
                 throw new IOException("Unexpected EH-2 timeline");
         }
@@ -43,7 +44,7 @@ final class HarmonyModel {
                 indices += meshes[i].indexCount();
                 if (i < SPHERE) poses[i] = new Matrix4f();
             }
-            if (indices != 760096L * 3 || meshes[SPHERE].indexCount() != 20480 * 3)
+            if (indices != TRIANGLES * 3L || meshes[SPHERE].indexCount() != 20480 * 3)
                 throw new IOException("Unexpected EH-2 geometry");
             motion = new HarmonyMotion(in);
         }

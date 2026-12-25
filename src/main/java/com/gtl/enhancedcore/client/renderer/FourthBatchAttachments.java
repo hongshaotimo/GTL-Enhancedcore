@@ -6,6 +6,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.machine.FactoryPresentation;
+import com.gtl.enhancedcore.common.structure.FactoryFittings;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.common.structure.FourthBatchPatterns;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -54,21 +55,21 @@ public final class FourthBatchAttachments {
         ALLOY(FourthBatchMeshes.ALLOY, FourthBatchMeshes::alloy, 23, 19, 23, 11, 2, 19,
                 new AABB(-11.5, -2.5, -19.5, 11.5, 16.5, 3.5),
                 new int[][]{{0,3,3},{0,11,-18},{-12,7,-8},{12,7,-8},{0,17,-10}},
-                20, 120, 9,
+                20,
                 "EyeLocal", "UpLocal", "KeyLocal", "LightRGB", "Phase", "Turns", "Load", "Emission"),
         BLAST(FourthBatchMeshes.BLAST, FourthBatchMeshes::blast, 43, 34, 39, 21, 2, 37,
                 new AABB(-21.5, -2.5, -37.5, 21.5, 31.5, 1.5),
                 new int[][]{{0,11,5},{0,11,31},{-14,12,18},{14,12,18},{0,33,18}},
-                12, 160, 5,
+                12,
                 "NormalToWorld", "Exposure", "Daylight", "SiteSky", "SiteBlock", "Frame", "Pass", "State"),
         NEUTRON(FourthBatchMeshes.NEUTRON, FourthBatchMeshes::neutron, 23, 21, 21, 11, 1, 20,
                 new AABB(-11.5, -1.5, -.5, 11.5, 20.5, 20.5),
                 new int[][]{{0,9,-1},{0,9,21},{-12,10,10},{12,10,10},{0,20,11}},
-                10, 120, 6,
+                10,
                 "SunVS", "UpVS", "AmbientRGB", "DirectRGB", "Exposure", "WorkTime", "EmissionGain");
 
         final String name;
-        final int width, height, depth, x, y, z, hold, period, rise;
+        final int width, height, depth, x, y, z, hold;
         final AABB local;
         final int[][] lights;
         final String[] uniforms;
@@ -77,16 +78,17 @@ public final class FourthBatchAttachments {
         int parts;
 
         Kind(String name, MachineResidency.Loader<FourthBatchMeshes.Model> loader, int width, int height,
-             int depth, int x, int y, int z, AABB local, int[][] lights, int hold, int period, int rise, String... uniforms) {
+             int depth, int x, int y, int z, AABB local, int[][] lights, int hold, String... uniforms) {
             this.name = name;
             this.width = width; this.height = height; this.depth = depth;
             this.x = x; this.y = y; this.z = z;
             this.local = local; this.lights = lights;
-            this.hold = hold; this.period = period; this.rise = rise;
+            this.hold = hold;
             this.uniforms = uniforms;
             boolean field = FourthBatchMeshes.BLAST.equals(name);
             var color = GTLEnhancedcore.id("textures/" + (field ? "" : "formed/") + name + ".png");
-            var texture = field ? blastAtlas(color) : MachineTexture.Spec.atlas(color);
+            var texture = field ? blastAtlas(color) : name.equals("mega_alloy_blast_smelter")
+                    ? MachineTexture.Spec.mip(color, 6) : MachineTexture.Spec.atlas(color);
             asset = field ? new MachineResidency.Asset<>(loader, ignored -> {}, 2, texture,
                     blastAtlas(GTLEnhancedcore.id("textures/" + name + "_field.png")))
                     : new MachineResidency.Asset<>(loader, ignored -> {}, 1, texture);
@@ -184,9 +186,10 @@ public final class FourthBatchAttachments {
                     CLOCKS.put(m, motion);
                 }
                 motion.probe(level, kind, tick);
-                if (!motion.clear) { motion.clock.reset(); continue; }
+                if (!motion.clear) continue;
                 boolean paid = FactoryPresentation.fourthBatchWorking(m, tick, kind.hold);
-                var work = motion.clock.next(kind, tick, partial, paid, fx);
+                var position = effects.travel(FactoryFittings.of(m.getDefinition().getId()), tick, partial);
+                var work = new Frame((float)position.phase(), position.gain(), fx && paid && position.gain() > .025f, fx);
                 var basis = site.art.basis();
                 GiantMachinePass.worldFrame(frame, view, eye, site.art.origin(), basis);
                 draw(pass, kind, model, frame, basis, event.getProjectionMatrix(), view, sun,
@@ -288,7 +291,6 @@ public final class FourthBatchAttachments {
         final int formation;
         final BlockPos[] cells;
         final float[] sky = new float[5], block = new float[5];
-        final Clock clock = new Clock();
         long tick = Long.MIN_VALUE, neighbours = Long.MIN_VALUE;
         boolean clear, exact;
 
@@ -327,34 +329,6 @@ public final class FourthBatchAttachments {
     }
 
     private record Frame(float phase, float gain, boolean hot, boolean fx) {}
-
-    private static final class Clock {
-        double last = Double.NaN, phase, gain;
-        void reset() { last = Double.NaN; phase = gain = 0; }
-
-        Frame next(Kind kind, long tick, float partial, boolean paid, boolean fx) {
-            if (!fx) { reset(); return new Frame(0, 0, false, false); }
-            double now = tick + (double) partial;
-            if (!Double.isFinite(last) || now < last - 1.0 || now - last > 40) {
-                reset();
-                last = now - 1;
-            }
-            double dt = Math.max(0, now - last);
-            last = Math.max(last, now);
-            if (paid) {
-                gain = Math.min(1, gain + dt / kind.rise);
-                phase = (phase + dt / kind.period) % 1.0;
-            } else if (kind == Kind.BLAST) {
-                // Geometry can settle while the work-only meshes and heat switch off immediately.
-                gain = Math.max(0, gain - dt / 18.0);
-                if (gain == 0) phase = 0;
-            } else {
-                // Mechanical pose holds; no false light during waiting, disable, or a stale pulse.
-                gain = 0;
-            }
-            return new Frame(Math.min((float) phase, Math.nextDown(1f)), (float) gain, paid && gain > .025, true);
-        }
-    }
 
     private static float mean(float[] x) { return (x[0] + x[1] + x[2] + x[3] + x[4]) * .2f; }
     private static float clamp(float value) { return Math.max(0, Math.min(1, value)); }

@@ -19,9 +19,11 @@ public abstract class GridEnergyHatchGeneratedRecipesMixin {
     @Inject(method = "lambda$injectRuntimeRecipes$40", at = @At("HEAD"), cancellable = true, require = 1)
     private static void enhancedcore$gridGeneratedRecipes(Map<ResourceLocation, Recipe<?>> recipes,
             FinishedRecipe finished, CallbackInfo ci) {
-        if (!GridEnergyHatches.enabled()) return;
         var id = finished.getId();
-        var rewritten = GridEnergyHatchRecipes.rewrite(id, finished.serializeRecipe());
+        var source = finished.serializeRecipe();
+        if (com.gtl.enhancedcore.common.recipe.FusionCoreRecipes.obsolete(source)) { ci.cancel(); return; }
+        if (!GridEnergyHatches.enabled()) return; // serializer handles remaining live fusion inputs
+        var rewritten = GridEnergyHatchRecipes.rewrite(id, source);
         if (rewritten != null) {
             GTRecipe recipe = GTRecipeSerializer.SERIALIZER.fromJson(id, rewritten);
             recipes.put(id, recipe);

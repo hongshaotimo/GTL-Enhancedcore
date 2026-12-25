@@ -105,7 +105,7 @@ public final class MeridianShell {
                     if (pages.put(key,page)!=null) throw new IOException("Duplicate CTV1 page");
                     for (byte cell:page) if (cell!=0) cells++;
                 }
-                if (cells!=329607 || in.read()!=-1) throw new IOException("Invalid CTV1 cell inventory");
+                if (cells!=329849 || in.read()!=-1) throw new IOException("Invalid CTV1 cell inventory");
                 return pages;
             }
         } catch (IOException e) {

@@ -1,7 +1,7 @@
 {
   "large_fragment_world_collection_machine": {
     "namespace": "gtceu",
-    "revision": "WFC-1",
+    "revision": "WFC-2",
     "originalSize": [
       3,
       7,
@@ -9,23 +9,23 @@
     ],
     "sourceSize": [
       13,
-      13,
-      9
+      17,
+      11
     ],
     "sourceController": [
       6,
-      1,
-      0
+      3,
+      10
     ],
     "sourceDirection": [
       0,
       0,
-      -1
+      1
     ],
     "controllerPosition": [
       6,
-      1,
-      8
+      3,
+      10
     ],
     "bindings": {
       "S": {
@@ -54,6 +54,7 @@
       },
       "X": {
         "mode": "hatch",
+        "allowFluidExport": true,
         "sample": [
           0,
           1,
@@ -86,19 +87,29 @@
         "mode": "literal",
         "block": "gtceu:steel_gearbox",
         "properties": {}
+      },
+      " ": {
+        "mode": "any"
       }
     },
     "counts": {
-      "U": 192,
+      "U": 338,
+      "C": 153,
+      "K": 20,
+      "T": 60,
       "X": 36,
-      "K": 12,
-      "T": 102,
-      "C": 81,
-      "I": 1,
-      "S": 1,
       "O": 1,
-      "G": 23
+      "G": 25,
+      "S": 1,
+      "I": 1
     },
-    "sourceSchematic": "SchemTool/input/large_fragment_world_collection_machine.schem"
+    "sourceSchematic": "SchemTool/input/large_fragment_world_collection_machine.schem",
+    "size": [
+      13,
+      17,
+      11
+    ],
+    "sourceSha256": "e5a16a66003f9b5f90def421adcecfc2534c33d94a0b10f33234aa15ffaa9108",
+    "sha256": "53e8400252325f37f4c70b073e3eabd3376c8a533efba3855031b3ee5f376d6e"
   }
 }

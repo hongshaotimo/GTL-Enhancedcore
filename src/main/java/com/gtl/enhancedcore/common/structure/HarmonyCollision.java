@@ -11,10 +11,10 @@ import java.io.IOException;
 /** Shared sparse CTV1 layers. Only integer tick poses are needed for block collisions. */
 final class HarmonyCollision {
     static final HarmonyCollision INSTANCE = load();
-    private final Layer fixed = new Layer("", 3168, 175443);
+    private final Layer fixed = new Layer("", 3442, 246706);
     private final Layer[] rotors = {
-            new Layer("_r01_epoch", 117, 9448), new Layer("_r02_tide", 140, 7208),
-            new Layer("_r03_penumbra", 141, 7076), new Layer("_r04_recess", 162, 5900),
+            new Layer("_r01_epoch", 117, 9612), new Layer("_r02_tide", 140, 7209),
+            new Layer("_r03_penumbra", 162, 9264), new Layer("_r04_recess", 162, 5900),
             new Layer("_r05_fuse_en", 8, 335), new Layer("_r05_fuse_es", 8, 335),
             new Layer("_r05_fuse_wn", 8, 335), new Layer("_r05_fuse_ws", 8, 335)
     };

@@ -13,6 +13,12 @@
     },
     {
       "name": "Sampler1"
+    },
+    {
+      "name": "AlloyEnvironment"
+    },
+    {
+      "name": "AlloyRelief"
     }
   ],
   "uniforms": [
@@ -100,6 +106,14 @@
       "count": 1,
       "values": [
         -1.0
+      ]
+    },
+    {
+      "name": "FinishReady",
+      "type": "float",
+      "count": 1,
+      "values": [
+        0.0
       ]
     }
   ]

@@ -2,8 +2,8 @@
   "implementation": [
     "gtceu-1.20.1-1.4.4.jar",
     "ldlib-forge-1.20.1-1.0.33.b.jar",
-    "gtlcore-1.2.3.4.jar",
-    "gtladditions-3.6.10Custom-fix3.jar",
+    "gtlcore-1.2.3.4-fix1.jar",
+    "gtladditions-3.6.12Custom_SubSpace.jar",
     "gtmthings-1.3.5.fix.jar",
     "Registrate-MC1.20-1.3.3_mapped_official_1.20.1.jar",
     "appliedenergistics2-forge-15.4.10.jar",

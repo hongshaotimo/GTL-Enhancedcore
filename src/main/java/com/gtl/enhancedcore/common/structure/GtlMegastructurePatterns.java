@@ -116,6 +116,7 @@ public final class GtlMegastructurePatterns {
     }
 
     public static Supplier<BlockPattern> wrapFactory(ResourceLocation id, Supplier<BlockPattern> source) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(id)) return source;
         return wrapFactory(source, pattern -> replace(id, pattern));
     }
 
@@ -143,6 +144,7 @@ public final class GtlMegastructurePatterns {
     }
 
     public static BlockPattern replace(ResourceLocation id, BlockPattern original) {
+        if (!com.gtl.enhancedcore.common.config.ForeignStructureBoundary.allow(id)) return original;
         if (id.equals(REPLACEMENTS.get(original))) return original;
         var spec = MANIFEST.getAsJsonObject(id.getPath());
         var expected = spec.getAsJsonArray("originalSize");

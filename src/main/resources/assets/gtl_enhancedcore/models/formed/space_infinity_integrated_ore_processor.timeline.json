@@ -68,8 +68,8 @@
     3,
     10
   ],
-  "unique_triangles": 772788,
-  "expanded_triangles": 966592,
+  "unique_triangles": 775604,
+  "expanded_triangles": 969408,
   "batch_limit": 32,
   "atlas_size": [
     384,
