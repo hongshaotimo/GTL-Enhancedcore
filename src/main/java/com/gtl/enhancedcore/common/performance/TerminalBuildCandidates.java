@@ -32,7 +32,7 @@ final class TerminalBuildCandidates {
     void afterCensus() { occupied.seedGlobal(global); }
 
     private boolean room(SimplePredicate rule, int expandedLayer) {
-        return (rule.maxCount < 0 || global.getInt(rule) < rule.maxCount && occupied.global(rule) < rule.maxCount)
+        return (rule.maxCount < 0 || occupied.global(rule) < rule.maxCount)
                 && (rule.maxLayerCount < 0 || layer.getInt(rule) < rule.maxLayerCount
                 && occupied.layer(rule, expandedLayer) < rule.maxLayerCount);
     }
@@ -58,25 +58,21 @@ final class TerminalBuildCandidates {
         }
         for (SimplePredicate rule : predicate.limited) {
             if (!room(rule, z) || !allowed(rule) || rule.minLayerCount <= 0) continue;
-            int count = Math.max(layer.getInt(rule), occupied.layer(rule, z));
+            int count = occupied.layer(rule, z);
             if (count < rule.minLayerCount) {
-                layer.addTo(rule, 1);
                 return candidates(rule);
             }
         }
         for (SimplePredicate rule : predicate.limited) {
             if (!room(rule, z) || !allowed(rule) || rule.minCount <= 0) continue;
-            int count = Math.max(global.getInt(rule), occupied.global(rule));
+            int count = occupied.global(rule);
             if (count < rule.minCount) {
-                global.addTo(rule, 1);
                 return candidates(rule);
             }
         }
         BlockInfo[] result = EMPTY;
         for (SimplePredicate rule : predicate.limited) {
             if (!room(rule, z) || !allowed(rule)) continue;
-            layer.addTo(rule, 1);
-            global.addTo(rule, 1);
             result = append(result, candidates(rule));
         }
         for (SimplePredicate rule : predicate.common) {

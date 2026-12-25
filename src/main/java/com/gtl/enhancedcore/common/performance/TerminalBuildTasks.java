@@ -89,7 +89,12 @@ public final class TerminalBuildTasks {
                 || !(context.getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread()
                 || !TerminalBuildJob.loaded(level, context.getClickedPos())) return false;
         if (MetaMachine.getMachine(level, context.getClickedPos()) instanceof IMultiController target && busy(player, target)) {
-            message(player, "busy");
+            TerminalBuildJob owned = active != null && active.player == player
+                    && active.level == level && active.origin.equals(context.getClickedPos()) ? active : null;
+            if (owned == null) for (var job : JOBS)
+                if (job.player == player && job.level == level && job.origin.equals(context.getClickedPos())) { owned = job; break; }
+            if (owned != null) { owned.reason = "cancelled"; message(player, "cancel_requested"); }
+            else message(player, "busy");
             return true;
         }
         return false;
@@ -124,8 +129,13 @@ public final class TerminalBuildTasks {
             return true;
         }
         var retries = owner.enhancedcore$searchBackoff();
-        var job = new TerminalBuildJob(pattern, order, player, controller, setting, context.getHand(), retries);
-        if (!job.valid(true)) {
+        var planFront = com.gtl.enhancedcore.common.structure.Syphon1Site.terminalFacing(controller.self(), setting.isFlipped());
+        if (planFront == null) {
+            message(player, "stopped", 0, Component.translatable("gtl_enhancedcore.terminal.build.reason.qs1_orientation"));
+            return true;
+        }
+        var job = new TerminalBuildJob(pattern, order, player, controller, setting, context.getHand(), retries, planFront);
+        if (!job.initialValid()) {
             job.limits.close();
             report(job);
             return true;
@@ -169,7 +179,7 @@ public final class TerminalBuildTasks {
             active = job;
             boolean keep = false;
             try {
-                left -= job.turn(now + (end - now) / turns, Math.ceilDiv(left, turns));
+                left -= job.turn(now + (end - now) / turns, (left + turns - 1) / turns);
                 keep = !job.done();
             } catch (RuntimeException failure) {
                 job.reason = "error";
@@ -236,9 +246,12 @@ public final class TerminalBuildTasks {
 
     private static void report(TerminalBuildJob job) {
         if (job.player.hasDisconnected()) return;
-        if (job.reason == null) message(job.player, "done", job.placed);
+        if (job.reason == null && (job.missing > 0 || job.blocked > 0))
+            message(job.player, "partial", job.placed, job.missing, job.blocked, job.partialDetail());
+        else if (job.reason == null) message(job.player, "done", job.placed);
         else message(job.player, "stopped", job.placed,
-                Component.translatable("gtl_enhancedcore.terminal.build.reason." + job.reason));
+                Component.translatable("gtl_enhancedcore.terminal.build.reason." + job.reason)
+                        .append(job.reasonAt == null ? "" : " [" + job.reasonAt.toShortString() + "]"));
     }
 
     static void message(Player player, String key, Object... args) {
