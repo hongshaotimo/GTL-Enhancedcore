@@ -1,4 +1,8 @@
 {
+  "gtl_enhancedcore.terminal_census.tier_scope": "当前有效 %s 级 · 已解锁 %s 级 · 本次检测目标 %s 级（不检查未解锁等级）",
+  "gtl_enhancedcore.terminal_census.tier_expansion": "当前结构已成型 · 检查已解锁扩建",
+  "gtl_enhancedcore.terminal_census.tier_expansion_note": "下面仅列扩建阶段的结构缺项，不影响已成型的当前等级。",
+  "gtl_enhancedcore.terminal_census.tier_expansion_ready": "已解锁扩建的方块位置未发现缺项。仍须满足本机专用仓位和升级条件，并等待主控判定或升级页激活。",
   "gtl_enhancedcore.terminal_census.checked_cells": "检查完成：共检查 %s 个判定位置，确认异常 %s 格，未加载 %s 格。",
   "gtl_enhancedcore.terminal_census.finished": "结构检测完成，请查看聊天栏结果。",
   "gtl_enhancedcore.terminal_census.stale": "检测过程中结构或区块发生变化，请重新检测。",

@@ -1,4 +1,8 @@
 {
+  "gtl_enhancedcore.terminal_census.tier_scope": "Active tier %s · Unlocked %s · Check target %s (locked tiers excluded)",
+  "gtl_enhancedcore.terminal_census.tier_expansion": "Current tier formed · checking unlocked expansion",
+  "gtl_enhancedcore.terminal_census.tier_expansion_note": "The following deficits affect only the unlocked expansion, not the currently formed tier.",
+  "gtl_enhancedcore.terminal_census.tier_expansion_ready": "No missing expansion cells found. Machine-specific port and upgrade conditions still apply; await the controller or use the upgrade page.",
   "gtl_enhancedcore.terminal_census.checked_cells": "Checked %s predicate positions; %s confirmed anomalies, %s unloaded.",
   "gtl_enhancedcore.terminal_census.finished": "Structure check finished; see the chat result.",
   "gtl_enhancedcore.terminal_census.stale": "Structure or chunks changed during the scan; check again.",

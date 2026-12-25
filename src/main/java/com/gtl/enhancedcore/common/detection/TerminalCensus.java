@@ -106,7 +106,7 @@ public final class TerminalCensus {
   boolean stale,earlyProblem,waitingLock,planWaiting,planReady,planCached;
   CompletableFuture<CensusPlan> future;CensusPlan plan;
   int rangeIndex,flat;
-  BlockPattern originalPattern;
+  BlockPattern originalPattern;CensusTierTarget tier;boolean seedCurrentParts;final LongOpenHashSet seededPartPositions=new LongOpenHashSet();
   final Long2ObjectOpenHashMap<LevelChunk> chunks=new Long2ObjectOpenHashMap<>();
   final LongOpenHashSet readChunks=new LongOpenHashSet();
   TraceabilityPredicate lastWrongTrace;Block lastWrongBlock;Spots lastWrong;
@@ -118,12 +118,18 @@ public final class TerminalCensus {
   boolean valid(){return !p.hasDisconnected()&&!p.isRemoved()&&p.level()==level&&UltimateTerminalBehavior.isUltimateTerminal(p.getMainHandItem())&&present(origin)&&MetaMachine.getMachine(level,origin)==c.self()&&p.distanceToSqr(origin.getX()+.5,origin.getY()+.5,origin.getZ()+.5)<=64;}
   void setup(){
    front=c.self().getFrontFacing();up=c.self().getUpwardsFacing();flip=c.self().isFlipped();
-   if(c.isFormed()){formedParts=c.getParts();wasFormed=true;return;}
-   BlockPattern pattern=c.getPattern();originalPattern=pattern;if(pattern==null)throw new IllegalArgumentException("no pattern");
+   tier=CensusTierTarget.of(c);
+   if(tier!=null){
+    if(tier.onlyFormed()){formedParts=c.getParts();wasFormed=true;return;}
+    if(tier.expansion()){formedParts=c.getParts();seedCurrentParts=true;}
+   }else if(c.isFormed()){formedParts=c.getParts();wasFormed=true;return;}
+   originalPattern=c.getPattern();
+   BlockPattern pattern=tier==null?originalPattern:tier.layout().getPattern();
+   if(pattern==null)throw new IllegalArgumentException("no pattern");
    AdvancedBlockPattern a=pattern instanceof AdvancedBlockPattern ready?ready:AdvancedBlockPattern.getAdvancedBlockPattern(pattern);
    if(a==null)throw new IllegalArgumentException("unreadable geometry");
    access=(TerminalBuildPatternAccessor)a;var geom=(TerminalDismantlePatternAccessor)a;
-   grid=geom.enhancedcore$matches();int[] reps=access.enhanced$repetitions(repeat);order=access.enhanced$groups().sliceOrder(reps);
+   grid=geom.enhancedcore$matches();int[] reps=access.enhanced$repetitions(tier==null?repeat:1);order=access.enhanced$groups().sliceOrder(reps);
    for(int i=0;i<geom.enhancedcore$repetitions().length;i++){int[] b=geom.enhancedcore$repetitions()[i];if(b[0]!=b[1]){variable=true;repShown=reps[i];}}
    int[] center=geom.enhancedcore$center();depth=access.enhanced$controllerDepth(order);if(depth<0)throw new IllegalArgumentException("no controller in configured layout");
    dx=geom.enhancedcore$offset(1,0,0,front,up,flip);dy=geom.enhancedcore$offset(0,1,0,front,up,flip);dz=geom.enhancedcore$offset(0,0,1,front,up,flip);
@@ -131,7 +137,8 @@ public final class TerminalCensus {
    scratch=new MultiblockState(level,origin);access.enhanced$clear(scratch);
    expectedCells=(long)order.length*grid[0].length*grid[0][0].length;
    // Requests on tiny native machines remain immediate; giants prepare sparse geometry off-thread.
-   if(expectedCells>16384){planCached=CensusPlan.CACHE.containsKey(grid);future=CensusPlan.request(grid);planWaiting=true;}
+   if(tier!=null){future=CensusPlan.tier(tier,grid);planWaiting=true;}
+   else if(expectedCells>16384){planCached=CensusPlan.CACHE.containsKey(grid);future=CensusPlan.request(grid);planWaiting=true;}
    else planReady=true;
   }
   BlockPos offset(BlockPos b,int i,int j,int k){return b.offset(dx.getX()*i+dy.getX()*j+dz.getX()*k,dx.getY()*i+dy.getY()*j+dz.getY()*k,dx.getZ()*i+dy.getZ()*j+dz.getZ()*k);}
@@ -140,6 +147,7 @@ public final class TerminalCensus {
    int a=p0.getX()-start.getX(),b=p0.getY()-start.getY(),c0=p0.getZ()-start.getZ();
    int xx=a*dx.getX()+b*dx.getY()+c0*dx.getZ(),yy=a*dy.getX()+b*dy.getY()+c0*dy.getZ(),zz=a*dz.getX()+b*dz.getY()+c0*dz.getZ();
    if(zz<0||zz>=order.length||yy<0||yy>=grid[0].length||xx<0||xx>=grid[0][0].length)return false;
+   if(tier!=null)return plan!=null&&plan.contains(order[zz],yy*grid[0][0].length+xx);
    var t=grid[order[zz]][yy][xx];return t!=null&&!t.isAny();
   }
   void progress(boolean force){
@@ -167,14 +175,19 @@ public final class TerminalCensus {
     if(c.self().getFrontFacing()!=front||c.self().getUpwardsFacing()!=up||c.self().isFlipped()!=flip){
      p.sendSystemMessage(tr("changed"));return true;
     }
-    if(c.isFormed()!=wasFormed){if(c.isFormed()){fitted.clear();encoders=0;unclassified=0;formedParts=c.getParts();partIndex=0;wasFormed=true;}else {p.sendSystemMessage(tr("changed"));return true;}}
-    if(wasFormed){
+    if(tier!=null&&!tier.stillCurrent(c)){p.sendSystemMessage(tr("stale"));return true;}
+    if(tier==null&&c.isFormed()!=wasFormed){if(c.isFormed()){fitted.clear();encoders=0;unclassified=0;formedParts=c.getParts();partIndex=0;wasFormed=true;}else {p.sendSystemMessage(tr("changed"));return true;}}
+    if(wasFormed||seedCurrentParts){
      for(int n=0;partIndex<formedParts.size()&&n<1024;n++){
       if((n&15)==0&&System.nanoTime()>=end)return false;
-      var part=formedParts.get(partIndex++);var m=part.self();if(m!=null&&present(m.getPos()))recordInstalled(m.getBlockState().getBlock(),true);
+      var part=formedParts.get(partIndex++);var m=part.self();
+      if(m!=null&&present(m.getPos())){
+       if(seedCurrentParts)seededPartPositions.add(m.getPos().asLong());
+       recordInstalled(m.getBlockState().getBlock(),true);
+      }
      }
      lastWork=System.nanoTime();
-     if(partIndex==formedParts.size()){report(true);return true;}return false;
+     if(partIndex==formedParts.size()){if(wasFormed){report(true);return true;}seedCurrentParts=false;}else return false;
     }
     BlockPattern current=c.getPattern();
     if(current!=originalPattern&&(!(current instanceof BlockPatternAccessor m)||m.gtlEnhancedcore$getBlockMatches()!=grid)){
@@ -183,9 +196,10 @@ public final class TerminalCensus {
     if(!planReady){
      if(future!=null&&!future.isDone())return false;
      plan=future==null?null:future.getNow(null);future=null;planWaiting=false;planReady=true;
+     if(tier!=null&&plan==null)throw new IllegalStateException("Native tier plan unavailable; do not scan all tiers");
      if(plan!=null){expectedCells=plan.cells(order);planNanos=plan.compiledNanos;}
     }
-    try(var scope=StructureDetectionScope.begin(scratch,repeat)){
+    try(var scope=StructureDetectionScope.begin(scratch,tier==null?repeat:0)){
      int budget=40000;
      do{
       if(z==order.length){report(false);return true;}
@@ -237,7 +251,7 @@ public final class TerminalCensus {
    boolean claimed=machine instanceof IMultiPart mp&&mp.isFormed()&&!mp.canShared()&&!mp.hasController(origin);
    boolean ok;try{ok=!claimed&&trace.test(scratch);}catch(RuntimeException ex){if(rulesFailed++==0)LOG.debug("Uninspectable custom predicate at {}",pos,ex);return;}
    int cats=roles.roles(b);boolean part= cats!=0||machine instanceof IMultiPart;
-   if(ok&&part)recordInstalled(b,true);
+   if(ok&&part&&!seededPartPositions.contains(pos.asLong()))recordInstalled(b,true);
    if(claimed){occupied.add(pos,b);}else if(!ok){
     blocked++;Spots w;
     if(trace==lastWrongTrace&&b==lastWrongBlock)w=lastWrong;

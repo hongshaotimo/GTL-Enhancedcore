@@ -21,9 +21,12 @@ final class CensusReport{
  Component positions(List<BlockPos> ps){return join(ps.stream().limit(3).map(this::pos).toList()," · ");}
  void note(BlockPos p){if(p!=null&&highlights.size()<4)highlights.add(p);}
  void send(boolean formed){
-  line(tr("title",j.c.self().getBlockState().getBlock().getName(),tr(formed?"formed":"unformed")).withStyle(formed?ChatFormatting.GREEN:ChatFormatting.GOLD));
-  if(!formed&&j.expectedCells>16384)line(tr("checked_cells",j.checked,j.blocked+j.occupied.n,j.unknown).withStyle(ChatFormatting.GRAY));
-  if(j.variable&&!formed)line(tr("length",j.repShown).withStyle(ChatFormatting.GRAY));
+  boolean expansion=j.tier!=null&&j.tier.expansion();
+  line(tr("title",j.c.self().getBlockState().getBlock().getName(),tr(expansion?"tier_expansion":formed?"formed":"unformed")).withStyle(formed||expansion?ChatFormatting.GREEN:ChatFormatting.GOLD));
+  if(j.tier!=null)line(tr("tier_scope",j.tier.active(),j.tier.unlocked(),j.tier.lastStage()).withStyle(ChatFormatting.AQUA));
+  if(expansion)line(tr("tier_expansion_note").withStyle(ChatFormatting.GRAY));
+  if(!formed&&(j.tier!=null||j.expectedCells>16384))line(tr("checked_cells",j.checked,j.blocked+j.occupied.n,j.unknown).withStyle(ChatFormatting.GRAY));
+  if(j.variable&&!formed&&j.tier==null)line(tr("length",j.repShown).withStyle(ChatFormatting.GRAY));
   List<Component> all=new ArrayList<>();j.fitted.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->all.add(tr("number",byMask(e.getKey(),false),e.getValue())));
   if(j.encoders>0)all.add(tr("number",tr("encoder_installed"),j.encoders));
   if(j.unclassified>0)all.add(tr("number",tr("other"),j.unclassified));
@@ -58,7 +61,7 @@ final class CensusReport{
   group(limits);group(blocks);
   if(!limits.isEmpty()&&!blocks.isEmpty())line(tr("overlap").withStyle(ChatFormatting.GRAY));
   int omitted=(j.unlisted>0?j.unlisted:0);if(omitted>0||j.hiddenLayer>0)line(tr("omitted",omitted,j.hiddenLayer).withStyle(ChatFormatting.GRAY));
-  if(limits.isEmpty()&&blocks.isEmpty()&&j.unknown==0&&j.rulesFailed==0)line(tr("no_simple_error").withStyle(ChatFormatting.YELLOW));
+  if(limits.isEmpty()&&blocks.isEmpty()&&j.unknown==0&&j.rulesFailed==0)line(tr(expansion?"tier_expansion_ready":"no_simple_error").withStyle(ChatFormatting.YELLOW));
   if(!highlights.isEmpty()){
    long until=System.currentTimeMillis()+15000;
    // GTLCore's highlight packet is single-position; send one reliably actionable marker.
