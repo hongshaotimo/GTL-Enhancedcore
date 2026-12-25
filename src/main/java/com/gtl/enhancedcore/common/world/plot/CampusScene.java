@@ -15,7 +15,11 @@ public final class CampusScene {
     private static final int TILE = 16;
     private static final int COORDINATE_LIMIT = 1_000_000;
     private static final long MAX_TILE_REFERENCES = 1_000_000;
-    private final Map<Long, List<PlacedShape>> tiles;
+    private static final class Tile {
+        final List<PlacedShape> shapes = new ArrayList<>();
+        volatile int[] colors;
+    }
+    private final Map<Long, Tile> tiles;
     private final Set<String> materials;
     private final Map<String, Integer> previewColors;
     private final Integer groundCoverSeed;
@@ -69,7 +73,7 @@ public final class CampusScene {
         }
         if (scene.has("shapes")) for (Shape shape : shapes(array(scene.get("shapes"), "scene.shapes"), palette))
             placed.add(new PlacedShape(shape, 0, 0, 0, 0));
-        Map<Long, List<PlacedShape>> buckets = new HashMap<>();
+        Map<Long, Tile> buckets = new HashMap<>();
         int lowest = Integer.MAX_VALUE, highest = 0;
         long references = 0;
         for (PlacedShape shape : placed) {
@@ -81,12 +85,9 @@ public final class CampusScene {
             if (references > MAX_TILE_REFERENCES)
                 throw new IllegalArgumentException("Scene exceeds horizontal tile reference limit");
             for (int x = minX; x <= maxX; x++) for (int z = minZ; z <= maxZ; z++)
-                buckets.computeIfAbsent(key(x, z), unused -> new ArrayList<>()).add(shape);
+                buckets.computeIfAbsent(key(x, z), unused -> new Tile()).shapes.add(shape);
         }
-        buckets.replaceAll((key, value) -> List.copyOf(value));
-        // Packed X/Z keys share many Long hashes. Map.copyOf uses linear probing,
-        // turning large scene construction and every voxel lookup into long scans.
-        // The backing map is private and complete; its lists are already immutable.
+        // Private placement lists are complete before publication. Preview tiles are populated on demand.
         tiles = java.util.Collections.unmodifiableMap(buckets);
         minY = lowest;
         maxHeight = highest;
@@ -94,14 +95,47 @@ public final class CampusScene {
     }
 
     public Set<String> materials() { return materials; }
-    Integer previewColor(String material) { return previewColors.get(material); }
+    /** Zero delegates to the ground profile. Both the creation preview and atlas use this projection. */
+    public int previewOverlay(int x, int z) {
+        if (previewColors.isEmpty()) return 0;
+        Tile tile = tiles.get(key(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)));
+        if (tile == null) return 0;
+        int[] colors = tile.colors;
+        if (colors == null) {
+            synchronized (tile) {
+                if (tile.colors == null)
+                    tile.colors = project(tile.shapes, x - Math.floorMod(x, TILE), z - Math.floorMod(z, TILE));
+                colors = tile.colors;
+            }
+        }
+        return colors[Math.floorMod(z, TILE) * TILE + Math.floorMod(x, TILE)];
+    }
+
+    private int[] project(List<PlacedShape> shapes, int x0, int z0) {
+        int[] colors = new int[TILE * TILE];
+        for (int z = z0; z < z0 + TILE; z++) for (int x = x0; x < x0 + TILE; x++) {
+            // Use the same ordered geometry as chunk generation, including explicit air cutouts.
+            int top = -1;
+            for (var shape : shapes) if (shape.bounds.containsColumn(x, z))
+                top = Math.max(top, shape.bounds.maxY);
+            for (int y = top; y >= 0; y--) {
+                String material = blockAt(shapes, x, y, z);
+                if (material == null || material.equals("minecraft:air")) continue;
+                colors[(z - z0) * TILE + x - x0] = previewColors.getOrDefault(material, 0);
+                break;
+            }
+        }
+        return colors;
+    }
     public int maxHeight() { return maxHeight; }
     public int shapeCount() { return shapeCount; }
 
     /** Null means no authored shape; an explicit air shape remains minecraft:air. */
     public String blockAt(int x, int y, int z) {
         if (y < minY || y > maxHeight) return null;
-        List<PlacedShape> nearby = nearby(x, z);
+        return blockAt(nearby(x, z), x, y, z);
+    }
+    private static String blockAt(List<PlacedShape> nearby, int x, int y, int z) {
         for (int i = nearby.size() - 1; i >= 0; i--) {
             PlacedShape shape = nearby.get(i);
             if (shape.contains(x, y, z)) return shape.shape.material;
@@ -143,9 +177,11 @@ public final class CampusScene {
     }
 
     private List<PlacedShape> nearby(int x, int z) {
-        return tiles.getOrDefault(key(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)), List.of());
+        Tile tile = tiles.get(key(Math.floorDiv(x, TILE), Math.floorDiv(z, TILE)));
+        return tile == null ? List.of() : tile.shapes;
     }
-    private static long key(int x, int z) { return (long) x << 32 ^ z & 0xffffffffL; }
+    // Mix X with an odd multiplier to keep tile keys unique without hashing whole diagonals alike.
+    private static long key(int x, int z) { return (long) (x * 0x9e3779b9) << 32 ^ z & 0xffffffffL; }
 
     private record Bounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
         Bounds {

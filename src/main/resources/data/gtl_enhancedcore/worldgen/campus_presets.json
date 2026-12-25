@@ -2,19 +2,19 @@
   "schemaVersion": 1,
   "presets": [
     {
-      "id": "natural_woodland_v10",
-      "nameKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v10",
-      "descriptionKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v10_hint",
-      "catalogResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v10_machines.json",
-      "layoutResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v10_layout.json",
-      "architectureResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v10_architecture.json",
+      "id": "natural_woodland_v11",
+      "nameKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v11",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v11_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_architecture.json",
       "engine": "woodland_sites",
       "terrain": {
         "materials": {
           "quartz": "minecraft:smooth_quartz",
           "dark": "minecraft:black_concrete",
           "floor": "minecraft:light_gray_concrete",
-          "road": "minecraft:black_concrete",
+          "road": "minecraft:gray_concrete",
           "light": "minecraft:sea_lantern",
           "yellow": "minecraft:yellow_concrete",
           "green": "minecraft:grass_block",
@@ -25,8 +25,8 @@
           "accent": "minecraft:cyan_concrete"
         },
         "dimensions": {
-          "mainRoadHalfWidth": 16,
-          "outerRoadInset": 12,
+          "mainRoadHalfWidth": 12,
+          "outerRoadInset": 24,
           "boundaryWalkWidth": 4,
           "gridPeriod": 64,
           "serviceRingWidth": 4,
@@ -39,7 +39,7 @@
           "quartz": 14802903,
           "dark": 2435629,
           "floor": 10857128,
-          "road": 2435629,
+          "road": 4410452,
           "green": 7504724,
           "yellow": 13086295,
           "steam": 10914146,

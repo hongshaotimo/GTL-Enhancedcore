@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore;
 
 import com.google.gson.GsonBuilder;
+import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
@@ -15,9 +16,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import net.minecraft.SharedConstants;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -79,6 +85,8 @@ public final class CampusSceneMaterialRegistryRegression {
                         || !palette.keySet().containsAll(FileCampus.of(definition.id()).materials())
                         || palette.values().stream().anyMatch(value -> !(value instanceof BlockState)))
                     throw new AssertionError("Constructed generator lost settings or a resolved authored palette entry");
+                construction.put("arrivalColumns", arrivalColumns(generator));
+                construction.put("indexedDevices", indexedDevices(generator));
                 construction.put("status", "PASS");
                 construction.put("resolvedPaletteEntries", palette.size());
             } catch (Throwable failure) {
@@ -122,6 +130,52 @@ public final class CampusSceneMaterialRegistryRegression {
                 + " controls=" + controls.size() + " failures=" + failures.size() + " report=" + output);
         failures.forEach(System.err::println);
         if (!failures.isEmpty()) throw new AssertionError("Campus material registry validation failed: " + failures.size());
+    }
+
+    /** Check generated block states, including actual support faces, without creating a level or a player. */
+    private static int arrivalColumns(PlotChunkGenerator generator) {
+        var settings = generator.settings();
+        var heights = LevelHeightAccessor.create(generator.getMinY(), generator.getGenDepth());
+        int cells = 0;
+        for (var target : CampusPlanAccess.of(settings).targets()) {
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                int x = target.arrivalX() + dx, z = target.arrivalZ() + dz;
+                var support = new BlockPos(x, settings.surfaceY(), z);
+                var column = generator.getBaseColumn(x, z, heights, null);
+                var floor = column.getBlock(settings.surfaceY());
+                if (!floor.isFaceSturdy(EmptyBlockGetter.INSTANCE, support, Direction.UP)
+                        || !floor.getFluidState().isEmpty() || floor.getBlock() instanceof FallingBlock)
+                    throw new AssertionError("Unsafe support at " + support + " " + floor);
+                for (int y = 1; y <= 4; y++) if (!column.getBlock(settings.surfaceY() + y).isAir())
+                    throw new AssertionError("Blocked landing at " + support.above(y));
+                cells++;
+            }
+        }
+        return cells;
+    }
+
+    /** Device blocks need Registrate at runtime. Their actual generator indices exist before that lifecycle. */
+    private static int indexedDevices(PlotChunkGenerator generator) throws ReflectiveOperationException {
+        var byPosition = PlotChunkGenerator.class.getDeclaredField("devicesByPosition");
+        var byChunk = PlotChunkGenerator.class.getDeclaredField("devicesByChunk");
+        byPosition.setAccessible(true);
+        byChunk.setAccessible(true);
+        var positions = (Map<?, ?>) byPosition.get(generator);
+        var chunks = (Map<?, ?>) byChunk.get(generator);
+        var settings = generator.settings();
+        var campus = FileCampus.of(settings.campusPresetId());
+        var origin = new BlockPos(0, settings.surfaceY() + 1, 0);
+        if (positions.size() != campus.markers().size() + 1 || !positions.containsKey(origin.asLong()))
+            throw new AssertionError("Missing central teleporter or unexpected device count");
+        for (var marker : campus.markers()) {
+            var plot = marker.plot();
+            var pos = new BlockPos(plot.controllerX(), settings.surfaceY() + plot.controllerY(), plot.controllerZ());
+            var device = positions.get(pos.asLong());
+            if (device == null || !(chunks.get(new ChunkPos(pos).toLong()) instanceof List<?> entries)
+                    || !entries.contains(device))
+                throw new AssertionError("Missing device or wrong chunk for " + plot.id() + " at " + pos);
+        }
+        return positions.size();
     }
 
     private static Map<String, Object> inspect(Method resolver, String material) throws Exception {

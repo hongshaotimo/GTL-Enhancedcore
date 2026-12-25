@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.common.world.personalplot;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.item.PlotWorldControllerItem;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import com.gtl.enhancedcore.mixin.mc.PersonalPlotServerAccessor;
@@ -254,8 +255,11 @@ public final class PersonalPlotWorlds {
         ServerLevel target = player.server.getLevel(key(player.getUUID()));
         if (player.level() == target) return "";
         if (player.isPassenger() || player.isSleeping()) return PREFIX + "travel_blocked";
-        int spawn = settings.isCampus() ? 0 : settings.plotBlocks() / 2;
-        BlockPos destination = safePosition(target, new BlockPos(spawn, settings.surfaceY() + 1, spawn));
+        // The origin holds the central device. Both entry routes use its clear approach.
+        int center = settings.plotBlocks() / 2;
+        var entrance = settings.isCampus() ? FileCampus.of(settings.campusPresetId()).aeEntrance() : null;
+        BlockPos destination = safePosition(target, new BlockPos(entrance == null ? center : entrance.x(),
+                settings.surfaceY() + 1, entrance == null ? center : entrance.z()));
         if (destination == null) return PREFIX + "unsafe_destination";
         CompoundTag back = new CompoundTag(); back.putString("dimension", player.level().dimension().location().toString());
         back.putDouble("x", player.getX()); back.putDouble("y", player.getY()); back.putDouble("z", player.getZ());

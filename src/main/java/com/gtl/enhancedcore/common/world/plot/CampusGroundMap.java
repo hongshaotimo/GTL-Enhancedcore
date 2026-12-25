@@ -142,7 +142,7 @@ final class CampusGroundMap implements FileCampus.Terrain {
         if (y < 1 || !hasTerrain(x,z)) return null;
         int k = tile(x,z);
         if (frames[k] != null) for (Frame f : frames[k]) {
-            String frame = PlannedCampus.plotAbove(f.plot, settings, x, y, z, f.lift);
+            String frame = PlannedCampus.frameAt(f.plot, settings, x, y, z, f.lift);
             if (frame != null) return frame;
         }
         var profile = column(x,z);
@@ -162,7 +162,7 @@ final class CampusGroundMap implements FileCampus.Terrain {
         var profile = column(x,z);
         int top = profile.above.length + (profile.habitat < 0 ? 0 : CampusGroundCover.maxHeight());
         if (frames[k] != null) for (Frame f : frames[k])
-            top = Math.max(top, PlannedCampus.plotTop(f.plot, settings, x, z, f.lift));
+            top = Math.max(top, PlannedCampus.frameTop(f.plot, settings, x, z, f.lift));
         if (crowns[k] != null) for (Tree tree : crowns[k])
             if (Math.abs(x-tree.x) <= 4 && Math.abs(z-tree.z) <= 4)
                 top = Math.max(top, tree.y + CampusTreeShapes.maxHeight());

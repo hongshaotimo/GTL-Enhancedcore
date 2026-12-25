@@ -29,7 +29,7 @@ final class PlotPresetShareRegression {
         check(PlotPresetShare.decode(PlotPresetShare.encode(edgeCustom)).equals(edgeCustom),
                 "Plot edge material and width survive share roundtrip");
         for (boolean frames : new boolean[] {false, true}) {
-            PlotSettings campus = PlotSettings.fileCampus("natural_woodland_v10").withMachineFrames(frames);
+            PlotSettings campus = PlotSettings.fileCampus("natural_woodland_v11").withMachineFrames(frames);
             String share = PlotPresetShare.encode(campus);
             JsonObject root = JsonParser.parseString(share).getAsJsonObject();
             check(root.get("version").getAsInt() == 4, "Campus frame choice uses v4 interchange");
@@ -40,16 +40,16 @@ final class PlotPresetShareRegression {
             check(PlotPresetShare.encode(PlotPresetShare.decode(share)).equals(share),
                     "Campus frame share is canonical in both states");
         }
-        check(!PlotSettings.fileCampus("natural_woodland_v10").showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
+        check(!PlotSettings.fileCampus("natural_woodland_v11").showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
                 "New presets default support frames off");
-        PlotSettings framed = PlotSettings.fileCampus("natural_woodland_v10").withMachineFrames(true);
+        PlotSettings framed = PlotSettings.fileCampus("natural_woodland_v11").withMachineFrames(true);
         check(framed.withSurfaceY(framed.surfaceY()).withGroundBlock("minecraft:cyan_concrete")
                         .withPlotEdgeWidth(2).showMachineFrames(),
                 "Editing terrain fields preserves the selected frame choice");
         check(framed.withRoadPreset(PlotSettings.RoadPreset.CITY).showMachineFrames(),
                 "Changing a road theme preserves the selected frame choice");
         for (var road : PlotSettings.RoadStyle.values()) for (var line : PlotSettings.LineStyle.values()) {
-            var settings = (road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v10")
+            var settings = (road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v11")
                     : custom.withRoadStyle(road)).withLineStyle(line);
             check(PlotPresetShare.decode(PlotPresetShare.encode(settings)).equals(settings), "All supported road and lane enums roundtrip");
         }

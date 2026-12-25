@@ -1,0 +1,217 @@
+{
+  "bio": {
+    "academy": [
+      "fishing_ground",
+      "large_greenhouse",
+      "incubator",
+      "slaughterhouse",
+      "digestion_tank",
+      "evaporation_plant",
+      "distillation_tower",
+      "large_distillery",
+      "large_chemical_bath",
+      "large_cracker",
+      "large_pyrolyse_oven",
+      "chemical_plant",
+      "hadron_catalytic_refinery",
+      "large_incubator",
+      "biological_simulation_laboratory"
+    ],
+    "works": [
+      "wood_distillation",
+      "petrochemical_plant",
+      "chemical_distort",
+      "large_chemical_plant",
+      "biosphere_iii",
+      "huge_incubator"
+    ],
+    "industry": [
+      "mega_fluid_heater",
+      "mega_distillery",
+      "exotic_chemical_complex",
+      "advanced_vacuum_drying_furnace",
+      "hydrothermal_leaching_complex",
+      "mega_canner",
+      "dimensionally_transcendent_mixer",
+      "mega_extractor",
+      "holy_separator"
+    ],
+    "west": [
+      "door_of_create",
+      "heart_of_the_cosmos",
+      "create_aggregation",
+      "eye_of_harmony"
+    ],
+    "east": [
+      "infinity_singularity_compressor",
+      "space_scaling_instrument",
+      "primordial_evolution_nexus",
+      "taixu_turbid_array",
+      "time_space_distorter",
+      "skeleton_shift_rift_engine"
+    ],
+    "landmark": [
+      "causality_terminal"
+    ]
+  },
+  "ore": {
+    "academy": [
+      "basic_ore_processing_plant",
+      "large_furnace",
+      "electric_blast_furnace",
+      "large_packer",
+      "flotation_cell_regulator",
+      "isa_mill",
+      "large_void_miner",
+      "alloy_blast_smelter",
+      "large_cutter",
+      "large_extruder",
+      "large_material_press"
+    ],
+    "works": [
+      "universal_joint_factory",
+      "mega_alloy_blast_smelter",
+      "electric_implosion_compressor",
+      "assembly_line",
+      "mega_blast_furnace",
+      "dimensionally_transcendent_dirt_forge",
+      "integrated_ore_processor",
+      "platinum_refining_matrix",
+      "lanthanide_refining_hub"
+    ],
+    "industry": [
+      "mineral_liberation_flotation_complex",
+      "void_constrained_mining_field",
+      "me_ore_processing_center",
+      "advanced_integrated_ore_processor",
+      "advanced_rare_earth_centrifugal",
+      "titan_crip_earthbore",
+      "super_blast_smelter",
+      "inferno_cleft_smelting_vault"
+    ],
+    "west": [
+      "space_infinity_integrated_ore_processor",
+      "fuxi_bagua_heaven_forging_furnace",
+      "forge_of_the_antichrist",
+      "stellar_forge"
+    ],
+    "east": [
+      "star_core_stripper",
+      "macro_atomic_resonant_fragment_stripper",
+      "dimensionally_transcendent_plasma_forge"
+    ],
+    "landmark": [
+      "star_ultimate_material_forge_factory"
+    ]
+  },
+  "steam": {
+    "academy": [
+      "bronze_large_boiler",
+      "industrial_steam_platform",
+      "desulfurizer",
+      "fission_reactor",
+      "heat_exchanger",
+      "supercritical_mega_steam_turbine",
+      "large_naquadah_reactor",
+      "large_gas_collector",
+      "primitive_blast_furnace",
+      "multi_smelter"
+    ],
+    "works": [
+      "neutron_activator",
+      "dimensionally_transcendent_steam_boiler",
+      "high_flux_breeder_reactor",
+      "extreme_reactor",
+      "decay_hastener",
+      "compressed_fusion_reactor_series",
+      "fusion_reactor_series",
+      "dimensionally_transcendent_steam_oven"
+    ],
+    "industry": [
+      "advanced_neutron_activator",
+      "atomic_energy_excitation_plant",
+      "cooling_tower",
+      "stellar_confinement_fusion_reactor",
+      "annihilate_generator",
+      "space_elevator"
+    ],
+    "west": [
+      "super_particle_collider",
+      "arcanic_astrograph",
+      "space_elevator_mkii"
+    ],
+    "east": [
+      "space_cosmic_probe_receivers",
+      "space_probe_surface_reception",
+      "subspace_corridor_nexus_industrial_array",
+      "dyson_sphere",
+      "planetary_ionisation_convergence_tower"
+    ],
+    "landmark": [
+      "stellar_vortex_space_station"
+    ]
+  },
+  "labs": {
+    "academy": [
+      "neutron_control_factory",
+      "large_circuit_assembler",
+      "large_assembler",
+      "mega_vacuum_freezer",
+      "weather_anchor",
+      "research_station",
+      "plasma_machine_tool",
+      "precision_assembler",
+      "superconducting_fusion_assembler",
+      "quantum_mass_spectrum_array",
+      "subatomic_transmutatioon_core",
+      "bedrock_drilling_rig",
+      "gravitation_shockburst",
+      "plasma_condenser",
+      "aggregation_device",
+      "mass_fabricator",
+      "sps_crafting",
+      "super_computation",
+      "advanced_infinite_driller",
+      "advanced_hyper_reactor",
+      "magic_manufacturer",
+      "large_fragment_world_collection_machine"
+    ],
+    "works": [
+      "engraving_laser_plant",
+      "circuit_assembly_line",
+      "pcb_factory",
+      "molecular_assembler_matrix",
+      "mage_assembler",
+      "component_assembly_line"
+    ],
+    "industry": [
+      "dimensional_focus_engraving_array",
+      "advanced_assembly_line",
+      "nano_forge_series",
+      "mega_presser",
+      "mega_wiremill",
+      "field_extruder_factory",
+      "suprachronal_assembly_line",
+      "superconducting_electromagnetism"
+    ],
+    "west": [
+      "lucid_etchdreamer",
+      "antientropy_condensation_center",
+      "crystalline_infinity",
+      "apocalyptic_quantum_warp_matrix",
+      "advanced_sps_crafting",
+      "recursive_reverse_array",
+      "qft",
+      "quantum_syphon_matrix"
+    ],
+    "east": [
+      "dragon_field_proliferation_core",
+      "draconic_collapse_core",
+      "arcane_cache_vault",
+      "element_copying"
+    ],
+    "landmark": [
+      "a_mass_fabricator"
+    ]
+  }
+}

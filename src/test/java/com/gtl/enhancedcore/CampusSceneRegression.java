@@ -29,6 +29,21 @@ final class CampusSceneRegression {
                 "Later shapes overwrite earlier shapes including explicit air and nonpositive foundations");
         check(order.topAt(1, 1) == 6 && order.materials().contains("minecraft:air") && order.shapeCount() == 3,
                 "Air cutters contribute conservative height and the immutable generation palette");
+        var projection = architecture("""
+                {"type":"box","bounds":[-17,0,-2,-15,0,1],"material":"white"},
+                {"type":"box","bounds":[-17,1,-2,-15,8,1],"material":"pink"},
+                {"type":"box","bounds":[-16,1,-1,-16,8,0],"material":"air"},
+                {"type":"box","bounds":[2,-4,2,5,-1,5],"material":"pink"}
+                """);
+        projection.getAsJsonObject("scene").add("previewColors", JsonParser.parseString("""
+                {"white":16777215,"pink":16711850}
+                """));
+        var atlas = new CampusScene(projection);
+        check(atlas.previewOverlay(-17, -1) == 0xffff00aa && atlas.previewOverlay(-15, 1) == 0xffff00aa
+                        && atlas.previewOverlay(-16, -1) == 0xffffffff && atlas.previewOverlay(-16, 0) == 0xffffffff,
+                "Map tiles respect negative seams, upper surfaces and explicit air cutouts");
+        check(atlas.previewOverlay(3, 3) == 0 && atlas.previewOverlay(40, 40) == 0 && order.previewOverlay(1,1) == 0,
+                "The ground profile remains visible above underground shapes and on unpainted tiles");
         CampusScene ellipsoid = scene("""
                 {"type":"ellipsoid","bounds":[-3,-3,-3,3,3,3],"material":"pink","inner":1}
                 """);

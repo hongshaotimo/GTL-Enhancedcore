@@ -18,7 +18,7 @@ final class PlotWorldRegression {
             check(PlotLayout.blockIdAt(settings, 8, -52, 8).equals("minecraft:air"), "No raised road layer"); checks++;
             check(PlotLayout.blockIdAt(settings, 8, -65, 8).equals("minecraft:air"), "No terrain below foundation"); checks++;
             for (PlotSettings.RoadStyle road : PlotSettings.RoadStyle.values()) {
-                PlotSettings selected = road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v10")
+                PlotSettings selected = road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v11")
                         : settings.withRoadStyle(road);
                 if (selected.isCampus()) continue;
                 for (int x = -period - 1; x <= period + 1; x++) {

@@ -7,12 +7,14 @@ public final class PlotLayout {
 
     public static Cell surfaceAt(PlotSettings settings, int worldX, int worldZ) {
         if (settings.isCampus()) {
-            return switch (surfaceBlock(settings, worldX, worldZ)) {
-                case "minecraft:black_concrete" -> Cell.ROAD;
+            var campus = FileCampus.of(settings.campusPresetId());
+            String surface = campus.surfaceBlock(settings, worldX, worldZ);
+            if (surface.equals(campus.definition().materials().get("road"))) return Cell.ROAD;
+            return switch (surface) {
                 case "minecraft:white_concrete", "minecraft:smooth_quartz" -> Cell.PLOT_EDGE;
                 case "minecraft:sea_lantern" -> Cell.MARKER;
                 case "minecraft:yellow_concrete" -> Cell.LINE;
-                case "minecraft:gray_concrete" -> Cell.BORDER;
+                case "minecraft:gray_concrete", "minecraft:light_gray_concrete" -> Cell.BORDER;
                 default -> Cell.GROUND;
             };
         }

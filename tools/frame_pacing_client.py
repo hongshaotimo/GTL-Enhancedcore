@@ -46,17 +46,21 @@ def prepare(args, target):
     startup.write_text('replaceOriginalStructures=true\nenhanceOriginalMachines=true\nautoThreads=true\n'
                        'backgroundThreads=0\nbuilderThreads=0\nmapRasterThreads=2\n', encoding='utf-8')
     (target / 'mods').mkdir()
+    profile = getattr(args, 'audit_profile', None)
     inputs = []
     for jar in (source / 'mods').glob('*.jar'):
         if mod_ids(jar) & {'gtl_enhancedcore', 'enhancedcore_audit', 'gtl_frameprobe'}:
             continue
         destination = target / 'mods' / jar.name
-        os.link(jar, destination)
+        if profile and profile.get('copy_mods'):
+            # Woodland inspection can run on a different volume from the read-only pack.
+            shutil.copy2(jar, destination)
+        else:
+            os.link(jar, destination)
         inputs.append({'source': str(jar), 'sha256': sha256(jar)})
     shutil.copy2(args.core, target / 'mods' / args.core.name)
     if args.probe:
         shutil.copy2(args.probe, target / 'mods' / args.probe.name)
-    profile = getattr(args, 'audit_profile', None)
     audit_class = profile['class'] if profile else ('StructureInventoryClientChecks' if args.structure_inventory else 'FramePacingClientChecks')
     audit_classes = profile.get('classes', [audit_class]) if profile else [audit_class]
     helper_name = profile['helper'] if profile else ('structure-inventory-audit.jar' if args.structure_inventory else 'frame-pacing-audit.jar')
@@ -148,9 +152,12 @@ def run(args, target, receipt):
     client_log = target / profile.get('client_log', 'client.log')
     with ExitStack() as leases, client_log.open('w', encoding='utf-8') as log:
         for item in receipt['inputs']:
-            if sha256(Path(item['source'])) != item['sha256']:
+            dependency = Path(item['source'])
+            if profile.get('copy_mods'):
+                dependency = target / 'mods' / dependency.name
+            if sha256(dependency) != item['sha256']:
                 raise ValueError('Dependency changed since prepare')
-            leases.enter_context(read_lease(Path(item['source'])))
+            leases.enter_context(read_lease(dependency))
         master = [line for line in (target / 'options.txt').read_text(encoding='utf-8').splitlines()
                   if line.startswith('soundCategory_master:')]
         if master != ['soundCategory_master:0.0']:

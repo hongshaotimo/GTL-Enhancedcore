@@ -7,6 +7,7 @@ import com.gtl.enhancedcore.common.world.plot.PlannedCampus;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.systems.RenderSystem;
+import java.lang.ref.SoftReference;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -183,6 +184,9 @@ public final class PlotPreviewRenderer {
     /** Samples immutable terrain once; scrolling only transforms cached, world-aligned images. */
     public static final class AtlasCached implements AutoCloseable {
         private record Layer(ResourceLocation location, DynamicTexture texture) {}
+        // One reclaimable CPU atlas across screens. GPU textures and FTB live tiles are never shared.
+        private static String lastKey;
+        private static SoftReference<CompletableFuture<CampusMapImage>> lastSource = new SoftReference<>(null);
         private String campusKey;
         private PlannedCampus.Bounds bounds;
         private CompletableFuture<CampusMapImage> source;
@@ -195,11 +199,22 @@ public final class PlotPreviewRenderer {
             if (source == null || !settings.campusKey().equals(campusKey)) {
                 close();
                 campusKey = settings.campusKey(); bounds = CampusPlanAccess.of(settings).bounds();
-                var capturedBounds = bounds;
-                source = CompletableFuture.supplyAsync(() -> CampusMapImage.capture(settings, capturedBounds), Util.backgroundExecutor());
-                sourceBuilds++;
+                source = campusKey.equals(lastKey) ? lastSource.get() : null;
+                if (source == null || source.isCompletedExceptionally()) {
+                    var capturedBounds = bounds;
+                    source = CompletableFuture.supplyAsync(() -> CampusMapImage.capture(settings, capturedBounds), Util.backgroundExecutor());
+                    lastKey = campusKey;
+                    lastSource = new SoftReference<>(source);
+                    sourceBuilds++;
+                }
             }
             if (image == null && source.isDone()) {
+                if (source.isCompletedExceptionally()) {
+                    g.drawCenteredString(Minecraft.getInstance().font,
+                            Component.translatable("gtl_enhancedcore.create_world_plot.preview_failed"),
+                            x + width / 2, y + height / 2 - 4, 0xffffa69c);
+                    return;
+                }
                 image = source.join();
                 for (var ignored : image.levels()) layers.add(null);
             }
@@ -252,7 +267,6 @@ public final class PlotPreviewRenderer {
                 else layer.texture.close();
             }
             layers.clear(); image = null; campusKey = null; bounds = null;
-            if (source != null) source.cancel(false);
             source = null;
         }
     }
