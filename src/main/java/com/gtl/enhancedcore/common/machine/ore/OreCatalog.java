@@ -34,6 +34,7 @@ public final class OreCatalog {
         return current;
     }
     private final Map<Item,List<Route>> recipes=new IdentityHashMap<>();
+    final List<AEItemKey> orePrimaries;
     private final Map<Item,Boolean> classification=new IdentityHashMap<>();
     // GTL removes some vanilla entries from forge:ores. Preserve the actual ore blocks only.
     private static final Set<Item> VANILLA_ORES=Set.of(
@@ -42,8 +43,9 @@ public final class OreCatalog {
             Items.REDSTONE_ORE,Items.DEEPSLATE_REDSTONE_ORE,Items.LAPIS_ORE,Items.DEEPSLATE_LAPIS_ORE,
             Items.DIAMOND_ORE,Items.DEEPSLATE_DIAMOND_ORE,Items.EMERALD_ORE,Items.DEEPSLATE_EMERALD_ORE,
             Items.NETHER_GOLD_ORE,Items.NETHER_QUARTZ_ORE,Items.ANCIENT_DEBRIS);
-    boolean accepts(AEItemKey k) {
-        return classification.computeIfAbsent(k.getItem(), item -> {
+    boolean accepts(AEItemKey k) {return accepts(k.getItem());}
+    private boolean accepts(Item input) {
+        return classification.computeIfAbsent(input, item -> {
             var prefix=ChemicalHelper.getPrefix(item);
             if(prefix==TagPrefix.rawOreBlock || prefix==TagPrefix.crushed || prefix==TagPrefix.crushedPurified
                     || prefix==TagPrefix.crushedRefined) return false;
@@ -95,6 +97,8 @@ public final class OreCatalog {
             usable++;
         }
         recipes.values().forEach(v->v.sort(Comparator.comparingInt(Route::circuit).thenComparing(k->k.recipe.id)));
+        orePrimaries=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues().stream()
+                .filter(this::accepts).map(item->AEItemKey.of(item)).filter(Objects::nonNull).toList();
         GTLEnhancedcore.LOGGER.info("ME Ore Center: {} routes, {} input items, {} unsupported recipes",usable,recipes.size(),ignored);
     }
     private static boolean unsupported(RecipeCapability<?> key) {
