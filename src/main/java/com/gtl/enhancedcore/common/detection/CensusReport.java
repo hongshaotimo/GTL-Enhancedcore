@@ -22,6 +22,7 @@ final class CensusReport{
  void note(BlockPos p){if(p!=null&&highlights.size()<4)highlights.add(p);}
  void send(boolean formed){
   line(tr("title",j.c.self().getBlockState().getBlock().getName(),tr(formed?"formed":"unformed")).withStyle(formed?ChatFormatting.GREEN:ChatFormatting.GOLD));
+  if(!formed&&j.expectedCells>16384)line(tr("checked_cells",j.checked,j.blocked+j.occupied.n,j.unknown).withStyle(ChatFormatting.GRAY));
   if(j.variable&&!formed)line(tr("length",j.repShown).withStyle(ChatFormatting.GRAY));
   List<Component> all=new ArrayList<>();j.fitted.entrySet().stream().sorted(Map.Entry.comparingByKey()).forEach(e->all.add(tr("number",byMask(e.getKey(),false),e.getValue())));
   if(j.encoders>0)all.add(tr("number",tr("encoder_installed"),j.encoders));

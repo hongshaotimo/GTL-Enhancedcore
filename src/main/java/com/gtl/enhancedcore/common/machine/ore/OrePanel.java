@@ -8,6 +8,7 @@ import com.lowdragmc.lowdraglib.gui.widget.*;
 import java.util.*;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -17,15 +18,26 @@ public final class OrePanel extends WidgetGroup {
     static final int WIDTH=310,HEIGHT=228;
     static final int SELECT=1,INTAKE=2,RUN=3,MODE=4,CIRCUIT=5,PRIORITY=6,KEEP=7,TAKE=8,
             BIND=9,UNLINK=10,GLOBAL=11,GLOBAL_CIRCUIT=12,WIRE=13,BOOST=14,DEMAND=15,TARGET=16,
-            DELETE=17,APPLY=18,UPGRADE=19,ROUTE=20;
+            DELETE=17,APPLY=18,UPGRADE=19,ROUTE=20,FILTER_MODE=21,FILTER_ITEM=22,FILTER_CLEAR=23;
     static final int PACKET=341,ACTION=342;
     final OreCenterMachine machine;
     final Player player;
     final TextFieldWidget search,entry,second;
     final Widget upgrades;
-    String query="",amount="64",high="10000";
+    String query="",filterQuery="",amount="64",high="10000";
     int page,scroll,selected=-1,routeIndex,scrollLimit;
-    boolean byName,invert,onlyStocked,dragging;
+    boolean byName,invert,onlyStocked,dragging,filterOnly,filterOpen,blacklistMode;
+    final List<AEItemKey> filterDirectory=new ArrayList<>();
+    final Map<ResourceLocation,Integer> filterIndex=new HashMap<>();
+    final Set<ResourceLocation> listed=new HashSet<>();
+    private OreCatalog filterCatalog;
+    private long sentFilterRevision=Long.MIN_VALUE;
+    private int filterSent;
+    int filterTotal, filterRevision;
+    int cachedFilterSize=-1,cachedFilterRevision=-1;
+    String cachedFilterQuery="";
+    boolean cachedFilterOnly;
+    final List<Integer> filteredRows=new ArrayList<>();
     final List<AEItemKey> directory=new ArrayList<>();
     final Map<AEItemKey,Integer> index=new HashMap<>();
     final List<AEKey> targets=new ArrayList<>(),products=new ArrayList<>();
@@ -49,7 +61,9 @@ public final class OrePanel extends WidgetGroup {
     }
     OrePanel(OreCenterMachine m,Player p){
         super(0,0,WIDTH,HEIGHT);machine=m;player=p;
-        search=new TextFieldWidget(115,8,78,14,()->query,s->{query=s;scroll=0;}).setMaxStringLength(48);
+        search=new TextFieldWidget(115,8,78,14,()->page==5?filterQuery:query,s->{
+            if(page==5)filterQuery=s;else query=s;scroll=0;
+        }).setMaxStringLength(48);
         entry=new TextFieldWidget(31,201,55,15,()->amount,s->amount=s).setMaxStringLength(20);
         second=new TextFieldWidget(177,133,119,15,()->high,s->high=s).setMaxStringLength(20);
         for(var f:List.of(search,entry,second)){
@@ -64,7 +78,9 @@ public final class OrePanel extends WidgetGroup {
     }
     void showPage(int p){
         page=p;scroll=0;dragging=false;
-        search.setActive(p==0).setVisible(p==0);
+        search.setSelfPosition(p==5?124:115,p==5?36:8);
+        search.setCurrentString(p==5?filterQuery:query);
+        search.setActive(p==0||p==5).setVisible(p==0||p==5);
         entry.setSelfPosition(p==2?177:31,p==2?103:201);
         entry.setSizeWidth(p==2?119:55);
         boolean edit=p==2||p==0&&selected>=0;
@@ -107,12 +123,13 @@ public final class OrePanel extends WidgetGroup {
         for(int i=0;i<sent;i++){
             var k=directory.get(i);
             var s=a.stock.get(k);
-            var change=new Row(i,k,s.amount,s.infinite,s.state,s.rateIn,s.rateOut);
+            var blocked=a.filter.blocks(k);
+            var change=new Row(i,k,s.amount,s.infinite&&!blocked,blocked&&s.amount==0?"blacklisted":s.state,s.rateIn,s.rateOut);
             if(i==rows.size())rows.add(change);
             else if(rows.get(i).equals(change))continue;
             else rows.set(i,change);
             b.writeVarInt(i+1);
-            b.writeVarLong(s.amount);b.writeBoolean(s.infinite);b.writeUtf(s.state);
+            b.writeVarLong(change.count());b.writeBoolean(change.infinite());b.writeUtf(change.state());
             b.writeVarLong(s.rateIn);b.writeVarLong(s.rateOut);
         }
         b.writeVarInt(0);
@@ -132,6 +149,23 @@ public final class OrePanel extends WidgetGroup {
             b.writeVarLong(goal.observed);b.writeBoolean(goal.active);
         }
         for(int i=0;i<60;i++){b.writeVarLong(a.history(true,i));b.writeVarLong(a.history(false,i));}
+        // Full membership only after edits/load; ore primary catalogue is lazy and chunked, once per menu.
+        boolean changed=sentFilterRevision!=a.filter.revision();
+        b.writeBoolean(changed);
+        if(changed){
+            sentFilterRevision=a.filter.revision();b.writeBoolean(a.filter.enabled());
+            b.writeVarInt(a.filter.ids().size());
+            for(var id:a.filter.ids())b.writeResourceLocation(id);
+        }
+        if(filterOpen&&filterCatalog!=catalog){
+            filterCatalog=catalog;
+            for(var key:catalog.orePrimaries)if(!filterIndex.containsKey(key.getId())){
+                filterIndex.put(key.getId(),filterDirectory.size());filterDirectory.add(key);
+            }
+        }
+        int lastFilter=filterOpen?Math.min(filterSent+256,filterDirectory.size()):filterSent;
+        b.writeVarInt(filterDirectory.size());b.writeVarInt(lastFilter-filterSent);
+        while(filterSent<lastFilter)AEKey.writeKey(b,filterDirectory.get(filterSent++));
     }
     private void read(FriendlyByteBuf b){
         stage=b.readVarInt();cap=b.readVarInt();threads=b.readVarInt();batchTime=b.readVarInt();
@@ -167,6 +201,12 @@ public final class OrePanel extends WidgetGroup {
         goals.clear();
         for(int i=b.readVarInt();i>0;i--)goals.add(new Goal(AEKey.readKey(b),b.readVarLong(),b.readVarLong(),b.readVarLong(),b.readBoolean()));
         for(int i=0;i<60;i++){input[i]=b.readVarLong();output[i]=b.readVarLong();}
+        if(b.readBoolean()){
+            blacklistMode=b.readBoolean();listed.clear();filterRevision++;
+            for(int i=b.readVarInt();i>0;i--)listed.add(b.readResourceLocation());
+        }
+        filterTotal=b.readVarInt();
+        for(int i=b.readVarInt();i>0;i--)filterDirectory.add((AEItemKey)AEKey.readKey(b));
     }
     @Override public void writeInitialData(FriendlyByteBuf b){super.writeInitialData(b);snapshot(b);}
     @Override public void readInitialData(FriendlyByteBuf b){super.readInitialData(b);read(b);}
@@ -232,7 +272,16 @@ public final class OrePanel extends WidgetGroup {
             }
             case DELETE -> {if(level>=4&&v>=0&&v<targets.size())data.targets.remove(targets.get(v));}
             case APPLY -> {if(level>=3)data.stock.values().forEach(q->{if(q.policy!=OreBook.HOLD)q.policy=OreBook.INHERIT;});}
-            case UPGRADE -> {upgrades.setActive(v==4).setVisible(v==4);}
+            case UPGRADE -> {upgrades.setActive(v==4).setVisible(v==4);filterOpen=v==5;}
+            case FILTER_MODE -> {if(v!=0&&v!=1)return;data.filter.setEnabled(v==1);}
+            case FILTER_ITEM -> {
+                if(!filterOpen||v<0||v>=filterSent||(a!=0&&a!=1))return;
+                var key=filterDirectory.get(v);
+                var catalog=OreCatalog.get(p.serverLevel());
+                if(a==1&&!catalog.accepts(key))return;
+                data.filter.set(key.getId(),a==1);
+            }
+            case FILTER_CLEAR -> {if(!filterOpen)return;data.filter.clear();}
             default -> {return;}
         }
         if(op!=SELECT&&op!=UPGRADE){machine.engine.wake();machine.markDirty();}
@@ -258,6 +307,9 @@ public final class OrePanel extends WidgetGroup {
         if(page==0&&x>=195&&x<208&&y>=26&&y<134&&scrollLimit>0&&button==0){
             dragging=true;dragTo(my);return true;
         }
+        if(page==5&&x>=110&&x<216&&y>=34&&y<52&&(button==1||x>=202)){
+            filterQuery="";search.setCurrentString("");scroll=0;return true;
+        }
         if(page==0&&x>=100&&x<208&&y>=8&&y<22&&(button==1||x>=194)){
             query="";search.setCurrentString("");scroll=0;return true;
         }
@@ -265,6 +317,9 @@ public final class OrePanel extends WidgetGroup {
         return OreScreen.click(this,(int)mx-getPositionX(),(int)my-getPositionY(),button);
     }
     @Override public boolean mouseWheelMove(double mx,double my,double delta){
+        if(page==5&&isMouseOverElement(mx,my)&&mx>=getPositionX()+28&&my>=getPositionY()+54&&my<getPositionY()+169){
+            scroll=Math.clamp(scroll-15*(int)Math.signum(delta),0,scrollLimit);return true;
+        }
         if(page==0&&isMouseOverElement(mx,my)&&mx<getPositionX()+215){
             scroll=Math.clamp(scroll-9*(int)Math.signum(delta),0,scrollLimit);return true;
         }

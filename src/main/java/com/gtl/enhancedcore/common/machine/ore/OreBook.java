@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.machine.ore;
 
 import appeng.api.stacks.*;
+import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenHashMap;
 import java.math.BigInteger;
 import java.util.*;
 import java.util.function.Function;
@@ -28,7 +29,8 @@ final class OreBook {
         long need(){return active?Math.max(0,high-observed):0;}
     }
     final Map<AEItemKey,Stock> stock=new LinkedHashMap<>();
-    final Map<AEKey,Long> delivery=new LinkedHashMap<>();
+    final Object2LongLinkedOpenHashMap<AEKey> delivery=new Object2LongLinkedOpenHashMap<>();
+    final OreBlacklist filter=new OreBlacklist();
     // Fluid credits only contain leftovers of an interrupted input transfer.
     final Map<AEFluidKey,Long> credit=new LinkedHashMap<>();
     final Map<AEKey,Target> targets=new LinkedHashMap<>();
@@ -81,10 +83,12 @@ final class OreBook {
         tag.putBoolean("intake",collecting);tag.putBoolean("work",process);
         tag.putBoolean("auto",demand);tag.putBoolean("boost",boost);tag.putBoolean("wireless",wireless);
         tag.putInt("policy",policy);tag.putInt("circuit",circuit);
+        filter.save(tag);
         return tag;
     }
     void load(CompoundTag tag) {
         stock.clear();delivery.clear();credit.clear();targets.clear();
+        filter.load(tag);
         for(String name:List.of("ores","delivery","credit","targets")) {
             var list=tag.getList(name,Tag.TAG_COMPOUND);
             for(int i=0;i<list.size();i++){

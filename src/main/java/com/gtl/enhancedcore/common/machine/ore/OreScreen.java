@@ -187,10 +187,12 @@ final class OreScreen {
             status(221,24,83);
             toggle(222,42,81,p.collecting,t("collect"),INTAKE);
             toggle(222,62,81,p.processing,t("process"),RUN);
+            if(btn(222,82,81,t("filter.open"),p.blacklistMode,true)){nav(5);return;}
+            if(over(222,82,81,18))tip=t("filter.summary",p.listed.size(),t(p.blacklistMode?"filter.on":"filter.off"));
             address(222,183,81);bind(222,200,81);
             warehouse();return;
         }
-        text(29,12,88,t("tab."+p.page),TEXT);
+        text(29,12,92,t(p.page==5?"filter.title":"tab."+p.page),TEXT);
         status(125,12,108);right(301,12,tier,DIM);line(28,27,275);
         if(p.page==4){
             for(int i=1;i<=5;i++){
@@ -202,7 +204,7 @@ final class OreScreen {
             center(26,205,279,t("upgrade_bus"),DIM);
             return;
         }
-        if(p.page==1)settings();else if(p.page==2)goals();else history();
+        if(p.page==1)settings();else if(p.page==2)goals();else if(p.page==5)filterPage();else history();
         line(28,193,275);
         toggle(28,200,64,p.collecting,t("collect"),INTAKE);
         toggle(94,200,64,p.processing,t("process"),RUN);
@@ -244,10 +246,12 @@ final class OreScreen {
             boolean hot=over(x,y,18,18);
             if(hot||p.selected==r.id())sprite(x,y,hot?409:389,210,18,18);
             icon(r.key(),x+1,y+1);
+            if(p.blacklistMode&&p.listed.contains(r.key().getId()))marker(x,y);
             count(x+17,y+17,r.infinite()?"∞":fmt(r.count()),r.count()==0&&!r.infinite()?0xffc8c8ce:0xffffffff);
             if(hot){
                 hover=ItemStack.EMPTY;
-                tip=label(r.key())+"  ×"+(r.infinite()?"∞":String.format(Locale.ROOT,"%,d",r.count()));
+                tip=label(r.key())+"  ×"+(r.infinite()?"∞":String.format(Locale.ROOT,"%,d",r.count()))
+                        +(p.blacklistMode&&p.listed.contains(r.key().getId())?" · "+t("filter.cached"):"");
             }
             if(pressed(x,y,18,18))cmd(SELECT,r.id());
         }
@@ -264,7 +268,6 @@ final class OreScreen {
             boolean linked=!p.anchor.isEmpty();
             text(28,198,180,t(linked?"hint.linked":"hint.0"),TEXT);
             text(28,210,180,t(linked?(p.collecting?"hint.stock":"hint.collect"):"hint_step"),DIM);
-            center(222,99,81,t("ore_settings"),DIM);
             center(222,122,81,t("select_ore"),DIM);
             return;
         }
@@ -281,7 +284,6 @@ final class OreScreen {
         if(btn(92,200,56,t("take"),false,n>0&&row.count()>0))p.command(TAKE,n,0,0);
         if(btn(151,200,57,t("set_keep"),false,p.stage>=2&&n>=0))p.command(KEEP,n,0,0);
         int sign=button==1?-1:1;
-        center(221,90,83,t("ore_settings"),TEXT);
         if(btn(222,104,81,mode(p.mode),p.mode==-2,true)){
             int max=p.stage<2?-1:p.stage==2?0:5;
             cmd(MODE,Math.floorMod(p.mode+2+sign,max+3)-2);
@@ -292,6 +294,56 @@ final class OreScreen {
         if(btn(222,144,81,t("view_recipe"),false,!p.routes.isEmpty()))nav(1);
         center(221,165,83,t("keep",fmt(p.keep)),DIM);
         if(p.stage<2&&(over(222,124,81,18)||over(151,200,57,18)))tip=t("unlock","LuV");
+    }
+
+    private void marker(int x,int y){
+        if(g==null)return;
+        g.pose().pushPose();g.pose().translate(0,0,180);
+        fill(x+12,y+1,5,5,0xff7c2231);fill(x+13,y+2,3,3,0xffff9b9b);
+        g.pose().popPose();
+    }
+    private void filterPage(){
+        if(btn(28,34,79,t(p.blacklistMode?"filter.on":"filter.off"),p.blacklistMode,true))
+            cmd(FILTER_MODE,p.blacklistMode?0:1);
+        if(over(28,34,79,18))tip=t("filter.rules");
+        well(109,34,107,18,FIELD);glyph(111,37,0);
+        if(p.filterQuery.isEmpty()&&!p.search.isFocus())text(124,39,78,t("search"),0xffececf4);
+        if(!p.filterQuery.isEmpty())glyph(203,37,10);
+        if(btn(222,34,81,t("filter.clear"),false,!p.listed.isEmpty()))cmd(FILTER_CLEAR,0);
+        if(over(222,34,81,18))tip=t("filter.clear_hint");
+        String needle=p.filterQuery.trim().toLowerCase(Locale.ROOT);
+        if(p.cachedFilterSize!=p.filterDirectory.size()||p.cachedFilterRevision!=p.filterRevision
+                ||p.cachedFilterOnly!=p.filterOnly||!p.cachedFilterQuery.equals(needle)){
+            p.cachedFilterSize=p.filterDirectory.size();p.cachedFilterRevision=p.filterRevision;
+            p.cachedFilterOnly=p.filterOnly;p.cachedFilterQuery=needle;p.filteredRows.clear();
+            for(int i=0;i<p.filterDirectory.size();i++){
+                var key=p.filterDirectory.get(i);
+                if(p.filterOnly&&!p.listed.contains(key.getId()))continue;
+                if(!needle.isEmpty()&&!(label(key)+" "+key.getId()).toLowerCase(Locale.ROOT).contains(needle))continue;
+                p.filteredRows.add(i);
+            }
+        }
+        var visible=p.filteredRows;
+        p.scrollLimit=Math.max(0,((visible.size()+14)/15-6)*15);
+        p.scroll=Math.clamp(p.scroll,0,p.scrollLimit);
+        for(int i=0;i<90;i++){
+            int x=28+i%15*18,y=55+i/15*18;
+            sprite(x,y,322,210,18,18);
+            if(i+p.scroll>=visible.size())continue;
+            int index=visible.get(i+p.scroll);var key=p.filterDirectory.get(index);
+            boolean blocked=p.listed.contains(key.getId());
+            if(over(x,y,18,18)||blocked)sprite(x,y,blocked?389:409,210,18,18);
+            icon(key,x+1,y+1);
+            if(blocked)marker(x,y);
+            if(over(x,y,18,18)){hover=ItemStack.EMPTY;tip=label(key)+" · "+t(blocked?"filter.remove":"filter.add");}
+            if(button==0&&pressed(x,y,18,18))p.command(FILTER_ITEM,blocked?0:1,0,index);
+        }
+        if(btn(28,170,70,t("filter.only"),p.filterOnly,true)){p.filterOnly=!p.filterOnly;p.scroll=0;}
+        if(btn(100,170,18,"‹",false,p.scroll>0))p.scroll=Math.max(0,p.scroll-90);
+        if(btn(284,170,18,"›",false,p.scroll<p.scrollLimit))p.scroll=Math.min(p.scrollLimit,p.scroll+90);
+        String summary=p.filterDirectory.size()<p.filterTotal?t("filter.loading",p.filterDirectory.size(),p.filterTotal):
+                t("filter.count",p.listed.size())+"  "+(visible.isEmpty()?"0":(p.scroll+1)+"–"+Math.min(visible.size(),p.scroll+90))+" / "+visible.size();
+        center(120,175,162,summary,DIM);
     }
 
     private void divider(){

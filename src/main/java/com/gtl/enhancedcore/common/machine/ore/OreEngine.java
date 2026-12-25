@@ -18,30 +18,56 @@ import net.minecraftforge.registries.ForgeRegistries;
 final class OreEngine {
     private final OreCenterMachine machine;
     private final OreBook book;
-    private int scan,next,emit;
+    private static final int PRIMARY_BUDGET=64, INTAKE_BUDGET=64, OUTPUT_BUDGET=64;
+    private static final long INTAKE_NANOS=1_000_000L;
+    private int scan,next,emit,primary;
+    private OreCatalog intakeCatalog;
+    private appeng.api.storage.MEStorage intakeStorage;
+    private Set<AEKey> endless=Set.of();
     private final LinkedHashSet<AEItemKey> toCollect=new LinkedHashSet<>();
     private static final long MAX_IO=Long.MAX_VALUE/1024;
     private static final BigInteger LONG=BigInteger.valueOf(Long.MAX_VALUE);
     OreEngine(OreCenterMachine m) {machine=m;book=m.book;}
-    void wake() {scan=next=emit=0;toCollect.clear();}
+    void wake() {
+        scan=next=emit=primary=0;
+        intakeCatalog=null;intakeStorage=null;toCollect.clear();
+    }
     private void collect(Connection conn,OreCatalog catalog) {
+        if(intakeCatalog!=catalog||intakeStorage!=conn.storage()){
+            intakeCatalog=catalog;intakeStorage=conn.storage();primary=scan=0;toCollect.clear();
+        }
         if(scan--<=0){
             scan=9;
-            var endless=conn.infinite();
-            for(var s:book.stock.values())s.infinite=false;
-            for(var e:conn.cache()){
-                if(e.getLongValue()<=0 || !(e.getKey() instanceof AEItemKey key)||!catalog.accepts(key))continue;
-                if(endless.contains(key)){book.slot(key).infinite=true;continue;}
-                toCollect.add(key);
+            var updated=conn.infinite();
+            for(var key:endless){
+                if(!updated.contains(key)&&key instanceof AEItemKey item){
+                    var slot=book.stock.get(item);
+                    if(slot!=null)slot.infinite=false;
+                }
             }
-            toCollect.removeIf(endless::contains);
+            endless=updated;
         }
-        for(int i=0;i<64&&!toCollect.isEmpty();i++){
+        long deadline=System.nanoTime()+INTAKE_NANOS;
+        int count=Math.min(PRIMARY_BUDGET,catalog.orePrimaries.size());
+        for(int i=0;i<count&&toCollect.size()<INTAKE_BUDGET;i++){
+            if(i>0&&System.nanoTime()-deadline>=0)break;
+            var candidate=catalog.orePrimaries.get(primary);
+            if(++primary==catalog.orePrimaries.size())primary=0;
+            // Block the same item-primary used by the original scan, including all NBT variants.
+            if(book.filter.blocks(candidate))continue;
+            for(var entry:conn.cache().findFuzzy(candidate,appeng.api.config.FuzzyMode.IGNORE_ALL)){
+                if(entry.getLongValue()<=0||!(entry.getKey() instanceof AEItemKey key)||key.getItem()!=candidate.getItem())continue;
+                if(book.filter.blocks(key))continue;
+                if(endless.contains(key))book.slot(key).infinite=true;
+                else toCollect.add(key);
+            }
+        }
+        for(int i=0;i<INTAKE_BUDGET&&!toCollect.isEmpty();i++){
             var k=toCollect.removeFirst();
-            if(!catalog.accepts(k))continue;
+            if(book.filter.blocks(k)||!catalog.accepts(k)||endless.contains(k))continue;
             var s=book.slot(k);
             long n=Math.min(Math.max(0,conn.cache().get(k)),Math.min(MAX_IO,Long.MAX_VALUE-s.amount));
-            if(n==0||s.infinite)continue;
+            if(n==0)continue;
             long got=conn.take(k,n,false);
             if(got>0){book.receive(s,got);machine.markDirty();next=0;}
         }
@@ -49,16 +75,15 @@ final class OreEngine {
     private boolean flush(Connection conn) {
         if(book.delivery.isEmpty())return true;
         if(emit-->0)return false;
-        var it=book.delivery.entrySet().iterator();
-        while(it.hasNext()){
-            var entry=it.next();
-            long n=entry.getValue(),sent=conn.put(entry.getKey(),n);
-            if(sent>0){
-                if(n==sent)it.remove();else entry.setValue(n-sent);
-                machine.markDirty();
-            }
+        int pending=book.delivery.size();
+        for(int i=0;i<Math.min(OUTPUT_BUDGET,pending)&&!book.delivery.isEmpty();i++){
+            var key=book.delivery.firstKey();
+            long amount=book.delivery.getLong(key),sent=conn.put(key,amount);
+            if(sent>=amount)book.delivery.removeLong(key);
+            else book.delivery.putAndMoveToLast(key,amount-sent);
+            if(sent>0)machine.markDirty();
         }
-        if(!book.delivery.isEmpty())emit=9;
+        if(!book.delivery.isEmpty()&&pending<=OUTPUT_BUDGET)emit=9;
         return book.delivery.isEmpty();
     }
     private boolean wireless(){return machine.liveStage()>=3&&book.wireless&&machine.owner!=null;}
@@ -143,7 +168,7 @@ final class OreEngine {
                           Map<AEKey,Long> need,int yield){
         s.state="";
         if(s.policy==OreBook.HOLD){s.state="hold";return;}
-        boolean unlimited=stage==5&&s.infinite&&book.collecting&&need!=null;
+        boolean unlimited=stage==5&&s.infinite&&book.collecting&&need!=null&&!book.filter.blocks(key);
         if(s.available()==0&&!unlimited){s.state=s.infinite?"infinite":"reserve";return;}
         int policy=stage<2||s.policy<0?book.policy:s.policy;
         if(stage<3)policy=OreBook.FIXED;
@@ -203,7 +228,7 @@ final class OreEngine {
             if(room<=0||book.running>=limits.threads())break;
             var key=task.key;var s=task.slot;var r=task.route;
             if(picked.contains(key))continue;
-            boolean inf=stage==5&&s.infinite&&book.collecting&&need!=null;
+            boolean inf=stage==5&&s.infinite&&book.collecting&&need!=null&&!book.filter.blocks(key);
             long n=limit(room,r.consume());
             if(need!=null)n=Math.min(n,goal(r,need,yield,voltage));
             if(!inf)n=Math.min(n,s.available()/r.consume());

@@ -23,10 +23,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import java.util.function.BiConsumer;
 
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public final class BlockReplacementTransaction {
     public enum Result { PLACED, PLACED_WITH_WARNING, CANCELED, INSUFFICIENT, FAILED }
+    public enum PlacementFailure { UNAVAILABLE, ACCESS, SNAPSHOT, ACTION_REJECTED, EVENT_CANCELED, EDITED, BLOCK_CHANGED, CHARGE }
 
     private static final ThreadLocal<Capture> ACTIVE = new ThreadLocal<>();
 
@@ -55,29 +57,41 @@ public final class BlockReplacementTransaction {
 
     public static Result replace(ServerLevel level, ServerPlayer player, BlockPos position, BlockState replacement,
                                  ItemStack material, BooleanSupplier charge) {
-        return commit(level, player, position, replacement, material, charge, null, null);
+        return commit(level, player, position, replacement, material, charge, null, null, null);
     }
 
     /** Run BlockItem.place or a state-only update inside the same Forge capture/commit boundary.
      * The caller supplies a detached item and debits live storage only after placement approval. */
     public static Result place(ServerLevel level, ServerPlayer player, BlockPos position, BlockState expected,
                                BooleanSupplier action, Predicate<BlockPos> allowed, BooleanSupplier charge) {
-        return commit(level, player, position, expected, ItemStack.EMPTY, charge, action, allowed);
+        return commit(level, player, position, expected, ItemStack.EMPTY, charge, action, allowed, null);
+    }
+
+    public static Result place(ServerLevel level, ServerPlayer player, BlockPos position, BlockState expected,
+                               BooleanSupplier action, Predicate<BlockPos> allowed, BooleanSupplier charge,
+                               BiConsumer<PlacementFailure, BlockPos> failure) {
+        return commit(level, player, position, expected, ItemStack.EMPTY, charge, action, allowed, failure);
+    }
+
+    private static Result failed(Result result, PlacementFailure why, BlockPos pos,
+                                 BiConsumer<PlacementFailure, BlockPos> details) {
+        if (details != null) details.accept(why, pos.immutable());
+        return result;
     }
 
     private static Result commit(ServerLevel level, ServerPlayer player, BlockPos position, BlockState replacement,
                                  ItemStack material, BooleanSupplier charge, BooleanSupplier action,
-                                 Predicate<BlockPos> allowed) {
+                                 Predicate<BlockPos> allowed, BiConsumer<PlacementFailure, BlockPos> details) {
         if (!level.getServer().isSameThread() || !level.isLoaded(position)
                 || level.captureBlockSnapshots || level.restoringBlockSnapshots || ACTIVE.get() != null)
-            return Result.FAILED;
-        if (allowed != null && !allowed.test(position)) return Result.CANCELED;
+            return failed(Result.FAILED, PlacementFailure.UNAVAILABLE, position, details);
+        if (allowed != null && !allowed.test(position)) return failed(Result.CANCELED, PlacementFailure.ACCESS, position, details);
         BlockSnapshot original;
         try {
             original = BlockSnapshot.create(level.dimension(), level, position, 3);
         } catch (RuntimeException failure) {
             GTLEnhancedcore.LOGGER.warn("Replacement snapshot failed at {}", position, failure);
-            return Result.FAILED;
+            return failed(Result.FAILED, PlacementFailure.SNAPSHOT, position, details);
         }
         int snapshotStart = level.capturedBlockSnapshots.size();
         Capture capture = new Capture(level, position, snapshotStart);
@@ -88,7 +102,7 @@ public final class BlockReplacementTransaction {
         try {
             level.captureBlockSnapshots = true;
             if (action != null) {
-                if (!action.getAsBoolean()) return Result.FAILED;
+                if (!action.getAsBoolean()) return failed(Result.FAILED, PlacementFailure.ACTION_REJECTED, position, details);
             } else {
                 if (!level.setBlock(position, replacement, 3)) return Result.FAILED;
                 // Match BlockItem.place: restore item-carried BE data before setPlacedBy, including its OP check.
@@ -103,22 +117,22 @@ public final class BlockReplacementTransaction {
             if (allowed != null) {
                 capture.approving = true;
                 for (BlockSnapshot snapshot : snapshots) {
-                    if (!snapshot.getPos().equals(position) && !allowed.test(snapshot.getPos())) return Result.CANCELED;
+                    if (!snapshot.getPos().equals(position) && !allowed.test(snapshot.getPos())) return failed(Result.CANCELED, PlacementFailure.ACCESS, snapshot.getPos(), details);
                 }
             }
             boolean canceled = snapshots.size() > 1
                     ? ForgeEventFactory.onMultiBlockPlace(player, snapshots, Direction.UP)
                     : ForgeEventFactory.onBlockPlace(player, original, Direction.UP);
-            if (canceled) return Result.CANCELED;
+            if (canceled) return failed(Result.CANCELED, PlacementFailure.EVENT_CANCELED, position, details);
             if (allowed != null) {
                 for (BlockSnapshot snapshot : snapshots) {
-                    if (!allowed.test(snapshot.getPos())) return Result.CANCELED;
+                    if (!allowed.test(snapshot.getPos())) return failed(Result.CANCELED, PlacementFailure.ACCESS, snapshot.getPos(), details);
                 }
-                if (capture.edited != null) return Result.CANCELED;
+                if (capture.edited != null) return failed(Result.CANCELED, PlacementFailure.EDITED, capture.edited.iterator().next(), details);
                 capture.approving = false;
             }
-            if (level.getBlockState(position).getBlock() != replacement.getBlock()) return Result.FAILED;
-            if (!charge.getAsBoolean()) return Result.INSUFFICIENT;
+            if (level.getBlockState(position).getBlock() != replacement.getBlock()) return failed(Result.FAILED, PlacementFailure.BLOCK_CHANGED, position, details);
+            if (!charge.getAsBoolean()) return failed(Result.INSUFFICIENT, PlacementFailure.CHARGE, position, details);
             committed = true;
             boolean warned = false;
             for (BlockSnapshot snapshot : snapshots) {
