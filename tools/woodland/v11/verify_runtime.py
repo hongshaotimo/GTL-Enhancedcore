@@ -5,6 +5,7 @@ Use Python 3.12, JDK 21 and a populated Gradle module cache. From the repository
 No client, game instance, network request or persistent world is needed.
 """
 import argparse
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -32,11 +33,15 @@ def cached_jar(root, group, module, version):
 
 
 def main():
+    registry = ROOT / RESOURCES[0] / 'data/gtl_enhancedcore/worldgen/campus_presets.json'
+    identifier = next(p['id'] for p in json.loads(registry.read_bytes())['presets']
+                      if p['engine'] == 'woodland_sites')
+    label = identifier.removeprefix('natural_').replace('_', '-')
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jdk', type=Path, default=os.environ.get('JAVA_HOME'), help='JDK 21 home (default JAVA_HOME or PATH)')
     parser.add_argument('--gradle-home', type=Path, default=os.environ.get('GRADLE_USER_HOME', Path.home()/'.gradle'))
     parser.add_argument('--persistence', action='store_true', help='Also check DataFixerUpper serialization and owner ZIP isolation')
-    parser.add_argument('--output', type=Path, default=ROOT/'build/reports/woodland-v11')
+    parser.add_argument('--output', type=Path, default=ROOT/'build/reports'/label)
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -58,7 +63,7 @@ def main():
         cp = os.pathsep.join([temp, *RESOURCES, *jars])
         for test in tests:
             subprocess.run([jdk('java'), '-Xmx2g', '-Djava.awt.headless=true', '-Djava.io.tmpdir=' + temp,
-                            '-cp', cp, 'com.gtl.enhancedcore.' + test, str(out / 'woodland-v11.json')],
+                            '-cp', cp, 'com.gtl.enhancedcore.' + test, str(out / (label + '.json'))],
                            cwd=ROOT, check=True)
 
 

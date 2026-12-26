@@ -48,7 +48,8 @@ def validate(plan, survey, land, scene):
             view(props, rect)[:] = True
     assert not view(props, plan['aeBounds']).any()
     walk[props] = False
-    walk[HALF, HALF] = False
+    half = len(land.floor) // 2
+    walk[half, half] = False
     arrivals = [plan['aeForecourt']]
     positions = {(0, 1, 0)}
     for pad in plan['workshops']:
@@ -99,12 +100,12 @@ def validate(plan, survey, land, scene):
             )
             modules.append(box)
     labels, _ = ndimage.label(walk)
-    target = labels[HALF + 3, HALF]
+    target = labels[half + 3, half]
     assert target
     for x, z in arrivals:
         assert (view(labels, (x - 1, z - 1, x + 1, z + 1)) == target).all(), (x, z)
     return dict(
-        width=HALF * 2,
+        width=half * 2,
         sites=len(plan['plots']),
         devices=len(positions),
         arrivals=len(arrivals),

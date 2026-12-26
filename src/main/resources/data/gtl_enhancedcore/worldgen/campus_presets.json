@@ -2,12 +2,12 @@
   "schemaVersion": 1,
   "presets": [
     {
-      "id": "natural_woodland_v11",
-      "nameKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v11",
-      "descriptionKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v11_hint",
-      "catalogResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_machines.json",
-      "layoutResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_layout.json",
-      "architectureResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v11_architecture.json",
+      "id": "natural_woodland_v13",
+      "nameKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v13",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.natural_woodland_v13_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v13_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v13_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/natural_woodland_v13_architecture.json",
       "engine": "woodland_sites",
       "terrain": {
         "materials": {
