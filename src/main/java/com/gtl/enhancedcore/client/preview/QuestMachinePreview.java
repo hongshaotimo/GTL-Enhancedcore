@@ -25,6 +25,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
+import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
@@ -32,6 +33,7 @@ import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RegisterClientReloadListenersEvent;
@@ -43,7 +45,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import org.joml.Matrix4f;
 
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -78,6 +80,8 @@ public final class QuestMachinePreview {
     private static final ResourceLocation COIL = new ResourceLocation("gtceu", "cupronickel_coil_block");
     private static final Direction[] SIDES = Direction.values();
     private static final int MAX_VERTICES = 262_144;
+    private static final int MAX_BLOCKS = 262_144;
+    private static final int DENSE_LIMIT = 196_608;
     private static final LinkedHashMap<ResourceLocation, Mesh> CACHE = new LinkedHashMap<>(8, .75f, true);
     private static final float SWING = .16f;
     private static final Mesh UNAVAILABLE = new Mesh(null, 0, 0, 0, 0, 0, 0);
@@ -159,8 +163,9 @@ public final class QuestMachinePreview {
                 if (pending == null) pending = new Bake(id);
                 if (!pending.advance(mc, deadline)) return true;
                 mesh = pending.upload();
-                GTLEnhancedcore.LOGGER.debug("Quest preview {} cached {} vertices in {} frames, {} occluded blocks",
-                        id, mesh.count, pending.frames, pending.occluded);
+                GTLEnhancedcore.LOGGER.debug("Quest preview {} cached {} vertices in {} frames, {} occluded blocks of {}, indexed={}, compact={}",
+                        id, mesh.count, pending.frames, pending.occluded, pending.positions.size(),
+                        pending.page.source() == null, pending.compact);
             } catch (RuntimeException ex) {
                 GTLEnhancedcore.LOGGER.warn("Quest preview {} unavailable until resource reload", id, ex);
                 mesh = UNAVAILABLE;
@@ -182,27 +187,35 @@ public final class QuestMachinePreview {
         return true;
     }
 
-    private static BlockInfo[][][] preview(MultiblockMachineDefinition machine, ResourceLocation id) {
+    private static PreviewGeometry.Page preview(MultiblockMachineDefinition machine, ResourceLocation id) {
+        // Take a read-only page from the same generation as JEI. Most of a megastructure is
+        // air and a single run can span whole empty layers. LV still needs its specific coil.
+        if (!id.equals(EBF)) {
+            var pages = PreviewGeometry.lookup(machine);
+            if (pages != null && !pages.isEmpty()) return pages.getFirst();
+        }
         var shapes = machine.getMatchingShapes();
         if (shapes.isEmpty()) throw new IllegalStateException("No GT preview shape");
         if (id.equals(EBF)) {
             Block coil = ForgeRegistries.BLOCKS.getValue(COIL);
             for (var shape : shapes) {
                 for (var column : shape.getBlocks()) for (var row : column) for (var cell : row) {
-                    if (cell != null && cell.getBlockState().is(coil)) return shape.getBlocks();
+                    if (cell != null && cell.getBlockState().is(coil)) return PreviewGeometry.Page.nativePage(shape);
                 }
             }
         }
-        return shapes.get(0).getBlocks();
+        return PreviewGeometry.Page.nativePage(shapes.getFirst());
     }
 
     // LDLib and Forge model callbacks are render-thread only. Slice both filling and meshing by time.
     private static final class Bake {
         private final ResourceLocation id;
-        private final BlockInfo[][][] cells;
+        private final PreviewGeometry.Page page;
         private final Block controller;
         // A proxy level would read the player's world instead of the preview's own block entities.
         private final TrackedDummyWorld world = new TrackedDummyWorld();
+        private final IdentityHashMap<BlockState, BlockInfo> plain = new IdentityHashMap<>();
+        private final ArrayList<BlockPos> positions = new ArrayList<>();
         private final RandomSource random = RandomSource.create(42);
         private final boolean[] visible = new boolean[SIDES.length];
         private final WaterSurface water = new WaterSurface();
@@ -214,13 +227,13 @@ public final class QuestMachinePreview {
         private final float sinPitch, cosPitch;
         private float sinYaw, cosYaw;
         private byte[] cover;
-        private int scanned, occluded;
-        private final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        private int marked, scanned, occluded;
         private float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY;
         private float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
         private int nextMachine;
-        private Iterator<BlockPos> positions;
-        private int cursor, count, frames;
+        private SightLines sight;
+        private boolean linked, compact;
+        private int cursor, run, nextBlock, count, frames;
         private float yaw = (float) Math.PI;
 
         Bake(ResourceLocation id) {
@@ -228,13 +241,14 @@ public final class QuestMachinePreview {
             if (!(GTRegistries.MACHINES.get(id) instanceof MultiblockMachineDefinition definition))
                 throw new IllegalArgumentException("Missing multiblock " + id);
             controller = definition.getBlock();
-            cells = preview(definition, id);
-            w = cells.length;
-            h = cells[0].length;
-            d = cells[0][0].length;
-            // Sparse blueprints can have wide footprints. Bound the scanned volume independently
-            // of the GPU vertex ceiling and keep both passes incremental.
-            if ((long) w * h * d > 196_608) throw new IllegalStateException("Oversized preview");
+            page = preview(definition, id);
+            var cells = page.source();
+            h = cells == null ? page.height() : cells[0].length;
+            d = cells == null ? page.depth() : cells[0][0].length;
+            w = cells == null ? (int) ((page.runs().get(page.runs().size() - 1) >>> 32) / h / d) : cells.length;
+            // Bound the projection footprint and cursor arithmetic separately from real block count.
+            if (w <= 0 || h <= 0 || d <= 0 || Math.max(w, Math.max(h, d)) > 1024 || page.visible() > MAX_BLOCKS)
+                throw new IllegalStateException("Invalid preview dimensions or block count");
             float ratio = (float) h / Math.max(w, d);
             // Look down into the ore plant's open tanks, keep tall towers near eye level.
             pitch = id.getPath().equals("basic_ore_processing_plant") ? .70f
@@ -244,28 +258,52 @@ public final class QuestMachinePreview {
             SCRATCH.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.NEW_ENTITY);
         }
 
+        private void place(int index, BlockState state) {
+            if (positions.size() >= MAX_BLOCKS) throw new IllegalStateException("Too many preview blocks");
+            var pos = new BlockPos(index / (h * d), index / d % h, index % d);
+            if (state.is(controller)) {
+                controllerPos = pos;
+                var facing = state.getOptionalValue(BlockStateProperties.HORIZONTAL_FACING)
+                        .or(() -> state.getOptionalValue(BlockStateProperties.FACING)).orElse(Direction.NORTH);
+                yaw = (float) Math.atan2(-facing.getStepX(), facing.getStepZ());
+            } else if (state.getBlock() instanceof IMachineBlock) {
+                machines.add(pos);
+            }
+            // Only share immutable, entity-free states within this dummy level. GT's preview
+            // instances and the player's controller must never receive the preview links.
+            world.addBlock(pos, state.hasBlockEntity() ? new BlockInfo(state, true)
+                    : plain.computeIfAbsent(state, s -> new BlockInfo(s, false)));
+            positions.add(pos);
+        }
+
+        private boolean populate(long deadline) {
+            var cells = page.source();
+            if (cells != null) {
+                while (cursor < w * h * d) {
+                    var info = cells[cursor / (h * d)][cursor / d % h][cursor % d];
+                    if (info != null && !info.getBlockState().isAir()) place(cursor, info.getBlockState());
+                    if (++cursor % 128 == 0 && System.nanoTime() >= deadline) return false;
+                }
+            } else while (run < page.runs().size()) {
+                long entry = page.runs().get(run);
+                int end = (int) (entry >>> 32);
+                var info = page.palette()[(int) entry];
+                if (info != null && !info.getBlockState().isAir()) {
+                    while (cursor < end) {
+                        place(cursor++, info.getBlockState());
+                        if (cursor % 64 == 0 && System.nanoTime() >= deadline) return false;
+                    }
+                }
+                cursor = end;
+                if (++run % 64 == 0 && System.nanoTime() >= deadline) return false;
+            }
+            return true;
+        }
+
         boolean advance(Minecraft mc, long deadline) {
             frames++;
-            while (cursor < w * h * d) {
-                int x = cursor / (h*d), y = cursor/d % h, z = cursor % d;
-                var info = cells[x][y][z];
-                if (info != null && !info.getBlockState().isAir()) {
-                    var state = info.getBlockState();
-                    var pos = new BlockPos(x, y, z);
-                    if (state.is(controller)) {
-                        controllerPos = pos;
-                        var facing = state.getOptionalValue(BlockStateProperties.HORIZONTAL_FACING)
-                                .or(() -> state.getOptionalValue(BlockStateProperties.FACING)).orElse(Direction.NORTH);
-                        yaw = (float) Math.atan2(-facing.getStepX(), facing.getStepZ());
-                    } else if (state.getBlock() instanceof IMachineBlock) {
-                        machines.add(pos);
-                    }
-                    // Never mutate the BlockInfo or entities shared by JEI's GT preview.
-                    world.addBlock(pos, new BlockInfo(state, state.hasBlockEntity()));
-                }
-                if (++cursor % 128 == 0 && System.nanoTime() >= deadline) return false;
-            }
-            if (positions == null) {
+            if (!linked) {
+                if (!populate(deadline)) return false;
                 if (!linkParts(deadline)) return false;
                 float angle = d > w * 1.5f ? 1.05f : w > d * 1.5f ? .43f : .59f;
                 yaw -= angle;
@@ -276,16 +314,19 @@ public final class QuestMachinePreview {
                     visible[side.ordinal()] = side == Direction.UP
                             || side.getStepZ() * cosYaw - side.getStepX() * sinYaw > 0;
                 }
-                if (world.renderedBlocks.size() >= 2048) cover = new byte[w * h * d];
-                positions = world.renderedBlocks.keySet().iterator();
+                if (positions.size() >= 20_480 || w * h * d > DENSE_LIMIT) sight = new SightLines();
+                else if (positions.size() >= 2048) cover = new byte[w * h * d];
+                linked = true;
             }
             if (cover != null && !markHidden(deadline)) return false;
-            int budget = 0;
-            while (positions.hasNext()) {
-                BlockPos pos = positions.next();
-                if (cover == null || cover[(pos.getX() * h + pos.getY()) * d + pos.getZ()] != 2)
-                    addBlock(mc, pos);
-                if (++budget % 8 == 0 && System.nanoTime() >= deadline) return false;
+            if (sight != null && !sight.trace(deadline)) return false;
+            while (nextBlock < positions.size()) {
+                BlockPos pos = positions.get(nextBlock);
+                int mask = sight == null ? -1 : sight.mask(nextBlock);
+                if (mask == 0 || (cover != null && cover[(pos.getX() * h + pos.getY()) * d + pos.getZ()] == 2))
+                    occluded++;
+                else addBlock(mc, pos, mask);
+                if (++nextBlock % 8 == 0 && System.nanoTime() >= deadline) return false;
             }
             return true;
         }
@@ -294,6 +335,13 @@ public final class QuestMachinePreview {
         // of three faces. Only skip a cell if ALL three paths already end in opaque blocks.
         // 0 = open, 1 = solid, 2 = hidden. The map lives for a single bake, never in the LRU.
         private boolean markHidden(long deadline) {
+            while (marked < positions.size()) {
+                var pos = positions.get(marked++);
+                var state = world.renderedBlocks.get(pos).getBlockState();
+                if (state.canOcclude() && state.isSolidRender(world, pos))
+                    cover[(pos.getX() * h + pos.getY()) * d + pos.getZ()] = 1;
+                if (marked % 128 == 0 && System.nanoTime() >= deadline) return false;
+            }
             int sx = sinYaw > 0 ? 1 : -1;
             int sz = cosYaw < 0 ? 1 : -1;
             int plane = h * d;
@@ -301,17 +349,136 @@ public final class QuestMachinePreview {
                 int i = scanned / plane, y = h - 1 - scanned / d % h, k = scanned % d;
                 int x = sx > 0 ? i : w - 1 - i, z = sz > 0 ? k : d - 1 - k;
                 int index = (x * h + y) * d + z;
-                var info = cells[x][y][z];
                 if (i > 0 && y < h - 1 && k > 0 && cover[index - sx * plane] != 0
                         && cover[index + d] != 0 && cover[index - sz] != 0) {
                     cover[index] = 2;
-                    if (info != null && !info.getBlockState().isAir()) occluded++;
-                } else if (info != null && info.getBlockState().canOcclude()
-                        && info.getBlockState().isSolidRender(world, probe.set(x, y, z))) {
-                    cover[index] = 1;
                 }
                 if (++scanned % 256 == 0 && System.nanoTime() >= deadline) return false;
             }
+            return true;
+        }
+
+        // Large open frames have many lines of sight through them. Project parallel rays
+        // through the actual occupied cells, from near to far, at both ends of the swing
+        // and in between. The union selects whole native faces, never pixels or textures.
+        private final class SightLines {
+            private static final int SOLID = 64;
+            private static final int VIEWS = 7;
+            private final int[] heads = new int[w + h + d], next = new int[positions.size()];
+            private final byte[] faces = new byte[positions.size()];
+            private final boolean flipX = sinYaw < 0, flipZ = cosYaw > 0;
+            private final int faceX = 1 << (flipX ? Direction.EAST : Direction.WEST).ordinal();
+            private final int faceZ = 1 << (flipZ ? Direction.SOUTH : Direction.NORTH).ordinal();
+            // Use the dominant horizontal axis as depth so neither projection slope explodes.
+            private final boolean swap = Math.abs(sinYaw) > Math.abs(cosYaw);
+            private final int depth = swap ? w : d;
+            private final int samples = Math.max(1, Math.min(3, 1024 / Math.max(w + d, h + depth)));
+            private final int stride = (w + d + 4) * samples;
+            private final byte[] covered = new byte[stride * (h + 2 * depth + 4) * samples];
+            private final int[][][] offsets = new int[depth][3][];
+            private int indexed, view, bucket, current, faceCount;
+
+            private int x(BlockPos p) { return flipX ? w - 1 - p.getX() : p.getX(); }
+            private int z(BlockPos p) { return flipZ ? d - 1 - p.getZ() : p.getZ(); }
+
+            int mask(int i) {
+                int visibleFaces = faces[i] & (SOLID - 1);
+                // Glass, water and non-cubes do not block rays and keep their original geometry.
+                return visibleFaces != 0 && (faces[i] & SOLID) == 0 ? -1 : visibleFaces;
+            }
+
+            boolean trace(long deadline) {
+                // In the camera octant every step along a ray increases x + y + z.
+                // Bucketing by that sum gives front-to-back order without sorting or an air grid.
+                while (indexed < positions.size()) {
+                    var p = positions.get(indexed);
+                    int key = x(p) + h - 1 - p.getY() + z(p);
+                    next[indexed] = heads[key];
+                    var state = world.renderedBlocks.get(p).getBlockState();
+                    if (state.canOcclude() && state.isSolidRender(world, p)) faces[indexed] = SOLID;
+                    heads[key] = ++indexed;
+                    if (indexed % 128 == 0 && System.nanoTime() >= deadline) return false;
+                }
+                int work = 0;
+                while (view < VIEWS) {
+                    if (bucket == 0) prepare(yaw + SWING * (2f * view / (VIEWS - 1) - 1f));
+                    while (current != 0 || bucket < heads.length) {
+                        if (current == 0) {
+                            current = heads[bucket++];
+                            continue;
+                        }
+                        int i = current - 1;
+                        current = next[i];
+                        var p = positions.get(i);
+                        int x = x(p), z = z(p);
+                        int base = ((swap ? z : x) + (h - 1 - p.getY()) * stride) * samples;
+                        int[][] rays = offsets[swap ? x : z];
+                        boolean solid = (faces[i] & SOLID) != 0;
+                        if (exposed(base, rays[0], solid)) faces[i] |= swap ? faceZ : faceX;
+                        if (exposed(base, rays[1], solid)) faces[i] |= 1 << Direction.UP.ordinal();
+                        if (exposed(base, rays[2], solid)) faces[i] |= swap ? faceX : faceZ;
+                        if (view == VIEWS - 1) {
+                            int mask = mask(i);
+                            faceCount += mask == -1 ? 3 : Integer.bitCount(mask);
+                        }
+                        if (++work % 128 == 0 && System.nanoTime() >= deadline) return false;
+                    }
+                    view++;
+                    bucket = 0;
+                }
+                // LDLib connected textures subdivide a single face into four quads.
+                compact = faceCount > MAX_VERTICES / (4 * 4);
+                return true;
+            }
+
+            private boolean exposed(int base, int[] rays, boolean solid) {
+                boolean hit = false;
+                for (int offset : rays) {
+                    int index = base + offset;
+                    if (covered[index] == view + 1) continue;
+                    hit = true;
+                    if (solid) covered[index] = (byte) (view + 1);
+                    else break;
+                }
+                return hit;
+            }
+
+            // Shear onto the front plane. At a given depth all unit cubes have the same
+            // three projected faces translated by whole sample rows/columns.
+            private void prepare(float angle) {
+                double sx = Math.abs(Math.sin(angle)), sz = Math.abs(Math.cos(angle));
+                double a = swap ? sz / sx : sx / sz;
+                double b = Math.tan(pitch) / (swap ? sx : sz);
+                for (int k = 0; k < depth; k++) {
+                    double u = (depth - k) * samples * a + .37;
+                    double v = (depth - k) * samples * b + .59;
+                    int left = (int) u, top = (int) v;
+                    int[] side = offsets[k][0] = new int[(left - (int) (u - samples * a)) * samples];
+                    int[] roof = offsets[k][1] = new int[(top - (int) (v - samples * b)) * samples];
+                    int[] front = offsets[k][2] = new int[samples * samples];
+                    for (int i = 0; i < side.length; i++) {
+                        int col = left - i / samples;
+                        side[i] = col + ((int) (v - (u - col) * b / a) + 1 + i % samples) * stride;
+                    }
+                    for (int i = 0; i < roof.length; i++) {
+                        int row = top - i / samples;
+                        roof[i] = (int) (u - (v - row) * a / b) + 1 + i % samples + row * stride;
+                    }
+                    for (int i = 0; i < front.length; i++)
+                        front[i] = left + 1 + i % samples + (top + 1 + i / samples) * stride;
+                }
+            }
+        }
+
+        // Some models supply cube faces as unculled quads. Never drop inset ports or
+        // cross-shaped details just because the nominal normal points away.
+        private static boolean boundaryFace(BakedQuad quad) {
+            var side = quad.getDirection();
+            int axis = side.getAxis().choose(0, 1, 2);
+            float edge = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : 0;
+            int[] data = quad.getVertices();
+            for (int i = 0; i < 4; i++)
+                if (Float.intBitsToFloat(data[i * (data.length / 4) + axis]) != edge) return false;
             return true;
         }
 
@@ -340,7 +507,7 @@ public final class QuestMachinePreview {
             return true;
         }
 
-        private void addBlock(Minecraft mc, BlockPos pos) {
+        private void addBlock(Minecraft mc, BlockPos pos, int mask) {
             var state = world.renderedBlocks.get(pos).getBlockState();
             if (state.is(Blocks.WATER)) {
                 // The ore washer has exposed tanks. Do not tessellate thousands of enclosed
@@ -355,20 +522,34 @@ public final class QuestMachinePreview {
                 return;
             }
             var model = mc.getBlockRenderer().getBlockModel(state);
-            var data = model.getModelData(world, pos, state, ModelData.EMPTY);
             long seed = state.getSeed(pos);
+            // A pack or ADD can wrap the connected model. The position-independent
+            // query goes through those wrappers to the current atlas' unsplit quads.
+            if (compact && !state.hasBlockEntity() && !(state.getBlock() instanceof IMachineBlock)) {
+                emit(mc, pos, state, model, null, null, seed, mask);
+                return;
+            }
+            var data = model.getModelData(world, pos, state, ModelData.EMPTY);
             random.setSeed(seed);
-            for (var layer : model.getRenderTypes(state, random, data)) {
-                for (int i = 0; i <= SIDES.length; i++) {
-                    Direction side = i == SIDES.length ? null : SIDES[i];
-                    if (side != null && (!visible[i] ||
-                            !Block.shouldRenderFace(state, world, pos, side, pos.relative(side)))) continue;
-                    random.setSeed(seed);
-                    for (var quad : model.getQuads(state, side, random, data, layer)) {
-                        int tint = quad.isTinted() ? mc.getBlockColors().getColor(state, world, pos, quad.getTintIndex()) : -1;
-                        float light = mc.level.getShade(quad.getDirection(), quad.isShade());
-                        append(quad, tint, light, pos.getX() - w*.5f, pos.getY() - h*.5f, pos.getZ() - d*.5f);
-                    }
+            for (var layer : model.getRenderTypes(state, random, data))
+                emit(mc, pos, state, model, data, layer, seed, mask);
+        }
+
+        private void emit(Minecraft mc, BlockPos pos, BlockState state, BakedModel model,
+                          ModelData data, RenderType layer, long seed, int mask) {
+            for (int i = 0; i <= SIDES.length; i++) {
+                Direction side = i == SIDES.length ? null : SIDES[i];
+                if (side != null && (!visible[i] || (mask & 1 << i) == 0 ||
+                        !Block.shouldRenderFace(state, world, pos, side, pos.relative(side)))) continue;
+                random.setSeed(seed);
+                var quads = data == null ? model.getQuads(state, side, random)
+                        : model.getQuads(state, side, random, data, layer);
+                for (var quad : quads) {
+                    if (side == null && mask != -1 && (mask & 1 << quad.getDirection().ordinal()) == 0
+                            && boundaryFace(quad)) continue;
+                    int tint = quad.isTinted() ? mc.getBlockColors().getColor(state, world, pos, quad.getTintIndex()) : -1;
+                    float light = mc.level.getShade(quad.getDirection(), quad.isShade());
+                    append(quad, tint, light, pos.getX() - w*.5f, pos.getY() - h*.5f, pos.getZ() - d*.5f);
                 }
             }
         }
