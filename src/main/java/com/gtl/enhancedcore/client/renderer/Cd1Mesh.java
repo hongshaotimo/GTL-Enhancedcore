@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 
 
 import com.google.gson.*;
@@ -14,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 
 import java.util.*;
 
-import java.util.zip.GZIPInputStream;
 
 import org.joml.Matrix4f;
 
@@ -69,7 +70,7 @@ final class Cd1Mesh {
 
         JsonObject d;
 
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 17, null, false);}
 
         require("CD-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
 
@@ -96,7 +97,7 @@ final class Cd1Mesh {
 
         }
 
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
 
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==3&&s.readUnsignedShort()==1&&s.readUnsignedShort()==2,"invalid SHM header");
 
@@ -138,18 +139,10 @@ final class Cd1Mesh {
 
         }
 
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 6704104);
 
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(6704105);require(raw.length==6704104,"field length");}
-
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-
-        for(int g=0;g<17;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==ft.getAsJsonObject(FIELD[g]).getAsJsonArray("channels").size()&&a.size()<=28,"optical channels");
-
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
-
+        
         int triangles=0;
 
         for(var entry:f.getAsJsonArray("arrays")){
@@ -207,7 +200,7 @@ final class Cd1Mesh {
        for(int k=0;k<a.length-3;k+=2){float yy=a[k+3],zz=a[k+4];y+=yy*w[k]-zz*w[k+1];z+=zz*w[k]+yy*w[k+1];}
        int raw=Float.floatToRawIntBits(x*m.m02()+y*m.m12()+z*m.m22()+m.m32());int ordered=raw^((raw>>31)&0x7fffffff);sorted[n++]=((long)ordered<<32)|(i+v*total);}
 
-     Arrays.sort(sorted,0,n);nsorted=n;
+     FilmOrder.sort(sorted,n);nsorted=n;
 
     }
 

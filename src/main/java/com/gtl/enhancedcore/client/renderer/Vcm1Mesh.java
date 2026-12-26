@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 
 
 import com.google.gson.*;
@@ -39,14 +41,14 @@ final class Vcm1Mesh {
     static void require(boolean b,String m)throws IOException{if(!b)throw new IOException("VCM-1 "+m);}
     static InputStream open(MachineUpload<?> in,String name)throws IOException{return ((net.minecraft.server.packs.resources.ResourceProvider)in).open(GTLEnhancedcore.id(name));}
     Vcm1Mesh(MachineUpload<?> in)throws IOException{
-    JsonObject d;try(var r=new InputStreamReader(open(in,ROOT+".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+    JsonObject d;try(var r=new InputStreamReader(open(in,ROOT+".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.withoutRigidTracks(r);}
     require(d.get("gridSha256").getAsString().equals("c3f40394faba9f21492e83b9de845ea0ca0ca0bea178366098330ccc515cc3ad")&&d.get("fps").getAsInt()==30,"asset revision");
     var ids=new HashMap<String,Integer>();var ms=d.getAsJsonArray("materialIndex");for(int i=0;i<ms.size();i++)ids.put(ms.get(i).getAsString(),i);
     for(var e:d.getAsJsonObject("emissive").entrySet()){int i=ids.get(e.getKey());var v=e.getValue().getAsJsonArray();for(int j=0;j<3;j++)colors[i][j]=v.get(0).getAsJsonArray().get(j).getAsFloat();colors[i][3]=v.get(1).getAsFloat();}
     var fieldTracks=d.getAsJsonObject("field").getAsJsonObject("tracks");for(int g=0;g<17;g++){var track=fieldTracks.getAsJsonObject(FIELD[g]);channels[g]=track.getAsJsonArray("channels").size();var keys=track.getAsJsonArray("keys");require(keys.size()==661&&channels[g]<=31,"curve");
     for(int f=0;f<661;f++){var r=keys.get(f).getAsJsonArray();var v=tracks[g][f]=new float[channels[g]];for(int j=0;j<v.length;j++)v[j]=r.get(j).getAsFloat();}}
     for(int k=0;k<2;k++)for(var val:d.getAsJsonObject("modes").getAsJsonArray(k==0?"precise":"random"))modes[k][List.of(FIELD).indexOf(val.getAsString())]=true;
-    try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,ROOT+".bin.gz"))))){
+    try(var s=PackedShm.openForUpload(open(in,ROOT+".bin.gz"))){
     require(s.readInt()==0x53484d31&&s.readUnsignedShort()==4&&s.readUnsignedShort()==1&&s.readUnsignedShort()==3,"SHM header");
     for(int g=0;g<4;g++){pose[0][g]=new Matrix4f();var m=ShmMesh.read(s,in);int end=0;for(var el:d.getAsJsonObject("shmRanges").getAsJsonArray(SOLID[g])){var a=el.getAsJsonArray();int start=a.get(1).getAsInt(),n=a.get(2).getAsInt();require(start==end&&n>0&&n%3==0,"solid range");end+=n;solids.add(new Solid(m,g,ids.get(a.get(0).getAsString()),start,n));}require(end==m.indexCount(),"solid indices");}
     for(int g=0;g<3;g++){require(s.readShort()==-1&&s.readShort()==g+1&&s.readByte()==0&&s.readByte()==g,"rig");int n=s.readUnsignedShort();require(n==1||n==661,"pivot samples");for(int j=0;j<3;j++)pivot[g][j]=s.readFloat();s.skipNBytes((n-1L)*12);require(s.readUnsignedShort()==661,"angle track");s.skipNBytes(661L*16);require(s.readUnsignedShort()==1,"scale");s.skipNBytes(12);}require(s.read()==-1,"trailing rig");}

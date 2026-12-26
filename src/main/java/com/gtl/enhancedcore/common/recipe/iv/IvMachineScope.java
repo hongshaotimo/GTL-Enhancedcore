@@ -119,7 +119,7 @@ public final class IvMachineScope {
         var access = (IvNativeAccess) machine.getRecipeLogic();
         if (machine.isRemote()) return access.iv$crossRecipeEnabled();
         boolean enabled = IvBuffers.targetController(machine) && !addConcurrent(machine.getRecipeLogic())
-                && IvBuffers.collect(machine).stream().anyMatch(IvBuffers::isolated);
+                && IvBuffers.hasIsolatedBuffer(machine);
         access.iv$syncMode(enabled);
         return enabled;
     }

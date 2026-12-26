@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -32,7 +33,7 @@ final class Ct1Mesh {
     }
     Ct1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, authored, 19, g -> (g==1?4:3), true);}
         require("CT-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "8562b79736a1a9faf1c7e3e3934095ac7347675ff563c17c3aa67642f0352b56".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==14,"material count");
@@ -48,7 +49,7 @@ final class Ct1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==3&&s.readUnsignedShort()==1&&s.readUnsignedShort()==2,"invalid SHM header");
             for(int g=0;g<3;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -72,13 +73,11 @@ final class Ct1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(1118953);require(raw.length==1118952,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 1118952);
         require(d.getAsJsonArray("anchors").size()==28&&d.getAsJsonArray("mounts").size()==12,"mount/anchor census");
         var ep=d.getAsJsonObject("effectParents");for(int g=0;g<19;g++){
-            require(ep.get(FIELD[g]).getAsString().equals("Housing"),"optical parent");var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"keys");
-            for(int i=0;i<FRAMES;i++){var a=keys.get(i).getAsJsonArray();require(a.size()==(g==1?4:3),"channels");for(int k=0;k<a.size();k++)authored[g][i][k]=num(a,k);}
+            require(ep.get(FIELD[g]).getAsString().equals("Housing"),"optical parent");
         }
         int triangles=0;
         for(var entry:f.getAsJsonArray("arrays")){

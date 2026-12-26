@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;import com.gtl.enhancedcore.common.syf.Syf1Motion;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -29,7 +30,7 @@ final class Syf1Mesh {
     }
     Syf1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.withoutRigidTracks(r);}
         require("SYF-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "25a2efa096f2c9512d138ee5f050eafbbaff311e216a6acd9c993c97e58eae7d".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==21,"material count");
@@ -43,7 +44,7 @@ final class Syf1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==14&&s.readUnsignedShort()==1&&s.readUnsignedShort()==13,"invalid SHM header");
             for(int g=0;g<14;g++){
                 var mesh=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -66,9 +67,8 @@ final class Syf1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(9390597);require(raw.length==9390596,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");
+        var b = in.readField(open(in, ".field.gz"), 9390596);
         int nfv=0,nft=0;for(var v:f.getAsJsonArray("arrays")){var a=v.getAsJsonObject();if(ids.get(a.get("material").getAsString())>=18){nfv+=a.get("vertices").getAsInt();nft+=a.get("triangles").getAsInt();}}
         require(nft==87056,"transparent count");film=ShmMesh.syphon(nfv,nft*3,in,11);var out=film.riftBytes();int base=0;
         fi=new int[nft*3];grp=new int[nft];centres=new float[18*nft];sorted=new long[nft];elements=ByteBuffer.allocateDirect(nft*12).order(ByteOrder.nativeOrder()).asIntBuffer();

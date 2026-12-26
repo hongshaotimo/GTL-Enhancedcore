@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.mixin.ftbchunks.client;
 
 import com.gtl.enhancedcore.client.performance.map.PackedMapImage;
+import com.gtl.enhancedcore.client.performance.map.MapRasterSnapshot;
 import com.gtl.enhancedcore.client.performance.map.MapRasterWorkers;
 import dev.ftb.mods.ftbchunks.client.FTBChunksClient;
 import dev.ftb.mods.ftbchunks.client.map.MapChunk;
@@ -44,8 +45,7 @@ public abstract class MapRegionPackedImageMixin {
             return;
         }
 
-        short[] heights = java.util.Arrays.copyOf(height, height.length), light = java.util.Arrays.copyOf(waterLightAndBiome, waterLightAndBiome.length);
-        int[] leaves = java.util.Arrays.copyOf(foliage, foliage.length), grassColors = java.util.Arrays.copyOf(grass, grass.length), waterColors = java.util.Arrays.copyOf(water, water.length);
+        var snapshot = MapRasterSnapshot.capture(height, waterLightAndBiome, foliage, grass, water);
         FTBChunksClient.MAP_EXECUTOR.execute(() -> {
             try {
                 if (enhanced$writeImages == null) {
@@ -55,9 +55,11 @@ public abstract class MapRegionPackedImageMixin {
                         enhanced$writeImages[i] = PackedMapImage.create(512, 512, BufferedImage.TYPE_INT_RGB);
                 }
                 var images = enhanced$writeImages;
-                MapRasterWorkers.populate(heights, light, leaves, grassColors, waterColors, images);
+                MapRasterWorkers.populate(snapshot, images);
                 enhanced$writeData(modified, images[0], images[1], images[2], images[3], images[4]);
             } catch (Exception error) {
+                // Workers cancelled by an interrupt may still own these output planes.
+                enhanced$writeImages = null;
                 System.getLogger("FTB Chunks").log(System.Logger.Level.ERROR,
                         "Failed saving map region " + region, error);
                 error.printStackTrace();

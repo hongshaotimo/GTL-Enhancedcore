@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -40,7 +41,7 @@ final class Aio1Mesh {
     }
     Aio1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 19, g -> (g<16?11:3), false);}
         require("AIO-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "b605a5d53b9bd8b5a6fc190534403ddcf0c87a0f31adf347574272d38bff87dd".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==22,"material count");
@@ -56,7 +57,7 @@ final class Aio1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); for(int j=0;j<3;j++)film[i-21][j]=num(a,j+1);colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==67&&s.readUnsignedShort()==1&&s.readUnsignedShort()==66,"invalid SHM header");
             for(int g=0;g<67;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -86,12 +87,8 @@ final class Aio1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(1685377);require(raw.length==1685376,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-        for(int g=0;g<19;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==(g<16?11:3),"optical channels");
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 1685376);
         int triangles=0;
         for(var entry:f.getAsJsonArray("arrays")){
             in.check();var a=entry.getAsJsonObject();int g=List.of(FIELD).indexOf(a.get("group").getAsString()),mat=ids.get(a.get("material").getAsString());
@@ -140,6 +137,6 @@ final class Aio1Mesh {
         int n=0;
         for(int i=0;i<nfilm;i++){var field=fields.get(filmPart[i]);if(!visible(field.group()))continue;float[] w=weights[field.group()];int k=i*36;float xx=centres[k],yy=centres[k+1],zz=centres[k+2];
             for(int j=0;j<11;j++){float a=w[j];xx+=a*centres[k+3+j*3];yy+=a*centres[k+4+j*3];zz+=a*centres[k+5+j*3];}int bits=Float.floatToRawIntBits(x*xx+y*yy+z*zz);int signed=bits^((bits>>31)&0x7fffffff);sorted[n++]=((long)signed<<32)|i;}
-        Arrays.sort(sorted,0,n);visibleFilm=n;
+        FilmOrder.sort(sorted,n);visibleFilm=n;
     }
 }

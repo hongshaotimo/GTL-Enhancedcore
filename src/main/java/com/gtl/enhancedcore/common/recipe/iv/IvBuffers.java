@@ -29,9 +29,13 @@ import org.gtlcore.gtlcore.integration.ae2.graph.GraphDispatchContext;
 
 /** Runtime guards are deliberately instance-local; no global current-controller or recipe cache. */
 public final class IvBuffers {
-    private static final Set<String> CONTROLLERS = Set.of("gtl_enhancedcore:plasma_machine_tool", "gtl_enhancedcore:hadron_catalytic_refinery",
-            "gtl_enhancedcore:quantum_mass_spectrum_array", "gtl_enhancedcore:superconducting_fusion_assembler",
-            "gtl_enhancedcore:universal_joint_factory", "gtl_enhancedcore:hydrothermal_leaching_complex");
+    private static final Set<ResourceLocation> CONTROLLERS = Set.of(
+            new ResourceLocation("gtl_enhancedcore:plasma_machine_tool"),
+            new ResourceLocation("gtl_enhancedcore:hadron_catalytic_refinery"),
+            new ResourceLocation("gtl_enhancedcore:quantum_mass_spectrum_array"),
+            new ResourceLocation("gtl_enhancedcore:superconducting_fusion_assembler"),
+            new ResourceLocation("gtl_enhancedcore:universal_joint_factory"),
+            new ResourceLocation("gtl_enhancedcore:hydrothermal_leaching_complex"));
     public static final String SAVE_KEY = "gtl_enhancedcore_iv_tasks";
     public static final String ROUTE_KEY = "gtl_enhancedcore_iv_route";
     public static final int MAX_QUEUED_DISPATCHES = 4096; // Does not limit the long amount in a dispatch.
@@ -45,11 +49,27 @@ public final class IvBuffers {
         // Part membership changes during client structure synchronization. It is a
         // server-owned input, not a model-render query (including Embeddium workers).
         if (machine.isRemote()) return List.of();
-        return machine.getParts().stream().filter(IvBuffers::compatible)
-                .map(part -> (MEPatternBufferPartMachine)part).toList();
+        List<MEPatternBufferPartMachine> buffers = null;
+        for (var part : machine.getParts()) {
+            if (!compatible(part)) continue;
+            if (buffers == null) buffers = new ArrayList<>(2);
+            buffers.add((MEPatternBufferPartMachine) part);
+        }
+        return buffers == null ? List.of() : List.copyOf(buffers);
     }
+
+    /** The server checks mode repeatedly during a work tick. Stop at the
+     * first isolated buffer without making a list or retaining stale parts. */
+    static boolean hasIsolatedBuffer(WorkableMultiblockMachine machine) {
+        if (machine.isRemote()) return false;
+        for (var part : machine.getParts()) {
+            if (compatible(part) && isolated((MEPatternBufferPartMachine) part)) return true;
+        }
+        return false;
+    }
+
     public static boolean targetController(Object controller) {
-        return controller instanceof TieredParallelMachine machine && CONTROLLERS.contains(machine.getDefinition().getId().toString())
+        return controller instanceof TieredParallelMachine machine && CONTROLLERS.contains(machine.getDefinition().getId())
                 || IvMachineScope.nativeTarget(controller);
     }
     public static boolean isolated(MEPatternBufferPartMachineBase buffer) {

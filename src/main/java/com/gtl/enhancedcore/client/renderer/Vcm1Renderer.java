@@ -57,6 +57,6 @@ public final class Vcm1Renderer {
       }
       return true;
     }
-    static void maps(ShaderInstance p,int mat){p.setSampler("GrainMap",ASSET.texture(24));p.setSampler("BaseMap",ASSET.texture(mat*2));p.setSampler("OrmMap",ASSET.texture(mat*2+1));}
+    static void maps(ShaderInstance p,int mat){p.setSampler("GrainMap",ASSET.sampler(24));p.setSampler("BaseMap",ASSET.sampler(mat*2));p.setSampler("OrmMap",ASSET.sampler(mat*2+1));}
     static void emission(ShaderInstance p,float[] c){p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]);}
 }

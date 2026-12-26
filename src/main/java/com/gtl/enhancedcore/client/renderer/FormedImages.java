@@ -52,6 +52,8 @@ final class FormedImages {
     }
 
     static InputStream open(String file) throws IOException {
+        var direct = DecoderArchive.material(ROOT.substring(1) + file);
+        if (direct != null) return direct;
         var in = FormedImages.class.getResourceAsStream(ROOT + file);
         if (in == null) throw new FileNotFoundException("Missing formed image " + file);
         return in;

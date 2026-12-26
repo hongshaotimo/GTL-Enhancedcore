@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -33,7 +34,7 @@ final class Elp1Mesh {
     }
     Elp1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 2, g -> (g==0?1:46), false);}
         require("ELP-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "8b7abd3d005cc0befdd009b91a8ee726d70958eb857f7c8c00af78bad3aaebcd".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==23,"material count");
@@ -49,7 +50,7 @@ final class Elp1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==4&&s.readUnsignedShort()==1&&s.readUnsignedShort()==3,"invalid SHM header");
             for(int g=0;g<4;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -74,17 +75,14 @@ final class Elp1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(246977);require(raw.length==246976,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 246976);
         var ep=d.getAsJsonObject("effectParents");var exposure=d.getAsJsonObject("exposure");
         require(Math.abs(exposure.get("plane").getAsFloat()-25.6)<.001&&exposure.getAsJsonArray("strokes").size()==45&&d.getAsJsonArray("anchors").size()==11,"focal plane/anchors");
         for(int j=0;j<FRAMES;j++){var axis=exposure.getAsJsonArray("drive").get(j).getAsJsonArray();
           require(Math.abs(num(axis,0)-com.gtl.enhancedcore.common.elp.Elp1Motion.x(j))<.0001 &&
                   Math.abs(num(axis,1)+com.gtl.enhancedcore.common.elp.Elp1Motion.z(j))<.0001,"wafer-relative focus");burn[j]=num(exposure.getAsJsonArray("burn"),j);}
-        for(int g=0;g<2;g++){parents[g]=java.util.List.of(SOLID).indexOf(ep.get(FIELD[g]).getAsString());require(parents[g]==(g==0?3:2),"optical parent");var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==(g==0?1:46),"optical channels");
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
+        for(int g=0;g<2;g++){parents[g]=java.util.List.of(SOLID).indexOf(ep.get(FIELD[g]).getAsString());require(parents[g]==(g==0?3:2),"optical parent");}
         int triangles=0;
         for(var entry:f.getAsJsonArray("arrays")){
             in.check();var a=entry.getAsJsonObject();int g=List.of(FIELD).indexOf(a.get("group").getAsString()),mat=ids.get(a.get("material").getAsString());
@@ -129,6 +127,6 @@ final class Elp1Mesh {
       float x=m.m02(),y=m.m12(),z=m.m22(),w=weights[0][0];int n=0;
       if(w>0)for(int i=0;i<nfilm;i++){int k=i*6;float xx=centres[k]+w*centres[k+3],yy=centres[k+1]+w*centres[k+4],zz=centres[k+2]+w*centres[k+5];
         int bits=Float.floatToRawIntBits(x*xx+y*yy+z*zz);int signed=bits^((bits>>31)&0x7fffffff);sorted[n++]=((long)signed<<32)|i;}
-      Arrays.sort(sorted,0,n);visibleFilm=n;
+      FilmOrder.sort(sorted,n);visibleFilm=n;
     }
 }

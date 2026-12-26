@@ -48,14 +48,14 @@ public final class Se1Renderer {
       double X=o.x+axis(box.maxX,box.maxY,box.maxZ,a.getX(),b.getX(),c.getX()),Y=o.y+axis(box.maxX,box.maxY,box.maxZ,a.getY(),b.getY(),c.getY()),Z=o.z+axis(box.maxX,box.maxY,box.maxZ,a.getZ(),b.getZ(),c.getZ());
       return e.getFrustum().isVisible(new net.minecraft.world.phys.AABB(x,y,z,X,Y,Z));
     }
-    static void solid(ShaderInstance s,Se1Mesh mesh,int g,Se1Mesh.Draw[] rs,boolean fx){for(var r:rs){int k=r.mat();if(k<13){s.safeGetUniform("Mode").set(0);s.setSampler("BaseMap",ASSET.texture(2*k));s.setSampler("OrmMap",ASSET.texture(2*k+1));}else{s.safeGetUniform("Mode").set(1);float[] rgba=mesh.color[k];s.safeGetUniform("Emission").set(rgba[0],rgba[1],rgba[2],fx?rgba[3]:.38f);}s.apply();mesh.solids[g].riftRange(r.first(),r.count());}}
+    static void solid(ShaderInstance s,Se1Mesh mesh,int g,Se1Mesh.Draw[] rs,boolean fx){for(var r:rs){int k=r.mat();if(k<13){s.safeGetUniform("Mode").set(0);s.setSampler("BaseMap",ASSET.sampler(2*k));s.setSampler("OrmMap",ASSET.sampler(2*k+1));}else{s.safeGetUniform("Mode").set(1);float[] rgba=mesh.color[k];s.safeGetUniform("Emission").set(rgba[0],rgba[1],rgba[2],fx?rgba[3]:.38f);}s.apply();mesh.solids[g].riftRange(r.first(),r.count());}}
     static void field(ShaderInstance s,Se1Mesh m,int g,int mat,float strength){float[] v=m.weights[g],c=m.color[mat];s.safeGetUniform("Weights0").set(v[0],v[1],v[2],v[3]);s.safeGetUniform("Weights1").set(v[4],v[5],0f);s.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]*strength);s.apply();}
     static boolean draw(GiantMachinePass pass,Matrix4f model,Matrix4f projection,float light,com.gtl.enhancedcore.common.se.Se1Clock cl,long now,float pt,boolean fx,net.minecraftforge.client.event.RenderLevelStageEvent ev,com.gtl.enhancedcore.common.structure.DraconicModel.Placement p){
         var s=program;if(s==null)return false;var m=ASSET.model();if(m==null)return false;float frame=cl.frame(now,pt);m.sample(frame);
         var delta=com.gtl.enhancedcore.common.structure.Se1Pose.at(frame);int drawn=0,rigid=0,fields=0,firstSection=128,lastSection=-1;
         pass.begin(s,projection,light);RenderSystem.enableDepthTest();RenderSystem.depthFunc(GL11.GL_LEQUAL);RenderSystem.disableCull();RenderSystem.depthMask(true);RenderSystem.disableBlend();
         s.safeGetUniform("Light").set(Math.max(.035f,Math.min(1.45f,light)));s.safeGetUniform("ProjMat").set(projection);
-        s.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);s.setSampler("GrainMap",ASSET.texture(26));s.safeGetUniform("ModelViewMat").set(model);
+        s.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);s.setSampler("GrainMap",ASSET.sampler(26));s.safeGetUniform("ModelViewMat").set(model);
         double h=ev==null?64:ev.getCamera().getPosition().subtract(p.center()).dot(new net.minecraft.world.phys.Vec3(p.y().getX(),p.y().getY(),p.y().getZ()));
         double chunks=Math.max(64,net.minecraft.client.Minecraft.getInstance().options.getEffectiveRenderDistance()*16.),far=projection.m32()/((double)projection.m22()+1.);
         if(!Double.isFinite(far)||far<=0||far>32768)far=chunks+96;double sx=1./Math.max(.25,Math.abs(projection.m00())),sy=1./Math.max(.25,Math.abs(projection.m11()));

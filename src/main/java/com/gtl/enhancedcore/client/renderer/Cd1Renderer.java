@@ -44,7 +44,7 @@ public final class Cd1Renderer {
       var p=program;if(p==null)return false;var m=ASSET.model();if(m==null)return false;m.sample(mv,st,tick,partFrame,fx);
       pass.begin(p,proj,light);RenderSystem.enableDepthTest();RenderSystem.depthFunc(GL11.GL_LEQUAL);RenderSystem.disableCull();
       RenderSystem.depthMask(true);RenderSystem.disableBlend();p.safeGetUniform("Light").set(Math.max(.035f,Math.min(1.45f,light)));p.safeGetUniform("ProjMat").set(proj);
-      p.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);p.setSampler("GrainMap",ASSET.texture(24));
+      p.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);p.setSampler("GrainMap",ASSET.sampler(24));
       for(int v=0;v<1;v++){int prev=-1;for(var part:m.solids){int g=part.group();
         if(prev!=g){prev=g;p.safeGetUniform("ModelViewMat").set(m.pose[v][g]);}int mat=part.mat();if(mat==26)continue;if(mat<12){maps(p,mat);p.safeGetUniform("Mode").set(0);}
         else{p.safeGetUniform("Mode").set(1);emission(p,m.colors[mat]);}p.apply();part.mesh().riftRange(part.first(),part.count());}}
@@ -63,7 +63,7 @@ public final class Cd1Renderer {
       }finally{RenderSystem.depthMask(true);RenderSystem.disableBlend();}
       return true;
     }
-    static void maps(ShaderInstance p,int mat){p.setSampler("BaseMap",ASSET.texture(mat*2));p.setSampler("OrmMap",ASSET.texture(mat*2+1));}
+    static void maps(ShaderInstance p,int mat){p.setSampler("BaseMap",ASSET.sampler(mat*2));p.setSampler("OrmMap",ASSET.sampler(mat*2+1));}
     static void field(ShaderInstance p,Cd1Mesh m,int view,Cd1Mesh.Field part){int g=part.group();p.safeGetUniform("ModelViewMat").set(m.pose[view][m.parent(g)]);var w=m.weights[view][g];p.safeGetUniform("Weights0").set(w[0],w[1],w[2],w[3]);p.safeGetUniform("Weights1").set(w[4],w[5],w[6],w[7]);p.safeGetUniform("Weights2").set(w[8],w[9],w[10],w[11]);p.safeGetUniform("Weights3").set(w[12],w[13]);}
     static void emission(ShaderInstance p,float[] c){p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]);}
 }

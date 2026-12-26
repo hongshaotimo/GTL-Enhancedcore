@@ -29,23 +29,32 @@ public final class GalaxyLinks {
         return machine != null && com.gtl.enhancedcore.common.config.GalaxyConnectionConfig.allows(machine.getDefinition().getId());
     }
     public static boolean installed(WorkableElectricMultiblockMachine machine) {
-        return allowed(machine) && machine.getParts().stream().anyMatch(p -> p instanceof GalaxyConnectionHatch h && !h.isSource());
+        if (!allowed(machine)) return false;
+        for (var part : machine.getParts())
+            if (part instanceof GalaxyConnectionHatch h && !h.isSource()) return true;
+        return false;
     }
     public static boolean active(WorkableElectricMultiblockMachine machine) {
         if (!allowed(machine) || !machine.isFormed() || !machine.isRecipeLogicAvailable()) return false;
-        return machine.getParts().stream().anyMatch(p -> p instanceof GalaxyConnectionHatch h && !h.isSource() && h.linkActive());
+        for (var part : machine.getParts())
+            if (part instanceof GalaxyConnectionHatch h && !h.isSource() && h.linkActive()) return true;
+        return false;
     }
     public static StellarVortexSpaceStationMachine linkedStation(WorkableElectricMultiblockMachine machine) {
-        if (!active(machine)) return null;
-        return machine.getParts().stream()
-                .filter(p -> p instanceof GalaxyConnectionHatch h && !h.isSource() && h.linkActive())
-                .map(p -> ((GalaxyConnectionHatch)p).sourceStation())
-                .filter(java.util.Objects::nonNull)
-                .findFirst().orElse(null);
+        if (!allowed(machine) || !machine.isFormed() || !machine.isRecipeLogicAvailable()) return null;
+        for (var part : machine.getParts()) {
+            if (part instanceof GalaxyConnectionHatch h && !h.isSource() && h.linkActive()) {
+                var station = h.sourceStation();
+                if (station != null) return station;
+            }
+        }
+        return null;
     }
     public static boolean hasThreadModifierHatch(WorkableElectricMultiblockMachine machine) {
-        return machine != null && machine.getParts().stream().anyMatch(
-                p -> p instanceof com.gtladd.gtladditions.api.machine.feature.IThreadModifierPart);
+        if (machine == null) return false;
+        for (var part : machine.getParts())
+            if (part instanceof com.gtladd.gtladditions.api.machine.feature.IThreadModifierPart) return true;
+        return false;
     }
     public static boolean crossRecipeEnabledByConnection(WorkableElectricMultiblockMachine machine) {
         return active(machine);
@@ -59,8 +68,8 @@ public final class GalaxyLinks {
     }
     public static boolean unlimited(WorkableElectricMultiblockMachine machine) {
         var station = linkedStation(machine);
-        return connectionProvidesUnlimitedCapacity(station != null, hasThreadModifierHatch(machine),
-                station == null ? 0 : station.installedArrays());
+        return station != null && connectionProvidesUnlimitedCapacity(true,
+                hasThreadModifierHatch(machine), station.installedArrays());
     }
     public static int connectionThreads(boolean linkActive, boolean hasThreadModifierHatch, int arrays, int original) {
         if (!linkActive) return original;
@@ -69,8 +78,8 @@ public final class GalaxyLinks {
     }
     public static int threads(WorkableElectricMultiblockMachine machine, int original) {
         var station = linkedStation(machine);
-        return connectionThreads(station != null, hasThreadModifierHatch(machine),
-                station == null ? 0 : station.installedArrays(), original);
+        return station == null ? original : connectionThreads(true,
+                hasThreadModifierHatch(machine), station.installedArrays(), original);
     }
     /** GTLCore's batch trait has 64 native threads plus the actual Omega grant. */
     public static int nativeMultipleRecipeThreads(WorkableElectricMultiblockMachine machine) {

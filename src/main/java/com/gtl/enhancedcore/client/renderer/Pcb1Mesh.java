@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -31,7 +32,7 @@ final class Pcb1Mesh {
     }
     Pcb1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.withoutRigidTracks(r);}
         require("PCB-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "1560b99956e6fd86c9abb64e91c07bb49212c72dc80eb31a7a8b0ee5a2edd1bf".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==15,"material count");
@@ -47,7 +48,7 @@ final class Pcb1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==3&&s.readUnsignedShort()==1&&s.readUnsignedShort()==2,"invalid SHM header");
             for(int g=0;g<3;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -74,8 +75,7 @@ final class Pcb1Mesh {
         }
         var f=d.getAsJsonObject("field");var ep=d.getAsJsonObject("effectParents");int[] wanted={0,0,1,1,1,1,2,2};
         for(int g=0;g<8;g++){parents[g]=List.of(SOLID).indexOf(ep.get(FIELD[g]).getAsString());require(parents[g]==wanted[g],"wrong effect parent");}
-        byte[] raw;try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(23953);require(raw.length==23952,"field size");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);int tris=0;int groupBits=0;
+        var b = in.readField(open(in, ".field.gz"), 23952);int tris=0;int groupBits=0;
         for(var entry:f.getAsJsonArray("arrays")){in.check();var a=entry.getAsJsonObject();int g=List.of(FIELD).indexOf(a.get("group").getAsString()),m=ids.get(a.get("material").getAsString());
          require(g>=0&&(groupBits&(1<<g))==0&&(g==0?m==10:g==1?m==11:m>=12),"field material");groupBits|=1<<g;
          int nv=a.get("vertices").getAsInt(),nt=a.get("triangles").getAsInt();require(nv>0&&nv<=82&&nt>0&&nt<=80&&(g!=0||nv==50),"field census");

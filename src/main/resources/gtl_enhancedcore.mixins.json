@@ -58,7 +58,6 @@
     "frs.Frs1ContactVolumesMixin",
     "cfr02.Cfr02ClockMixin",
     "cfr02.Cfr02ContactMixin",
-    "cfr02.Cfr02LegacyFitMixin",
     "iop.Iop1LifeMixin",
     "iop.Iop1PaidMixin",
     "iop.Iop1ConcurrentMixin",
@@ -99,7 +98,6 @@
     "dh.Dh2ConcurrentMixin",
     "dh.Dh2ChannelMixin",
     "dh.Dh2ContactVolumesMixin",
-    "dh.Dh2OldMixin",
     "dh.Dh2ProgressMixin",
     "dh.Dh2RefAccess",
     "eic2.Eic2ContactVolumesMixin",
@@ -154,7 +152,6 @@
     "hs.Hs3ConcurrentMixin",
     "hs.Hs3ChannelMixin",
     "hs.Hs3ContactVolumesMixin",
-    "hs.Hs3OldMixin",
     "hs.Hs3ProgressMixin",
     "hs.Hs3RefAccess",
     "fef.Fef1LifeMixin",
@@ -169,7 +166,6 @@
     "dfe.Dfe1ConcurrentMixin",
     "dfe.Dfe1ChannelMixin",
     "dfe.Dfe1ContactVolumesMixin",
-    "dfe.Dfe1OldMixin",
     "dfe.Dfe1ProgressMixin",
     "dfe.Dfe1RefAccess",
     "avd.Avd1LifeMixin",
@@ -534,7 +530,8 @@
     "led.Led1ConcurrentMixin",
     "led.Led1PaidMixin",
     "gtlcore.RelayTransfiniteCraftingMixin",
-    "throne.ThroneDropMixin"
+    "throne.ThroneDropMixin",
+    "performance.VolumeTickMixin"
   ],
   "client": [
     "client.ForeignOverlayPackMixin",
@@ -892,7 +889,11 @@
     "led.Led1CachedSceneMixin",
     "led.Led1CachedLayerMixin",
     "client.AfterlightMix",
-    "client.AfterlightWorldMixin"
+    "client.AfterlightWorldMixin",
+    "performance.client.ModelMetadataMixin",
+    "performance.client.SkyColorSamplingMixin",
+    "performance.client.BiomeColorVectorMixin",
+    "performance.client.OverworldFogVectorMixin"
   ],
   "refmap": "gtl_enhancedcore.refmap.json"
 }

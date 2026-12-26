@@ -34,7 +34,8 @@ public final class MachineResidency {
     private static long idleBudget = MachineAssetBudget.bytes(Runtime.getRuntime().maxMemory(), 0, 0);
     private static final ArrayList<Asset<?>> ASSETS = new ArrayList<>();
     private static final java.util.concurrent.ExecutorService DECODER = Executors.newSingleThreadExecutor(
-            Thread.ofPlatform().daemon(true).priority(Thread.NORM_PRIORITY - 1).name("Enhancedcore model decoder").factory());
+            task -> Thread.ofPlatform().daemon(true).priority(Thread.NORM_PRIORITY - 1)
+                    .name("Enhancedcore model decoder").unstarted(() -> DecoderArchive.runWorker(task)));
     private static MachineUpload<?> reading, uploading;
     private static long frame;
     private static boolean stopped;
@@ -125,10 +126,26 @@ public final class MachineResidency {
         }
 
         int texture(int slot) { return live.maps.ids[slot]; }
+        /** ShaderInstance takes Object. Reuse the wrapper owned by this exact GL generation. */
+        Integer sampler(int slot) {
+            var texture = live.maps.slots[slot];
+            return texture == null ? Integer.valueOf(0) : texture.sampler;
+        }
         boolean complete() { return live != null && live.ready == maps.length; }
         boolean failed() { return failed; }
 
         private boolean active() { return seen >= frame - 1 || mask; }
+
+        boolean recentlyVisible() {
+            return enabled && complete() && seen >= frame - 1;
+        }
+
+        /** Prefer returning to a recently visible model, without pinning it above the
+         * cache budget. Only restore an evicted model when the world is about to appear. */
+        void rememberForReturn(boolean imminent) {
+            if (imminent) request();
+            else if (live != null && seen < frame - 2) seen = frame - 2;
+        }
         private long weight() {
             if (live == null) return loading == null ? 0 : loading.bytes;
             if (loading == null || loading == live) return live.bytes;
@@ -154,8 +171,8 @@ public final class MachineResidency {
             return previous != null && previous.usable() ? previous.fingerprint() : null;
         }
 
-        void bind(int slot, MachineTexture image) {
-            loading.maps.install(slot, image.take(live == null ? null : live.maps.slots[slot]));
+        void bind(int slot, MachineTexture image, MachineTexture.Stored pinned) {
+            loading.maps.install(slot, image.take(live == null ? null : live.maps.slots[slot], pinned));
         }
 
         void accept(int slot, T model, List<ShmMesh> meshes, long bytes) {
@@ -310,7 +327,7 @@ public final class MachineResidency {
         }
         // No TTL: a turn, view-distance change or short absence must not throw away a hot set.
         // The finite active set always wins over the cache budget. Drain at most one cold set per frame.
-        if (bytes > idleBudget && oldest != null) {
+        if (bytes - MachineTexture.sharedBytes() > idleBudget && oldest != null) {
             cancel(oldest);
             oldest.release();
         }
@@ -324,6 +341,9 @@ public final class MachineResidency {
             transfer();
         } else {
             trim();
+            // A verified resident handle needs no GL upload. Let one such slot finish
+            // before the next frame without waiting, polling or increasing the upload budget.
+            if (uploading == null && reading != null && reading.reusedTextureReady()) transfer();
             dispatch();
         }
     }

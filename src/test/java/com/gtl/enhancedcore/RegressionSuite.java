@@ -48,6 +48,7 @@ public final class RegressionSuite {
         assertions += com.gtl.enhancedcore.client.renderer.MachineAssetBudgetRegression.run();
         assertions += com.gtl.enhancedcore.common.structure.ShellWireRegression.run();
         assertions += com.gtl.enhancedcore.client.renderer.MachineTextureReloadRegression.run();
+        assertions += com.gtl.enhancedcore.client.renderer.OpticalRowsRegression.run();
         assertions += com.gtl.enhancedcore.common.structure.StructureStorageRegression.run();
         assertions += com.gtl.enhancedcore.common.performance.PatternSlotStorageRegression.run();
         assertions += com.gtl.enhancedcore.common.structure.GateRigRegression.run();
@@ -97,6 +98,7 @@ public final class RegressionSuite {
         assertions += DismantleResumeLayoutsRegression.run();
         assertions += DismantleMaterialIndexRegression.run();
         assertions += TerminalDismantleConfigRegression.run();
+        assertions += FileRefreshRegression.run();
         assertions += CraftingTreeBudgetRegression.run();
         assertions += ExtremeReactorRegression.run();
         assertions += ConfigEditorRegression.run();

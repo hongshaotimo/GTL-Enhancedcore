@@ -1,4 +1,6 @@
 package com.gtl.enhancedcore.client.renderer;
+
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.structure.Se1Pose;
@@ -9,7 +11,7 @@ final class Se1Mesh{
  static final String[] MAT={"Ink","Armour","Slate","Machined","Nickel","Edge","Gasket","Signal","Ocean","Tread","Solar","Tint","Stripe","Trim","Marker","Beacon","Amber","Proceed","BeaconBlue"};
  static int mat(String n)throws IOException {int i=Arrays.asList(MAT).indexOf(n);req(i>=0);return i;}
  static InputStream open(MachineUpload<?> u,String suffix)throws IOException{return ((net.minecraft.server.packs.resources.ResourceProvider)u).open(GTLEnhancedcore.id(ROOT+suffix));}
- static JsonObject json(MachineUpload<?> u,String suffix)throws IOException{try(var r=new InputStreamReader(open(u,suffix),StandardCharsets.UTF_8)){return JsonParser.parseReader(r).getAsJsonObject();}}
+ static JsonObject json(MachineUpload<?> u,String suffix)throws IOException{try(var r=new InputStreamReader(open(u,suffix),StandardCharsets.UTF_8)){return ".timeline.json".equals(suffix) ? MeshTimeline.withoutRigidTracks(r) : JsonParser.parseReader(r).getAsJsonObject();}}
  static void req(boolean c)throws IOException{if(!c)throw new IOException("SE-1 geometry does not match manifest");}
  record Draw(int mat,int first,int count){}
  record Bucket(AABB box,Draw[] ranges){}
@@ -22,7 +24,7 @@ final class Se1Mesh{
  Se1Mesh(MachineUpload<?> u)throws IOException{
  var d=json(u,".timeline.json");req(d.get("version").getAsString().equals("SE-1")&&d.get("gridSha256").getAsString().equals("f86f5d8b99fd691690d5908a8295118f18c4b064011c2730859faf0ef349c0f7")&&d.get("tetherCap").getAsInt()==16384);
  for(var k:d.getAsJsonObject("emissive").entrySet()){var c=color[mat(k.getKey())];var a=k.getValue().getAsJsonArray();for(int i=0;i<3;i++)c[i]=a.get(0).getAsJsonArray().get(i).getAsFloat();c[3]=a.get(1).getAsFloat();}
- try(var in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(u,".bin.gz"))))){
+ try(var in=PackedShm.openForUpload(open(u,".bin.gz"))){
  req(in.readInt()==0x53484d31&&in.readUnsignedShort()==4&&in.readUnsignedShort()==1&&in.readUnsignedShort()==3);
  int triangles=0;for(int i=0;i<4;i++){var m=solids[i]=ShmMesh.read(in,u);groups[i]=ranges(d.getAsJsonObject("shmRanges").getAsJsonArray(BODY[i]),m.indexCount());int end=0;for(var r:groups[i]){req(r.first==end);end+=r.count;}req(end==m.indexCount());triangles+=end/3;}req(triangles==61220);
  for(int g=0;g<3;g++){req(in.readShort()==-1&&in.readShort()==g+1&&in.readByte()==0&&in.readByte()==g&&in.readUnsignedShort()==6001);

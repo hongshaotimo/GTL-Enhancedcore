@@ -10,7 +10,7 @@ import time
 import uuid
 import zipfile
 
-from memory_client import ROOT, DEFAULT_JAVA, allowed, compile_agent, mod_ids, read_lease, sha256
+from memory_client import ROOT, DEFAULT_SOURCE, DEFAULT_JAVA, allowed, compile_agent, mod_ids, read_lease, sha256
 
 AUDIT = ROOT / '_audit/framepacing-opt-20261020'
 STRUCTURE_AUDIT = ROOT / '_audit/structure-inventory-20261021'
@@ -24,6 +24,59 @@ def runtime_failure_signals(path):
     return [{'line': number, 'text': line.strip()[:1000]}
             for number, line in enumerate(path.read_text(encoding='utf-8', errors='replace').splitlines(), 1)
             if any(signature in line for signature in signatures)]
+
+
+def stage_core(core, target, *, independent=False):
+    """Share project-built test inputs only. Keep player files and mutable fixtures separate."""
+    origin = core.resolve(strict=True)
+    destination = target / 'mods' / core.name
+    scratch = (ROOT / '_work').resolve()
+    libs = (ROOT / 'build/libs').resolve()
+    if (not independent and destination.parent.resolve().is_relative_to(scratch)
+            and (origin.parent == libs or origin.is_relative_to(scratch))
+            and 'mods' not in (part.lower() for part in origin.parts)
+            and origin.suffix.lower() == '.jar' and not core.is_symlink()):
+        try:
+            os.link(origin, destination)
+        except FileExistsError:
+            raise
+        except OSError:
+            pass  # Separate volumes or a filesystem without hard links.
+        else:
+            return 'temporary-link'
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(destination)
+    shutil.copy2(origin, destination)
+    return 'private-copy'
+
+
+def lease_core(leases, core, target, receipt):
+    path = target / 'mods' / core.name
+    leases.enter_context(read_lease(path))
+    if sha256(path) != receipt['coreSha256']:
+        raise ValueError('Core changed since prepare')
+    if receipt.get('coreStorage') == 'temporary-link':
+        if not path.samefile(core):
+            raise ValueError('Staged core link replaced since prepare')
+        return path.stat()
+    return None
+
+
+def release_core_link(core, target, identity):
+    """Drop just the temporary directory entry after this exact child exited."""
+    if identity is None:
+        return False
+    alias = target / 'mods' / core.name
+    try:
+        if (alias.is_symlink() or not alias.resolve().is_relative_to((ROOT / '_work').resolve())
+                or not os.path.samestat(alias.stat(), identity) or not alias.samefile(core)
+                or alias.resolve() == core.resolve()):
+            return False
+        alias.unlink()
+        return True
+    except OSError:
+        # Leave a busy link or an orphaned snapshot for later inspection.
+        return False
 
 
 def prepare(args, target):
@@ -58,7 +111,8 @@ def prepare(args, target):
         else:
             os.link(jar, destination)
         inputs.append({'source': str(jar), 'sha256': sha256(jar)})
-    shutil.copy2(args.core, target / 'mods' / args.core.name)
+    storage = stage_core(args.core, target, independent=bool(
+        getattr(args, 'prepare_only', False) or profile and (profile.get('copy_mods') or profile.get('keep_core'))))
     if args.probe:
         shutil.copy2(args.probe, target / 'mods' / args.probe.name)
     audit_class = profile['class'] if profile else ('StructureInventoryClientChecks' if args.structure_inventory else 'FramePacingClientChecks')
@@ -134,7 +188,7 @@ def prepare(args, target):
         else 'isolated title-screen frame-pacing transform audit\n'
     (target / marker).write_text(marker_text, encoding='utf-8')
     receipt = {'source': str(source), 'target': str(target), 'sourceWorldRead': False, 'worldOpened': False,
-               'coreSha256': sha256(args.core), 'helperSha256': sha256(target / 'mods' / helper_name),
+               'coreStorage': storage, 'coreSha256': sha256(args.core), 'helperSha256': sha256(target / 'mods' / helper_name),
                'inputs': inputs, 'copiedDirectories': copied, 'launchArgsSha256': sha256(target / 'launch.args')}
     (target / 'inputs.json').write_text(json.dumps(receipt, indent=2), encoding='utf-8')
     return receipt
@@ -151,6 +205,7 @@ def run(args, target, receipt):
     profile = getattr(args, 'audit_profile', None) or {}
     client_log = target / profile.get('client_log', 'client.log')
     with ExitStack() as leases, client_log.open('w', encoding='utf-8') as log:
+        identity = lease_core(leases, args.core, target, receipt)
         for item in receipt['inputs']:
             dependency = Path(item['source'])
             if profile.get('copy_mods'):
@@ -175,13 +230,14 @@ def run(args, target, receipt):
             except subprocess.TimeoutExpired:
                 process.kill()
                 code = process.wait(timeout=15)
+    released = release_core_link(args.core, target, identity)
     profile = getattr(args, 'audit_profile', None)
     path = target / (profile['output'] if profile else ('structure-inventory.json' if args.structure_inventory else 'frame-pacing-checks.json'))
     checks = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
     runtime_errors = runtime_failure_signals(client_log)
     complete = code == 0 and checks.get('status') == 'PASS' and not runtime_errors
     result = {'complete': complete, 'pid': process.pid, 'exitCode': code, 'seconds': time.monotonic() - started,
-              'coreSha256': receipt['coreSha256'], 'checks': checks,
+              'coreSha256': receipt['coreSha256'], 'coreLinkReleased': released, 'checks': checks,
               'runtimeErrorCount': len(runtime_errors), 'runtimeErrors': runtime_errors[:20]}
     (target / (profile.get('run_output', 'run.json') if profile else 'run.json')).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print(json.dumps(result, ensure_ascii=False), flush=True)
@@ -191,7 +247,7 @@ def run(args, target, receipt):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name', required=True)
-    parser.add_argument('--source', type=Path, default=Path('C:/Minecraft/.minecraft/versions/GregTech Leisure-Enhanced'))
+    parser.add_argument('--source', type=Path, default=DEFAULT_SOURCE)
     parser.add_argument('--core', type=Path, required=True)
     parser.add_argument('--helper', type=Path, required=True)
     parser.add_argument('--probe', type=Path, help='Candidate FrameProbe JAR for real Forge JFR lifecycle check')

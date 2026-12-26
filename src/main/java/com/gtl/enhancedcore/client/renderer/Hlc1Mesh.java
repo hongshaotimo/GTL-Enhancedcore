@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -52,7 +53,7 @@ final class Hlc1Mesh {
     }
     Hlc1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 6, g -> 21, false);}
         require("HLC-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "4fa7024b50b7999d6b04a0cba0f815c9c29fc35164df2cc07f0ae8497d16ad52".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==23,"material count");
@@ -69,7 +70,7 @@ final class Hlc1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==3&&s.readUnsignedShort()==1&&s.readUnsignedShort()==2,"invalid SHM header");
             for(int g=0;g<3;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -91,12 +92,8 @@ final class Hlc1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(2823713);require(raw.length==2823712,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-        for(int g=0;g<6;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==21,"optical channels");
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 2823712);
         int triangles=0;
         for(var entry:f.getAsJsonArray("arrays")){
             in.check();var a=entry.getAsJsonObject();int g=List.of(FIELD).indexOf(a.get("group").getAsString()),mat=ids.get(a.get("material").getAsString());
@@ -139,6 +136,6 @@ final class Hlc1Mesh {
     void sort(Matrix4f m,boolean effects){int n=0;float x=m.m02(),y=m.m12(),z=m.m22();for(int j=0;j<optics.size();j++){var op=optics.get(j);
        if(op.group>=0){if(!effects||!on[op.group])continue;op.update(weights[op.group]);}
        for(int i=0;i<op.count;i+=3){var c=op.centres;int bits=Float.floatToRawIntBits(x*c[i]+y*c[i+1]+z*c[i+2]);int signed=bits^((bits>>31)&0x7fffffff);sorted[n++]=((long)signed<<32)|((long)j<<24)|i;}}
-       Arrays.sort(sorted,0,n);used=n;
+       FilmOrder.sort(sorted,n);used=n;
     }
 }

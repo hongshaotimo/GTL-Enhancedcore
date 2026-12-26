@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 
 
 import com.google.gson.*;
@@ -14,7 +16,6 @@ import java.nio.charset.StandardCharsets;
 
 import java.util.*;
 
-import java.util.zip.GZIPInputStream;
 
 import org.joml.Matrix4f;
 
@@ -71,7 +72,7 @@ final class Hfbr1Mesh {
 
         JsonObject d;
 
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 7, null, false);}
 
         require("HFBR-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
 
@@ -100,7 +101,7 @@ final class Hfbr1Mesh {
 
         }
 
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
 
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==8&&s.readUnsignedShort()==1&&s.readUnsignedShort()==7,"invalid SHM header");
 
@@ -142,17 +143,10 @@ final class Hfbr1Mesh {
 
         }
 
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
+        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");
+        var b = in.readField(open(in, ".field.gz"), 3361652);
 
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(3361653);require(raw.length==3361652,"field length");}
-
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-
-        for(int g=0;g<7;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==ft.getAsJsonObject(FIELD[g]).getAsJsonArray("channels").size()&&a.size()<=20,"optical channels");
-
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
+        
 
         int nfv=0,nft=0;for(var el:f.getAsJsonArray("arrays")){var a=el.getAsJsonObject();if(ids.get(a.get("material").getAsString())>=15){nfv+=a.get("vertices").getAsInt();nft+=a.get("triangles").getAsInt();}}
         film=ShmMesh.aep(nfv,nft*3,in);var merged=film.riftBytes();var inds=merged.duplicate().order(ByteOrder.LITTLE_ENDIAN);inds.position(nfv*104);int fv=0,fi=0;
@@ -180,27 +174,25 @@ final class Hfbr1Mesh {
                  merged.putFloat(g).putFloat(mat-15).putFloat(0);}
                for(int it=0;it<nt;it++){float[] center=new float[15];for(int j=0;j<3;j++){int v=b.getInt(idx+4*(it*3+j));require(v>=0&&v<nv,"film index");inds.putInt(fv+v);for(int ch=-1;ch<4;ch++){int at=(ch<0?p:delta[ch])+12*v;for(int dim=0;dim<3;dim++)center[3*(ch+1)+dim]+=b.getFloat(at+4*dim)/3f;}}
                   sheets.add(new Sheet(g,fi,center));fi+=3;}fv+=nv;triangles+=nt;continue;}
-            var batches=new LinkedHashMap<Integer,ArrayList<Integer>>();
-
-            for(int t=0;t<nt;t++){int bits=0;for(int j=0;j<3;j++){int v=b.getInt(idx+(3*t+j)*4);require(v>=0&&v<nv,"index");bits|=mask[v];}
-
-              require(Integer.bitCount(bits)<=6,"unrepresented additive channel");batches.computeIfAbsent(bits,k->new ArrayList<>()).add(t);}
-
-            for(var en:batches.entrySet()){
-
-               int bits=en.getKey();int[] ch=new int[Integer.bitCount(bits)];for(int j=0;bits!=0;j++){ch[j]=Integer.numberOfTrailingZeros(bits);bits&=bits-1;}
-
-               var ts=en.getValue();var vs=new LinkedHashMap<Integer,Integer>();for(int tri:ts)for(int j=0;j<3;j++){int v=b.getInt(idx+(3*tri+j)*4);vs.computeIfAbsent(v,k->vs.size());}
-
+            var batches = in.batches();
+            batches.split(b, idx, nt, mask, -1);
+            for (int partIndex = 0; partIndex < batches.size(); partIndex++) {
+               var ts = batches.part(partIndex);
+               int[] ch = ts.channels();
+               var vs = batches.vertices(b, idx, ts);
                var mesh=ShmMesh.aep(vs.size(),ts.size()*3,in);var dest=mesh.riftBytes();
 
-               for(int v:vs.keySet()){for(int j=0;j<3;j++)dest.putFloat(b.getFloat(p+12*v+4*j));for(int j=0;j<2;j++)dest.putFloat(b.getFloat(uv+8*v+4*j));
+               for (int vertexIndex = 0; vertexIndex < vs.size(); vertexIndex++) {
+                 int v = vs.at(vertexIndex);
+                 for(int j=0;j<3;j++)dest.putFloat(b.getFloat(p+12*v+4*j));for(int j=0;j<2;j++)dest.putFloat(b.getFloat(uv+8*v+4*j));
 
                  for(int k=0;k<6;k++)for(int j=0;j<3;j++)dest.putFloat(k<ch.length?b.getFloat(delta[ch[k]]+12*v+4*j):0);
 
                  for(int j=0;j<3;j++)dest.putFloat(j==1?1f:0f);}
 
-               int first=0;for(int tri:ts){float[] center=mat<15?null:new float[3*(ch.length+1)];for(int j=0;j<3;j++){int v=b.getInt(idx+4*(3*tri+j));dest.putInt(vs.get(v));
+               int first=0;for (int triIndex = 0; triIndex < ts.size(); triIndex++) {
+                 int tri = ts.triangle(triIndex);
+                 float[] center=mat<15?null:new float[3*(ch.length+1)];for(int j=0;j<3;j++){int v=b.getInt(idx+4*(3*tri+j));dest.putInt(vs.get(v));
 
                  if(center!=null)for(int k=-1;k<ch.length;k++){int off=(k<0?p:delta[ch[k]])+12*v;for(int ax=0;ax<3;ax++)center[3*(k+1)+ax]+=b.getFloat(off+4*ax)/3;}}
 
@@ -244,5 +236,5 @@ final class Hfbr1Mesh {
       }
     }
     void sortFilm(){int n=0;var m=pose[0][0];for(int i=0;i<sheets.size();i++){var sh=sheets.get(i);int g=sh.part();if(!visible[0][g])continue;var a=sh.center();var w=weights[0][g];float x=a[0],y=a[1],z=a[2];for(int k=0;k<4;k++){x+=a[3*k+3]*w[k];y+=a[3*k+4]*w[k];z+=a[3*k+5]*w[k];}int raw=Float.floatToRawIntBits(x*m.m02()+y*m.m12()+z*m.m22()+m.m32());int ordered=raw^((raw>>31)&0x7fffffff);sorted[n++]=((long)ordered<<32)|i;}
-     Arrays.sort(sorted,0,n);nsorted=n;}
+     FilmOrder.sort(sorted,n);nsorted=n;}
 }

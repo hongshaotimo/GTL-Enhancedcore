@@ -19,7 +19,13 @@ public abstract class DraconicBlockCollisionsMixin {
             at = @At("HEAD"), cancellable = true)
     private void enhancedcore$cachedCollision(BlockGetter world, BlockPos pos, CallbackInfoReturnable<VoxelShape> cir) {
         if (world instanceof Level level) {
-            var shape = DraconicVolumes.of(level).collision(pos, (BlockState) (Object) this);
+            var state = (BlockState) (Object) this;
+            var volumes = DraconicVolumes.of(level);
+            // The two paths share shape(pos, state, includeModelInAir). The extra
+            // contact layers only contribute inside air. For an occupied cell,
+            // keep all hidden casing/press overrides without entering every
+            // machine's air callback twice per block notification.
+            var shape = state.isAir() ? volumes.collision(pos, state) : volumes.outline(pos, state);
             if (shape != null) cir.setReturnValue(shape);
         }
     }

@@ -7,12 +7,18 @@ import net.minecraft.server.packs.resources.ResourceProvider;
 import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL30;
+import org.lwjgl.system.MemoryUtil;
 
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InterruptedIOException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.zip.GZIPInputStream;
 
 /** Exclusive ownership moves from the decoder to the render thread. A ticket is never
  * partially published: cancellation either leaves it to the decoder or closes it here. */
@@ -26,8 +32,12 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
     final MachineResidency.DrawClock clock;
     private List<ShmMesh> meshes = new ArrayList<>();
     private byte[] scratch;
+    private ByteBuffer field;
+    private MeshBatches batches;
     private T model;
-    private final MachineTexture.Fingerprint previous;
+    private final MachineTexture.Fingerprint previous, shared;
+    // Render thread only. The worker gets the immutable fingerprint, never the GL object.
+    private MachineTexture.Stored pinned;
     private MachineTexture image;
     private long bytes;
     private int cursor;
@@ -40,11 +50,17 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
         this.owner = owner;
         this.slot = slot;
         this.previous = slot < 0 ? null : owner.previous(slot);
+        this.pinned = slot < 0 ? null : MachineTexture.pin(owner.maps[slot]);
+        this.shared = pinned == null ? null : pinned.fingerprint();
         this.clock = clock;
         this.textures = textures;
     }
 
     @Override public Optional<Resource> getResource(ResourceLocation path) { return source.getResource(path); }
+
+    @Override public InputStream open(ResourceLocation path) throws IOException {
+        return DecoderArchive.openSelected(path, source.getResourceOrThrow(path));
+    }
 
     void check() throws IOException {
         if (cancelled) throw new InterruptedIOException("Discarding obsolete model upload");
@@ -62,18 +78,57 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
         return scratch;
     }
 
+    MeshBatches batches() {
+        if (batches == null) batches = new MeshBatches();
+        return batches;
+    }
+
+    /** Temporary random access to optical morphs, valid only during loader.read.
+     * Loaders copy samples into their owned meshes before returning. */
+    ByteBuffer readField(InputStream compressed, int length) throws IOException {
+        try (compressed) {
+            check();
+            if (field != null || length < 1 || length > (32 << 20)) throw new IOException("Invalid optical field size");
+            try (var stream = new DataInputStream(new GZIPInputStream(compressed, 16384))) {
+                field = MemoryUtil.memAlloc(length).order(ByteOrder.LITTLE_ENDIAN);
+                byte[] buffer = scratch();
+                while (field.hasRemaining()) {
+                    check();
+                    int size = Math.min(field.remaining(), buffer.length);
+                    stream.readFully(buffer, 0, size);
+                    field.put(buffer, 0, size);
+                }
+                if (stream.read() != -1) throw new IOException("Trailing optical field data");
+                return field.flip();
+            }
+        }
+    }
+
+    private void releaseField() {
+        if (field != null) {
+            MemoryUtil.memFree(field);
+            field = null;
+        }
+    }
+
     @Override public void run() {
         try {
             check();
             if (slot < 0) model = owner.loader.read(this);
             else {
-                image = new MachineTexture(source, owner.maps[slot], previous);
+                image = new MachineTexture(source, owner.maps[slot], previous, shared);
                 bytes = image.bytes();
             }
         } catch (IOException | RuntimeException | LinkageError error) {
             failure = error;
+        } catch (Error fatal) {
+            // The completion signal in finally must never publish a partially decoded model.
+            failure = fatal;
+            throw fatal;
         } finally {
+            releaseField();
             scratch = null;
+            batches = null;
             synchronized (this) {
                 if (!cancelled) prepared = true;
             }
@@ -83,7 +138,13 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
 
     boolean prepared() { return prepared; }
 
+    // Read the volatile completion flag before touching the worker's image.
+    boolean reusedTextureReady() {
+        return prepared && failure == null && image != null && image.borrowed();
+    }
+
     void cancel() {
+        unpin();
         synchronized (this) {
             cancelled = true;
             if (!prepared) return;
@@ -112,9 +173,16 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
     }
 
     void commit() {
-        if (image != null) owner.bind(slot, image);
+        if (image != null) owner.bind(slot, image, pinned);
+        unpin();
         owner.accept(slot, model, meshes, bytes);
         meshes = List.of();
+    }
+
+    private void unpin() {
+        if (pinned == null) return;
+        pinned.unpin();
+        pinned = null;
     }
 
     static void release(List<ShmMesh> meshes) {
@@ -129,6 +197,7 @@ final class MachineUpload<T> implements ResourceProvider, Runnable, AutoCloseabl
     }
 
     @Override public void close() {
+        releaseField();
         release(meshes);
         if (image != null) image.close();
     }
