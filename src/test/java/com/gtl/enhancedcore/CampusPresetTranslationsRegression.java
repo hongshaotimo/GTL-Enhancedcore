@@ -27,6 +27,8 @@ final class CampusPresetTranslationsRegression {
         for (String locale : List.of("zh_cn", "en_us")) {
             JsonObject language = JsonParser.parseString(Files.readString(Path.of(
                     "src/main/resources/assets/gtl_enhancedcore/lang/" + locale + ".json"))).getAsJsonObject();
+            for (String key : List.of("planned_map", "planned_and_live", "pending"))
+                translated(language, "gtl_enhancedcore.campus.teleport." + key, locale);
             for (var definition : CampusPresetRegistry.definitions()) {
                 translated(language, definition.nameKey(), locale);
                 translated(language, definition.descriptionKey(), locale);

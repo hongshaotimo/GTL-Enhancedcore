@@ -8,9 +8,6 @@ import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlannedCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import com.gtl.enhancedcore.common.world.plot.PlotPreviewRaster;
-import com.google.gson.JsonParser;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -174,23 +171,23 @@ public final class CampusPlanScreen extends Screen {
     }
     private void rebuildSearchAliases() {
         searchAliases.clear();
-        Map<String, List<String>> members = new HashMap<>();
-        String catalog = FileCampus.of(settings.campusPresetId()).catalogResource();
-        try (var reader = new InputStreamReader(CampusPlanScreen.class.getResourceAsStream(catalog), StandardCharsets.UTF_8)) {
-            var root = JsonParser.parseReader(reader).getAsJsonObject();
-            for (var entry : root.getAsJsonArray(root.has("reservations") ? "reservations" : "machines")) {
-                var reservation = entry.getAsJsonObject();
-                if (!reservation.has("memberIds")) continue;
-                members.put(reservation.get("id").getAsString(), reservation.getAsJsonArray("memberIds").asList().stream()
-                        .map(value -> value.getAsString()).toList());
-            }
-        } catch (java.io.IOException error) { throw new IllegalStateException("Cannot read campus search names", error); }
+        var campus = FileCampus.of(settings.campusPresetId());
         for (var target : plan.targets()) {
             List<String> aliases = new ArrayList<>(); aliases.add(name(target).getString());
-            if (target.plot() != null) {
-                for (String id : members.getOrDefault(target.plot().id(), List.of(target.plot().id()))) {
-                    aliases.add(id); aliases.add(BuiltInRegistries.BLOCK.get(new ResourceLocation(id)).getName().getString());
-                }
+            List<String> ids = switch (target.kind()) {
+                case MACHINE -> campus.searchIds(target.plot());
+                case WORKSHOP -> campus.workshopIds(target.ordinal() - 1);
+                case AE_CORE -> List.of();
+            };
+            for (String id : ids) {
+                aliases.add(id);
+                var key = new ResourceLocation(id);
+                if (BuiltInRegistries.BLOCK.containsKey(key))
+                    aliases.add(BuiltInRegistries.BLOCK.get(key).getName().getString());
+                // Replaced controllers may keep a translated label but no longer exist in the registry.
+                String label = "gtl_enhancedcore.campus.sign.machine." + id.replace(':', '.') + ".0";
+                String translated = Component.translatable(label).getString();
+                if (!translated.equals(label) && !translated.isBlank()) aliases.add(translated);
             }
             searchAliases.put(target.index(), CampusPlotSearch.prepare(aliases));
         }
@@ -270,13 +267,6 @@ public final class CampusPlanScreen extends Screen {
             case WORKSHOP -> tp("workshop_name", target.ordinal());
         };
     }
-    private Component sessionName(CampusPlanAccess.Target target) {
-        if (target.plot() != null) {
-            if (target.plot().id().equals("gtceu:assembly_line") && !target.plot().displayNameKey().isEmpty()) return tp("assembly_line_name");
-            if (target.plot().id().equals("gtceu:nano_forge_1") && !target.plot().displayNameKey().isEmpty()) return tp("nano_forge_name");
-        }
-        return name(target);
-    }
     private Component details(CampusPlanAccess.Target target) {
         if (target.kind() != CampusPlanAccess.Kind.MACHINE) return tp(
                 target.kind() == CampusPlanAccess.Kind.AE_CORE ? "ae_use" : "workshop_use")
@@ -304,12 +294,17 @@ public final class CampusPlanScreen extends Screen {
         double minZ = worldBounds.minZ() + (mapTop - mapY()) * worldBounds.depth() / side();
         var viewport = new PlotPreviewRaster.CampusViewport(minX, minZ,
                 (mapRightEdge - mapLeftEdge) * worldBounds.width() / side(), (mapBottom - mapTop) * worldBounds.depth() / side());
-        if (session == null) map.draw(g, settings, mapLeftEdge, mapTop, mapRightEdge - mapLeftEdge, mapBottom - mapTop, viewport);
-        else {
+        map.draw(g, settings, mapLeftEdge, mapTop, mapRightEdge - mapLeftEdge, mapBottom - mapTop, viewport);
+        if (session != null) {
             int regions = liveMap.draw(g, ResourceKey.create(Registries.DIMENSION, session.dimension), mapLeftEdge, mapTop,
                     mapRightEdge - mapLeftEdge, mapBottom - mapTop, minX, minZ, viewport.width(), viewport.depth());
-            if (regions == 0) g.drawCenteredString(font, tp("live_map_waiting"),
-                    (mapLeftEdge + mapRightEdge) / 2, (mapTop + mapBottom) / 2 - font.lineHeight / 2, GuiStyle.DARK_SECONDARY);
+            if (!statusVisible && map.ready()) {
+                var layer = tp(regions == 0 ? "planned_map" : "planned_and_live");
+                int labelWidth = Math.min(font.width(layer), baseSize - 16);
+                g.fill(mapLeftEdge + 2, mapBottom - 16, mapLeftEdge + labelWidth + 12, mapBottom - 2, 0xdd171d22);
+                g.drawString(font, font.plainSubstrByWidth(layer.getString(), labelWidth),
+                        mapLeftEdge + 7, mapBottom - 13, GuiStyle.DARK_TEXT, false);
+            }
         }
         if (session == null) mapLabel(g, tr("campus_ae_short"), (aeBounds.minX() + aeBounds.maxX()) / 2.0, (aeBounds.minZ() + aeBounds.maxZ()) / 2.0);
         for (var target : workshopLabels) {
@@ -327,7 +322,7 @@ public final class CampusPlanScreen extends Screen {
         else g.drawString(font, font.plainSubstrByWidth(searchStatus().getString(), width - 24), 12, searchStatusY,
                 !searchText.isBlank() && searchMatches.isEmpty() ? GuiStyle.DARK_ERROR : GuiStyle.DARK_SECONDARY, false);
         if (session != null) {
-            if (statusVisible && !pending) {
+            if (statusVisible) {
                 var lines = font.split(status, baseSize - 16);
                 int y = mapBottom - 8 - lines.size() * (font.lineHeight + 2);
                 g.fill(mapLeftEdge + 4, y - 4, mapRightEdge - 4, mapBottom - 4, 0xe01a2026);
@@ -338,7 +333,7 @@ public final class CampusPlanScreen extends Screen {
             }
             super.render(g, mx, my, partial);
             if (inMap(mx, my) && !dragged && hover != null) {
-                g.renderTooltip(font, font.split(sessionName(hover), Math.min(320, width - 20)), mx, my);
+                g.renderTooltip(font, font.split(name(hover), Math.min(320, width - 20)), mx, my);
             }
             return;
         }

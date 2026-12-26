@@ -9,10 +9,16 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.registry.GTRegistries;
+import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.MultiblockState;
+import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gregtechceu.gtceu.api.pattern.error.SinglePredicateError;
+import com.gregtechceu.gtceu.api.pattern.predicates.SimplePredicate;
+import com.gregtechceu.gtceu.common.data.machines.GTResearchMachines;
 import net.minecraft.world.item.BlockItem;
+import com.gtl.enhancedcore.common.world.campus.VirtualMarkerBlockEntity;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
@@ -23,6 +29,7 @@ import com.lowdragmc.lowdraglib.utils.BlockInfo;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
+import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
@@ -45,12 +52,13 @@ import net.minecraftforge.fml.common.Mod;
 /** Builds a standalone populated world; never installed in the delivered save or development instance. */
 @Mod("enhancedcore_audit")
 public final class WoodlandSaveBuilder {
-    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v10");
+    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v11");
     private static final boolean INSPECT = Boolean.getBoolean("gtl.enhancedcore.woodlandInspect");
     private static final String WORLD = "Natural-Woodland-Machines" + (INSPECT && !Boolean.getBoolean("gtl.enhancedcore.woodlandReopen")
             ? "-" + Long.getLong("gtl.enhancedcore.woodlandTake", 0) : "");
     private static final int VIEW_DISTANCE = Integer.getInteger("gtl.enhancedcore.woodlandViewDistance", 16);
     private static final boolean REOPEN = Boolean.getBoolean("gtl.enhancedcore.woodlandReopen");
+    private static final boolean SAMPLES = Boolean.getBoolean("gtl.enhancedcore.woodlandSamples");
     private static final PlotSettings SETTINGS = PlotSettings.fileCampus(PRESET);
     private record Site(String id, BlockPos at, Direction front, Direction up, boolean module) {}
     private record Result(String id, String at, boolean module, boolean formed, String detail) {}
@@ -58,6 +66,7 @@ public final class WoodlandSaveBuilder {
                         long time, boolean labels, String atlas) {}
     private record Plant(String id, int x, int y, int z) {}
     private final List<Site> sites = new ArrayList<>();
+    private final Map<BlockPos, FileCampus.ControllerMarker> samples = new LinkedHashMap<>();
     private final List<Result> results = new ArrayList<>();
     private final Set<Long> tickets = new HashSet<>();
     private volatile boolean started, done;
@@ -105,18 +114,22 @@ public final class WoodlandSaveBuilder {
                 }
                 Files.createDirectories(root.resolve("screenshots"));
             }
+            if (SAMPLES && (!INSPECT || REOPEN)) throw new IllegalStateException("Samples require a fresh inspection world");
             if (!INSPECT) plan();
             else {
-                // The normal inspection is scenery only. Any requested samples go in this fresh audit world.
-                var samples = root.resolve("woodland-samples.json");
-                if (Files.isRegularFile(samples)) try (var reader = Files.newBufferedReader(samples)) {
-                    var requested = new HashSet<>(List.of(new GsonBuilder().create().fromJson(reader, String[].class)));
+                if (SAMPLES) try (var reader = Files.newBufferedReader(root.resolve("woodland-samples.json"))) {
+                    var keys = List.of(new GsonBuilder().create().fromJson(reader, String[].class));
+                    var requested = new HashSet<>(keys);
+                    if (keys.isEmpty() || keys.size() != requested.size()) throw new IllegalArgumentException("Empty or duplicate samples");
                     for (var marker : FileCampus.of(PRESET).markers()) {
                         var p = marker.plot();
-                        if (!marker.host().isEmpty() || !requested.remove(p.id() + "#" + (p.slotIndex() + 1))) continue;
+                        boolean module = !marker.host().isEmpty();
+                        String key = (module ? marker.host() + "/slot-" : p.id() + "#") + (p.slotIndex() + 1);
+                        if (!requested.remove(key)) continue;
                         var pos = new BlockPos(p.controllerX(), SETTINGS.surfaceY() + p.controllerY(), p.controllerZ());
+                        if (samples.put(pos, marker) != null) throw new IllegalArgumentException("Overlapping sample " + key);
                         sites.add(new Site(p.id(), pos, Direction.byName(marker.frontFacing()),
-                                Direction.byName(marker.upwardsFacing()), false));
+                                Direction.byName(marker.upwardsFacing()), module));
                     }
                     if (!requested.isEmpty()) throw new IllegalArgumentException("Unknown sample(s) " + requested);
                 }
@@ -236,12 +249,49 @@ public final class WoodlandSaveBuilder {
         if (sites.stream().map(Site::at).distinct().count() != sites.size()) throw new IllegalStateException("Duplicate controller positions");
     }
 
+    // Inspect pending block-entity data before a host build can replace any of its module markers.
+    private boolean verifyMarkers(ServerLevel level) throws java.io.IOException {
+        var checks = new ArrayList<Map<String, Object>>();
+        boolean valid = true;
+        for (var entry : samples.entrySet()) {
+            var pos = entry.getKey();
+            var expected = entry.getValue();
+            var plot = expected.plot();
+            var row = new LinkedHashMap<String, Object>();
+            row.put("id", plot.id());
+            row.put("at", pos.toShortString());
+            boolean match = false;
+            if (level.getBlockEntity(pos) instanceof VirtualMarkerBlockEntity marker) {
+                row.put("actual", marker.machineId());
+                row.put("slotIndex", marker.slotIndex());
+                row.put("size", List.of(marker.width(), marker.height(), marker.depth()));
+                row.put("front", marker.frontFacing());
+                row.put("up", marker.upwardsFacing());
+                match = plot.id().equals(marker.machineId()) && plot.slotIndex() == marker.slotIndex()
+                        && expected.frontFacing().equals(marker.frontFacing()) && expected.upwardsFacing().equals(marker.upwardsFacing())
+                        && plot.width() == marker.width() && plot.height() == marker.height() && plot.depth() == marker.depth();
+            }
+            row.put("match", match);
+            checks.add(row);
+            valid &= match;
+        }
+        Files.writeString(root.resolve("woodland-markers.json"), new GsonBuilder().setPrettyPrinting().create().toJson(checks));
+        return valid;
+    }
+
     private void server(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || done || viewing || !started || sites.isEmpty() || !event.getServer().isSingleplayer()) return;
         var server = event.getServer();
         if (server.getPlayerList().getPlayers().isEmpty()) return;
         var level = server.overworld();
         if (!planted) {
+            if (SAMPLES) try {
+                if (!verifyMarkers(level)) throw new IllegalStateException("Invalid sample markers; see woodland-markers.json");
+            } catch (Exception failure) {
+                failure.printStackTrace();
+                done = true;
+                return;
+            }
             planted = true;
             for (Plant plant : plants) {
                 var pos = new BlockPos(plant.x, plant.y, plant.z);
@@ -278,7 +328,13 @@ public final class WoodlandSaveBuilder {
                     ((StructureSearchFormationInvoker) current).enhancedcore$updateStructure(level, false, "formation");
                 } finally { lock.unlock(); }
             }
-            if (REPAIR && !repairAttempted && delay >= 5) {
+            if (SAMPLES && !site.module && !repairAttempted && delay >= 5
+                    && (!current.isFormed() || current.getMultiblockState().hasError())) {
+                repairAttempted = true;
+                correctSample(level, site, current);
+                return;
+            }
+            if (!SAMPLES && REPAIR && !repairAttempted && delay >= 5) {
                 repairAttempted = true;
                 if (site.id.endsWith(":distillation_tower") || site.id.endsWith(":evaporation_plant")
                         || site.id.endsWith(":large_distillery") || site.id.endsWith(":dimension_focus_infinity_crafting_array")) {
@@ -315,6 +371,107 @@ public final class WoodlandSaveBuilder {
         return error.getClass().getSimpleName() + " " + error.getErrorInfo().getString() + " at " + pos
                 + " block=" + state.world.getBlockState(pos) + " candidates=" + error.getCandidates().stream()
                 .map(group -> group.stream().limit(5).map(Object::toString).toList().toString()).limit(4).toList();
+    }
+
+    private static String blockId(Block block) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+
+    private static Stream<Block> candidates(SimplePredicate predicate) {
+        return predicate.getCandidates().stream().map(stack -> stack.getItem())
+                .filter(BlockItem.class::isInstance).map(BlockItem.class::cast).map(BlockItem::getBlock);
+    }
+
+    private static Block casing(TraceabilityPredicate cell) {
+        return Stream.concat(cell.common.stream(), cell.limited.stream())
+                .flatMap(WoodlandSaveBuilder::candidates)
+                .filter(b -> !(b instanceof IMachineBlock) && !b.defaultBlockState().isAir() && !b.defaultBlockState().hasBlockEntity())
+                .min(Comparator.comparingInt(b -> blockId(b).contains("casing") ? 0 : 1)).orElse(null);
+    }
+
+    private static int hatchPriority(Block block) {
+        var id = blockId(block);
+        if (id.startsWith("gtceu:lv_")) return 0;
+        if (id.startsWith("gtceu:ulv_")) return 1;
+        if (id.startsWith("gtceu:mv_")) return 2;
+        if (id.startsWith("gtceu:hv_")) return 3;
+        return id.startsWith("gtceu:") ? 4 : 5;
+    }
+
+    // A global minimum may point to the last checked cell instead of an eligible port.
+    private static BlockPos findCasing(ServerLevel level, Site site, MultiblockControllerMachine machine,
+                                       BlockPattern pattern, SimplePredicate required) {
+        var access = (BlockPatternAccessor) pattern;
+        var grid = access.gtlEnhancedcore$getBlockMatches();
+        var center = access.enhanced$getCenterOffset();
+        var front = machine.getFrontFacing();
+        var up = machine.getUpwardsFacing();
+        var anchor = access.enhanced$chamberOffset(center[0], center[1], center[4], front, up, machine.isFlipped());
+        for (int z = 0, depth = 0; z < grid.length; z++) {
+            for (int repeat = 0; repeat < pattern.aisleRepetitions[z][0]; repeat++, depth++) {
+                for (int y = 0; y < grid[z].length; y++) for (int x = 0; x < grid[z][y].length; x++) {
+                    var cell = grid[z][y][x];
+                    if (!cell.limited.contains(required) && !cell.common.contains(required)) continue;
+                    var offset = access.enhanced$chamberOffset(x, y, depth, front, up, machine.isFlipped());
+                    var pos = site.at.offset(offset.subtract(anchor));
+                    if (!pos.equals(site.at) && level.getBlockState(pos).getBlock() == casing(cell)) return pos;
+                }
+            }
+        }
+        return null;
+    }
+
+    // Reconcile only the preview's port counts. The next native server update decides formation.
+    private static void correctSample(ServerLevel level, Site site, MultiblockControllerMachine machine) {
+        var lock = machine.getPatternLock();
+        lock.lock();
+        try {
+            var pattern = machine.getPattern();
+            var seen = new HashSet<String>();
+            for (int step = 0; step < 96; step++) {
+                var probe = new MultiblockState(level, site.at);
+                if (pattern.checkPatternAt(probe, site.at, machine.getFrontFacing(), machine.getUpwardsFacing(), false, false)) return;
+                if (!(probe.error instanceof SinglePredicateError error)) return;
+                var pos = error.getPos().immutable();
+                boolean atCell = pos.equals(probe.getPos()) && !pos.equals(site.at) && probe.predicate != null;
+                boolean eligible = atCell && (probe.predicate.limited.contains(error.predicate)
+                        || probe.predicate.common.contains(error.predicate));
+                Block replacement;
+                if (error.type == 0 || error.type == 2) { // Global or per-layer maximum.
+                    var existing = level.getBlockState(pos).getBlock();
+                    if (!atCell || !(existing instanceof IMachineBlock mb)
+                            || mb.getDefinition() instanceof MultiblockMachineDefinition) return;
+                    // An addon's maintenance hatch can match a nested rule without appearing in its display stacks.
+                    // Test the actual block on the disposable probe without incrementing the limit again.
+                    boolean maintenance = PartAbility.MAINTENANCE.isApplicable(existing)
+                            && error.predicate.predicate.test(probe);
+                    if (!maintenance && (!eligible || candidates(error.predicate).noneMatch(b -> b == existing))) return;
+                    replacement = casing(probe.predicate);
+                } else if (error.type == 1 || error.type == 3) { // Global or per-layer minimum.
+                    if (!eligible || level.getBlockState(pos).getBlock() != casing(probe.predicate)) {
+                        if (error.type == 3) return; // Never guess a different layer.
+                        pos = findCasing(level, site, machine, pattern, error.predicate);
+                    }
+                    replacement = candidates(error.predicate)
+                            .filter(b -> b instanceof IMachineBlock mb && !(mb.getDefinition() instanceof MultiblockMachineDefinition))
+                            .min(Comparator.comparingInt(WoodlandSaveBuilder::hatchPriority)
+                                    .thenComparing(WoodlandSaveBuilder::blockId)).orElse(null);
+                } else return;
+                if (pos == null || replacement == null || !seen.add(pos.toShortString() + blockId(replacement))) return;
+                var state = replacement.defaultBlockState();
+                if (replacement.getStateDefinition().getProperty("facing") instanceof DirectionProperty facing) {
+                    var target = pos;
+                    var outside = Stream.of(Direction.NORTH, Direction.WEST, Direction.EAST, Direction.SOUTH, Direction.UP, Direction.DOWN)
+                            .filter(d -> facing.getPossibleValues().contains(d) && level.isEmptyBlock(target.relative(d)))
+                            .findFirst().orElse(state.getValue(facing));
+                    state = state.setValue(facing, outside);
+                }
+                var old = level.getBlockState(pos);
+                if (!level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE)) return;
+                System.out.println("WOODLAND REPAIR " + site.id + " " + pos + " " + blockId(old.getBlock())
+                        + " -> " + blockId(replacement) + " predicate=" + error.type);
+            }
+        } finally { lock.unlock(); }
     }
 
     private static void repair(ServerLevel level, Site site, MultiblockControllerMachine machine) {
@@ -407,7 +564,10 @@ public final class WoodlandSaveBuilder {
         Direction up = site.up.getAxis() == front.getAxis() ? Direction.NORTH : site.up;
         Direction machineUp = up == Direction.UP ? Direction.NORTH : up;
         var repetitions = Arrays.stream(pattern.aisleRepetitions).mapToInt(r -> r[0]).toArray();
-        var preview = pattern.getPreview(repetitions);
+        // GT's research station fixture has separate energy and computation hatches. A multi-ability
+        // preview part can satisfy both counts without exposing the provider checked on formation.
+        var preview = SAMPLES && definition == GTResearchMachines.RESEARCH_STATION
+                ? definition.getMatchingShapes().getFirst().getBlocks() : pattern.getPreview(repetitions);
         BlockPos anchor = null;
         lookup: for (int x = 0; x < preview.length; x++) for (int y = 0; y < preview[x].length; y++)
             for (int z = 0; z < preview[x][y].length; z++) {

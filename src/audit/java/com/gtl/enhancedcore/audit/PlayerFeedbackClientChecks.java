@@ -47,7 +47,7 @@ import org.lwjgl.glfw.GLFW;
 @Mod("enhancedcore_audit")
 public final class PlayerFeedbackClientChecks {
     private static final Path ROOT = Path.of("C:/IDEA/GTL-Enhancedcore/_audit/player-feedback-20261116");
-    private static final PlotSettings SETTINGS = PlotSettings.fileCampus("natural_woodland_v10");
+    private static final PlotSettings SETTINGS = PlotSettings.fileCampus("natural_woodland_v11");
     private static final BlockPos CENTRE = new BlockPos(0, SETTINGS.surfaceY() + 1, 0);
     private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
     private static final int[][] SIZES = {{960,600,2},{1280,720,3},{640,480,2}};

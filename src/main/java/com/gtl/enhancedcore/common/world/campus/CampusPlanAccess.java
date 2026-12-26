@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
-import java.util.function.ToIntFunction;
 import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -81,31 +80,23 @@ public final class CampusPlanAccess {
         out.writeUTF(plot.patternResource()); out.writeInt(plot.slotIndex()); out.writeUTF(plot.theme()); out.writeUTF(plot.displayNameKey());
     }
     private static Plan filePlan(FileCampus campus) {
-        Plan base = plan(campus.plots(), campus.workshops(), campus.bounds(), campus.aeCoreBounds(), campus::planningTier);
-        List<Target> targets = new ArrayList<>(base.targets());
-        for (Target target : base.targets()) {
-            if (target.kind() == Kind.MACHINE) {
-                var forecourt = campus.forecourt(target.plot());
-                if (forecourt != null) targets.set(target.index(), new Target(target.index(), target.kind(), target.bounds(),
-                        target.plot(), target.stage(), target.ordinal(), forecourt.x(), forecourt.z()));
-            }
-        }
-        return new Plan(base.plots(), base.workshops(), base.bounds(), base.aeBounds(), base.tiers(), List.copyOf(targets));
-    }
-    private static Plan plan(List<PlannedCampus.Plot> plots, List<PlannedCampus.Workshop> workshops,
-                             PlannedCampus.Bounds bounds, PlannedCampus.Bounds aeBounds, ToIntFunction<String> tier) {
         List<Target> targets = new ArrayList<>();
-        for (var plot : plots) targets.add(new Target(targets.size(), Kind.MACHINE, plot.bounds(), plot,
-                plot.stage(), plot.slotIndex() + 1, plot.signX(), plot.signZ()));
-        targets.add(new Target(targets.size(), Kind.AE_CORE, aeBounds, null, "ae", 0,
-                (aeBounds.minX() + aeBounds.maxX()) / 2, (aeBounds.minZ() + aeBounds.maxZ()) / 2));
+        for (var plot : campus.plots()) {
+            var entrance = campus.forecourt(plot);
+            targets.add(new Target(targets.size(), Kind.MACHINE, plot.bounds(), plot, plot.stage(),
+                    plot.slotIndex() + 1, entrance.x(), entrance.z()));
+        }
+        var ae = campus.aeEntrance();
+        targets.add(new Target(targets.size(), Kind.AE_CORE, campus.aeCoreBounds(), null, "ae", 0, ae.x(), ae.z()));
+        var workshops = campus.workshops();
         for (int i = 0; i < workshops.size(); i++) {
             var w = workshops.get(i);
+            var entrance = campus.workshopEntrance(i);
             targets.add(new Target(targets.size(), Kind.WORKSHOP,
                     new PlannedCampus.Bounds(w.x(), w.z(), w.x() + w.width() - 1, w.z() + w.depth() - 1),
-                    null, w.stage(), i + 1, w.x() + w.width() / 2, w.z() - 3));
+                    null, w.stage(), i + 1, entrance.x(), entrance.z()));
         }
-        return new Plan(List.copyOf(plots), List.copyOf(workshops), bounds, aeBounds,
-                plots.stream().map(p -> tier.applyAsInt(p.id())).toList(), List.copyOf(targets));
+        return new Plan(campus.plots(), workshops, campus.bounds(), campus.aeCoreBounds(),
+                campus.plots().stream().map(p -> campus.planningTier(p.id())).toList(), List.copyOf(targets));
     }
 }

@@ -30,7 +30,7 @@ public final class PersonalPlotTemplateClientChecks {
     private static final String ROOT_PROPERTY = "gtl.enhancedcore.previewNavigationRoot";
     private static final String OUTPUT = "personal-plot-template-checks.json";
     private static final String KEY = "gtl_enhancedcore.create_world_plot.";
-    private static final String PARK = "natural_woodland_v10";
+    private static final String PARK = "natural_woodland_v11";
     private static final int[][] SIZES = {{960, 600, 2}, {1280, 720, 3}, {640, 480, 2}};
     private final List<String> checks = new ArrayList<>(), failures = new ArrayList<>();
     private final List<Map<String, Object>> screenshots = new ArrayList<>();

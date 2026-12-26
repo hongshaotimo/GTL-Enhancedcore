@@ -17,7 +17,7 @@ def main():
     parser.add_argument('--reopen-from', type=Path, help='Reopen a copy of an already generated save')
     parser.add_argument('--repair', action='store_true', help='Correct missing fluid outputs in installed towers')
     parser.add_argument('--prioritize-hosts', action='store_true', help='Restore fixed-site host shells and build the vertical Taixu controller')
-    parser.add_argument('--preset', choices=['natural_woodland_v10'], default='natural_woodland_v10')
+    parser.add_argument('--preset', choices=['natural_woodland_v11'], default='natural_woodland_v11')
     parser.add_argument('--views', type=Path, help='JSON array of camera views in absolute coordinates')
     parser.add_argument('--groundcover', type=Path, help='Low meadow plants below suspended machines in the copied world')
     parser.add_argument('--inspect', action='store_true', help='Photograph a copied save without building or reforming machines')
@@ -30,6 +30,7 @@ def main():
         parser.error('Use a new instance name directly within the woodland work directory')
     args.probe = None
     args.audit_profile = {
+        'copy_mods': True,
         'class': 'WoodlandSaveBuilder', 'helper': 'woodland-save-helper.jar', 'marker': 'woodland-save.marker',
         'output': 'woodland-save.json', 'property': '-Dgtl.enhancedcore.woodlandSave=true',
         'jvm_args': ['-Dgtl.enhancedcore.memoryAuditProductionTicks=true', f'-Dgtl.enhancedcore.woodlandPreset={args.preset}'],

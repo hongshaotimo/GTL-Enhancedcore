@@ -1,4 +1,4 @@
-"""Targeted Chinese pinyin UI and removed-preset acceptance; no world or network."""
+"""Woodland v11 Chinese pinyin, workshop and preset UI acceptance without opening a world."""
 import argparse
 import json
 from pathlib import Path
@@ -8,9 +8,10 @@ from memory_client import DEFAULT_JAVA, ROOT
 
 
 SIZES = ('960x600', '1280x720', '640x480')
+PRESET = 'natural_woodland_v11'
 CATEGORIES = {'full-pinyin', 'initials', 'pinyin-uppercase', 'initials-uppercase',
               'pinyin-terms', 'initials-terms', 'chinese', 'resource-id', 'english-terms',
-              'upgrade-id-alias', 'upgrade-chinese-alias', 'upgrade-pinyin', 'repeated-slot', 'no-result'}
+              'upgrade-id-alias', 'upgrade-chinese-alias', 'upgrade-pinyin', 'shared-workshop', 'repeated-slot', 'no-result'}
 
 
 def validate_evidence(result, target):
@@ -18,8 +19,8 @@ def validate_evidence(result, target):
     issues = []
     checks = result.get('checks', {})
     dictionary = checks.get('pinyinDictionary', {})
-    if checks.get('schemaVersion') != 2 or checks.get('status') != 'PASS':
-        issues.append('Expected the targeted schema2 helper PASS')
+    if checks.get('schemaVersion') != 3 or checks.get('status') != 'PASS':
+        issues.append('Expected the targeted schema3 helper PASS')
     if dictionary.get('visible') is not True or dictionary.get('resource') != 'me/towdium/pinin/data.txt' or dictionary.get('bytes', 0) <= 1000:
         issues.append('PinIn dictionary was not observed through the production loader')
     if checks.get('creatorChecked') is not True or checks.get('worldOpened') is not False or checks.get('syntheticTeleporterSession') is not True:
@@ -29,10 +30,9 @@ def validate_evidence(result, target):
         issues.append('OP creator must run at all three sizes')
     for entry in creators:
         ids = entry.get('registryIds', [])
-        if not entry.get('opRootClicked') or not entry.get('naturalCardSelected') or not entry.get('celestialAbsent') or 'quartz_works' not in ids or 'celestial_megastructure' in ids:
-            issues.append('Creator did not prove the retained factory/natural cards and removed celestial card')
-    expected = {(size, 'quartz_works', mode) for size in SIZES for mode in ('preview', 'synthetic-teleporter')}
-    expected |= {('960x600', 'natural_woodland', mode) for mode in ('preview', 'synthetic-teleporter')}
+        if not entry.get('opRootClicked') or entry.get('selectedId') != PRESET or ids != [PRESET]:
+            issues.append('Creator did not prove woodland v11 is the only registered and selected card')
+    expected = {(size, PRESET, mode) for size in SIZES for mode in ('preview', 'synthetic-teleporter')}
     groups = {}
     rows = checks.get('pinyinQueries', [])
     for row in rows:
@@ -45,14 +45,16 @@ def validate_evidence(result, target):
             issues.append('Canonical query result missing: ' + str(row.get('query')))
         if row.get('category') in ('full-pinyin', 'initials') and row.get('count', 0) < 1:
             issues.append('Actual full-pinyin/initials search returned no result')
-    if set(groups) != expected or len(rows) != 8 * len(CATEGORIES):
-        issues.append('Incomplete factory three-size/woodland one-size query matrix')
+        if row.get('category') == 'shared-workshop' and (row.get('count') != 1 or row.get('targetKinds') != ['WORKSHOP']):
+            issues.append('Shared machine did not resolve to a single workshop')
+    if set(groups) != expected or len(rows) != len(expected) * len(CATEGORIES):
+        issues.append('Incomplete woodland v11 three-size query matrix')
     for group, entries in groups.items():
         if {row.get('category') for row in entries} != CATEGORIES or len(entries) != len(CATEGORIES):
             issues.append('Missing/duplicate query categories for ' + str(group))
     navigation = checks.get('navigationEvents', [])
     for size, preset, mode in expected:
-        name = ('factory-' if preset == 'quartz_works' else 'woodland-') + ('preview' if mode == 'preview' else 'session')
+        name = 'woodland-' + ('preview' if mode == 'preview' else 'session')
         events = [row for row in navigation if row.get('framebuffer') == size and row.get('group') == name]
         names = {row.get('event') for row in events}
         required = {'next-click', 'search-focus-click', 'enter', 'shift-enter', 'resize'}
@@ -61,7 +63,10 @@ def validate_evidence(result, target):
         if names != required or any(row.get('renderFramesBeforeEvent', 0) < 6 for row in events):
             issues.append('Cross-frame real navigation evidence incomplete for ' + name + '/' + size)
     captures = checks.get('screenshots', [])
-    if not captures or any(not (target / shot.get('file', '')).is_file() for shot in captures):
+    required = {f'screenshots/creator-{size}.png' for size in SIZES}
+    required |= {f'screenshots/woodland-{mode}-{kind}-{size}.png' for size in SIZES
+                 for mode in ('preview', 'session') for kind in ('overview', 'full-pinyin', 'initials', 'no-result')}
+    if {shot.get('file') for shot in captures} != required or any(not (target / name).is_file() for name in required):
         issues.append('Actual rendered screenshot evidence missing')
     return issues
 
@@ -80,6 +85,7 @@ def main():
     args.probe = None
     args.structure_inventory = False
     args.audit_profile = {
+        'copy_mods': True,
         'class': 'CampusSearchClientChecks', 'classes': ['CampusSearchClientChecks'],
         'helper': 'campus-search-audit.jar',
         'property': '-Dgtl.enhancedcore.campusSearchAudit=true',

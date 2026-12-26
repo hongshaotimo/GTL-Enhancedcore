@@ -51,10 +51,11 @@ public final class CampusSearchClientChecks {
             new Query("initials-terms","DL GL","gtceu:electric_blast_furnace",-1),
             new Query("chinese","装配线","gtceu:assembly_line",-1),
             new Query("resource-id","GTCEU:ASSEMBLY_LINE","gtceu:assembly_line",1),
-            new Query("english-terms","advanced assembly","gtceu:assembly_line",-1),
-            new Query("upgrade-id-alias","nano_forge_2","gtceu:nano_forge_1",1),
-            new Query("upgrade-chinese-alias","2阶纳米锻炉","gtceu:nano_forge_1",1),
-            new Query("upgrade-pinyin","namiduanlu","gtceu:nano_forge_1",1),
+            new Query("english-terms","advanced assembly","gtceu:advanced_assembly_line",-1),
+            new Query("upgrade-id-alias","nano_forge_2","gtl_enhancedcore:nano_forge_series",1),
+            new Query("upgrade-chinese-alias","2阶纳米锻炉","gtl_enhancedcore:nano_forge_series",1),
+            new Query("upgrade-pinyin","namiduanlu","gtl_enhancedcore:nano_forge_series",1),
+            new Query("shared-workshop","gtceu:large_centrifuge","",1),
             new Query("repeated-slot","gtceu:electric_blast_furnace","gtceu:electric_blast_furnace",12),
             new Query("no-result","no-such-machine-827419","",0));
     private final List<String> checks=new ArrayList<>(),failures=new ArrayList<>();
@@ -100,24 +101,29 @@ public final class CampusSearchClientChecks {
                 }
                 case 1 -> {
                     var ids=CampusPresetRegistry.definitions().stream().map(CampusPresetRegistry.Definition::id).toList();
-                    require(ids.equals(List.of("natural_woodland_v10")),"Only natural woodland v10 is registered");
+                    require(ids.equals(List.of("natural_woodland_v11")),"Only natural woodland v11 is registered");
                     var labels=editor.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast).map(w->w.getMessage().getString()).toList();
-                    scrollTo(CampusPresetRegistry.get("natural_woodland_v10").nameKey());
+                    scrollTo(CampusPresetRegistry.get("natural_woodland_v11").nameKey());
                     creators.add(Map.of("framebuffer",sizeName(),"registryIds",ids,"cardLabels",labels,"opRootClicked",true));
                     stage=2;frames=0;
                 }
                 case 2 -> {
-                    capture("creator",editor);click(editor,CampusPresetRegistry.get("natural_woodland_v10").nameKey());
-                    require(draft().equals(PlotSettings.fileCampus("natural_woodland_v10")),"Woodland card selects v10");
+                    capture("creator",editor);click(editor,CampusPresetRegistry.get("natural_woodland_v11").nameKey());
+                    // The production editor resolves the preset on the background executor.
+                    stage=6;frames=0;
+                }
+                case 6 -> {
+                    if(field(CreateWorldPlotScreen.class,"presetLoading").getBoolean(editor)) return;
+                    require(draft().equals(PlotSettings.fileCampus("natural_woodland_v11")),"Woodland card selects v11");
+                    var record=new LinkedHashMap<>(creators.getLast());
+                    record.put("selectedId",draft().campusPresetId());creators.set(creators.size()-1,record);
                     scrollTo(KEY+"campus_open_plan");click(editor,KEY+"campus_open_plan");
                     require(mc.screen instanceof CampusPlanScreen,"Creator mouse path opens actual woodland Atlas");
                     screen=mc.screen;group=0;prepareSearch();stage=3;frames=0;
                 }
                 case 3 -> {
-                    if(group%2==0) {
-                        if(!atlasReady()) {frames=0;return;}
-                        if(!atlasObservedReady) {atlasObservedReady=true;frames=0;return;}
-                    }
+                    if(!atlasReady()) {frames=0;return;}
+                    if(!atlasObservedReady) {atlasObservedReady=true;frames=0;return;}
                     bounds();capture(groupName()+"-overview",screen);queryIndex=0;typeQuery(QUERIES.get(0));stage=4;frames=0;
                 }
                 case 4 -> {
@@ -154,7 +160,7 @@ public final class CampusSearchClientChecks {
         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(),0,0);
     }
     private void openSearch(Minecraft mc) throws Exception {
-        PlotSettings settings=PlotSettings.fileCampus("natural_woodland_v10");Screen parent=new TitleScreen();
+        PlotSettings settings=PlotSettings.fileCampus("natural_woodland_v11");Screen parent=new TitleScreen();
         if(group%2==0) screen=new CampusPlanScreen(parent,settings);
         else {
             Class<?> type=Class.forName(CampusPlanScreen.class.getName()+"$TeleportSession");
@@ -176,11 +182,14 @@ public final class CampusSearchClientChecks {
         var matches=matches();var ids=matches.stream().filter(t->t.plot()!=null).map(t->t.plot().id()).toList();
         require(query.count()<0?!matches.isEmpty():matches.size()==query.count(),"Rendered query count: "+query.text()+" => "+matches.size());
         require(query.expectedId().isEmpty()||ids.contains(query.expectedId()),"Query includes expected canonical reservation: "+query.text());
+        if(query.category().equals("shared-workshop"))
+            require(matches.getFirst().kind()==CampusPlanAccess.Kind.WORKSHOP,"Shared machine resolves to its workshop");
         if(!matches.isEmpty()) require(((Number)get("searchIndex")).intValue()==0&&get("selected").equals(matches.getFirst()),"Typed query selects/focuses first result");
         require(!(boolean)get("pending"),"Search sends no teleport request");
-        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset","natural_woodland_v10");
+        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset","natural_woodland_v11");
         result.put("mode",group%2==0?"preview":"synthetic-teleporter");result.put("category",query.category());result.put("query",query.text());
         result.put("count",matches.size());result.put("targetIds",ids);result.put("targetIndices",matches.stream().map(CampusPlanAccess.Target::index).toList());
+        result.put("targetKinds",matches.stream().map(t->t.kind().name()).toList());
         result.put("expectedId",query.expectedId());result.put("typedInput",true);result.put("renderFramesAfterInput",frames);result.put("passed",true);queries.add(result);
     }
     private boolean navigation(Minecraft mc) throws Exception {
@@ -272,7 +281,7 @@ public final class CampusSearchClientChecks {
         done=true;if(directory==null) directory=mc.gameDirectory.toPath().toAbsolutePath().normalize();
         if(failures.isEmpty()&&(queries.size()!=6*QUERIES.size()||creators.size()!=3)) failures.add("Incomplete query or creator matrix");
         try {
-            var result=new LinkedHashMap<String,Object>();result.put("schemaVersion",2);result.put("status",failures.isEmpty()?"PASS":"FAIL");
+            var result=new LinkedHashMap<String,Object>();result.put("schemaVersion",3);result.put("status",failures.isEmpty()?"PASS":"FAIL");
             result.put("checks",checks);result.put("failures",failures);result.put("screenshots",screenshots);result.put("pinyinQueries",queries);
             result.put("navigationEvents",navigationEvents);
             result.put("presetRegistryChecks",creators);result.put("creatorChecked",creators.size()==3);result.put("pinyinDictionary",dictionary);

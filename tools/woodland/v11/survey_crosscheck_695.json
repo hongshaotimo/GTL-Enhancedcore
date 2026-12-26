@@ -1,0 +1,2482 @@
+{
+  "environment": {
+    "clientOutcome": "post-export Mixin failure",
+    "exportStatus": "PASS",
+    "forge": "47.4.16",
+    "jarSHA256": {
+      "GTL-Enhancedcore-6.9.5-woodland-v11-test.jar": "e605f885d7f1e77a755d0195b52512bfddc81e33465a5882bc0a9c405b1fb132",
+      "gt_shanhai-5.0.0.jar": "31c0173a05bf63c775b17892975dd251e0b547d8264f42481ce6b71ee1c2f34a",
+      "gtceu-1.20.1-1.4.4.jar": "e7b5239e1fedd1096f55e9408cf673b01ddbed14c806f0368f02386137289f12",
+      "gtladditions-3.6.12Custom_SubSpace.jar": "859fb6a35afacf1c8ab0b780dccf7ad9d814a16c2b194c9aae914b20790cc889",
+      "gtlcore-1.2.3.4-fix1.jar": "a0e958b4c93cd24c0aed8b41f85e29c1e69220a4a2b365a839371563495f2b97",
+      "v11-inspection.jar": "b547353f946d41d0d5348c9e5d9424b560d33ff0baecea9b8374539c4ae1ed4a"
+    },
+    "minecraft": "1.20.1",
+    "registryCount": 367,
+    "surveySHA256": "9382339105f3116cf64cf87661e4e7596d6c1d31bc169937aa2ccfeda9f4ba61"
+  },
+  "machines": {
+    "gtceu:advanced_hyper_reactor": {
+      "bounds": [
+        -5,
+        -10,
+        0,
+        5,
+        5,
+        10
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.advanced_hyper_reactor",
+      "name": "进阶超能反应堆"
+    },
+    "gtceu:advanced_infinite_driller": {
+      "bounds": [
+        -12,
+        -1,
+        -1,
+        12,
+        40,
+        24
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.advanced_infinite_driller",
+      "name": "进阶无尽钻机"
+    },
+    "gtceu:advanced_multi_smelter": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.advanced_multi_smelter",
+      "name": "进阶熔炉"
+    },
+    "gtceu:aggregation_device": {
+      "bounds": [
+        -7,
+        -3,
+        0,
+        7,
+        3,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.aggregation_device",
+      "name": "聚合装置"
+    },
+    "gtceu:annihilate_generator": {
+      "bounds": [
+        -58,
+        -23,
+        -15,
+        62,
+        88,
+        93
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.annihilate_generator",
+      "name": "人造恒星"
+    },
+    "gtceu:assemble_plant": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.assemble_plant",
+      "name": "通用组装厂"
+    },
+    "gtceu:assembler_module": {
+      "bounds": [
+        -1,
+        -3,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.assembler_module",
+      "name": "太空电梯组装模块"
+    },
+    "gtceu:bedrock_drilling_rig": {
+      "bounds": [
+        -5,
+        -8,
+        -5,
+        5,
+        0,
+        5
+      ],
+      "key": "block.gtceu.bedrock_drilling_rig",
+      "name": "基岩钻机"
+    },
+    "gtceu:blaze_blast_furnace": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        3,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.blaze_blast_furnace",
+      "name": "烈焰高炉"
+    },
+    "gtceu:block_conversion_room": {
+      "bounds": [
+        -3,
+        -7,
+        -3,
+        3,
+        0,
+        3
+      ],
+      "key": "block.gtceu.block_conversion_room",
+      "name": "方块转换室"
+    },
+    "gtceu:chemical_energy_devourer": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        9
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.chemical_energy_devourer",
+      "name": "化学能吞噬者"
+    },
+    "gtceu:cold_ice_freezer": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.cold_ice_freezer",
+      "name": "寒冰冷冻机"
+    },
+    "gtceu:create_computation": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        4,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.create_computation",
+      "name": "创造计算机"
+    },
+    "gtceu:digestion_tank": {
+      "bounds": [
+        -3,
+        0,
+        0,
+        3,
+        3,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.digestion_tank",
+      "name": "煮解池"
+    },
+    "gtceu:dimensionally_transcendent_dirt_forge": {
+      "bounds": [
+        -16,
+        -2,
+        -16,
+        16,
+        21,
+        16
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.dimensionally_transcendent_dirt_forge",
+      "name": "超维度等泥土锻炉"
+    },
+    "gtceu:dimensionally_transcendent_steam_oven": {
+      "bounds": [
+        -16,
+        -2,
+        -16,
+        16,
+        21,
+        16
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.dimensionally_transcendent_steam_oven",
+      "name": "超维度蒸汽熔炉"
+    },
+    "gtceu:disassembly": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.disassembly",
+      "name": "拆解机"
+    },
+    "gtceu:dissolving_tank": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        3,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.dissolving_tank",
+      "name": "溶解罐"
+    },
+    "gtceu:dragon_egg_copier": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.dragon_egg_copier",
+      "name": "龙蛋复制机"
+    },
+    "gtceu:dyson_sphere": {
+      "bounds": [
+        -8,
+        -1,
+        -4,
+        22,
+        25,
+        27
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.dyson_sphere",
+      "name": "戴森球控制系统"
+    },
+    "gtceu:flotation_cell_regulator": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.flotation_cell_regulator",
+      "name": "工业浮选机"
+    },
+    "gtceu:gas_mega_turbine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.gas_mega_turbine",
+      "name": "特大燃气涡轮"
+    },
+    "gtceu:generator_array": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        2,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.generator_array",
+      "name": "发电阵列"
+    },
+    "gtceu:gravitation_shockburst": {
+      "bounds": [
+        -4,
+        0,
+        0,
+        4,
+        6,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.gravitation_shockburst",
+      "name": "引力震爆器"
+    },
+    "gtceu:greenhouse": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        2,
+        4
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.greenhouse",
+      "name": "温室"
+    },
+    "gtceu:heat_exchanger": {
+      "bounds": [
+        -2,
+        0,
+        0,
+        2,
+        5,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.heat_exchanger",
+      "name": "热交换机"
+    },
+    "gtceu:hyper_reactor": {
+      "bounds": [
+        -2,
+        0,
+        0,
+        2,
+        4,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.hyper_reactor",
+      "name": "超能反应堆"
+    },
+    "gtceu:incubator": {
+      "bounds": [
+        -2,
+        0,
+        0,
+        2,
+        4,
+        4
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.incubator",
+      "name": "培养缸"
+    },
+    "gtceu:isa_mill": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.isa_mill",
+      "name": "艾萨研磨机"
+    },
+    "gtceu:large_block_conversion_room": {
+      "bounds": [
+        -5,
+        -9,
+        -5,
+        5,
+        0,
+        5
+      ],
+      "key": "block.gtceu.large_block_conversion_room",
+      "name": "大型方块转换室"
+    },
+    "gtceu:large_naquadah_reactor": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        6,
+        4
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.large_naquadah_reactor",
+      "name": "大型硅岩反应堆"
+    },
+    "gtceu:large_recycler": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_recycler",
+      "name": "回收机"
+    },
+    "gtceu:large_rock_crusher": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        2,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_rock_crusher",
+      "name": "大型碎岩机"
+    },
+    "gtceu:large_semi_fluid_generator": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        3
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_semi_fluid_generator",
+      "name": "大型半流质发电机"
+    },
+    "gtceu:large_steam_bath": {
+      "bounds": [
+        -4,
+        -2,
+        0,
+        4,
+        2,
+        9
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_bath",
+      "name": "大型蒸汽浸洗机"
+    },
+    "gtceu:large_steam_centrifuge": {
+      "bounds": [
+        -5,
+        -2,
+        0,
+        5,
+        2,
+        10
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_centrifuge",
+      "name": "大型蒸汽离心机"
+    },
+    "gtceu:large_steam_circuit_assembler": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        2,
+        9
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_circuit_assembler",
+      "name": "大型蒸汽电路组装机"
+    },
+    "gtceu:large_steam_macerator": {
+      "bounds": [
+        -4,
+        -2,
+        0,
+        4,
+        2,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_macerator",
+      "name": "大型蒸汽研磨机"
+    },
+    "gtceu:large_steam_mixer": {
+      "bounds": [
+        -4,
+        -1,
+        0,
+        4,
+        5,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_mixer",
+      "name": "大型蒸汽搅拌机"
+    },
+    "gtceu:large_steam_ore_washer": {
+      "bounds": [
+        -4,
+        0,
+        0,
+        4,
+        4,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_ore_washer",
+      "name": "大型蒸汽洗矿机"
+    },
+    "gtceu:large_steam_thermal_centrifuge": {
+      "bounds": [
+        -3,
+        -2,
+        0,
+        3,
+        2,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.large_steam_thermal_centrifuge",
+      "name": "大型蒸汽热力离心机"
+    },
+    "gtceu:large_void_miner": {
+      "bounds": [
+        -4,
+        -1,
+        0,
+        4,
+        8,
+        8
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.large_void_miner",
+      "name": "大型虚空采矿厂"
+    },
+    "gtceu:lava_furnace": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.lava_furnace",
+      "name": "熔岩炉"
+    },
+    "gtceu:luv_compressed_fusion_reactor": {
+      "bounds": [
+        -23,
+        -3,
+        0,
+        23,
+        3,
+        46
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.luv_compressed_fusion_reactor",
+      "name": "压缩核聚变反应堆控制电脑 MK-I"
+    },
+    "gtceu:magic_manufacturer": {
+      "bounds": [
+        -4,
+        0,
+        0,
+        4,
+        3,
+        8
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.magic_manufacturer",
+      "name": "魔法制造机"
+    },
+    "gtceu:mass_fabricator": {
+      "bounds": [
+        -2,
+        0,
+        0,
+        2,
+        4,
+        7
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.mass_fabricator",
+      "name": "质量发生器"
+    },
+    "gtceu:matter_fabricator": {
+      "bounds": [
+        -2,
+        -2,
+        0,
+        2,
+        2,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.matter_fabricator",
+      "name": "物质生成机"
+    },
+    "gtceu:mixed_plant": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.mixed_plant",
+      "name": "通用混合厂"
+    },
+    "gtceu:molecular_assembler_matrix": {
+      "bounds": [
+        -18,
+        -9,
+        -14,
+        18,
+        9,
+        22
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.molecular_assembler_matrix",
+      "modules": [
+        {
+          "bounds": [
+            -20,
+            -22,
+            -9,
+            20,
+            18,
+            31
+          ],
+          "controller": [
+            0,
+            2,
+            -7
+          ],
+          "front": "north",
+          "id": "gtladditions:dimension_focus_infinity_crafting_array",
+          "up": "up"
+        }
+      ],
+      "name": "分子操纵者"
+    },
+    "gtceu:nano_core": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.nano_core",
+      "name": "纳米核心"
+    },
+    "gtceu:nano_forge_1": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.nano_forge_1",
+      "name": "1阶纳米锻炉"
+    },
+    "gtceu:nano_forge_2": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.nano_forge_2",
+      "name": "2阶纳米锻炉"
+    },
+    "gtceu:nano_forge_3": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.nano_forge_3",
+      "name": "3阶纳米锻炉"
+    },
+    "gtceu:plasma_condenser": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.plasma_condenser",
+      "name": "等离子冷凝器"
+    },
+    "gtceu:plasma_mega_turbine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.plasma_mega_turbine",
+      "name": "特大等离子涡轮"
+    },
+    "gtceu:precision_assembler": {
+      "bounds": [
+        -4,
+        0,
+        0,
+        4,
+        4,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.precision_assembler",
+      "name": "精密组装机"
+    },
+    "gtceu:primitive_void_ore": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.primitive_void_ore",
+      "name": "原始虚空采矿机"
+    },
+    "gtceu:processing_plant": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.processing_plant",
+      "name": "通用加工厂"
+    },
+    "gtceu:rare_earth_centrifugal": {
+      "bounds": [
+        -2,
+        -2,
+        0,
+        2,
+        2,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.rare_earth_centrifugal",
+      "name": "稀土离心机"
+    },
+    "gtceu:resource_collection": {
+      "bounds": [
+        -1,
+        -3,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.resource_collection",
+      "name": "太空电梯资源采集模块"
+    },
+    "gtceu:rocket_large_turbine": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.rocket_large_turbine",
+      "name": "大型火箭引擎涡轮"
+    },
+    "gtceu:rocket_mega_turbine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.rocket_mega_turbine",
+      "name": "特大火箭引擎涡轮"
+    },
+    "gtceu:separated_plant": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.separated_plant",
+      "name": "通用分离厂"
+    },
+    "gtceu:simulation_machine": {
+      "bounds": [
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.simulation_machine",
+      "name": "多方块模拟机"
+    },
+    "gtceu:slaughterhouse": {
+      "bounds": [
+        -3,
+        -1,
+        0,
+        3,
+        8,
+        6
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.slaughterhouse",
+      "name": "工业屠宰场"
+    },
+    "gtceu:space_cosmic_probe_receivers": {
+      "bounds": [
+        -18,
+        -9,
+        -9,
+        18,
+        21,
+        28
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.space_cosmic_probe_receivers",
+      "name": "天基宇宙探测器接收器"
+    },
+    "gtceu:space_probe_surface_reception": {
+      "bounds": [
+        -7,
+        -1,
+        -3,
+        7,
+        8,
+        11
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.space_probe_surface_reception",
+      "name": "宇宙探测器地面接收单元"
+    },
+    "gtceu:sps_crafting": {
+      "bounds": [
+        -3,
+        -1,
+        0,
+        3,
+        5,
+        6
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.sps_crafting",
+      "name": "超临界合成机"
+    },
+    "gtceu:steam_bath": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        1,
+        3
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_bath",
+      "name": "蒸汽浸洗机"
+    },
+    "gtceu:steam_foundry": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_foundry",
+      "name": "蒸汽铸造炉"
+    },
+    "gtceu:steam_mega_turbine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_mega_turbine",
+      "name": "特大蒸汽涡轮"
+    },
+    "gtceu:steam_mixer": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        1,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_mixer",
+      "name": "蒸汽搅拌机"
+    },
+    "gtceu:steam_ore_washer": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        2,
+        1,
+        4
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_ore_washer",
+      "name": "蒸汽洗矿机"
+    },
+    "gtceu:steam_piston_hammer": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        3,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_piston_hammer",
+      "name": "蒸汽活塞锤"
+    },
+    "gtceu:steam_pressor": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        3
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.steam_pressor",
+      "name": "蒸汽挤压机"
+    },
+    "gtceu:super_computation": {
+      "bounds": [
+        -7,
+        -8,
+        -7,
+        7,
+        0,
+        7
+      ],
+      "key": "block.gtceu.super_computation",
+      "name": "超级计算机"
+    },
+    "gtceu:supercritical_mega_steam_turbine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        8
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.supercritical_mega_steam_turbine",
+      "name": "特大超临界蒸汽涡轮"
+    },
+    "gtceu:supercritical_steam_turbine": {
+      "bounds": [
+        -2,
+        -1,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.supercritical_steam_turbine",
+      "name": "超临界蒸汽涡轮"
+    },
+    "gtceu:suprachronal_assembly_line_module": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        5
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.suprachronal_assembly_line_module",
+      "name": "超时空装配线拓展模块"
+    },
+    "gtceu:transfinite_computation_array": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.transfinite_computation_array",
+      "name": "超限演算阵列"
+    },
+    "gtceu:uev_compressed_fusion_reactor": {
+      "bounds": [
+        -23,
+        -3,
+        0,
+        23,
+        3,
+        46
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.uev_compressed_fusion_reactor",
+      "name": "压缩核聚变反应堆控制电脑 MK-V"
+    },
+    "gtceu:uev_fusion_reactor": {
+      "bounds": [
+        -7,
+        -1,
+        0,
+        7,
+        1,
+        14
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.uev_fusion_reactor",
+      "name": "核聚变反应堆控制电脑 MK-V"
+    },
+    "gtceu:uhv_compressed_fusion_reactor": {
+      "bounds": [
+        -23,
+        -3,
+        0,
+        23,
+        3,
+        46
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.uhv_compressed_fusion_reactor",
+      "name": "压缩核聚变反应堆控制电脑 MK-IV"
+    },
+    "gtceu:uhv_fusion_reactor": {
+      "bounds": [
+        -7,
+        -1,
+        0,
+        7,
+        1,
+        14
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.uhv_fusion_reactor",
+      "name": "核聚变反应堆控制电脑 MK-IV"
+    },
+    "gtceu:uv_compressed_fusion_reactor": {
+      "bounds": [
+        -23,
+        -3,
+        0,
+        23,
+        3,
+        46
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.uv_compressed_fusion_reactor",
+      "name": "压缩核聚变反应堆控制电脑 MK-III"
+    },
+    "gtceu:vacuum_drying_furnace": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        4,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.vacuum_drying_furnace",
+      "name": "真空干燥炉"
+    },
+    "gtceu:void_fluid_drilling_rig": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        6,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.void_fluid_drilling_rig",
+      "name": "虚空流体钻机"
+    },
+    "gtceu:void_miner": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        6,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.void_miner",
+      "name": "虚空采矿机"
+    },
+    "gtceu:weather_control": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        6,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtceu.weather_control",
+      "name": "天气控制器"
+    },
+    "gtceu:zpm_compressed_fusion_reactor": {
+      "bounds": [
+        -23,
+        -3,
+        0,
+        23,
+        3,
+        46
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.zpm_compressed_fusion_reactor",
+      "name": "压缩核聚变反应堆控制电脑 MK-II"
+    },
+    "gtceu:zpm_fluid_drilling_rig": {
+      "bounds": [
+        -1,
+        0,
+        0,
+        1,
+        6,
+        2
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtceu.zpm_fluid_drilling_rig",
+      "name": "§c无尽流体钻机§r"
+    },
+    "gtladditions:apocalyptic_quantum_warp_matrix": {
+      "bounds": [
+        -81,
+        -7,
+        -73,
+        81,
+        126,
+        103
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.apocalyptic_quantum_warp_matrix",
+      "name": "终焉曲折量子波动矩阵"
+    },
+    "gtladditions:apocalyptic_torsion_quantum_matrix": {
+      "bounds": [
+        -32,
+        -3,
+        -30,
+        32,
+        39,
+        34
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.apocalyptic_torsion_quantum_matrix",
+      "name": "终焉曲折量子波动矩阵"
+    },
+    "gtladditions:arcanic_armillary": {
+      "bounds": [
+        -30,
+        -10,
+        -1,
+        30,
+        10,
+        68
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.arcanic_armillary",
+      "name": "奥法浑天仪"
+    },
+    "gtladditions:astral_convergence_nexus": {
+      "bounds": [
+        -1,
+        -3,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.astral_convergence_nexus",
+      "name": "星穹聚合枢纽"
+    },
+    "gtladditions:atomic_transmutation_core": {
+      "bounds": [
+        -4,
+        -6,
+        -4,
+        4,
+        0,
+        4
+      ],
+      "key": "block.gtladditions.atomic_transmutation_core",
+      "name": "原子置换核心"
+    },
+    "gtladditions:biosphere_iii": {
+      "bounds": [
+        -35,
+        -2,
+        -47,
+        40,
+        26,
+        24
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.biosphere_iii",
+      "model": [
+        -37,
+        -4,
+        -49,
+        42,
+        28,
+        26
+      ],
+      "modelFacing": [
+        "north",
+        "north"
+      ],
+      "modules": [
+        {
+          "bounds": [
+            -1,
+            -2,
+            0,
+            1,
+            1,
+            0
+          ],
+          "controller": [
+            6,
+            0,
+            -7
+          ],
+          "front": "north",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            -1,
+            -2,
+            0,
+            1,
+            1,
+            0
+          ],
+          "controller": [
+            -6,
+            0,
+            -7
+          ],
+          "front": "north",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            -1,
+            -2,
+            0,
+            1,
+            1,
+            0
+          ],
+          "controller": [
+            6,
+            0,
+            -17
+          ],
+          "front": "south",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            -1,
+            -2,
+            0,
+            1,
+            1,
+            0
+          ],
+          "controller": [
+            -6,
+            0,
+            -17
+          ],
+          "front": "south",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            0,
+            -2,
+            -1,
+            0,
+            1,
+            1
+          ],
+          "controller": [
+            -8,
+            0,
+            -9
+          ],
+          "front": "east",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            0,
+            -2,
+            -1,
+            0,
+            1,
+            1
+          ],
+          "controller": [
+            -8,
+            0,
+            -15
+          ],
+          "front": "east",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            0,
+            -2,
+            -1,
+            0,
+            1,
+            1
+          ],
+          "controller": [
+            8,
+            0,
+            -9
+          ],
+          "front": "west",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            0,
+            -2,
+            -1,
+            0,
+            1,
+            1
+          ],
+          "controller": [
+            8,
+            0,
+            -15
+          ],
+          "front": "west",
+          "id": "gtladditions:garden_of_hermes",
+          "up": "up"
+        }
+      ],
+      "name": "生态圈3号"
+    },
+    "gtladditions:catalytic_cascade_array": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        18
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.catalytic_cascade_array",
+      "name": "催化迭升阵列"
+    },
+    "gtladditions:dimension_focus_infinity_crafting_array": {
+      "bounds": [
+        -20,
+        -22,
+        -9,
+        20,
+        18,
+        31
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.dimension_focus_infinity_crafting_array",
+      "name": "维度聚焦无尽合成阵列"
+    },
+    "gtladditions:dimensionally_transcendent_chemical_plant": {
+      "bounds": [
+        -16,
+        -2,
+        -16,
+        16,
+        21,
+        16
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.dimensionally_transcendent_chemical_plant",
+      "name": "超维度化工厂"
+    },
+    "gtladditions:exotic_chemical_complex": {
+      "bounds": [
+        -43,
+        -8,
+        -42,
+        43,
+        40,
+        44
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.exotic_chemical_complex",
+      "name": "异星化工复合体",
+      "tiers": {
+        "0": [
+          -26,
+          -6,
+          -25,
+          26,
+          1,
+          27
+        ],
+        "1": [
+          -31,
+          -8,
+          -30,
+          31,
+          40,
+          32
+        ],
+        "2": [
+          -31,
+          -8,
+          -30,
+          31,
+          40,
+          32
+        ],
+        "3": [
+          -43,
+          -8,
+          -42,
+          43,
+          40,
+          44
+        ]
+      }
+    },
+    "gtladditions:garden_of_hermes": {
+      "bounds": [
+        -1,
+        -2,
+        0,
+        1,
+        1,
+        0
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.garden_of_hermes",
+      "name": "赫尔墨斯之圃"
+    },
+    "gtladditions:heart_of_the_cosmos": {
+      "bounds": [
+        -115,
+        -3,
+        -10,
+        82,
+        230,
+        220
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.heart_of_the_cosmos",
+      "name": "宇宙之心",
+      "tiers": {
+        "0": [
+          -10,
+          -3,
+          -8,
+          10,
+          0,
+          8
+        ],
+        "1": [
+          -54,
+          -3,
+          -8,
+          57,
+          172,
+          162
+        ],
+        "2": [
+          -76,
+          -3,
+          -8,
+          82,
+          197,
+          187
+        ],
+        "3": [
+          -115,
+          -3,
+          -10,
+          82,
+          230,
+          220
+        ]
+      }
+    },
+    "gtladditions:heart_of_the_universe": {
+      "bounds": [
+        -58,
+        -23,
+        -15,
+        62,
+        88,
+        93
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.heart_of_the_universe",
+      "name": "宇宙之心"
+    },
+    "gtladditions:magnetorheological_convergence_core": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        18
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.magnetorheological_convergence_core",
+      "name": "磁流聚敛核心"
+    },
+    "gtladditions:nebula_reaper": {
+      "bounds": [
+        -1,
+        -3,
+        0,
+        1,
+        1,
+        2
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.nebula_reaper",
+      "name": "星云收割者"
+    },
+    "gtladditions:planetary_ionisation_convergence_tower": {
+      "bounds": [
+        -16,
+        -1,
+        -9,
+        16,
+        65,
+        23
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.planetary_ionisation_convergence_tower",
+      "name": "行星电离汇流塔"
+    },
+    "gtladditions:primordial_evolution_nexus": {
+      "bounds": [
+        -22,
+        -2,
+        -1,
+        22,
+        33,
+        43
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.primordial_evolution_nexus",
+      "name": "太素衍化枢纽"
+    },
+    "gtladditions:recursive_reverse_array": {
+      "bounds": [
+        -31,
+        -14,
+        -31,
+        31,
+        0,
+        31
+      ],
+      "key": "block.gtladditions.recursive_reverse_array",
+      "modules": [
+        {
+          "bounds": [
+            0,
+            -3,
+            -3,
+            18,
+            3,
+            3
+          ],
+          "controller": [
+            -33,
+            -7,
+            0
+          ],
+          "front": "west",
+          "id": "gtladditions:catalytic_cascade_array",
+          "up": "north"
+        },
+        {
+          "bounds": [
+            -18,
+            -3,
+            -3,
+            0,
+            3,
+            3
+          ],
+          "controller": [
+            33,
+            -7,
+            0
+          ],
+          "front": "east",
+          "id": "gtladditions:magnetorheological_convergence_core",
+          "up": "north"
+        },
+        {
+          "bounds": [
+            -3,
+            -3,
+            0,
+            3,
+            3,
+            18
+          ],
+          "controller": [
+            0,
+            -7,
+            -33
+          ],
+          "front": "north",
+          "id": "gtladditions:spacetime_stasis_device",
+          "up": "up"
+        },
+        {
+          "bounds": [
+            -3,
+            -3,
+            -18,
+            3,
+            3,
+            0
+          ],
+          "controller": [
+            0,
+            -7,
+            33
+          ],
+          "front": "south",
+          "id": "gtladditions:supratemporal_boosting_engine",
+          "up": "up"
+        }
+      ],
+      "name": "递归反演阵列"
+    },
+    "gtladditions:spacetime_stasis_device": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        18
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.spacetime_stasis_device",
+      "name": "时空静滞装置"
+    },
+    "gtladditions:subatomic_transmutatioon_core": {
+      "bounds": [
+        -5,
+        -9,
+        -5,
+        5,
+        0,
+        5
+      ],
+      "key": "block.gtladditions.subatomic_transmutatioon_core",
+      "name": "亚原子置换核心"
+    },
+    "gtladditions:suprachronal_assembly_resonatic_circuit_assembly_module": {
+      "bounds": [
+        -1,
+        -1,
+        0,
+        1,
+        1,
+        5
+      ],
+      "facings": [
+        "down",
+        "east",
+        "north",
+        "south",
+        "up",
+        "west"
+      ],
+      "key": "block.gtladditions.suprachronal_assembly_resonatic_circuit_assembly_module",
+      "name": "超时空装配线磁共振电路组装模块"
+    },
+    "gtladditions:supratemporal_boosting_engine": {
+      "bounds": [
+        -3,
+        -3,
+        0,
+        3,
+        3,
+        18
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.supratemporal_boosting_engine",
+      "name": "超时空助推引擎"
+    },
+    "gtladditions:time_space_distorter": {
+      "bounds": [
+        -38,
+        -14,
+        -33,
+        38,
+        10,
+        43
+      ],
+      "facings": [
+        "east",
+        "north",
+        "south",
+        "west"
+      ],
+      "key": "block.gtladditions.time_space_distorter",
+      "name": "时空扭曲者"
+    }
+  }
+}

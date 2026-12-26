@@ -99,7 +99,8 @@ public final class FileCampus {
                     new TreeMap<>(definition.dimensions()).toString(),new TreeMap<>(definition.previewColors()).toString()))
                 digest.update(value.getBytes(StandardCharsets.UTF_8));
             var resources = new ArrayList<>(List.of(definition.catalogResource(), definition.layoutResource(), definition.architectureResource()));
-            resources.addAll(List.of(PlannedCampus.CATALOG, PlannedCampus.FROZEN_LAYOUT_RESOURCE));
+            if (!(woodland instanceof CampusGroundMap))
+                resources.addAll(List.of(PlannedCampus.CATALOG, PlannedCampus.FROZEN_LAYOUT_RESOURCE));
             for(String resource:resources)
                 try(var stream=FileCampus.class.getResourceAsStream(resource)) { digest.update(stream.readAllBytes()); }
             woodland.fingerprint(digest);
@@ -107,16 +108,28 @@ public final class FileCampus {
         } catch(IOException | NoSuchAlgorithmException error) { throw new IllegalStateException("Cannot fingerprint preset resources",error); }
     }
     /** Marker-only metadata never becomes an independent reservation or travel destination. */
-    public record ControllerMarker(PlannedCampus.Plot plot, String host, String frontFacing, String upwardsFacing) {}
+    public record ControllerMarker(PlannedCampus.Plot plot, String host, String frontFacing, String upwardsFacing) {
+        public ControllerMarker {
+            if (!DIRECTION_AXES.containsKey(frontFacing) || !DIRECTION_AXES.containsKey(upwardsFacing)
+                    || DIRECTION_AXES.get(frontFacing).equals(DIRECTION_AXES.get(upwardsFacing)))
+                throw new IllegalArgumentException("Invalid controller orientation for " + plot.id());
+        }
+    }
     public record Forecourt(int x, int z) {}
+    private record SharedYard(PlannedCampus.Workshop pad, Forecourt entrance, List<String> machineIds) {}
     private record Plan(List<PlannedCampus.Plot> plots, List<ControllerMarker> markers,
-                        List<PlannedCampus.Workshop> workshops,
+                        List<SharedYard> yards, Forecourt aeEntrance,
+                        Map<PlannedCampus.Plot,List<String>> searchIds,
                         Map<PlannedCampus.Plot, Forecourt> forecourts, Map<String,Integer> tiers, int shared, int height) {}
     public Set<String> materials() { return MATERIALS; }
     public List<PlannedCampus.Plot> plots() { return plan.plots; }
     public Forecourt forecourt(PlannedCampus.Plot plot) { return plan.forecourts.get(plot); }
+    public Forecourt aeEntrance() { return plan.aeEntrance; }
+    public Forecourt workshopEntrance(int index) { return plan.yards.get(index).entrance; }
+    public List<String> workshopIds(int index) { return plan.yards.get(index).machineIds; }
+    public List<String> searchIds(PlannedCampus.Plot plot) { return plan.searchIds.get(plot); }
     public List<ControllerMarker> markers() { return plan.markers; }
-    public List<PlannedCampus.Workshop> workshops() { return plan.workshops; }
+    public List<PlannedCampus.Workshop> workshops() { return plan.yards.stream().map(SharedYard::pad).toList(); }
     public PlannedCampus.Bounds bounds() { return BOUNDS; }
     public PlannedCampus.Bounds aeCoreBounds() { return AE; }
     public PlannedCampus.Bounds previewBounds(boolean overview) {
@@ -160,6 +173,10 @@ public final class FileCampus {
         return scene==null ? top : Math.max(top,scene.decorationTop(x,z,"minecraft:air"));
     }
     public int previewColorAt(int x,int z) {
+        if (scene != null && woodland.hasTerrain(x,z)) {
+            int overlay = scene.previewOverlay(x,z);
+            if (overlay != 0) return overlay;
+        }
         if (woodland instanceof CampusGroundMap map) return map.previewColor(x, z);
         return PlannedCampus.previewColor(surfaceBlock(null,x,z));
     }
@@ -170,19 +187,34 @@ public final class FileCampus {
             return JsonParser.parseReader(reader).getAsJsonObject();
         } catch(IOException error) { throw new IllegalStateException("Cannot read campus resource",error); }
     }
+    private Forecourt entrance(JsonObject entry, String key) {
+        var arrival = entry.getAsJsonArray(key);
+        if (arrival == null || arrival.size() != 2)
+            throw new IllegalArgumentException("Missing or invalid campus entrance: " + key);
+        var point = new Forecourt(arrival.get(0).getAsInt(), arrival.get(1).getAsInt());
+        if (!BOUNDS.contains(point.x(), point.z()) || point.x() == 0 && point.z() == 0)
+            throw new IllegalArgumentException("Invalid campus arrival " + point);
+        return point;
+    }
     private Plan build(JsonObject catalog,JsonObject layout) {
         Map<String,JsonObject> machines=new HashMap<>(); Map<String,Integer> tiers=new HashMap<>();
         for(var element:catalog.getAsJsonArray("reservations")) {
             var machine=element.getAsJsonObject(); String id=machine.get("id").getAsString();
-            machines.put(id,machine); tiers.put(id,machine.get("planningTier").getAsInt());
+            if (machines.put(id,machine) != null) throw new IllegalArgumentException("Duplicate machine: " + id);
+            tiers.put(id,machine.get("planningTier").getAsInt());
         }
         int structureHeight = layout.has("maxStructureHeight") ? layout.get("maxStructureHeight").getAsInt() : 0;
         int height=0;
         List<PlannedCampus.Plot> plots=new ArrayList<>();
         List<ControllerMarker> markers=new ArrayList<>();
+        Map<PlannedCampus.Plot,List<String>> searchIds = new HashMap<>();
         Map<PlannedCampus.Plot, Forecourt> forecourts = new HashMap<>();
         for(var element:layout.getAsJsonArray("plots")) {
             var p=element.getAsJsonObject();String id=p.get("id").getAsString();var m=machines.get(id);
+            if (m == null) throw new IllegalArgumentException("No catalog entry for " + id);
+            var aliases = new LinkedHashSet<String>();
+            aliases.add(id);
+            if (m.has("memberIds")) for (var member : m.getAsJsonArray("memberIds")) aliases.add(member.getAsString());
             var size=p.has("size")?p.getAsJsonArray("size"):m.getAsJsonArray("size");
             var anchor=p.has("groundOffset")?p.getAsJsonArray("groundOffset"):m.getAsJsonArray("groundOffset");
             if(size.size()!=3 || anchor.size()!=3 || size.asList().stream().anyMatch(n->n.getAsInt()<1))
@@ -201,34 +233,66 @@ public final class FileCampus {
                     m.get("patternResource").getAsString(),p.get("slotIndex").getAsInt(),m.get("theme").getAsString(),
                     m.has("displayNameKey")?m.get("displayNameKey").getAsString():"");
             plots.add(plot);
-            if (p.has("forecourt")) {
-                var arrival = p.getAsJsonArray("forecourt");
-                forecourts.put(plot, new Forecourt(arrival.get(0).getAsInt(), arrival.get(1).getAsInt()));
-            }
+            forecourts.put(plot, entrance(p, "forecourt"));
             if(!p.has("preplaceMarker") || p.get("preplaceMarker").getAsBoolean())
                 markers.add(new ControllerMarker(plot,"",p.has("frontFacing") ? p.get("frontFacing").getAsString() : "north",
                         p.has("upwardsFacing") ? p.get("upwardsFacing").getAsString() : "up"));
-            if(controller!=null) height=Math.max(height,plot.controllerY());
+            int lift = p.has("elevation") ? p.get("elevation").getAsInt() : 0;
+            if (lift < 0 || (long)lift + plot.height() + 1 > 383 || !plot.contains(plot.controllerX(), plot.controllerZ())
+                    || plot.controllerY() <= lift || plot.controllerY() > lift + plot.height())
+                throw new IllegalArgumentException("Invalid machine envelope or controller for " + id);
+            height = Math.max(height, lift + plot.height() + 1); // Include the optional top frame.
             if(p.has("controllerMarkers")) for(var markerElement:p.getAsJsonArray("controllerMarkers")) {
                 var marker=markerElement.getAsJsonObject();
                 var markerSize=marker.getAsJsonArray("size");
                 var position=marker.getAsJsonArray("controller");
+                var box=marker.getAsJsonArray("bounds");
                 String front=marker.get("frontFacing").getAsString(),up=marker.get("upwardsFacing").getAsString();
-                if(markerSize.size()!=3 || position.size()!=3 || !DIRECTION_AXES.containsKey(front)
-                        || !DIRECTION_AXES.containsKey(up) || DIRECTION_AXES.get(front).equals(DIRECTION_AXES.get(up)))
+                if(markerSize.size()!=3 || position.size()!=3 || box==null || box.size()!=6)
                     throw new IllegalArgumentException("Invalid attached controller marker for "+id);
                 int width=markerSize.get(0).getAsInt(),markerHeight=markerSize.get(1).getAsInt(),depth=markerSize.get(2).getAsInt();
-                if(width<1 || markerHeight<1 || depth<1)
+                // The rotated module's controller can be anywhere inside its authored world-space bounds.
+                int minX=box.get(0).getAsInt(),minY=box.get(1).getAsInt(),minZ=box.get(2).getAsInt();
+                int maxX=box.get(3).getAsInt(),maxY=box.get(4).getAsInt(),maxZ=box.get(5).getAsInt();
+                if(width<1 || markerHeight<1 || depth<1 || (long)maxX-minX+1!=width
+                        || (long)maxY-minY+1!=markerHeight || (long)maxZ-minZ+1!=depth
+                        || !plot.contains(minX,minZ) || !plot.contains(maxX,maxZ)
+                        || minY<=lift || maxY>lift+plot.height())
                     throw new IllegalArgumentException("Invalid attached controller dimensions for "+id);
                 int mx=position.get(0).getAsInt(),my=position.get(1).getAsInt(),mz=position.get(2).getAsInt();
-                var markerPlot=new PlannedCampus.Plot(marker.get("id").getAsString(),plot.stage(),mx,mz,
-                        width,markerHeight,depth,mx,my,mz,"",plot.slotIndex(),plot.theme(),
+                var markerPlot=new PlannedCampus.Plot(marker.get("id").getAsString(),plot.stage(),minX,minZ,
+                        width,markerHeight,depth,mx,my,mz,"",marker.get("slot").getAsInt(),plot.theme(),
                         marker.has("displayNameKey")?marker.get("displayNameKey").getAsString():"");
-                markers.add(new ControllerMarker(markerPlot,marker.get("host").getAsString(),front,up));
-                height=Math.max(height,my);
+                String host = marker.get("host").getAsString();
+                if (!host.equals(id + "#" + (plot.slotIndex()+1)) || markerPlot.slotIndex()<0
+                        || !markerPlot.contains(mx,mz) || my<minY || my>maxY)
+                    throw new IllegalArgumentException("Invalid attached controller for " + id);
+                markers.add(new ControllerMarker(markerPlot,host,front,up));
+                aliases.add(markerPlot.id());
             }
+            searchIds.put(plot, List.copyOf(aliases));
         }
-        return new Plan(List.copyOf(plots),List.copyOf(markers),List.copyOf(PlannedCampus.workshops()),Map.copyOf(forecourts),Map.copyOf(tiers),
-                catalog.getAsJsonArray("effectiveSharedIds").size(),Math.max(height, structureHeight));
+        List<SharedYard> yards = new ArrayList<>();
+        var shared = new LinkedHashSet<String>();
+        for (var member : catalog.getAsJsonArray("effectiveSharedIds")) shared.add(member.getAsString());
+        int sharedCount = shared.size();
+        for (var element : layout.getAsJsonArray("workshops")) {
+            var row = element.getAsJsonObject();
+            var pad = new PlannedCampus.Workshop(row.get("stage").getAsString(), row.get("x").getAsInt(),
+                    row.get("z").getAsInt(), row.get("width").getAsInt(), row.get("depth").getAsInt());
+            if (pad.width() < 1 || pad.depth() < 1 || !BOUNDS.contains(pad.x(), pad.z())
+                    || (long)pad.x() + pad.width() - 1 > BOUNDS.maxX() || (long)pad.z() + pad.depth() - 1 > BOUNDS.maxZ())
+                throw new IllegalArgumentException("Invalid workshop " + pad);
+            var ids = new ArrayList<String>();
+            for (var member : row.getAsJsonArray("machineIds")) {
+                String id = member.getAsString();
+                if (!shared.remove(id)) throw new IllegalArgumentException("Unknown or repeated workshop member " + id);
+                ids.add(id);
+            }
+            yards.add(new SharedYard(pad, entrance(row,"forecourt"), List.copyOf(ids)));
+        }
+        if (!shared.isEmpty()) throw new IllegalArgumentException("Missing shared machines " + shared);
+        return new Plan(List.copyOf(plots),List.copyOf(markers),List.copyOf(yards),entrance(layout,"aeForecourt"),
+                Map.copyOf(searchIds),Map.copyOf(forecourts),Map.copyOf(tiers),sharedCount,Math.max(height, structureHeight));
     }
 }

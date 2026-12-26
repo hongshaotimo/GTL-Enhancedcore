@@ -78,7 +78,8 @@ public final class PlotPreviewRaster {
     }
 
     public static int[] renderCampus(int width, int height, CampusViewport bounds, int samples) {
-        return renderCampus(PlotSettings.fileCampus("natural_woodland_v10"), width, height, bounds, samples);
+        return renderCampus(PlotSettings.fileCampus(CampusPresetRegistry.creationDefinitions().getFirst().id()),
+                width, height, bounds, samples);
     }
 
     public static int[] renderCampus(PlotSettings settings, int width, int height, CampusViewport bounds, int samples) {

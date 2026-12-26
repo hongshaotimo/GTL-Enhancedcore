@@ -15,6 +15,7 @@ SHARED = json.loads((HERE / 'shared.json').read_text('utf-8'))
 # Basins are deliberately kept at grade. Height is measured below the lowest part of the complete envelope.
 OVER_WATER = {
     'stellar_vortex_space_station': 44, 'light_hunter_space_station': 28,
+    'subspace_corridor_nexus_industrial_array': 28,
     'causality_terminal': 24, 'arcanic_astrograph': 22, 'create_aggregation': 36,
     'heart_of_the_cosmos': 20, 'quantum_syphon_matrix': 12, 'lucid_etchdreamer': 24,
     'draconic_collapse_core': 22, 'space_infinity_integrated_ore_processor': 18,
@@ -28,6 +29,7 @@ FORGE = ['gtladditions:helio' + name for name in ('flare_power_forge', 'fluix_me
                                                  'thermal_plasma_fabricator', 'phase_leyline_crystallizer')]
 ALTERNATIVES = {
     'light_hunter_space_station': SATELLITES, 'space_elevator_mkii': ELEVATOR,
+    'subspace_corridor_nexus_industrial_array': SATELLITES,
     'space_elevator': ELEVATOR[:2], 'forge_of_the_antichrist': FORGE,
     'suprachronal_assembly_line': ['gtceu:suprachronal_assembly_line_module',
                                  'gtladditions:suprachronal_assembly_resonatic_circuit_assembly_module'],
@@ -68,9 +70,9 @@ def envelope(record):
     return union([record['bounds'], record.get('model', record['bounds']), *record.get('tiers', {}).values()])
 
 
-def catalog(survey):
+def catalog(survey, sites=SITES):
     rows = []
-    for site in SITES:
+    for site in sites:
         mid = site['id']
         name = mid.split(':')[1]
         source = survey[mid]

@@ -444,6 +444,10 @@ public final class PlannedCampus {
     }
     static String plotAbove(Plot plot, PlotSettings settings, int x, int y, int z, int elevation) {
         if (x == plot.controllerX && z == plot.controllerZ && y == plot.controllerY) return LIGHT;
+        return frameAt(plot,settings,x,y,z,elevation);
+    }
+    /** File campuses place virtual markers separately in PlotChunkGenerator. */
+    static String frameAt(Plot plot, PlotSettings settings, int x, int y, int z, int elevation) {
         int dy = y - elevation, top = plot.height + 1;
         if (settings != null && settings.showMachineFrames() && dy > 0 && dy <= top && frameEdge(plot, x, z)) {
             boolean xe = x == plot.x - 1 || x == plot.maxX() + 1, ze = z == plot.z - 1 || z == plot.maxZ() + 1;
@@ -452,8 +456,11 @@ public final class PlannedCampus {
         return null;
     }
     static int plotTop(Plot plot, PlotSettings settings, int x, int z, int elevation) {
-        return frameEdge(plot, x, z) ? settings != null && settings.showMachineFrames() ? elevation + plot.height + 1 : 0
-                : x == plot.controllerX && z == plot.controllerZ ? plot.controllerY : 0;
+        if (x == plot.controllerX && z == plot.controllerZ) return plot.controllerY;
+        return frameTop(plot,settings,x,z,elevation);
+    }
+    static int frameTop(Plot plot, PlotSettings settings, int x, int z, int elevation) {
+        return settings != null && settings.showMachineFrames() && frameEdge(plot,x,z) ? elevation + plot.height + 1 : 0;
     }
     private static String stairs(String facing) { return "minecraft:quartz_stairs[facing=" + facing + "]"; }
     public static int maxDecorationYAt(int x, int z) { return maxDecorationYAt(null, x, z); }

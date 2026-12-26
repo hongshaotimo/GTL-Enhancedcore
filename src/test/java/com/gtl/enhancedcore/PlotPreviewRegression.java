@@ -83,7 +83,7 @@ final class PlotPreviewRegression {
             } catch (IllegalArgumentException expected) { checks++; }
         }
         try {
-            PlotPreviewRaster.renderCampus(PlotSettings.fileCampus("natural_woodland_v10"), 2, 2,
+            PlotPreviewRaster.renderCampus(PlotSettings.fileCampus("natural_woodland_v11"), 2, 2,
                     new PlotPreviewRaster.CampusViewport(0, 0, 1, 1), 1, () -> true);
             throw new AssertionError("Replaced campus previews must stop before another raster row");
         } catch (java.util.concurrent.CancellationException expected) { checks++; }

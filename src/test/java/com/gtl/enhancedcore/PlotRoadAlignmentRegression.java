@@ -29,7 +29,7 @@ final class PlotRoadAlignmentRegression {
         // All custom widths, all layouts/markings, both parities of dash and gap, small/large plots.
         for (int chunks : new int[]{1, 2, 3, 10, 11}) for (var style : PlotSettings.RoadStyle.values())
             for (var line : PlotSettings.LineStyle.values()) for (int width = 1; width <= 32; width++) {
-                var base = style == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v10")
+                var base = style == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v11")
                         : PlotSettings.defaults().withPlotChunks(chunks).withRoadStyle(style);
                 var settings = base
                         .withLineStyle(line).withRoadWidth(width).withBorderWidth(width % 9)
