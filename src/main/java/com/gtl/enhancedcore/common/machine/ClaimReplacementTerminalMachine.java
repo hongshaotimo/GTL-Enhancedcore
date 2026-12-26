@@ -69,9 +69,11 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 import javax.annotation.ParametersAreNonnullByDefault;
+import java.util.AbstractList;
 import java.util.ArrayList;
-import java.util.Optional;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -140,7 +142,71 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
     protected String resultKey = "";
 
     /** 待替换位置队列（不持久化，重启后需重新检测）。 */
-    private final List<BlockPos> pending = new ArrayList<>();
+    private PendingPositions pending = new PendingPositions();
+
+    // Consecutive Y positions often fill a whole stone column. Compact completed pages
+    // by runs only when that reduces their footprint. Sparse pages stay directly indexed.
+    private static final class PendingPositions extends AbstractList<BlockPos> {
+        private static final int PAGE_SIZE = 1024;
+        private final ArrayList<Page> pages = new ArrayList<>();
+        private long[] tail;
+        private int count, runs;
+
+        private record Page(long[] starts, short[] ends) {
+            long position(int offset) {
+                if (ends == null) return starts[offset];
+                int run = Arrays.binarySearch(ends, (short) (offset + 1));
+                if (run < 0) run = ~run;
+                int start = run == 0 ? 0 : ends[run - 1];
+                return starts[run] + (offset - start);
+            }
+        }
+
+        void append(int x, int y, int z) {
+            int offset = count % PAGE_SIZE;
+            if (tail == null) tail = new long[PAGE_SIZE];
+            tail[offset] = BlockPos.asLong(x, y, z);
+            if (offset == 0 || tail[offset] != tail[offset - 1] + 1) runs++;
+            count++;
+            if (offset == PAGE_SIZE - 1) seal();
+        }
+
+        private void seal() {
+            if (runs <= PAGE_SIZE / 2) {
+                long[] starts = new long[runs];
+                short[] ends = new short[runs];
+                int run = 0;
+                starts[0] = tail[0];
+                for (int i = 1; i < PAGE_SIZE; i++) {
+                    if (tail[i] != tail[i - 1] + 1) {
+                        ends[run++] = (short) i;
+                        starts[run] = tail[i];
+                    }
+                }
+                ends[run] = PAGE_SIZE;
+                pages.add(new Page(starts, ends));
+            } else {
+                pages.add(new Page(tail, null));
+                tail = null;
+            }
+            runs = 0;
+        }
+
+        @Override public int size() { return count; }
+
+        @Override public BlockPos get(int index) {
+            java.util.Objects.checkIndex(index, count);
+            int page = index / PAGE_SIZE, offset = index % PAGE_SIZE;
+            return BlockPos.of(page == pages.size() ? tail[offset] : pages.get(page).position(offset));
+        }
+
+        @Override public void clear() {
+            pages.clear();
+            tail = null;
+            count = runs = 0;
+            modCount++;
+        }
+    }
     private int queueIndex = 0;
     private TickableSubscription replaceSub;
     private UUID operationPlayer;
@@ -333,8 +399,8 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
             return;
         }
         invalidateDetection();
-        List<BlockPos> found = scanTerritory(serverLevel, targetBlock);
-        this.pending.addAll(found);
+        PendingPositions found = scanTerritory(serverLevel, targetBlock);
+        this.pending = found;
         this.detectCount = found.size();
         this.totalCount = found.size();
         this.detected = true;
@@ -346,8 +412,8 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         player.sendSystemMessage(Component.translatable("gtl_enhancedcore.claim_replacement.detect_result", found.size()));
     }
 
-    private List<BlockPos> scanTerritory(ServerLevel level, Block targetBlock) {
-        List<BlockPos> result = new ArrayList<>();
+    private PendingPositions scanTerritory(ServerLevel level, Block targetBlock) {
+        PendingPositions result = new PendingPositions();
         int minY = level.getMinBuildHeight();
         int maxY = level.getMaxBuildHeight();
         int teamChunks = 0;
@@ -389,25 +455,28 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         return result;
     }
 
-    private void scanChunk(ServerLevel level, ChunkPos cp, Block targetBlock, int minY, int maxY, List<BlockPos> result) {
+    private void scanChunk(ServerLevel level, ChunkPos cp, Block targetBlock, int minY, int maxY, PendingPositions result) {
         var chunk = level.getChunkSource().getChunkNow(cp.x, cp.z);
         if (chunk == null) return;
         var sections = chunk.getSections();
-        boolean[] candidates = new boolean[sections.length];
+        int[] candidates = new int[sections.length];
+        int matchingSections = 0;
         for (int i = 0; i < sections.length; i++) {
-            candidates[i] = !sections[i].hasOnlyAir() && sections[i].maybeHas(state -> state.is(targetBlock));
+            if (!sections[i].hasOnlyAir() && sections[i].maybeHas(state -> state.is(targetBlock)))
+                candidates[matchingSections++] = i;
         }
+        if (matchingSections == 0) return;
         // Palette checks avoid reading every block of sections that cannot contain the target.
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int sectionIndex = 0; sectionIndex < sections.length; sectionIndex++) {
+                for (int i = 0; i < matchingSections; i++) {
+                    int sectionIndex = candidates[i];
                     var section = sections[sectionIndex];
-                    if (!candidates[sectionIndex]) continue;
                     int baseY = chunk.getSectionYFromSectionIndex(sectionIndex) << 4;
                     for (int localY = 0; localY < 16; localY++) {
                         int y = baseY + localY;
                         if (y >= minY && y < maxY && section.getBlockState(x, localY, z).is(targetBlock)) {
-                            result.add(new BlockPos(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z));
+                            result.append(cp.getMinBlockX() + x, y, cp.getMinBlockZ() + z);
                         }
                     }
                 }
@@ -485,14 +554,14 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         }
         if (server.getTickCount() % GTLConfig.CLAIM_REPLACEMENT_INTERVAL_TICKS.get() != 0) return;
         ServerPlayer player = this.operationPlayer == null ? null : server.getPlayerList().getPlayer(this.operationPlayer);
-        if (player == null || player.isRemoved() || player.level() != serverLevel) {
+        if (player == null || player.isRemoved() || !player.isAlive() || player.level() != serverLevel) {
             if (!this.resultKey.equals("waiting_player")) {
                 this.resultKey = "waiting_player";
                 this.markDirty();
             }
             return;
         }
-        if (!canOperate(player)) {
+        if (player.isSpectator() || !player.mayBuild() || !canOperate(player)) {
             finishReplace(player, "permission_lost");
             return;
         }
@@ -550,7 +619,8 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
 
     private ReplacementResult replaceOne(ServerLevel level, ServerPlayer player, BlockPos pos) {
         if (!level.isLoaded(pos)) return ReplacementResult.UNLOADED;
-        if (pos.equals(this.getPos()) || !level.mayInteract(player, pos) || !stillOwnsClaim(level, player, pos)) {
+        if (pos.equals(this.getPos()) || !level.getWorldBorder().isWithinBounds(pos)
+                || !level.mayInteract(player, pos) || !stillOwnsClaim(level, player, pos)) {
             return ReplacementResult.PROTECTED;
         }
         var targetMachine = MetaMachine.getMachine(level, pos);

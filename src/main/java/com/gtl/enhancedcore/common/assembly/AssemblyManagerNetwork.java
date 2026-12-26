@@ -96,7 +96,9 @@ public final class AssemblyManagerNetwork {
         return isManager(player.getMainHandItem()) || isManager(player.getOffhandItem());
     }
     private static boolean isManager(net.minecraft.world.item.ItemStack stack) {
-        return !stack.isEmpty() && MANAGER_ITEM.equals(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()));
+        // Every server player is checked each tick. Avoid a registry lookup for ordinary stacks.
+        return !stack.isEmpty() && stack.getItem() instanceof com.gtl.enhancedcore.common.item.AssemblyManagerItem
+                && MANAGER_ITEM.equals(net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(stack.getItem()));
     }
 
     private static boolean ownsManager(ServerPlayer player) {

@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -58,6 +59,20 @@ public final class PatternCutStore {
         return NbtIo.readCompressed(file.toFile());
     }
 
+    /** One index snapshot for a whole candidate group. Reject stale or repeated rows before
+     * simulating any inventory changes, even if a later payload is absent. */
+    synchronized List<CompoundTag> readGroup(List<Entry> group) throws IOException {
+        var entries = loadIndex();
+        var payloads = new ArrayList<CompoundTag>(group.size());
+        for (Entry expected : group) {
+            if (!expected.equals(entries.remove(expected.id()))) return List.of();
+            var payload = NbtIo.readCompressed(payloadPath(expected.id()).toFile());
+            if (payload.getList("patterns", Tag.TAG_COMPOUND).size() != expected.patterns()) return List.of();
+            payloads.add(payload);
+        }
+        return payloads;
+    }
+
     /** Claims a cut durably before its contents are delivered to a machine. */
     public synchronized CompoundTag take(UUID id) throws IOException {
         Path file = payloadPath(id);
@@ -75,10 +90,9 @@ public final class PatternCutStore {
     public synchronized void takeAll(List<UUID> ids) throws IOException {
         Map<UUID, Entry> entries = loadIndex();
         for (UUID id : ids) {
-            if (!entries.containsKey(id) || !Files.isRegularFile(payloadPath(id)))
+            if (entries.remove(id) == null || !Files.isRegularFile(payloadPath(id)))
                 throw new NoSuchFileException(payloadPath(id).toString());
         }
-        ids.forEach(entries::remove);
         saveIndex(entries);
     }
 
@@ -94,11 +108,23 @@ public final class PatternCutStore {
 
     /** Cleans up a claimed payload without changing its unavailable status. */
     public synchronized void finish(UUID id) throws IOException {
-        Path file = payloadPath(id);
-        if (loadIndex().containsKey(id)) {
-            throw new IOException("Cut has not been claimed: " + id);
+        finishAll(List.of(id));
+    }
+
+    synchronized void finishAll(List<UUID> ids) throws IOException {
+        var entries = loadIndex();
+        for (UUID id : ids) {
+            if (entries.containsKey(id)) throw new IOException("Cut has not been claimed: " + id);
         }
-        Files.deleteIfExists(file);
+        IOException failure = null;
+        for (UUID id : ids) {
+            try { Files.deleteIfExists(payloadPath(id)); }
+            catch (IOException error) {
+                if (failure == null) failure = error;
+                else failure.addSuppressed(error);
+            }
+        }
+        if (failure != null) throw failure;
     }
 
     /** Invalidates the cut before deleting its payload, even when file cleanup fails. */

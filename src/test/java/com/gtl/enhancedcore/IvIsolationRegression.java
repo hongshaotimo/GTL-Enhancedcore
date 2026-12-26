@@ -25,6 +25,13 @@ public final class IvIsolationRegression {
                 "missing fluid rejects the whole snapshot");
         var huge = LongAllocation.plan(List.of(supply("iron", Long.MAX_VALUE)), List.of(need(Set.of("iron"), Long.MAX_VALUE)));
         check(huge.get("iron") == Long.MAX_VALUE, "long quantities do not truncate to int");
+        var independent = LongAllocation.plan(List.of(supply("ore", Long.MAX_VALUE), supply("acid", Long.MAX_VALUE)),
+                List.of(need(Set.of("ore", "acid"), Long.MAX_VALUE), need(Set.of("ore"), Long.MAX_VALUE)));
+        check(Map.of("ore", Long.MAX_VALUE, "acid", Long.MAX_VALUE).equals(independent),
+                "independent item and fluid counts may exceed the signed limit in aggregate");
+        check(LongAllocation.plan(List.of(supply("ore", Long.MAX_VALUE), supply("acid", Long.MAX_VALUE - 1)),
+                List.of(need(Set.of("ore"), Long.MAX_VALUE), need(Set.of("acid"), Long.MAX_VALUE))) == null,
+                "one missing unit still rejects the entire mixed input");
         Random random = new Random(0x1_20260918L);
         for (int trial = 0; trial < 1200; trial++) {
             int[] counts = {random.nextInt(4), random.nextInt(4), random.nextInt(4)};
@@ -212,9 +219,20 @@ public final class IvIsolationRegression {
             check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addThreadBaseline(id) == 128,
                     "the ADD thread baseline is 128 for " + id);
         }
-        // 原有 IV 白名单不得被这次改动污染（17 台）。
-        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.size() == 17,
-                "the IV whitelist keeps its original 17 machines");
+        // 合金高炉加入原生 IV，宇宙探针接收器仅用 ADD 的 5 线程。
+        String probe = "space_cosmic_probe_receivers";
+        var probeId = new net.minecraft.resources.ResourceLocation("gtceu", probe);
+        var smelterId = new net.minecraft.resources.ResourceLocation("gtceu", "mega_alloy_blast_smelter");
+        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.size() == 18
+                        && com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.contains("mega_alloy_blast_smelter")
+                        && com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.nativeTarget(smelterId)
+                        && !com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addThreadOnly(smelterId),
+                "the IV whitelist includes the alloy blast smelter");
+        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addThreadBaseline(probe) == 5
+                        && !com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.contains(probe)
+                        && com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addThreadOnly(probeId)
+                        && !com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.nativeTarget(probeId),
+                "the probe receiver keeps five ADD threads outside IV isolation");
         for (String id : ids) {
             check(!com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.contains(id),
                     "no ADD-thread machine leaked into NATIVE_IDS: " + id);
@@ -309,8 +327,8 @@ public final class IvIsolationRegression {
                         (net.minecraft.resources.ResourceLocation) null),
                 "null id is not a native target");
         // gtceu 白名单不得被这次改动污染。
-        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.size() == 17,
-                "the gtceu whitelist still holds exactly its 17 machines");
+        check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.NATIVE_IDS.size() == 18,
+                "foreign controllers stay outside the 18 gtceu machines");
         nexusSatellites20261014();
         check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.FOREIGN_NATIVE_IDS.size() == 1
                         && com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.FOREIGN_NATIVE_IDS
@@ -343,31 +361,24 @@ public final class IvIsolationRegression {
         }
     }
 
-    /**
-     * 2026-10-14 用户指定：四台 {@code gtladditions:nexus_satellite_factory_mk1~4}
-     * （猎光号空间站模块）接入 IV 跨配方类型并行。
-     *
-     * <p>要点：它们是 ADD 多配方机器（原生 128+Ω 线程、`tooltipTextMaxParallels` 显示无限并行），
-     * 故与炼狱库同样列进 {@code KEEP_NATIVE_THREADS_WITHOUT_BUFFER}，避免未装总成时被压到 1。
-     * 它们不在结构 manifest 里，因此结构侧由 {@code NativeIsolationPatterns} 派生处理。
-     */
+    /** 四台卫星模块沿用上游结构，不接入增强版 IV 订单或无总成线程例外。 */
     private static void nexusSatellites20261014() {
         for (int mk = 1; mk <= 4; mk++) {
             String path = "nexus_satellite_factory_mk" + mk;
             var id = new net.minecraft.resources.ResourceLocation("gtladditions", path);
             check(!com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.nativeTarget(id),
-                    "retired satellite leaves IV whitelist: " + path);
+                    "satellite uses upstream logic outside IV isolation: " + path);
             check(!com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.KEEP_NATIVE_THREADS_WITHOUT_BUFFER
                             .contains(path),
-                    "the module keeps its upstream threads before a buffer is fitted: " + path);
+                    "the module has no IV thread exemption: " + path);
             check(!com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.nativeTarget(
                             new net.minecraft.resources.ResourceLocation("gtceu", path)),
-                    "the module is matched under gtladditions, not gtceu: " + path);
+                    "the module has no gtceu IV alias: " + path);
         }
         check(com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.FOREIGN_NATIVE_IDS.get("gtladditions")
                         .equals(java.util.Set.of("inferno_cleft_smelting_vault", "fuxi_bagua_heaven_forging_furnace", "exotic_chemical_complex")),
                 "only the vault, Fuxi furnace and Exotic Chemical Complex opt into ADD IV orders");
-        // 派生判定：无定制几何的原生机器都应被结构侧接管（四台 mk 均无 pattern.gz）。
+        // 卫星模块未命中增强版的替换结构清单。
         for (int mk = 1; mk <= 4; mk++) {
             var id = new net.minecraft.resources.ResourceLocation("gtladditions", "nexus_satellite_factory_mk" + mk);
             check(!com.gtl.enhancedcore.common.structure.GtlMegastructurePatterns.targets(id),
