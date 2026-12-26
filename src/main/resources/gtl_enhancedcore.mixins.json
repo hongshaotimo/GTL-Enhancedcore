@@ -520,7 +520,14 @@
     "mc.PersonalPlotStorageMixin",
     "gtlcore.HarmonyAddRecipesMixin",
     "jade.HarmonyAddParallelProviderMixin",
-    "gtladditions.HeartOfCosmosEnergyMixin"
+    "gtladditions.HeartOfCosmosEnergyMixin",
+    "mga.Mga1LifeMixin",
+    "mga.Mga1PaidMixin",
+    "mga.Mga1ChannelMixin",
+    "mga.Mga1ContactVolumesMixin",
+    "mga.Mga1ProgressMixin",
+    "mga.Mga1ConcurrentMixin",
+    "mga.Mga1RefAccess"
   ],
   "client": [
     "client.ForeignOverlayPackMixin",
@@ -864,7 +871,13 @@
     "gtceu.client.GtRecipeGridMixin",
     "jei.JeiRecipeViewportLayoutMixin",
     "gtladditions.client.SubspaceFix1PatternAccess",
-    "gtladditions.client.SubspaceFix1TierWidgetMixin"
+    "gtladditions.client.SubspaceFix1TierWidgetMixin",
+    "mga.Mga1WorldMixin",
+    "mga.Mga1PreviewMixin",
+    "mga.Mga1SceneTailMixin",
+    "mga.Mga1PresenceMixin",
+    "mga.Mga1CachedSceneMixin",
+    "mga.Mga1CachedLayerMixin"
   ],
   "refmap": "gtl_enhancedcore.refmap.json"
 }

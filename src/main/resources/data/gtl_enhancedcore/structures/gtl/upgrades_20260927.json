@@ -813,31 +813,6 @@
       10,
       33
     ],
-    "sourceSize": [
-      118,
-      65,
-      113
-    ],
-    "size": [
-      118,
-      65,
-      113
-    ],
-    "sourceController": [
-      58,
-      13,
-      3
-    ],
-    "sourceNormal": [
-      0,
-      0,
-      -1
-    ],
-    "controllerPosition": [
-      59,
-      13,
-      109
-    ],
     "bindings": {
       " ": {
         "mode": "any"
@@ -870,11 +845,6 @@
           }
         ]
       },
-      "A": {
-        "mode": "literal",
-        "block": "gtceu:advanced_computer_casing",
-        "properties": {}
-      },
       "B": {
         "mode": "literal",
         "block": "gtceu:assembly_line_grating",
@@ -904,15 +874,6 @@
         "block": "gtceu:inert_machine_casing",
         "properties": {}
       },
-      "F": {
-        "mode": "original",
-        "sample": [
-          1,
-          1,
-          0
-        ],
-        "block": "gtceu:laminated_glass"
-      },
       "G": {
         "mode": "original",
         "sample": [
@@ -921,13 +882,6 @@
           1
         ],
         "block": "gtceu:ptfe_pipe_casing"
-      },
-      "H": {
-        "mode": "literal",
-        "block": "gtceu:superconducting_coil",
-        "properties": {
-          "active": "false"
-        }
       },
       "I": {
         "mode": "literal",
@@ -962,66 +916,106 @@
         ],
         "block": "gtlcore:advanced_assembly_line_unit"
       },
-      "M": {
-        "mode": "casing",
-        "sample": [
-          0,
-          0,
-          0
-        ],
-        "block": "gtlcore:iridium_casing"
-      },
-      "N": {
-        "mode": "literal",
-        "block": "kubejs:high_strength_concrete",
-        "properties": {}
-      },
       "O": {
         "mode": "literal",
         "block": "kubejs:machine_casing_circuit_assembly_line",
         "properties": {}
       },
-      "P": {
-        "mode": "original",
-        "sample": [
-          3,
-          9,
-          4
-        ],
-        "block": "kubejs:spacetime_assembly_line_unit"
+      "T": {
+        "mode": "literal",
+        "block": "gtceu:robust_machine_casing",
+        "properties": {}
       }
     },
-    "counts": {
-      " ": 714435,
-      "#": 24,
-      "@": 1,
-      "A": 268,
-      "B": 2925,
-      "C": 146,
-      "D": 2435,
-      "E": 42602,
-      "F": 1074,
-      "G": 2240,
-      "H": 772,
-      "I": 5560,
-      "J": 1173,
-      "K": 123,
-      "L": 1596,
-      "M": 72066,
-      "N": 16820,
-      "O": 747,
-      "P": 1703
-    },
+    "controller": "@",
     "hatches": [
       "#"
     ],
-    "controller": "@",
+    "sourceSize": [
+      65,
+      41,
+      41
+    ],
+    "size": [
+      65,
+      41,
+      41
+    ],
+    "sourceController": [
+      32,
+      2,
+      40
+    ],
+    "sourceNormal": [
+      0,
+      0,
+      1
+    ],
+    "controllerPosition": [
+      32,
+      2,
+      40
+    ],
+    "counts": {
+      " ": 93941,
+      "J": 2337,
+      "B": 1019,
+      "T": 6682,
+      "E": 3870,
+      "I": 548,
+      "D": 147,
+      "O": 151,
+      "G": 408,
+      "C": 19,
+      "#": 24,
+      "K": 61,
+      "L": 57,
+      "@": 1
+    },
+    "sourceCounts": {
+      " ": 93941,
+      "J": 2337,
+      "B": 1019,
+      "T": 6682,
+      "E": 3870,
+      "I": 548,
+      "D": 147,
+      "O": 151,
+      "G": 408,
+      "C": 19,
+      "#": 24,
+      "K": 61,
+      "L": 57,
+      "@": 1
+    },
+    "schematicCounts": {
+      " ": 93941,
+      "J": 2337,
+      "B": 1019,
+      "T": 6682,
+      "E": 3870,
+      "I": 548,
+      "D": 147,
+      "O": 151,
+      "G": 408,
+      "C": 19,
+      "#": 24,
+      "K": 61,
+      "L": 57,
+      "@": 1
+    },
     "diamondOreMarkers": 24,
     "hatchFallback": "gtlcore:iridium_casing",
-    "sourceSha256": "e3830defa158cc8e14a3a9504c16b38d610ee165d664bb935c36c4af6df482c5",
-    "sha256": "da2564d042c56f1f987442434c645c0469e28c74f2ed084b73b19e94e6ca0949",
-    "casingReplacements": {
-      "gtceu:uhv_machine_casing": "gtlcore:iridium_casing"
+    "sourceSha256": "418119eea4d7f977a3a280a00c37bbe2817b7a5b9f87288a346f9dadcd997661",
+    "sha256": "58442ca35260cb27b31c380128a6cb0d5d7b14d5bda576a8a1655936656cb1d7",
+    "sourceRevision": "MGA-1",
+    "sourceSchematic": "SchemTool/input/MGA-1/mage_assembler.schem",
+    "rawPatternSha256": "58442ca35260cb27b31c380128a6cb0d5d7b14d5bda576a8a1655936656cb1d7",
+    "hiddenRemoval": {
+      "algorithm": "none",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": ""
     }
   },
   "super_blast_smelter": {

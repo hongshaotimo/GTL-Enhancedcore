@@ -179,16 +179,16 @@
     "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer.pattern.gz",
       "size": [
-        175,
-        175,
-        175
+        213,
+        203,
+        128
       ],
-      "sourceSha256": "31cdaa0a8b4bf97b1d6943e25a6889a0bf8743da2514b6fbb331bb4c64427ca3",
+      "sourceSha256": "957ded2b855ed8fe8bde7479a4b633a28f7eb593a33f664c21ac690807fc34b0",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
-      "remaining": 160603,
-      "review": "2026-11-02 import already removes 13840 certified hidden fixed blocks; no secondary deletion mask"
+      "remaining": 140650,
+      "review": "LED-1 pre-shelled, no further deletion mask"
     },
     "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer_preview_panel.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/lucid_etchdreamer_preview_panel.pattern.gz",
@@ -497,29 +497,16 @@
     "/data/gtl_enhancedcore/structures/gtl/mage_assembler.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/mage_assembler.pattern.gz",
       "size": [
-        118,
         65,
-        113
+        41,
+        41
       ],
-      "sourceSha256": "da2564d042c56f1f987442434c645c0469e28c74f2ed084b73b19e94e6ca0949",
-      "removed": 87599,
-      "removedBySymbol": {
-        "B": 1108,
-        "D": 246,
-        "E": 35807,
-        "G": 885,
-        "I": 3524,
-        "J": 507,
-        "K": 1,
-        "M": 37529,
-        "N": 7400,
-        "O": 92,
-        "P": 500
-      },
-      "opaqueSymbols": "BDEGIJMNOP",
-      "remaining": 64676,
-      "optimizedResource": "/data/gtl_enhancedcore/structures/hollow/gtl/mage_assembler.pattern.gz",
-      "optimizedSha256": "ea71e2c7bbbd7d8c6c2bcb230d0227ef0e1e446f1872075a1616334ab9fec495"
+      "sourceSha256": "58442ca35260cb27b31c380128a6cb0d5d7b14d5bda576a8a1655936656cb1d7",
+      "removed": 0,
+      "removedBySymbol": {},
+      "opaqueSymbols": "",
+      "remaining": 15324,
+      "review": "MGA-1 supplied pre-hollow grid. No additional runtime cell removal."
     },
     "/data/gtl_enhancedcore/structures/gtl/super_blast_smelter.pattern.gz": {
       "resource": "/data/gtl_enhancedcore/structures/gtl/super_blast_smelter.pattern.gz",
