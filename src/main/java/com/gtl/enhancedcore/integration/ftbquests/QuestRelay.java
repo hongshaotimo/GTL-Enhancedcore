@@ -23,6 +23,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.ToLongFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -30,6 +31,8 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import org.gtlcore.gtlcore.integration.ae2.crafting.transfinite.TransfiniteCraftingCPU;
+
+import static com.gtl.enhancedcore.integration.ftbquests.QuestRelayOption.*;
 
 /** All settlement runs on the server thread. Observations never authorize a withdrawal. */
 public final class QuestRelay {
@@ -46,31 +49,27 @@ public final class QuestRelay {
         var file = ServerQuestFile.INSTANCE;
         if (file == null || !FTBTeamsAPI.api().isManagerLoaded()) return;
         var teams = FTBTeamsAPI.api().getManager();
-        Map<IGrid, KeyCounter> cpus = new IdentityHashMap<>();
+        Map<IGrid, KeyCounter[]> cpus = new IdentityHashMap<>();
         for (var relay : List.copyOf(QuestRelayEntity.loaded)) {
             if (relay.isRemoved()) continue;
             relay.updateLight();
             IGrid grid = relay.grid();
             if (relay.owner() == null) continue;
             var team = teams.getTeamForPlayerID(relay.owner()).map(file::getOrCreateTeamData).orElse(null);
-            if (team != null && !team.isLocked() && (grid != null || !relay.outputs.isEmpty() || !relay.inputs.isEmpty())) {
-                var inventory = grid == null ? new KeyCounter() : grid.getStorageService().getCachedInventory();
-                var cpu = grid == null ? new KeyCounter() : cpus.computeIfAbsent(grid, QuestRelay::snapshot);
+            if (team != null && !team.isLocked() && (grid != null || !relay.samples.isEmpty())) {
+                var items = sources(relay, grid, cpus, STORED_ITEMS, CPU_ITEMS, OVERLIMIT_ITEMS);
+                var fluids = sources(relay, grid, cpus, STORED_FLUIDS, CPU_FLUIDS, OVERLIMIT_FLUIDS);
+                if (items == null && fluids == null) continue;
                 for (Task task : file.getAllTasks()) {
-                    if (!supported(task) || task.consumesResources() || team.isCompleted(task)
+                    var detection = task instanceof FluidTask ? fluids : items;
+                    if (detection == null || !supported(task) || task.consumesResources() || team.isCompleted(task)
                             || team.isCompleted(task.getQuest())) continue;
-                    boolean craftOnly = task instanceof ItemTask item && item.isOnlyFromCrafting();
-                    long seen = count(task, relay.outputs);
-                    if (!craftOnly) {
-                        seen = Math.max(seen, count(task, inventory));
-                        seen = Math.max(seen, count(task, relay.inputs));
-                        seen = Math.max(seen, count(task, cpu));
-                    }
-                    if (seen > team.getProgress(task)) remember(team, task, seen);
+                    long seen = detection.seen(task);
+                    if (seen > team.getProgress(task) && (relay.enabled(REMEMBER) || ready(team, task)))
+                        remember(team, task, seen);
                 }
             }
-            relay.inputs.clear();
-            relay.outputs.clear();
+            relay.samples.clear();
         }
         // Also replay after the relay is broken, a chunk unloads or the server restarts.
         for (var team : List.copyOf(file.getAllTeamData())) {
@@ -80,15 +79,63 @@ public final class QuestRelay {
         }
     }
 
-    private static KeyCounter snapshot(IGrid grid) {
+    private record Detection(KeyCounter inventory, KeyCounter held,
+                             QuestRelayEntity.Sample normal, QuestRelayEntity.Sample overlimit) {
+        long seen(Task task) {
+            boolean craftOnly = task instanceof ItemTask item && item.isOnlyFromCrafting();
+            long peak = Math.max(sample(task, normal, craftOnly), sample(task, overlimit, craftOnly));
+            if (craftOnly || peak >= task.getMaxProgress()) return peak;
+            return Math.max(peak, Math.max(count(task, inventory), count(task, held)));
+        }
+
+        private static long sample(Task task, QuestRelayEntity.Sample sample, boolean craftOnly) {
+            if (sample == null) return 0;
+            long returned = count(task, sample.returned());
+            return craftOnly ? returned : Math.max(returned, count(task, sample.heldPeak()));
+        }
+    }
+
+    private static final int NORMAL = 1, OVERLIMIT = 2;
+
+    private static Detection sources(QuestRelayEntity relay, IGrid grid, Map<IGrid, KeyCounter[]> cpus,
+                                     QuestRelayOption storage, QuestRelayOption normal, QuestRelayOption overlimit) {
+        var inventory = grid != null && relay.enabled(storage) ? grid.getStorageService().getCachedInventory() : null;
+        int mask = (relay.enabled(normal) ? NORMAL : 0) | (relay.enabled(overlimit) ? OVERLIMIT : 0);
+        KeyCounter held = null;
+        if (grid != null && mask != 0) {
+            // Share the snapshot only between relays that include the same CPU families.
+            var snapshots = cpus.computeIfAbsent(grid, ignored -> new KeyCounter[4]);
+            if (snapshots[mask] == null) snapshots[mask] = snapshot(grid, mask);
+            held = snapshots[mask];
+        }
+        var standard = relay.samples.get(normal);
+        var virtual = relay.samples.get(overlimit);
+        if ((inventory == null || inventory.isEmpty()) && (held == null || held.isEmpty())
+                && standard == null && virtual == null) return null;
+        return new Detection(inventory, held, standard, virtual);
+    }
+
+    private static KeyCounter snapshot(IGrid grid, int mask) {
         var result = new KeyCounter();
+        var keys = new KeyCounter();
         for (var cpu : grid.getCraftingService().getCpus()) {
             if (!cpu.isBusy()) continue;
-            var job = cpu.getJobStatus();
-            if (job != null && job.crafting() != null)
-                QuestRelayEntity.observe(grid, job.crafting().what(), job.crafting().amount(), true);
-            if (cpu instanceof CraftingCPUCluster cluster) cluster.craftingLogic.getAllItems(result);
-            else if (cpu instanceof TransfiniteCraftingCPU virtual) virtual.getCraftingLogic().getAllItems(result);
+            // The status screen includes planned and in-flight quantities. Use it only to enumerate keys.
+            keys.clear();
+            ToLongFunction<AEKey> stored;
+            if ((mask & NORMAL) != 0 && cpu instanceof CraftingCPUCluster cluster) {
+                cluster.craftingLogic.getAllItems(keys);
+                stored = cluster.craftingLogic::getStored;
+            } else if ((mask & OVERLIMIT) != 0 && cpu instanceof TransfiniteCraftingCPU virtual) {
+                var logic = virtual.getCraftingLogic();
+                logic.getAllItems(keys);
+                stored = logic::getStored;
+            } else continue;
+            for (var entry : keys) {
+                var key = entry.getKey();
+                long held = stored.applyAsLong(key);
+                if (held > 0) result.add(key, Math.min(held, Long.MAX_VALUE - result.get(key)));
+            }
         }
         return result;
     }
@@ -147,7 +194,7 @@ public final class QuestRelay {
 
     // Restrict normal lookups to one item family, preserving FTB's NBT and filter semantics.
     private static long count(Task task, KeyCounter stock) {
-        if (stock.isEmpty()) return 0;
+        if (stock == null || stock.isEmpty()) return 0;
         if (task instanceof FluidTask fluid)
             return Math.min(task.getMaxProgress(), stock.get(AEFluidKey.of(fluid.getFluid(), fluid.getFluidNBT())));
         var item = (ItemTask) task;
@@ -167,10 +214,11 @@ public final class QuestRelay {
     }
 
     // Team progress is shared, but only the placing player can spend or receive on a network.
-    private static Set<IGrid> grids(ServerPlayer player) {
+    private static Set<IGrid> grids(ServerPlayer player, QuestRelayOption option) {
         Set<IGrid> result = new LinkedHashSet<>();
         for (var relay : QuestRelayEntity.loaded) {
-            if (player.getUUID().equals(relay.owner()) && relay.getLevel().getServer() == player.getServer()) {
+            if (relay.enabled(option) && player.getUUID().equals(relay.owner())
+                    && relay.getLevel().getServer() == player.getServer()) {
                 IGrid grid = relay.grid();
                 if (grid != null) result.add(grid);
             }
@@ -185,7 +233,7 @@ public final class QuestRelay {
         var source = IActionSource.ofPlayer(player);
         long required = task.getMaxProgress() - team.getProgress(task);
         long paid = 0;
-        for (var grid : grids(player)) {
+        for (var grid : grids(player, task instanceof FluidTask ? SUBMIT_FLUIDS : SUBMIT_ITEMS)) {
             var service = grid.getStorageService();
             // Inventory callbacks can change the key set during MODULATE.
             List<AEKey> keys = new ArrayList<>();
@@ -208,7 +256,7 @@ public final class QuestRelay {
         if (stack.isEmpty()) return;
         var source = IActionSource.ofPlayer(player);
         var key = AEItemKey.of(stack);
-        for (var grid : grids(player)) {
+        for (var grid : grids(player, DEPOSIT)) {
             long stored = StorageHelper.poweredInsert(grid.getEnergyService(), grid.getStorageService().getInventory(),
                     key, stack.getCount(), source);
             stack.shrink((int) stored);

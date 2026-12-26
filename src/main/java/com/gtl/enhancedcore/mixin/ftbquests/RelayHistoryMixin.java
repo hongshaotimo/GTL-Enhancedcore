@@ -28,6 +28,7 @@ public abstract class RelayHistoryMixin implements QuestRelay.History {
         enhanced$seenTasks.forEach((id, entry) -> {
             var copy = entry.copy();
             copy.putLong("Task", id);
+            copy.putBoolean("Actual", true);
             list.add(copy);
         });
         cir.getReturnValue().put("gtle_relay_pending", list);
@@ -39,7 +40,8 @@ public abstract class RelayHistoryMixin implements QuestRelay.History {
         var list = data.getList("gtle_relay_pending", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             var entry = list.getCompound(i);
-            enhanced$seenTasks.put(entry.getLong("Task"), entry);
+            // Older entries could originate from an unfulfilled plan, even one cancelled immediately.
+            if (entry.getBoolean("Actual")) enhanced$seenTasks.put(entry.getLong("Task"), entry);
         }
     }
 }

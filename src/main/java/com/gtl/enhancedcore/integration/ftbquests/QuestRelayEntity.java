@@ -6,8 +6,11 @@ import appeng.api.networking.IGrid;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.IManagedGridNode;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.stacks.KeyCounter;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -21,6 +24,8 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
+import static com.gtl.enhancedcore.integration.ftbquests.QuestRelayOption.*;
+
 public final class QuestRelayEntity extends BlockEntity implements IInWorldGridNodeHost {
     // Server thread only. Keep the placement UUID independent of AE's numerical owner id.
     static final Set<QuestRelayEntity> loaded = new LinkedHashSet<>();
@@ -28,8 +33,11 @@ public final class QuestRelayEntity extends BlockEntity implements IInWorldGridN
             .setInWorldNode(true).setFlags(GridFlags.REQUIRE_CHANNEL).setIdlePowerUsage(1)
             .setExposedOnSides(EnumSet.allOf(Direction.class)).setVisualRepresentation(QuestRelayBlock.BLOCK.get());
     private UUID owner;
-    final KeyCounter outputs = new KeyCounter();
-    final KeyCounter inputs = new KeyCounter();
+    private int disabled;
+    record Sample(KeyCounter returned, KeyCounter heldPeak) {
+        Sample() { this(new KeyCounter(), new KeyCounter()); }
+    }
+    final EnumMap<QuestRelayOption, Sample> samples = new EnumMap<>(QuestRelayOption.class);
 
     public QuestRelayEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -42,6 +50,16 @@ public final class QuestRelayEntity extends BlockEntity implements IInWorldGridN
     }
 
     UUID owner() { return owner; }
+    int disabled() { return disabled; }
+    boolean enabled(QuestRelayOption option) { return option.enabled(disabled); }
+    void configure(int value) {
+        if (disabled == value) return;
+        disabled = value & MASK;
+        // Do not let a buffered delivery slip through after its source was turned off.
+        samples.keySet().removeIf(option -> !enabled(option));
+        setChanged();
+    }
+
     IGrid grid() { return !isRemoved() && owner != null && node.isActive() ? node.getGrid() : null; }
     @Override public IGridNode getGridNode(Direction side) { return node.getNode(); }
 
@@ -75,22 +93,31 @@ public final class QuestRelayEntity extends BlockEntity implements IInWorldGridN
     @Override public void load(CompoundTag tag) {
         super.load(tag);
         owner = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        disabled = QuestRelayOption.read(tag);
+        samples.clear();
         node.loadFromNBT(tag);
     }
 
     @Override protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
         if (owner != null) tag.putUUID("Owner", owner);
+        QuestRelayOption.write(tag, disabled);
         node.saveToNBT(tag);
     }
 
-    // Do not modify FTB progress from inside AE's crafting or inventory callbacks.
-    public static void observe(IGrid grid, AEKey key, long amount, boolean crafted) {
-        if (amount <= 0 || grid == null || loaded.isEmpty()) return;
+    // A full batch can be consumed before the next scan. Record its peak without adding the
+    // returned amount twice or treating pre-existing inputs as newly crafted.
+    public static void observeReturn(IGrid grid, AEKey key, long accepted, long held, boolean overlimit) {
+        if (grid == null || loaded.isEmpty()) return;
+        QuestRelayOption option;
+        if (key instanceof AEItemKey) option = overlimit ? OVERLIMIT_ITEMS : CPU_ITEMS;
+        else if (key instanceof AEFluidKey) option = overlimit ? OVERLIMIT_FLUIDS : CPU_FLUIDS;
+        else return;
         for (var relay : grid.getActiveMachines(QuestRelayEntity.class)) {
-            if (relay.owner == null) continue;
-            var buffer = crafted ? relay.outputs : relay.inputs;
-            if (amount > buffer.get(key)) buffer.set(key, amount);
+            if (relay.owner == null || !relay.enabled(option)) continue;
+            var sample = relay.samples.computeIfAbsent(option, ignored -> new Sample());
+            if (accepted > sample.returned.get(key)) sample.returned.set(key, accepted);
+            if (held > sample.heldPeak.get(key)) sample.heldPeak.set(key, held);
         }
     }
 }

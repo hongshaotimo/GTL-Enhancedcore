@@ -532,7 +532,8 @@
     "led.Led1ChannelMixin",
     "led.Led1ContactVolumesMixin",
     "led.Led1ConcurrentMixin",
-    "led.Led1PaidMixin"
+    "led.Led1PaidMixin",
+    "gtlcore.RelayTransfiniteCraftingMixin"
   ],
   "client": [
     "client.ForeignOverlayPackMixin",
