@@ -893,7 +893,8 @@
     "performance.client.ModelMetadataMixin",
     "performance.client.SkyColorSamplingMixin",
     "performance.client.BiomeColorVectorMixin",
-    "performance.client.OverworldFogVectorMixin"
+    "performance.client.OverworldFogVectorMixin",
+    "client.VoltageMusicMixin"
   ],
   "refmap": "gtl_enhancedcore.refmap.json"
 }
