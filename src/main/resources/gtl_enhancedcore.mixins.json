@@ -527,7 +527,12 @@
     "mga.Mga1ContactVolumesMixin",
     "mga.Mga1ProgressMixin",
     "mga.Mga1ConcurrentMixin",
-    "mga.Mga1RefAccess"
+    "mga.Mga1RefAccess",
+    "led.Led1LifeMixin",
+    "led.Led1ChannelMixin",
+    "led.Led1ContactVolumesMixin",
+    "led.Led1ConcurrentMixin",
+    "led.Led1PaidMixin"
   ],
   "client": [
     "client.ForeignOverlayPackMixin",
@@ -877,7 +882,13 @@
     "mga.Mga1SceneTailMixin",
     "mga.Mga1PresenceMixin",
     "mga.Mga1CachedSceneMixin",
-    "mga.Mga1CachedLayerMixin"
+    "mga.Mga1CachedLayerMixin",
+    "led.Led1WorldMixin",
+    "led.Led1PreviewMixin",
+    "led.Led1SceneTailMixin",
+    "led.Led1PresenceMixin",
+    "led.Led1CachedSceneMixin",
+    "led.Led1CachedLayerMixin"
   ],
   "refmap": "gtl_enhancedcore.refmap.json"
 }

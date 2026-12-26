@@ -1416,17 +1416,6 @@
     "marker": "@"
   },
   {
-    "id": "gtladditions:lucid_etchdreamer",
-    "route": "blocks",
-    "pattern": "gtl/lucid_etchdreamer",
-    "anchor": [
-      87,
-      87,
-      174
-    ],
-    "marker": "C"
-  },
-  {
     "id": "gtladditions:macro_atomic_resonant_fragment_stripper",
     "route": "blocks",
     "pattern": "gtl/macro_atomic_resonant_fragment_stripper",
@@ -1654,5 +1643,29 @@
       "large_furnace_lock.fit.gz"
     ],
     "marker": "A"
+  },
+  {
+    "id": "gtladditions:lucid_etchdreamer",
+    "route": "materials",
+    "pattern": "gtl/lucid_etchdreamer",
+    "anchor": [
+      106,
+      22,
+      127
+    ],
+    "marker": "C",
+    "models": [
+      "lucid_etchdreamer"
+    ],
+    "shaders": [
+      "lucid_etchdreamer_led1"
+    ],
+    "optical": [
+      "lucid_etchdreamer_led1"
+    ],
+    "collision": [
+      "led1.contact.gz"
+    ],
+    "renderer": "Led1Renderer"
   }
 ]
