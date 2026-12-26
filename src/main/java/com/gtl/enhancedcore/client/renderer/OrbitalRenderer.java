@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
+import com.gtl.enhancedcore.client.item.AstralFlightRig;
 import com.gtl.enhancedcore.common.structure.OrbitalMachineShell;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
 import com.gtl.enhancedcore.common.machine.FactoryPresentation;
@@ -46,7 +47,7 @@ public final class OrbitalRenderer {
             Spec.SAMPLER,new Asset(Spec.SAMPLER.id,new OrbitalModel.Inventory(3,1,2,5484),true),
             Spec.GREENHOUSE,new Asset(Spec.GREENHOUSE.id,new OrbitalModel.Inventory(15,9,6,14766),true),
             Spec.CHEMICAL,new Asset(Spec.CHEMICAL.id,new OrbitalModel.Inventory(17,13,4,16328),true));
-    private static final Asset WINGS=new Asset(GTLEnhancedcore.id("astral_wings"),new OrbitalModel.Inventory(14,1,37,94508));
+    private static final Asset WINGS=new Asset(GTLEnhancedcore.id("astral_wings"),new OrbitalModel.Inventory(13,1,12,73952));
     private static final Map<OrbitalMachineShell, FissionLight> FISSION_LIGHT = new java.util.WeakHashMap<>();
     private static final int[][][] FISSION_PROBES = {{{0,10,-1}}, {{0,10,9}}, {{-7,7,4},{7,7,4}}, {{0,13,4}}};
     private static final int[][][] SAMPLER_PROBES = {{{0,4,1}}, {{0,6,9}}, {{-2,4,2},{2,4,2}}, {{0,13,4}}};
@@ -73,8 +74,7 @@ public final class OrbitalRenderer {
         }
     }
 
-    private record WingDraw(Matrix4f view, Matrix3f normal, Matrix4f projection,
-                            double age, double open, double boost, double bank, double rise, double speed, float light) {}
+    private record WingDraw(Matrix4f view, Matrix3f normal, Matrix4f projection, AstralFlightRig.Wings wings, float light) {}
     private static final ArrayList<WingDraw> WING_DRAWS = new ArrayList<>();
     private static boolean deferWings;
 
@@ -93,8 +93,7 @@ public final class OrbitalRenderer {
         deferWings = false;
         if (WING_DRAWS.isEmpty()) return;
         try (var scope = new GiantMachinePass()) {
-            for (var wing : WING_DRAWS) drawWing(scope, wing.view, wing.normal, wing.projection,
-                    wing.age, wing.open, wing.boost, wing.bank, wing.rise, wing.speed, wing.light);
+            for (var wing : WING_DRAWS) drawWing(scope, wing.view, wing.normal, wing.projection, wing.wings, wing.light);
         } finally {
             WING_DRAWS.clear();
         }
@@ -429,31 +428,34 @@ public final class OrbitalRenderer {
             asset.draw(scope,view,new Matrix3f(basis),proj,1,quiet?-1:0,0,quiet?(passes&1):passes,1);
         }
     }
-    public static void wings(Matrix4f view, Matrix3f normal, double age, double open, double boost,
-                             double bank, double rise, double speed, float light) {
+    public static void wings(Matrix4f view, Matrix3f normal, AstralFlightRig.Wings wings, float light) {
         if (MachineShaders.shadow()) return;
         var projection = RenderSystem.getProjectionMatrix();
         if (deferWings) {
             // Oculus' entity gbuffer overwrites the immediate custom GLSL pass during its final composite.
-            WING_DRAWS.add(new WingDraw(view, normal, new Matrix4f(projection), age, open, boost, bank, rise, speed, light));
+            WING_DRAWS.add(new WingDraw(view, normal, new Matrix4f(projection), wings, light));
             return;
         }
         try (var scope = new GiantMachinePass()) {
-            drawWing(scope, view, normal, projection, age, open, boost, bank, rise, speed, light);
+            drawWing(scope, view, normal, projection, wings, light);
         }
     }
 
     private static void drawWing(GiantMachinePass scope, Matrix4f view, Matrix3f normal, Matrix4f projection,
-                                 double age, double open, double boost, double bank, double rise, double speed, float light) {
+                                 AstralFlightRig.Wings wings, float light) {
         if (!WINGS.ready()) return;
-        WINGS.model.prepareWings(age, open, boost, bank, rise, speed);
+        WINGS.model.prepareWings(wings);
         // Per draw, including deferred and quality=0. Nothing here changes machine shaders.
         for (int side=-1;side<=1;side+=2) {
-            var c=com.gtl.enhancedcore.client.item.AstralFlightRig.sample(side,0,age,open,boost,bank,rise,speed).curve();
+            var c=wings.pose(side,0).curve();
             WINGS.shader.safeGetUniform(side<0 ? "FlightL" : "FlightR").set(
                     (float)c.lift(), (float)c.wrist(), (float)c.gather(), (float)c.sweep());
         }
-        WINGS.draw(scope, view, normal, projection, light, GalaxyEffectSettings.quality()>0 ? 1 : 0, GalaxyEffectSettings.quality()>0 ? (float) (age * 1.2 % 192) : 0f,
-                1, (float) open);
+        int quality=GalaxyEffectSettings.quality();
+        double open=wings.motion.open(), age=Math.max(0., wings.motion.clock());
+        boolean glow=quality>0 && open>.025;
+        double unfurl=4.*open*(1.-open);
+        WINGS.draw(scope, view, normal, projection, light, quality, quality>0 ? (float) (age * 1.2 % 192) : 0f,
+                glow ? 5 : 1, (float)(open*(1.+1.12*unfurl*unfurl)));
     }
 }

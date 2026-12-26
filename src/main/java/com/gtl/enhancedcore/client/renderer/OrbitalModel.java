@@ -15,7 +15,7 @@ import org.lwjgl.system.MemoryStack;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 
-/** SHM1 playback shared by the orbital machines and AW-4. Meshes stay in GPU storage. */
+/** SHM1 playback shared by the orbital machines and AW-6. Meshes stay in GPU storage. */
 final class OrbitalModel {
     record Inventory(int meshes, int fixed, int instances, int triangles) {}
     private record Node(int mesh, int mode, int pass, String name, float[] p, float[] q, float[] s, Matrix4f pose) {}
@@ -67,11 +67,12 @@ final class OrbitalModel {
                     corona = node;
                 }
                 if (name.equals("astral_wings") && mode == 1) {
-                    if (pass != 0 || !node.name.matches("[LR]_P[0-9]+_1"))
-                        throw new IOException("Invalid AW-4 feather " + node.name);
+                    if (!node.name.matches("[LR]_P[0-9]+_1"))
+                        throw new IOException("Invalid AW-6 fan " + node.name);
                     int side = node.name.startsWith("L_") ? 0 : 1;
                     int p = Integer.parseInt(node.name.substring(3, node.name.length() - 2));
                     if (p >= AstralFlightRig.COUNT || feathers[side][p] != null) throw new IOException("Duplicate wing part " + node.name);
+                    if (pass != (p < AstralFlightRig.FANS ? 0 : 2)) throw new IOException("Invalid wing pass " + node.name);
                     feathers[side][p] = node;
                 }
             }
@@ -164,18 +165,18 @@ final class OrbitalModel {
         }
         return passes;
     }
-    void prepareWings(double age, double open, double boost, double bank, double rise, double speed) {
+    void prepareWings(AstralFlightRig.Wings wings) {
         java.util.Arrays.fill(visible,0,fixed,true);
-        for (int i=0;i<nodes.length;i++) {
-            var n=nodes[i];
-            visible[fixed+i] = n.mode==0 || n.mode==1;
-            if (n.mode==0) animate(n,(float)(age*1.2%192),1.0f);
-        }
+        java.util.Arrays.fill(visible, fixed, visible.length, true);
         for (int side=0;side<2;side++) {
-            var p = AstralFlightRig.sample(side*2-1,0,age,open,boost,bank,rise,speed);
-            for (Node part : feathers[side]) part.pose.translation((float)p.x(),(float)p.y(),(float)p.z())
-                    .rotateY((float)p.yaw()).rotateZ((float)p.roll()).rotateX((float)p.pitch())
-                    .scale((float)p.sx(),(float)p.sy(),(float)p.sz());
+            for (int fan=0;fan<AstralFlightRig.FANS;fan++) {
+                var p = wings.pose(side*2-1,fan);
+                var pose = feathers[side][fan].pose.translation((float)p.x(),(float)p.y(),(float)p.z())
+                        .rotateX((float)p.socketPitch())
+                        .rotateY((float)p.yaw()).rotateZ((float)p.roll()).rotateX((float)p.pitch())
+                        .scale((float)p.sx(),(float)p.sy(),(float)p.sz());
+                feathers[side][fan+AstralFlightRig.FANS].pose.set(pose);
+            }
         }
     }
     void draw(int uniform, int pass) {

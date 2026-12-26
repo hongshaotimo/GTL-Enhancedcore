@@ -29,6 +29,8 @@ public final class AstralFlightVisuals {
             local = mc.player;
             motion = new AstralBoostState();
             intent = active = false;
+            POSES.clear();
+            if (local == null) REMOTE.clear();
         }
         if (local == null) return;
         boolean canBoost = AstralBoostState.canBoost(local);
@@ -41,13 +43,11 @@ public final class AstralFlightVisuals {
         active = motion.update(local.position(), canBoost && AstralBoostState.requestsBoost(local, requested));
         if (mc.level != null) {
             for (AbstractClientPlayer player : mc.level.players()) {
-                boolean boosting = isBoosting(player);
-                FlightPose pose = POSES.get(player);
-                if (pose == null && boosting) {
-                    pose = new FlightPose();
-                    POSES.put(player, pose);
+                if (canPose(player)) {
+                    POSES.computeIfAbsent(player, ignored -> new FlightPose()).tick(player);
+                } else {
+                    POSES.remove(player);
                 }
-                if (pose != null && (!canPose(player) || !pose.tick(boosting))) POSES.remove(player);
             }
         }
     }
@@ -66,13 +66,21 @@ public final class AstralFlightVisuals {
                 && !player.isFallFlying() && AstralWings.isEquipped(player);
     }
 
-    public static float poseProgress(AbstractClientPlayer player, float partialTick) {
+    public static AstralFlightRig.Motion sample(AbstractClientPlayer player, float partialTick) {
         FlightPose pose = POSES.get(player);
-        return pose == null || !canPose(player) ? 0F : pose.progress(partialTick);
+        return pose == null || !canPose(player) ? AstralFlightRig.Motion.REST : pose.dynamics.sample(partialTick);
+    }
+
+    public static float poseProgress(AbstractClientPlayer player, float partialTick) {
+        return (float)sample(player, partialTick).boost();
     }
 
     public static float pitchDegrees(AbstractClientPlayer player, float partialTick) {
-        return poseProgress(player, partialTick) * (-90F - Mth.lerp(partialTick, player.xRotO, player.getXRot()));
+        return (float)sample(player, partialTick).pitch();
+    }
+
+    public static float rollDegrees(AbstractClientPlayer player, float partialTick) {
+        return (float)sample(player, partialTick).roll();
     }
 
     public static float capeAngle(float degrees, float flightAngle, float progress) {
@@ -81,24 +89,32 @@ public final class AstralFlightVisuals {
 
     private static boolean canPose(AbstractClientPlayer player) {
         return player.isAlive() && !player.isRemoved() && !player.isSpectator() && !player.isPassenger()
-                && !player.isFallFlying() && !player.isAutoSpinAttack() && AstralWings.isEquipped(player);
+                && !player.isInvisible() && !player.isFallFlying() && !player.isAutoSpinAttack()
+                && !player.isVisuallySwimming() && !player.isSleeping() && AstralWings.isEquipped(player);
     }
 
     private static final class FlightPose {
-        private static final int TRANSITION_TICKS = 10;
-        private int previous;
-        private int current;
+        private AstralFlightRig.Dynamics dynamics = new AstralFlightRig.Dynamics();
+        private int lastTick = Integer.MIN_VALUE;
+        private float lastYaw;
 
-        boolean tick(boolean boosting) {
-            previous = current;
-            current = Mth.clamp(current + (boosting ? 1 : -1), 0, TRANSITION_TICKS);
-            return previous != 0 || current != 0;
-        }
-
-        float progress(float partialTick) {
-            // PlayerRenderer's Elytra ease-in, reversed from the current progress on release.
-            float ticks = Mth.lerp(Mth.clamp(partialTick, 0F, 1F), previous, current);
-            return ticks * ticks / (TRANSITION_TICKS * TRANSITION_TICKS);
+        void tick(AbstractClientPlayer player) {
+            if (player.tickCount == lastTick) return;
+            double dx = player.getX()-player.xo, dz = player.getZ()-player.zo, dy = player.getY()-player.yo;
+            float turn = Mth.wrapDegrees(player.getYRot()-lastYaw);
+            if (lastTick != player.tickCount-1 || dx*dx+dy*dy+dz*dz > AstralBoostState.MAX_STEP*AstralBoostState.MAX_STEP) {
+                if (lastTick != Integer.MIN_VALUE) dynamics = new AstralFlightRig.Dynamics();
+                turn = 0;
+                dx = dy = dz = 0;
+            }
+            lastTick = player.tickCount;
+            lastYaw = player.getYRot();
+            double yaw = Math.toRadians(lastYaw);
+            double forward = dz*Math.cos(yaw)-dx*Math.sin(yaw);
+            double lateral = dx*Math.cos(yaw)+dz*Math.sin(yaw);
+            boolean flight = player.getAbilities().flying;
+            dynamics.tick(flight || !player.onGround(), flight, isBoosting(player), forward, lateral,
+                    dy, turn, Mth.wrapDegrees(lastYaw-player.yBodyRot));
         }
     }
 }

@@ -16,7 +16,13 @@ public abstract class AstralFlightRendererMixin {
     private void gtl_enhancedcore$tiltWholePlayer(AbstractClientPlayer player, PoseStack poses,
                                                   float ageInTicks, float bodyYaw, float partialTick,
                                                   CallbackInfo callback) {
-        float pitch = AstralFlightVisuals.pitchDegrees(player, partialTick);
-        if (pitch != 0F) poses.mulPose(Axis.XP.rotationDegrees(pitch));
+        var motion = AstralFlightVisuals.sample(player, partialTick);
+        if (motion.level() == 0 && motion.pitch() == 0 && motion.roll() == 0 && motion.yaw() == 0) return;
+        // Rotate around the chest, keeping the shoulder sockets near the centre of lift.
+        poses.translate(0., 1.04 + motion.heave(), 0.);
+        poses.mulPose(Axis.YP.rotationDegrees((float)-motion.yaw()));
+        poses.mulPose(Axis.ZP.rotationDegrees((float)motion.roll()));
+        poses.mulPose(Axis.XP.rotationDegrees((float)motion.pitch()));
+        poses.translate(0., -1.04, 0.);
     }
 }
