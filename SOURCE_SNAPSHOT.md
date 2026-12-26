@@ -1,3 +1,22 @@
+# GTL-Enhancedcore source snapshot: 2026-12-26
+
+This update is based on the repository after PR #13. It adds the day's reviewed
+changes through **7.5.0**, rather than replacing the branch with a local worktree.
+The reference development-instance JAR has SHA-256
+`b549e70c6007bd7463214375d86dfa7638f8dce9924164850f3d6b43acf4b550`.
+This is a source PR, not a binary distribution or a claim of a clean rebuild.
+
+The initial source-recovery audit matched 1,932 of 2,190 historical top-level
+source groups to the corresponding class families in that audit's runtime.
+The remaining 258 groups were not byte-proven in that audit; this is not a
+count of unresolved compiler errors or a count of files missing in this PR.
+Previously absent verified originals are restored where still applicable.
+Packaged resource transforms retain their authoring inputs. Player saves,
+instance-only chapters and scripts, private review material, media masters,
+and the unfinished structure-panel prototype are outside this snapshot.
+
+## Historical baseline
+
 # GTL-Enhancedcore 7.3.64 source snapshot
 
 This commit synchronizes the available project source and the required assets of the installed, tested 7.3.64 runtime. It does **not** certify a clean-build reproduction of that runtime.
