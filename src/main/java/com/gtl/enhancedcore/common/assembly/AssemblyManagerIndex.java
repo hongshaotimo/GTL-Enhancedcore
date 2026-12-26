@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.assembly;
 
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,6 +12,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.saveddata.SavedData;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineBase;
@@ -18,7 +20,8 @@ import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPart
 /** A dimension-local inventory of known machines, retained while their chunks are unloaded. */
 public final class AssemblyManagerIndex extends SavedData {
     public static final ResourceLocation TARGET = new ResourceLocation("gtladditions", "me_super_pattern_buffer");
-    private final Map<BlockPos, String> targets = new HashMap<>();
+    // One source of truth. A chunk load only needs that chunk's historical positions.
+    private final Long2ObjectOpenHashMap<Map<BlockPos, String>> byChunk = new Long2ObjectOpenHashMap<>();
     private long revision;
     private long snapshotRevision = -1;
     private List<AssemblyManagerNetwork.Target> cachedSnapshot = List.of();
@@ -39,7 +42,7 @@ public final class AssemblyManagerIndex extends SavedData {
             String name = ((MEPatternBufferPartMachineBase) machine).getCustomName();
             name = name == null ? "" : name;
             BlockPos pos = machine.getPos().immutable();
-            if (!name.equals(index.targets.put(pos, name))) index.changed();
+            if (!name.equals(index.put(pos, name))) index.changed();
         }
     }
 
@@ -47,18 +50,28 @@ public final class AssemblyManagerIndex extends SavedData {
         if (machine.getLevel() instanceof ServerLevel level && isTarget(machine)) get(level).remove(machine.getPos());
     }
 
+    private String put(BlockPos pos, String name) {
+        return byChunk.computeIfAbsent(ChunkPos.asLong(pos), key -> new HashMap<>()).put(pos, name);
+    }
+
     private void remove(BlockPos pos) {
-        if (targets.remove(pos) != null) changed();
+        long key = ChunkPos.asLong(pos);
+        var entries = byChunk.get(key);
+        if (entries == null || entries.remove(pos) == null) return;
+        if (entries.isEmpty()) byChunk.remove(key);
+        changed();
     }
 
     private void changed() { revision++; snapshotRevision = -1; setDirty(); }
 
     /** Reconcile only an already loaded chunk, including replacement/removal while offline. */
     public void reconcile(ServerLevel level, LevelChunk chunk) {
-        var chunkPos = chunk.getPos();
-        for (BlockPos pos : new ArrayList<>(targets.keySet())) {
-            if ((pos.getX() >> 4) == chunkPos.x && (pos.getZ() >> 4) == chunkPos.z
-                    && !isTarget(MetaMachine.getMachine(chunk, pos))) remove(pos);
+        var entries = byChunk.get(chunk.getPos().toLong());
+        if (entries != null) {
+            // Looking up a machine can run load hooks that mutate the index.
+            for (BlockPos pos : List.copyOf(entries.keySet())) {
+                if (!isTarget(MetaMachine.getMachine(chunk, pos))) remove(pos);
+            }
         }
         for (var blockEntity : List.copyOf(chunk.getBlockEntities().values())) {
             var machine = MetaMachine.getMachine(chunk, blockEntity.getBlockPos());
@@ -70,28 +83,32 @@ public final class AssemblyManagerIndex extends SavedData {
     public List<AssemblyManagerNetwork.Target> snapshot(ServerLevel level) {
         if (snapshotRevision == revision) return cachedSnapshot;
         List<AssemblyManagerNetwork.Target> result = new ArrayList<>();
-        targets.forEach((pos, name) -> result.add(new AssemblyManagerNetwork.Target(pos, name)));
+        for (var entries : byChunk.values())
+            entries.forEach((pos, name) -> result.add(new AssemblyManagerNetwork.Target(pos, name)));
         result.sort(java.util.Comparator.comparingLong(target -> target.pos().asLong()));
         cachedSnapshot = List.copyOf(result);
         snapshotRevision = revision;
         return cachedSnapshot;
     }
 
-    public boolean contains(BlockPos pos) { return targets.containsKey(pos); }
+    public boolean contains(BlockPos pos) {
+        var entries = byChunk.get(ChunkPos.asLong(pos));
+        return entries != null && entries.containsKey(pos);
+    }
 
     private static AssemblyManagerIndex load(CompoundTag tag) {
         var index = new AssemblyManagerIndex();
         var list = tag.getList("targets", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);
-            index.targets.put(BlockPos.of(entry.getLong("pos")), entry.getString("name"));
+            index.put(BlockPos.of(entry.getLong("pos")), entry.getString("name"));
         }
         return index;
     }
 
     @Override public CompoundTag save(CompoundTag tag) {
         ListTag list = new ListTag();
-        targets.forEach((pos, name) -> {
+        for (var entries : byChunk.values()) entries.forEach((pos, name) -> {
             var entry = new CompoundTag();
             entry.putLong("pos", pos.asLong()); entry.putString("name", name); list.add(entry);
         });

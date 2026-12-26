@@ -777,6 +777,7 @@ public final class IvNativeEngine {
         boolean madeProgress = false;
         if (!job.pending.isEmpty()) {
             int budget = IvWorkBudget.TRANSFERS_PER_JOB;
+            int initialSize = job.pending.size();
             var iterator = job.pending.entrySet().iterator();
             while (iterator.hasNext() && budget-- > 0) {
                 var entry = iterator.next(); long offered = entry.getValue();
@@ -798,6 +799,7 @@ public final class IvNativeEngine {
                 if (inserted == offered) iterator.remove(); else entry.setValue(offered - inserted);
                 ref.buffer.markDirty();
             }
+            IvWorkBudget.rotateOutputs(job.pending, initialSize);
         }
         acknowledgeDelivery(ref);
         if (!job.pending.isEmpty()) {

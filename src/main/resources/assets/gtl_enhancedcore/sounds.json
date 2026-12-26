@@ -2,18 +2,31 @@
   "draconic_ambience": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_ambience",
     "sounds": [
-      {"name": "minecraft:block/respawn_anchor/ambient1", "attenuation_distance": 72},
-      {"name": "minecraft:block/respawn_anchor/ambient2", "attenuation_distance": 72},
-      {"name": "minecraft:block/respawn_anchor/ambient3", "attenuation_distance": 72}
+      {
+        "name": "minecraft:block/respawn_anchor/ambient1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/ambient2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/ambient3",
+        "attenuation_distance": 72
+      }
     ]
   },
   "draconic_pull": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_pull",
-    "sounds": ["gtl_enhancedcore:draconic/pull"]
+    "sounds": [
+      "gtl_enhancedcore:draconic/pull"
+    ]
   },
   "draconic_implosion": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_implosion",
-    "sounds": ["gtl_enhancedcore:draconic/implosion"]
+    "sounds": [
+      "gtl_enhancedcore:draconic/implosion"
+    ]
   },
   "sky_fold": {
     "subtitle": "subtitles.gtl_enhancedcore.sky_fold",
@@ -73,6 +86,398 @@
     "subtitle": "subtitles.gtl_enhancedcore.sky_prism",
     "sounds": [
       "gtl_enhancedcore:sky/prism"
+    ]
+  },
+  "afterlight": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:afterlight/film",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ev.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ev_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ev.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ev_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ev.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ev_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.hv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/hv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.hv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/hv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.hv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/hv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.iv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/iv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.iv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/iv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.iv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/iv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.luv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/luv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.luv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/luv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.luv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/luv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.lv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/lv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.lv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/lv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.lv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/lv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.max.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/max_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.max.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/max_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.max.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/max_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.mv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/mv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.mv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/mv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.mv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/mv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.opv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/opv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.opv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/opv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.opv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/opv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.over.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/over_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.over.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/over_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.over.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/over_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uev.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uev_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uev.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uev_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uev.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uev_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uhv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uhv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uhv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uhv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uhv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uhv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uiv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uiv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uiv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uiv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uiv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uiv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ulv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ulv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ulv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ulv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.ulv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/ulv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uxv.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uxv_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uxv.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uxv_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.uxv.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/uxv_c",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.zpm.a": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/zpm_a",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.zpm.b": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/zpm_b",
+        "stream": true
+      }
+    ]
+  },
+  "music.voltage.zpm.c": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:music/voltage/zpm_c",
+        "stream": true
+      }
     ]
   }
 }

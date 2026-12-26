@@ -18,6 +18,7 @@ public final class ConfigClientRegistration {
         ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                 () -> new ConfigScreenHandler.ConfigScreenFactory(EnhancedConfigScreen::new));
         event.enqueueWork(CopyKeysConfig::initialize);
+        event.enqueueWork(GalaxyEffectSettings::initialize);
         event.enqueueWork(CopyKeysClient::register);
         event.enqueueWork(PreviewLayerConfig::initialize);
         event.enqueueWork(com.gtl.enhancedcore.client.sky.SkyOptions::load);

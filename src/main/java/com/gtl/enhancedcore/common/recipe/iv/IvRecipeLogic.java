@@ -290,6 +290,19 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             job.supplyPower=inputPower;ref.buffer.markDirty();IvTaskLog.error(ref.buffer,job,"RETIME",failure);
         }
     }
+    private boolean meetsRecipeConditions(Ref ref, TieredParallelMachine machine) {
+        var recipe = ref.job.recipe;
+        if (IGTRecipe.of(recipe).getEuTier() > machine.getTier()) {
+            waiting(ref, "gtl_enhancedcore.diagnostic.voltage", MachineDiagnostics.voltage(machine, recipe));
+            return false;
+        }
+        var condition = recipe.checkConditions(this);
+        if (!condition.isSuccess()) {
+            conditionFailure(ref, condition);
+            return false;
+        }
+        return true;
+    }
     private void start(List<Ref> all, TieredParallelMachine machine) {
         long budget = IvMachineScope.budget(machine);
         int slots = getMultipleThreads();
@@ -305,12 +318,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (job.halted || job.active() || !job.pending.isEmpty() || job.remaining <= 0) continue;
             if (isLock() && getLockRecipe() != null && (!getLockRecipe().id.equals(job.recipe.id)
                     || getLockRecipe().recipeType != job.recipe.recipeType)) { waiting(ref, "gtl_enhancedcore.diagnostic.iv_lock"); continue; }
-            if (IGTRecipe.of(job.recipe).getEuTier() > machine.getTier()) {
-                waiting(ref, "gtl_enhancedcore.diagnostic.voltage", MachineDiagnostics.voltage(machine, job.recipe));
-                continue;
-            }
-            var condition = job.recipe.checkConditions(this);
-            if (!condition.isSuccess()) { conditionFailure(ref, condition); continue; }
+            if (!meetsRecipeConditions(ref, machine)) continue;
             ready.add(ref);
         }
         if (ready.isEmpty()) return;
@@ -410,14 +418,10 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         boolean[] eligible = new boolean[running.size()];
         for (int i = 0; i < wants.length; i++) {
             IvJob job = running.get(i).job;
-            if (IGTRecipe.of(job.recipe).getEuTier() > machine.getTier()) {
-                waiting(running.get(i), "gtl_enhancedcore.diagnostic.voltage", MachineDiagnostics.voltage(machine, job.recipe));
-                continue;
-            }
-            var condition = job.recipe.checkConditions(this);
-            if (!condition.isSuccess()) { conditionFailure(running.get(i), condition); continue; }
-            eligible[i] = !job.ivGalaxy;
-            wants[i] = job.ivGalaxy ? 0 : job.energyLeft.min(BigInteger.valueOf(job.eut)).longValueExact();
+            // Stellar orders validate once at their own payment point below.
+            if (job.ivGalaxy || !meetsRecipeConditions(running.get(i), machine)) continue;
+            eligible[i] = true;
+            wants[i] = job.energyLeft.min(BigInteger.valueOf(job.eut)).longValueExact();
         }
         long[] grants = new long[running.size()];
         boolean physicalDemand = false;
@@ -449,13 +453,15 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         var stellarWants = new BigInteger[running.size()];
         for (int i = 0; i < stellarWants.length; i++) {
             var job = running.get(i).job;
-            // Conditions were evaluated above. Recheck here only for stellar orders, whose
-            // normal long-capability request intentionally stayed zero.
-            boolean ready = job.ivGalaxy && GalaxyLinks.active(machine)
-                    && IGTRecipe.of(job.recipe).getEuTier() <= machine.getTier() && job.recipe.checkConditions(this).isSuccess();
-            eligible[i] |= ready;
-            if (job.ivGalaxy && !ready) waiting(running.get(i), "gtl_enhancedcore.diagnostic.power");
-            stellarWants[i] = ready ? job.energyLeft.min(job.ivGalaxyEUt) : BigInteger.ZERO;
+            stellarWants[i] = BigInteger.ZERO;
+            if (!job.ivGalaxy) continue;
+            if (!GalaxyLinks.active(machine)) {
+                waiting(running.get(i), "gtl_enhancedcore.diagnostic.power");
+                continue;
+            }
+            if (!meetsRecipeConditions(running.get(i), machine)) continue;
+            eligible[i] = true;
+            stellarWants[i] = job.energyLeft.min(job.ivGalaxyEUt);
         }
         boolean stellarDemand = false;
         for (var want : stellarWants) stellarDemand |= want.signum() > 0;
@@ -512,6 +518,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         Component outputDetail = null;
         boolean madeProgress = false;
         int transfers = 0;
+        int initialSize = job.pending.size();
         var iterator = job.pending.entrySet().iterator();
         while (iterator.hasNext() && transfers++ < IvWorkBudget.TRANSFERS_PER_JOB) {
             var entry = iterator.next();
@@ -533,6 +540,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (inserted == entry.getValue()) iterator.remove(); else entry.setValue(entry.getValue() - inserted);
             ref.buffer.markDirty();
         }
+        IvWorkBudget.rotateOutputs(job.pending, initialSize);
         if (job.pending.isEmpty()) {
             job.clearOutputRetry();
             acknowledgeDelivery(ref);

@@ -1,12 +1,13 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import java.io.*;
 import java.nio.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.GZIPInputStream;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -42,7 +43,7 @@ final class Icv1Mesh {
     }
     Icv1Mesh(MachineUpload<?> in) throws IOException {
         JsonObject d;
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 6, g -> (g<4?5:g==4?3:8), false);}
         require("ICV-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
              && "93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==41,"material count");
@@ -58,7 +59,7 @@ final class Icv1Mesh {
             int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();var rgb=a.get(0).getAsJsonArray();
             for(int j=0;j<3;j++)colors[i][j]=num(rgb,j); for(int j=0;j<3;j++)film[i-38][j]=num(a,j+1);colors[i][3]=num(a,1);
         }
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==9&&s.readUnsignedShort()==1&&s.readUnsignedShort()==8,"invalid SHM header");
             for(int g=0;g<9;g++){
                 var mesh=bodies[g]=ShmMesh.read(s,in); var data=mesh.riftBytes().duplicate().order(ByteOrder.LITTLE_ENDIAN);
@@ -88,12 +89,9 @@ final class Icv1Mesh {
             }
             require(s.read()==-1,"extra rigid payload");
         }
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(8880833);require(raw.length==8880832,"field length");}
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-        for(int g=0;g<6;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==(g<4?5:g==4?3:8),"optical channels");
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
+        var f=d.getAsJsonObject("field");
+        var b = in.readField(open(in, ".field.gz"), 8880832);
+        
         int totalV=0;for(var e:f.getAsJsonArray("arrays")){var a=e.getAsJsonObject();if(ids.get(a.get("material").getAsString())>=38)totalV+=a.get("vertices").getAsInt();}
         transparent=ShmMesh.neutron(totalV,3*TRANSPARENT,in,8);var all=transparent.riftBytes();int baseV=0;
         int triangles=0;
@@ -150,6 +148,6 @@ final class Icv1Mesh {
         int n=0;
         for(int i=0;i<nfilm;i++){var field=fields.get(filmPart[i]);float[] w=weights[field.group()];if(!active(w))continue;int k=i*27;float xx=centres[k],yy=centres[k+1],zz=centres[k+2];
             for(int j=0;j<8;j++){float a=w[j];xx+=a*centres[k+3+j*3];yy+=a*centres[k+4+j*3];zz+=a*centres[k+5+j*3];}int bits=Float.floatToRawIntBits(x*xx+y*yy+z*zz);int signed=bits^((bits>>31)&0x7fffffff);sorted[n++]=((long)signed<<32)|i;}
-        Arrays.sort(sorted,0,n);visibleFilm=n;
+        FilmOrder.sort(sorted,n);visibleFilm=n;
     }
 }

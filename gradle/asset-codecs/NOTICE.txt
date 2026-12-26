@@ -5,3 +5,8 @@ org.glavo:webp:0.2.0 (Copyright 2026 Glavo)
 https://repo.maven.apache.org/maven2/org/glavo/webp/0.2.0/
 io.airlift:aircompressor:0.27 (Airlift project)
 https://repo.maven.apache.org/maven2/io/airlift/aircompressor/0.27/
+
+Modified code in MaterialWebP, MaterialPrefix and MaterialPredictor adapts the
+lossless reader from org.glavo:webp 0.2.0 (Copyright 2026 Glavo, Apache-2.0)
+for bounded streaming, reusable prefix tables and direct OpenGL upload buffers.
+Format reference https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification

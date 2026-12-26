@@ -47,13 +47,13 @@ public final class Ct1Renderer {
         p.safeGetUniform("Light").set(Math.max(.035f,Math.min(1.45f,light)));
         p.safeGetUniform("ProjMat").set(projection);
         p.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);
-        p.setSampler("GrainMap",ASSET.texture(18));
+        p.setSampler("GrainMap",ASSET.sampler(18));
         int lastGroup=-1;
         for(var part:m.solids){
             if(part.group()!=lastGroup){lastGroup=part.group();p.safeGetUniform("ModelViewMat").set(m.pose[lastGroup]);}
             int mat=part.mat();
             if(mat<9){
-                p.setSampler("BaseMap",ASSET.texture(mat*2));p.setSampler("OrmMap",ASSET.texture(mat*2+1));p.safeGetUniform("Mode").set(0);
+                p.setSampler("BaseMap",ASSET.sampler(mat*2));p.setSampler("OrmMap",ASSET.sampler(mat*2+1));p.safeGetUniform("Mode").set(0);
             }else{p.safeGetUniform("Mode").set(1);emission(p,m.colors[mat]);}
             p.apply();part.mesh().riftRange(part.first(),part.count());
         }
@@ -63,7 +63,7 @@ public final class Ct1Renderer {
             RenderSystem.blendFuncSeparate(GL11.GL_ONE,GL11.GL_ONE_MINUS_SRC_ALPHA,GL11.GL_ONE,GL11.GL_ONE_MINUS_SRC_ALPHA);
             for(int i:m.order){var part=m.fields.get(i);int g=part.group(),mat=part.mat();float[] w=m.weight[g];
                 float opacity=g==0?1:g<3?w[0]:w[1];if(opacity<=.0001f)continue;
-                p.safeGetUniform("Mode").set(g>=3?3:2);p.setSampler("BaseMap",ASSET.texture(19+mat-10));
+                p.safeGetUniform("Mode").set(g>=3?3:2);p.setSampler("BaseMap",ASSET.sampler(19+mat-10));
                 float[] c=m.colors[mat];p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]*opacity);
                 p.safeGetUniform("Weights0").set(w[0],w[1],w[2],w[3]);p.apply();part.mesh().syphonRange(0,part.mesh().indexCount());}
             RenderSystem.depthMask(true);RenderSystem.disableBlend();

@@ -2,6 +2,9 @@ package com.gtl.enhancedcore.client.renderer;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 
@@ -16,7 +19,16 @@ public final class MachineTextureReloadRegression {
             String hash = digest(new ByteArrayInputStream(new byte[]{97, 98, 99}));
             check(hash.equals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"));
             check(!hash.equals(digest(new ByteArrayInputStream(new byte[]{97, 98, 99, 0}))));
-        } catch (IOException e) {
+            // VP8L can skip a one-byte RIFF pad. The digest must still cover the complete file.
+            byte[] payload = new byte[32_769];
+            payload[32_768] = 23;
+            var digest = MessageDigest.getInstance("SHA-256");
+            try (var stream = new MaterialDigestInputStream(new ByteArrayInputStream(payload), digest)) {
+                check(stream.skip(-1) == 0 && stream.skip(32_768) == 32_768);
+                check(stream.skip(1) == 1 && stream.skip(1) == 0);
+                check(HexFormat.of().formatHex(digest.digest()).equals(digest(new ByteArrayInputStream(payload))));
+            }
+        } catch (IOException | NoSuchAlgorithmException e) {
             throw new AssertionError(e);
         }
         var key = new Sampling(Spec.atlas(null), "old", false, false);
@@ -26,7 +38,21 @@ public final class MachineTextureReloadRegression {
         check(!key.equals(new Sampling(Spec.atlas(null), "old", false, true)));
         check(!key.equals(new Sampling(Spec.mip(null, 1), "old", false, false)));
         check(!key.equals(new Sampling(Spec.rgb(null, 16, 16, false, false), "old", false, false)));
-        int checks = 8;
+        int checks = 11;
+        for (Error failure : new Error[]{new AssertionError("decoder"), new OutOfMemoryError("image")}) {
+            var asset = new MachineResidency.Asset<Object>(loader -> { throw failure; },
+                    assetValue -> { throw new AssertionError("Unexpected commit"); }, 1, Spec.atlas(null));
+            try (var ticket = new MachineUpload<>(null, asset, -1, new int[1], new MachineResidency.DrawClock())) {
+                try {
+                    ticket.run();
+                    throw new AssertionError("Decoder swallowed an error");
+                } catch (Error thrown) {
+                    check(thrown == failure);
+                    check(ticket.prepared() && ticket.failure == failure && !ticket.reusedTextureReady());
+                    checks += 2;
+                }
+            }
+        }
         for (int share = 0; share < 8; share++) {
             for (int ready = 0; ready <= 3; ready++) checks += transition(share, ready, false);
             checks += transition(share, 3, true);

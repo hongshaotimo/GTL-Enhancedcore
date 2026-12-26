@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
+
 import com.google.gson.*;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
@@ -12,7 +14,6 @@ import java.nio.charset.StandardCharsets;
 
 import java.util.*;
 
-import java.util.zip.GZIPInputStream;
 
 import org.joml.Matrix4f;
 
@@ -65,7 +66,7 @@ final class Hs3Mesh {
 
         JsonObject d;
 
-        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+        try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 28, null, false);}
 
         require("HS-3".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
 
@@ -95,7 +96,7 @@ final class Hs3Mesh {
 
         }
 
-        try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+        try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
 
             require(s.readInt()==0x53484d31&&s.readUnsignedShort()==3&&s.readUnsignedShort()==1&&s.readUnsignedShort()==2,"invalid SHM header");
 
@@ -137,18 +138,10 @@ final class Hs3Mesh {
 
         }
 
-        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;
+        var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");
+        var b = in.readField(open(in, ".field.gz"), 519904);
 
-        try(var stream=new GZIPInputStream(open(in,".field.gz"))){raw=stream.readNBytes(519905);require(raw.length==519904,"field length");}
-
-        var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-
-        for(int g=0;g<28;g++){var keys=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("keys");require(keys.size()==FRAMES,"optical samples");
-
-            for(int j=0;j<FRAMES;j++){var a=keys.get(j).getAsJsonArray();require(a.size()==ft.getAsJsonObject(FIELD[g]).getAsJsonArray("channels").size()&&a.size()<=20,"optical channels");
-
-                for(int c=0;c<a.size();c++)tracks[g][j][c]=num(a,c);}}
-
+        
         int triangles=0;
 
         for(var entry:f.getAsJsonArray("arrays")){
@@ -174,27 +167,26 @@ final class Hs3Mesh {
                   if(turn)require(Math.abs(b.getFloat(delta[6]+s)-2*b.getFloat(delta[1]+s)+2*b.getFloat(delta[2]+s)-b.getFloat(delta[3]+s))<.00001f,"turn basis");}mask[v]&=turn?159:31;}
               if(!turn)for(var row:tracks[g])require(row[6]==0&&row[7]==0&&row[8]==0,"sort active basis");
             }
-            var batches=new LinkedHashMap<Integer,ArrayList<Integer>>();
-
-            for(int t=0;t<nt;t++){int bits=0;for(int j=0;j<3;j++){int v=b.getInt(idx+(3*t+j)*4);require(v>=0&&v<nv,"index");bits|=mask[v];}
-
-              require(Integer.bitCount(bits)<=6,"unrepresented additive channel");batches.computeIfAbsent(bits,k->new ArrayList<>()).add(t);}
-
-            for(var en:batches.entrySet()){
-
-               int bits=en.getKey();int[] ch=new int[Integer.bitCount(bits)];for(int j=0;bits!=0;j++){ch[j]=Integer.numberOfTrailingZeros(bits);bits&=bits-1;}
-
-               var ts=en.getValue();var vs=new LinkedHashMap<Integer,Integer>();for(int tri:ts)for(int j=0;j<3;j++){int v=b.getInt(idx+(3*tri+j)*4);vs.computeIfAbsent(v,k->vs.size());}
-
+            var batches = in.batches();
+            batches.split(b, idx, nt, mask, -1);
+            for (int partIndex = 0; partIndex < batches.size(); partIndex++) {
+               var ts = batches.part(partIndex);
+               int[] ch = ts.channels();
+               var vs = batches.vertices(b, idx, ts);
                var mesh=ShmMesh.aep(vs.size(),ts.size()*3,in);var dest=mesh.riftBytes();
 
-               for(int v:vs.keySet()){for(int j=0;j<3;j++)dest.putFloat(b.getFloat(p+12*v+4*j));for(int j=0;j<2;j++)dest.putFloat(b.getFloat(uv+8*v+4*j));
+               for (int vertexIndex = 0; vertexIndex < vs.size(); vertexIndex++) {
+                 int v = vs.at(vertexIndex);
+                 for(int j=0;j<3;j++)dest.putFloat(b.getFloat(p+12*v+4*j));for(int j=0;j<2;j++)dest.putFloat(b.getFloat(uv+8*v+4*j));
 
                  for(int k=0;k<6;k++)for(int j=0;j<3;j++)dest.putFloat(k<ch.length?b.getFloat(delta[ch[k]]+12*v+4*j):0);
 
                  for(int j=0;j<3;j++)dest.putFloat(j==1?1f:0f);}
 
-               for(int tri:ts)for(int j=0;j<3;j++)dest.putInt(vs.get(b.getInt(idx+4*(3*tri+j))));
+               for (int triIndex = 0; triIndex < ts.size(); triIndex++) {
+                 int tri = ts.triangle(triIndex);
+                 for(int j=0;j<3;j++)dest.putInt(vs.get(b.getInt(idx+4*(3*tri+j))));
+               }
                dest.flip();fields.add(new Field(mesh,g,mat,ch));triangles+=ts.size();
 
             }

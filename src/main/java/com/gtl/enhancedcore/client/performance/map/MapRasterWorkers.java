@@ -20,6 +20,14 @@ public final class MapRasterWorkers {
 
     public static void populate(short[] height, short[] waterLightAndBiome, int[] foliage, int[] grass, int[] water,
                                 BufferedImage[] images) {
+        MapRasterTransform.populate(height, waterLightAndBiome, foliage, grass, water, planes(images), THREADS, EXECUTOR);
+    }
+
+    public static void populate(MapRasterSnapshot snapshot, BufferedImage[] images) {
+        snapshot.populate(planes(images), THREADS, EXECUTOR);
+    }
+
+    private static int[][] planes(BufferedImage[] images) {
         if (images.length != 5) throw new IllegalArgumentException("Expected five FTB map images");
         int[][] output = new int[5][];
         for (int i = 0; i < images.length; i++) {
@@ -27,7 +35,7 @@ public final class MapRasterWorkers {
                 throw new IllegalArgumentException("FTB map image was not packed");
             output[i] = packed.pixelBuffer();
         }
-        MapRasterTransform.populate(height, waterLightAndBiome, foliage, grass, water, output, THREADS, EXECUTOR);
+        return output;
     }
 
     private static ExecutorService createExecutor() {

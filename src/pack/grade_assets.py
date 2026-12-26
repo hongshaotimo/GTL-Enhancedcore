@@ -6,6 +6,7 @@ from pathlib import Path
 import gzip
 import os
 import sys
+import struct
 
 try:
     import zstandard as zstd
@@ -37,16 +38,81 @@ def encode_texture(data, error):
         return out.getvalue()
 
 
+# SHZ2 keeps the SHP1 byte sequence. Each independent Zstd frame fits a reusable
+# scratch buffer. The JAR pins the ordered directory, which pins every payload.
+FRAME_PLAN = Path(__file__).with_name('mesh-frames.tsv')
+MESH_VERSION = b'GTL-SHZ2-b8-l21-v1' + sha256(FRAME_PLAN.read_bytes()).digest()
+MAX_RAW = (8 << 20) - 64
+MAX_CODED = (4 << 20) - 64
+
+
+def natural_ends(raw):
+    pos = 4
+    while raw[pos] != 255:
+        kind, count = struct.unpack_from('>BH', raw, pos)
+        if kind not in (0, 1, 7) or not 0 < count <= (16384 if kind else 65535):
+            raise ValueError('Invalid SHP1 block')
+        end = pos + (5 + count * 4 * kind if kind else 3 + count)
+        pos = end
+        if raw[pos] != 255:
+            yield pos
+    if pos + 1 != len(raw):
+        raise ValueError('Trailing SHP1 bytes')
+    yield len(raw)
+
+
+def mesh_chunks(raw):
+    # A few highly repetitive models benefit from cuts at specific block
+    # boundaries. An edit to any byte automatically restores generic chunking.
+    digest_raw = digest(raw)
+    for line in FRAME_PLAN.read_text('ascii').splitlines():
+        key, name, spec = line.split('\t')
+        if key != digest_raw:
+            continue
+        ends = set(natural_ends(raw))
+        start = 0
+        for pair in spec.split(','):
+            size, level = map(int, pair.split(':'))
+            if not 0 < size <= MAX_RAW or start + size not in ends or level not in (21, 22):
+                raise ValueError('Invalid mesh cut for ' + name)
+            yield raw[start:start+size], level
+            start += size
+        if start != len(raw):
+            raise ValueError('Incomplete mesh plan for ' + name)
+        return
+    start = prev = 0
+    for end in natural_ends(raw):
+        if end - start > MAX_RAW:
+            yield raw[start:prev], 21
+            start = prev
+        prev = end
+    yield raw[start:], 21
+
+
+def encode_frames(raw):
+    codec = None
+    active_level = None
+    frames = []
+    directory = bytearray()
+    for chunk, level in mesh_chunks(raw):
+        if level != active_level:
+            codec = zstd.ZstdCompressor(level=level, threads=0, write_checksum=True)
+            active_level = level
+        frame = codec.compress(chunk)
+        if len(frame) > MAX_CODED or len(frames) >= 64:
+            return None
+        directory += struct.pack('>II', len(frame), len(chunk)) + sha256(frame).digest()
+        frames.append(frame)
+    head = b'SHZ2' + struct.pack('>H', len(frames)) + directory
+    return gzip.compress(head + b''.join(frames), compresslevel=0, mtime=0)
+
+
 def encode_mesh(data):
     raw = gzip.decompress(data)
     if not raw.startswith(b'SHP1'):
         return None  # Opaque and byte-pinned originals must remain ordinary gzip.
-    frame = zstd.ZstdCompressor(level=18, write_checksum=True).compress(raw)
-    if zstd.get_frame_parameters(frame).window_size > (8 << 20) or len(frame) > (16 << 20):
-        return None
-    # Retain the gzip resource contract, with a versioned alternative inner stream.
-    outer = gzip.compress(b'SHZ1' + frame, compresslevel=1, mtime=0)
-    return outer if len(outer) < len(data) else None
+    outer = encode_frames(raw)
+    return outer if outer and len(outer) < len(data) else None
 
 
 def pack(job):
@@ -56,7 +122,7 @@ def pack(job):
     if pin and original != pin:
         print('Changed texture kept as PNG:', path.name, flush=True)
         return None
-    key = digest(VERSION + bytes([error + 1]) + bytes.fromhex(original))
+    key = digest((VERSION if pin else MESH_VERSION) + bytes([error + 1]) + bytes.fromhex(original))
     blob = CACHE / key
     check = blob.with_suffix('.sha256')
     if blob.is_file() and check.is_file() and digest(blob.read_bytes()) == check.read_text('ascii'):
@@ -90,7 +156,11 @@ def main():
         if path.is_file():
             jobs.append((path, int(error), pin))
     jobs.sort(key=lambda job: -job[0].stat().st_size)
-    for path in sorted((ASSETS / 'models/formed').glob('*.bin.gz')):
+    models = ASSETS / 'models/formed'
+    targets = list(models.glob('*.bin.gz'))
+    if (models / 'create_aggregation.cal.gz').is_file():
+        targets.append(models / 'create_aggregation.cal.gz')
+    for path in sorted(targets):
         jobs.append((mesh / path.name, -1, None))
     with ThreadPoolExecutor(max_workers=3) as pool:
         rows = sorted(r for r in pool.map(pack, jobs) if r)

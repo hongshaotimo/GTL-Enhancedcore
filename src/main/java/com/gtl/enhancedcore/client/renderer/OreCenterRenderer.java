@@ -9,12 +9,12 @@ import com.gtl.enhancedcore.common.machine.ore.OreWorks;
 import com.gtl.enhancedcore.common.machine.ore.OreMotion;
 import com.gtl.enhancedcore.common.structure.OreCenterShell;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import java.io.*;
 import java.util.*;
 import java.util.stream.IntStream;
-import java.util.zip.GZIPInputStream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.world.level.LightLayer;
@@ -41,7 +41,7 @@ public final class OreCenterRenderer {
                     MachineTexture.Spec.mip(GTLEnhancedcore.id("textures/formed/ore_metal.png"),9))).toList();
     private static Group[] read(MachineUpload<?> load,int tier) throws IOException {
         try(var file=load.open(GTLEnhancedcore.id("models/formed/"+OreWorks.NAME+"_"+tier+".bin.gz"));
-            var in=new DataInputStream(new BufferedInputStream(new GZIPInputStream(file)))){
+            var in=PackedShm.openForUpload(file)){
             if(in.readInt()!=0x4f524532)throw new IOException("Bad ore drive model");
             int n=in.readUnsignedShort();
             if(n<1||n>16)throw new IOException("Invalid ore drive count");
@@ -124,8 +124,8 @@ public final class OreCenterRenderer {
                     Group[] parts=asset.model();
                     if(parts==null)continue;
                     pass.begin(shader,proj,1);
-                    shader.setSampler("Sampler0",asset.texture(0));
-                    shader.setSampler("Sampler1",asset.texture(1));
+                    shader.setSampler("Sampler0",asset.sampler(0));
+                    shader.setSampler("Sampler1",asset.sampler(1));
                     shader.safeGetUniform("Station").set(i+1f);
                     for(var group:parts){
                         int actor=group.process();

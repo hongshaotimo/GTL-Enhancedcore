@@ -84,6 +84,26 @@ public final class IvCancellationRegression {
         check(outputRetry.canRetryOutput(107, new Object()), "a changed ME grid wakes output delivery immediately");
         outputRetry.clearOutputRetry();
         check(outputRetry.canRetryOutput(105, originalGrid), "output progress or a cleared wait restores immediate retry");
+        var pending = new java.util.LinkedHashMap<String, Long>();
+        for (String key : java.util.List.of("a", "b", "c", "d", "free", "later")) pending.put(key, 9L);
+        IvWorkBudget.rotateOutputs(pending, pending.size());
+        check("free".equals(pending.firstEntry().getKey()), "a blocked prefix cannot starve the fifth product");
+        int before = pending.size();
+        pending.remove("free");
+        pending.put("later", 4L);
+        pending.remove("b");
+        IvWorkBudget.rotateOutputs(pending, before);
+        check(java.util.List.copyOf(pending.keySet()).equals(java.util.List.of("c", "d", "later", "a"))
+                        && pending.get("later") == 4L, "partial deliveries neither resurrect nor overwrite stock");
+        var batch = new IvBufferState();
+        var surviving = job(4);
+        batch.jobs.add(surviving);
+        batch.jobs.add(empty); batch.trackCancelled(empty);
+        batch.jobs.add(completed); batch.trackCancelled(completed);
+        batch.jobs.add(running); batch.trackCancelled(running);
+        batch.retireCancelled(java.util.Set.of(empty, running));
+        check(batch.jobs.equals(java.util.List.of(surviving, completed))
+                && batch.cancelledJobs.equals(java.util.Set.of(completed)), "batch retirement preserves order and outstanding refunds");
         return assertions;
     }
     private static IvJob job(long operations) {

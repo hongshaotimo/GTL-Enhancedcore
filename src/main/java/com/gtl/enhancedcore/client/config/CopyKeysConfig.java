@@ -4,10 +4,11 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.config.ConfigFiles;
+import com.gtl.enhancedcore.common.config.FileRefresh;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.FileTime;
+import net.minecraft.Util;
 import net.minecraftforge.fml.loading.FMLPaths;
 
 /**
@@ -24,7 +25,7 @@ import net.minecraftforge.fml.loading.FMLPaths;
  * </pre>
  *
  * <p>热重载：{@link #tick()} 每 20 tick 比对文件修改时间，变化即重读；另有
- * {@code /gtlenhancedcore copylkeys reload} 与配置界面按钮手动重载。
+ * {@code /gtlenhancedcore copykeys reload} 与配置界面按钮手动重载。
  * 文件不存在时写出默认值；解析失败保留上一份有效配置并记录原因，不抛异常打断客户端。
  */
 public final class CopyKeysConfig {
@@ -39,7 +40,8 @@ public final class CopyKeysConfig {
     /** 数据包原始 JSON 读不到时，用配方对象实时生成 JSON。 */
     private static volatile boolean liveGenerateRecipe = true;
 
-    private static FileTime lastModified;
+    private record Switches(boolean item, boolean fluid, boolean recipe, boolean live) {}
+    private static FileRefresh<Switches> watcher;
     private static long lastCheck;
     private static String error = "";
 
@@ -55,91 +57,82 @@ public final class CopyKeysConfig {
         return FMLPaths.CONFIGDIR.get().resolve("GTL-Enhancedcore").resolve(FILE_NAME);
     }
 
-    /** 热重载：每 20 tick 检查一次文件修改时间，变化则重读。 */
+    private static FileRefresh<Switches> watcher() {
+        if (watcher == null) watcher = new FileRefresh<>(path(), CopyKeysConfig::read, null);
+        return watcher;
+    }
+
+    /** 每 20 tick 委托 I/O 线程检查一次，客户端只接收已完成的结果。 */
     public static void tick() {
-        if (++lastCheck % 20 != 0) return;
         try {
-            Path file = path();
-            if (!Files.exists(file)) {
-                if (lastModified != null) {
-                    lastModified = null;
-                    resetDefaults();
-                }
-                return;
-            }
-            FileTime modified = Files.getLastModifiedTime(file);
-            if (modified.equals(lastModified)) return;
-            lastModified = modified;
-            reload(file);
+            Switches loaded = watcher().take();
+            if (loaded != null) apply(loaded);
+            if (++lastCheck % 20 == 0) watcher.request(Util.ioPool());
         } catch (IOException | RuntimeException failure) {
-            error = failure.getMessage();
-            GTLEnhancedcore.LOGGER.error("Cannot hot-reload {}; keeping previous switches", FILE_NAME, failure);
+            String description = failure.toString();
+            if (!description.equals(error)) {
+                error = description;
+                GTLEnhancedcore.LOGGER.error("Cannot hot-reload {}; keeping previous switches", FILE_NAME, failure);
+            }
         }
     }
 
     /** 手动重载（配置界面按钮 / 命令）。 */
     public static void reload() throws IOException {
         Path file = path();
-        ensureFile(file);
-        lastModified = Files.getLastModifiedTime(file);
-        reload(file);
+        if (Files.notExists(file)) FileRefresh.createDefault(file, text(true, true, true, true));
+        apply(watcher().readNow());
     }
 
     public static void initialize() {
         try {
             reload();
         } catch (IOException | RuntimeException failure) {
-            error = failure.getMessage();
+            error = failure.toString();
             GTLEnhancedcore.LOGGER.error("Cannot load {}; using defaults", FILE_NAME, failure);
         }
     }
 
-    private static void reload(Path file) throws IOException {
+    private static Switches read(Path file, long size) throws IOException {
+        if (size < 0) return new Switches(true, true, true, true);
         JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
-        boolean item = flag(json, "copyItemId", true);
-        boolean fluid = flag(json, "copyFluidId", true);
-        boolean recipe = flag(json, "copyRecipe", true);
-        boolean live = flag(json, "liveGenerateRecipe", true);
-        copyItemId = item;
-        copyFluidId = fluid;
-        copyRecipe = recipe;
-        liveGenerateRecipe = live;
+        return new Switches(flag(json, "copyItemId"), flag(json, "copyFluidId"),
+                flag(json, "copyRecipe"), flag(json, "liveGenerateRecipe"));
+    }
+
+    private static void apply(Switches loaded) {
+        copyItemId = loaded.item;
+        copyFluidId = loaded.fluid;
+        copyRecipe = loaded.recipe;
+        liveGenerateRecipe = loaded.live;
         error = "";
     }
 
-    private static boolean flag(JsonObject json, String key, boolean fallback) {
-        if (!json.has(key) || !json.get(key).isJsonPrimitive()) return fallback;
-        return json.get(key).getAsBoolean();
+    private static boolean flag(JsonObject json, String key) {
+        if (!json.has(key)) return true;
+        if (json.get(key).isJsonPrimitive()) {
+            String value = json.get(key).getAsString();
+            if ("true".equalsIgnoreCase(value)) return true;
+            if ("false".equalsIgnoreCase(value)) return false;
+        }
+        throw new IllegalArgumentException(key + " must be true or false");
     }
 
     /** 写入用户可编辑的开关（配置界面用）；随后立即生效并刷新修改时间戳。 */
     public static void save(boolean item, boolean fluid, boolean recipe, boolean live) throws IOException {
+        ConfigFiles.writeAtomically(path(), text(item, fluid, recipe, live));
+        apply(new Switches(item, fluid, recipe, live));
+        watcher().saved();
+    }
+
+    private static String text(boolean item, boolean fluid, boolean recipe, boolean live) {
         // 手写格式化输出：这个文件是给玩家直接编辑的，逐行更易读（并带注释说明每个开关）。
-        String text = "{\n"
+        return "{\n"
                 + "  \"_comment\": \"按 0 复制物品/流体 ID，按 . 复制 JEI 当前配方；改完自动热重载，或执行 /gtlenhancedcore copykeys reload\",\n"
                 + "  \"copyItemId\": " + item + ",\n"
                 + "  \"copyFluidId\": " + fluid + ",\n"
                 + "  \"copyRecipe\": " + recipe + ",\n"
                 + "  \"liveGenerateRecipe\": " + live + "\n"
                 + "}\n";
-        ConfigFiles.writeAtomically(path(), text);
-        lastModified = Files.getLastModifiedTime(path());
-        copyItemId = item;
-        copyFluidId = fluid;
-        copyRecipe = recipe;
-        liveGenerateRecipe = live;
-        error = "";
-    }
-
-    private static void resetDefaults() {
-        copyItemId = true;
-        copyFluidId = true;
-        copyRecipe = true;
-        liveGenerateRecipe = true;
-    }
-
-    private static void ensureFile(Path file) throws IOException {
-        if (Files.exists(file)) return;
-        save(true, true, true, true);
     }
 }

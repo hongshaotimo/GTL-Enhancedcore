@@ -4,10 +4,8 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.attribute.BasicFileAttributes;
-import java.nio.file.attribute.FileTime;
-import java.util.Objects;
 import java.util.Properties;
+import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
 /** Independent UTF-8 file and last-valid hot-reload snapshot; no game classes needed for parsing. */
@@ -26,7 +24,7 @@ public final class TerminalDismantleConfig {
 
     /** Caller owns lifecycle/thread selection; existing player edits are never rewritten. */
     public static void ensureDefaultConfig(Path file) throws IOException {
-        if (!Files.exists(file)) ConfigFiles.writeAtomically(file, defaultText());
+        if (Files.notExists(file)) FileRefresh.createDefault(file, defaultText());
     }
 
     public static Settings parse(String text) {
@@ -53,7 +51,7 @@ public final class TerminalDismantleConfig {
 
     public static String serialize(Settings s) {
         return "# 终极终端分批拆除 / Ultimate Terminal batched dismantling\n"
-                + "# UTF-8；每20个服务端tick检查修改，下一tick批次使用最新有效配置，无需重启。\n"
+                + "# UTF-8；每20个服务端tick在后台检查修改，读取完成后在下一批次生效，无需重启。\n"
                 + "# Invalid edits retain the last valid settings. Checked every 20 server ticks.\n"
                 + "# 全服共享预算；耗时是操作之间的软上限，无法中断第三方单次回调。\n"
                 + "# maxScansPerTick: 每tick最多扫描格数 / scanned cells, 1..65536\n"
@@ -74,42 +72,40 @@ public final class TerminalDismantleConfig {
         private final Path file;
         private final Consumer<String> warning;
         private Settings current = defaults();
-        private FileTime modified;
-        private Object fileKey;
-        private long size = -1;
+        private final FileRefresh<Settings> watcher;
         private long lastCheckedTick = Long.MIN_VALUE;
         private String lastFailure;
 
         public Loader(Path file, Consumer<String> warning) {
             this.file = file;
             this.warning = warning;
+            this.watcher = new FileRefresh<>(file, (path, size) -> {
+                if (size > MAX_BYTES) throw new IllegalArgumentException("file exceeds 32000 bytes");
+                return parse(Files.readString(path));
+            }, TerminalDismantleConfig::defaultText);
         }
 
         public Settings current() { return current; }
 
+        /** Initial synchronous load before gameplay. */
         public Settings poll(long serverTick) {
-            if (lastCheckedTick != Long.MIN_VALUE && serverTick >= lastCheckedTick
-                    && serverTick - lastCheckedTick < RECHECK_TICKS) return current;
-            lastCheckedTick = serverTick;
+            return refresh(serverTick, Runnable::run);
+        }
+
+        /** The server takes one complete snapshot at a tick boundary. */
+        public Settings refresh(long serverTick, Executor io) {
+            if (lastCheckedTick == Long.MIN_VALUE || serverTick < lastCheckedTick
+                    || serverTick - lastCheckedTick >= RECHECK_TICKS) {
+                lastCheckedTick = serverTick;
+                watcher.request(io);
+            }
             try {
-                ensureDefaultConfig(file);
-                BasicFileAttributes attributes = Files.readAttributes(file, BasicFileAttributes.class);
-                if (attributes.lastModifiedTime().equals(modified) && attributes.size() == size
-                        && Objects.equals(attributes.fileKey(), fileKey)) return current;
-                modified = attributes.lastModifiedTime();
-                size = attributes.size();
-                fileKey = attributes.fileKey();
-                if (size > MAX_BYTES) throw new IllegalArgumentException("file exceeds 32000 bytes");
-                Settings loaded = parse(Files.readString(file));
-                current = loaded;
-                lastFailure = null;
-            } catch (IOException | RuntimeException failure) {
-                if (failure instanceof IOException) {
-                    // A temporary lock can clear without a new mtime. Retry I/O on the next poll.
-                    modified = null;
-                    fileKey = null;
-                    size = -1;
+                Settings loaded = watcher.take();
+                if (loaded != null) {
+                    current = loaded;
+                    lastFailure = null;
                 }
+            } catch (IOException | RuntimeException failure) {
                 String description = failure.getClass().getSimpleName() + ": " + failure.getMessage();
                 if (!description.equals(lastFailure)) {
                     lastFailure = description;

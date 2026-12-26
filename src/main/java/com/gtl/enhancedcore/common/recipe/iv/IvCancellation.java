@@ -5,13 +5,40 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.storage.StorageHelper;
 import appeng.api.stacks.AEKey;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.Map;
+import java.util.Set;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineBase;
 
 /** Abort all selected work immediately; drain recoverable stock even without a formed controller. */
 public final class IvCancellation {
     private record Return(IvJob job, Map<AEKey, Long> stock, AEKey key) {}
     private IvCancellation() {}
+
+    private static void collect(ArrayList<Return> selected, Iterable<IvJob> jobs, int skip, int limit) {
+        for (var job : jobs) {
+            skip = collectStock(selected, job, job.refunds, skip, limit);
+            if (selected.size() == limit) break;
+            skip = collectStock(selected, job, job.pending, skip, limit);
+            if (selected.size() == limit) break;
+        }
+    }
+
+    private static int collectStock(ArrayList<Return> selected, IvJob job, Map<AEKey, Long> stock,
+                                    int skip, int limit) {
+        if (skip >= stock.size()) return skip - stock.size();
+        for (var key : stock.keySet()) {
+            if (skip > 0) {
+                skip--;
+                continue;
+            }
+            selected.add(new Return(job, stock, key));
+            if (selected.size() == limit) break;
+        }
+        return 0;
+    }
+
     public static void cancel(MEPatternBufferPartMachineBase buffer,int slot) {
         if(buffer.isRemote() || !IvBuffers.isolated(buffer))return;
         var state=IvBuffers.state(buffer);
@@ -41,19 +68,20 @@ public final class IvCancellation {
         var state=IvBuffers.state(buffer);
         if(buffer.isRemote() || state==null || !state.dedicated() || !state.healthy())return;
         if (state.cancelledJobs.isEmpty()) return;
-        var returns=new ArrayList<Return>();
-        for(var job:state.cancelledJobs){
-            job.refunds.keySet().forEach(key->returns.add(new Return(job,job.refunds,key)));
-            job.pending.keySet().forEach(key->returns.add(new Return(job,job.pending,key)));
+        int total = 0;
+        for (var job : state.cancelledJobs)
+            total += job.refunds.size() + job.pending.size();
+        int attempts = Math.min(64, total);
+        int start = total == 0 ? 0 : Math.floorMod(state.returnCursor, total);
+        var grid = total == 0 ? null : buffer.getGrid();
+        boolean online = grid != null && buffer.getMainNode().isActive();
+        // Snapshot only the selected keys before inserting. The maps shrink during transfer.
+        var returns = new ArrayList<Return>(online ? attempts : 0);
+        if (online) {
+            collect(returns, state.cancelledJobs, start, attempts);
+            if (returns.size() < attempts) collect(returns, state.cancelledJobs, 0, attempts);
         }
-        // Ordinary active orders never enter this index, so their every-tick path
-        // performs no queue traversal or AE/ownership/wireless/chunk lookup.
-        var grid=returns.isEmpty() ? null : buffer.getGrid();
-        boolean online=!returns.isEmpty() && grid!=null && buffer.getMainNode().isActive();
-        int attempts=Math.min(64,returns.size());
-        int start=returns.isEmpty()?0:Math.floorMod(state.returnCursor,returns.size());
-        for(int i=0;online && i<attempts;i++){
-            var item=returns.get((start+i)%returns.size());
+        for (var item : returns) {
             long offered=item.stock.get(item.key);
             long inserted=StorageHelper.poweredInsert(grid.getEnergyService(),grid.getStorageService().getInventory(),item.key,offered,IActionSource.ofMachine(buffer));
             if(inserted<0 || inserted>offered)throw new IllegalStateException("Invalid ME refund amount");
@@ -62,8 +90,9 @@ public final class IvCancellation {
             buffer.markDirty();IvTaskLog.event(buffer,item.job,item.stock==item.job.refunds?"REFUND":"OUTPUT","OK",
                     "key",item.key.toTagGeneric().toString(),"offered",offered,"inserted",inserted,"left",offered-inserted);
         }
-        state.returnCursor=returns.isEmpty()?0:(start+attempts)%returns.size();
-        for(var job : new ArrayList<>(state.cancelledJobs)) {
+        state.returnCursor = total == 0 ? 0 : (start + attempts) % total;
+        Set<IvJob> drained = null;
+        for(var job : state.cancelledJobs) {
             // Completed output must also drain after controller removal or while it is switched off.
             if(job.pending.isEmpty() && job.pendingOperations>0){
                 job.deliveredOperations=Math.addExact(job.deliveredOperations,job.pendingOperations);
@@ -71,8 +100,13 @@ public final class IvCancellation {
             }
             if(job.cancelled && job.done()){
                 IvTaskLog.event(buffer,job,"RETIRE","CANCELLED_AND_DRAINED","cancelledOperations",job.cancelledOperations,"deliveredOperations",job.deliveredOperations);
-                state.removeJob(job); buffer.markDirty();
+                if (drained == null) drained = Collections.newSetFromMap(new IdentityHashMap<>());
+                drained.add(job);
             }
+        }
+        if (drained != null) {
+            state.retireCancelled(drained);
+            buffer.markDirty();
         }
     }
 }

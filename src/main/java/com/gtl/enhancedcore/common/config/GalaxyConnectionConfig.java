@@ -14,7 +14,9 @@ public final class GalaxyConnectionConfig {
     public static final String FILE = "galaxy_connections.txt";
     private GalaxyConnectionConfig() {}
     private static final class Snapshot {
-        private static final Set<String> IDS = load(FMLPaths.CONFIGDIR.get().resolve("GTL-Enhancedcore").resolve(FILE));
+        private static final Set<ResourceLocation> IDS = load(FMLPaths.CONFIGDIR.get()
+                .resolve("GTL-Enhancedcore").resolve(FILE)).stream()
+                .map(ResourceLocation::new).collect(java.util.stream.Collectors.toUnmodifiableSet());
     }
     public static Set<String> defaults() {
         var ids = new LinkedHashSet<String>();
@@ -71,5 +73,5 @@ public final class GalaxyConnectionConfig {
             return Set.of();
         }
     }
-    public static boolean allows(ResourceLocation id) { return id != null && Snapshot.IDS.contains(id.toString()); }
+    public static boolean allows(ResourceLocation id) { return id != null && Snapshot.IDS.contains(id); }
 }

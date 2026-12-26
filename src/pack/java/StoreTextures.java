@@ -24,7 +24,7 @@ public final class StoreTextures {
             });
             for (String row : Files.readAllLines(Path.of(args[2]))) {
                 String[] f = row.split("\t");
-                if (f.length != 5 || !f[0].matches("(textures/[a-z0-9_]+\\.png|models/formed/[a-z0-9_]+\\.bin\\.gz)")
+                if (f.length != 5 || !f[0].matches("(textures/[a-z0-9_]+\\.png|models/formed/(?:[a-z0-9_]+\\.bin|create_aggregation\\.cal)\\.gz)")
                         || !f[3].matches("[0-9a-f]{64}")) throw new IOException("Invalid packing manifest");
                 String name = PREFIX + f[0];
                 String output = name.replace(".png", ".webp");
@@ -68,6 +68,7 @@ public final class StoreTextures {
                     }
                 }
                 var path = fs.getPath("/" + TRUST);
+                Files.createDirectories(path.getParent());
                 Files.writeString(path, String.join("\n", trusted) + "\n", StandardOpenOption.CREATE_NEW);
                 Files.setLastModifiedTime(path, Files.getLastModifiedTime(fs.getPath("/META-INF/mods.toml")));
                 entries.add(TRUST);
@@ -84,6 +85,6 @@ public final class StoreTextures {
         } finally {
             Files.deleteIfExists(stage);
         }
-        System.out.println("Verified " + jobs.size() + " packed resources, " + trusted.size() + " unique Zstd frames");
+        System.out.println("Verified " + jobs.size() + " packed resources, " + trusted.size() + " unique Zstd directories");
     }
 }

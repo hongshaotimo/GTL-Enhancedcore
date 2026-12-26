@@ -27,6 +27,11 @@ public final class IvBufferState {
         cancelledJobs.remove(job);
         return jobs.remove(job);
     }
+    /** Compact the primary queue once when a cancellation drains many tickets together. */
+    void retireCancelled(Set<IvJob> drained) {
+        jobs.removeIf(drained::contains);
+        cancelledJobs.removeAll(drained);
+    }
     boolean removeJobsIf(java.util.function.Predicate<IvJob> retired) {
         boolean changed = false;
         var iterator = jobs.iterator();

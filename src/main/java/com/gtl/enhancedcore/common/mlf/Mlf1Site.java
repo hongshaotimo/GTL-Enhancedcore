@@ -33,7 +33,7 @@ public final class Mlf1Site {
     private static final class Shape {
         static final boolean exact=verify();
         static boolean verify() {
-            for(String suffix:new String[]{".bin.gz",".field.gz",".timeline.json"})if(Mlf1Site.class.getResource("/assets/gtl_enhancedcore/models/formed/mineral_liberation_flotation_complex"+suffix)==null)return false;
+            for(String suffix:new String[]{".bin.gz",".compact.gz",".timeline.json"})if(Mlf1Site.class.getResource("/assets/gtl_enhancedcore/models/formed/mineral_liberation_flotation_complex"+suffix)==null)return false;
             if(Mlf1Site.class.getResource("/data/gtl_enhancedcore/collision/mlf1.contact.gz")==null)return false;
             try (var raw=Mlf1Site.class.getResourceAsStream(GRID)) {
                 if(raw==null)return false;

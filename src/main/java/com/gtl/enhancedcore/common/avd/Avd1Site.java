@@ -66,6 +66,7 @@ public final class Avd1Site {
     private static final class Entry {
         final WorkableMultiblockMachine machine; Avd1Clock clock; boolean formed,fx;long paid=Long.MIN_VALUE,lastSend=Long.MIN_VALUE;
         long observedContinuous=Long.MIN_VALUE;int observedProgress=-1;Object pattern,visualRecipe,visualTable;byte phaseHint=2;boolean exact;
+        long handoffTick=Long.MIN_VALUE;
         Direction front,up;boolean flip;Placement pose;AABB box; final Set<UUID> watchers=new HashSet<>();
         Entry(WorkableMultiblockMachine m){machine=m;clock=Avd1Clock.idle(0);}
     }
@@ -80,8 +81,41 @@ public final class Avd1Site {
         if(!(m.getLevel() instanceof ServerLevel l) || !ID.equals(m.getDefinition().getId()))return;
         if(!l.getServer().isSameThread()){l.getServer().execute(()->untrack(m));return;}
         var es=SERVER.get(l);if(es==null)return;var e=es.get(m.getPos());if(e==null || e.machine!=m)return;
+        settleLights(e, l.getGameTime(), true);
         if(e.formed)publish(l,e,false);es.remove(m.getPos());if(es.isEmpty())SERVER.remove(l);
     }
+    /**
+     * AVD-1 has 1,469 vents and 224 coils. A paid batch followed by a single
+     * idle tick is still driving the shutters. Keep its casing in step until
+     * the next level tick. Disable, waiting and structural teardown are not
+     * handoffs. No recipe or power transition is delayed.
+     */
+    public static boolean holdBatchLights(WorkableMultiblockMachine machine) {
+        if (!ID.equals(machine.getDefinition().getId()) || !(machine.getLevel() instanceof ServerLevel level)
+                || !level.getServer().isSameThread() || !machine.isFormed() || !enabled()) return false;
+        var sites = SERVER.get(level);
+        var site = sites == null ? null : sites.get(machine.getPos());
+        if (site == null || site.machine != machine || !site.formed || !site.exact
+                || site.pattern != machine.getPattern() || site.paid == Long.MIN_VALUE) return false;
+        long now = level.getGameTime();
+        if (now < site.paid || now - site.paid > 1 || !machine.getRecipeLogic().isWorkingEnabled()) return false;
+        site.handoffTick = now;
+        return true;
+    }
+
+    private static void settleLights(Entry site, long now, boolean leaving) {
+        if (site.handoffTick == Long.MIN_VALUE) return;
+        var machine = site.machine;
+        var logic = machine.getRecipeLogic();
+        boolean occupied = machine.isFormed() && !machine.getHolder().self().isRemoved();
+        boolean resumed = logic != null && logic.isWorking();
+        if (!leaving && occupied && !resumed && logic != null && logic.isWorkingEnabled()
+                && !logic.isWaiting() && site.handoffTick == now) return;
+        site.handoffTick = Long.MIN_VALUE;
+        // On invalidation GTCEu already releases its own snapshot before clearing it.
+        if (occupied && !resumed) machine.updateActiveBlocks(false);
+    }
+
     public static void paid(MetaMachine m){
         if(!(m instanceof WorkableMultiblockMachine w) || !ID.equals(w.getDefinition().getId()) || !(m.getLevel() instanceof ServerLevel l) || !w.isFormed())return;
         var map=SERVER.get(l); var e=map==null?null:map.get(w.getPos());if(e==null){track(w);e=SERVER.get(l).get(w.getPos());}
@@ -94,6 +128,7 @@ public final class Avd1Site {
         }
         var map=SERVER.get(l);if(map==null)return;long now=l.getGameTime();
         for(var it=map.values().iterator();it.hasNext();){var e=it.next();var w=e.machine;
+            settleLights(e, now, false);
             if(w.getHolder().self().isRemoved()){if(e.formed)publish(l,e,false);it.remove();continue;}
             boolean form=w.isFormed() && MachineOverrideConfig.current().replaceOriginalStructures();
             if(form){var p=w.getPattern();if(p!=e.pattern){e.pattern=p;e.exact=matches(w);}form=e.exact;}

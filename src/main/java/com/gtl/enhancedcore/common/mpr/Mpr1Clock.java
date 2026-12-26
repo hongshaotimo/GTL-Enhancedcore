@@ -1,0 +1,17 @@
+package com.gtl.enhancedcore.common.mpr;
+/** One server-owned visual playhead. Native recipe progress and parallel are never written. */
+public record Mpr1Clock(boolean drive,boolean copper,long tick,float start,float offset,boolean finish){
+ private static final float[] Y={-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0.415452f,-1.48688f,-2.9519f,-4.5481f,-6.01312f,-7.08455f,-7.5f,-7.59259f,-7.84074f,-8.2f,-8.62593f,-9.07407f,-9.5f,-9.85926f,-10.1074f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-9.85021f,-8.91276f,-7.55556f,-5.9465f,-4.2535f,-2.64444f,-1.28724f,-0.349794f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0.415452f,-1.48688f,-2.9519f,-4.5481f,-6.01312f,-7.08455f,-7.5f,-7.59259f,-7.84074f,-8.2f,-8.62593f,-9.07407f,-9.5f,-9.85926f,-10.1074f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-9.85021f,-8.91276f,-7.55556f,-5.9465f,-4.2535f,-2.64444f,-1.28724f,-0.349794f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0.415452f,-1.48688f,-2.9519f,-4.5481f,-6.01312f,-7.08455f,-7.5f,-7.59259f,-7.84074f,-8.2f,-8.62593f,-9.07407f,-9.5f,-9.85926f,-10.1074f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-9.85021f,-8.91276f,-7.55556f,-5.9465f,-4.2535f,-2.64444f,-1.28724f,-0.349794f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0.415452f,-1.48688f,-2.9519f,-4.5481f,-6.01312f,-7.08455f,-7.5f,-7.59259f,-7.84074f,-8.2f,-8.62593f,-9.07407f,-9.5f,-9.85926f,-10.1074f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-10.2f,-9.85021f,-8.91276f,-7.55556f,-5.9465f,-4.2535f,-2.64444f,-1.28724f,-0.349794f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f,-0f};
+ public static Mpr1Clock idle(long t){return new Mpr1Clock(false,false,t,0,0,false);}
+ public static float y(float frame){float x=Math.max(0,Math.min(400,frame));int a=(int)x;return Y[a]+(Y[Math.min(400,a+1)]-Y[a])*(x-a);}
+ public float frame(long t,float part){double dt=Math.max(0,(double)t-tick+part);if(drive){double f=start+dt;return (float)(f<280?f:120+(f-120)%160);}return finish?(float)Math.min(360,start+dt):0;}
+ public float ram(long t,float part){float age=(float)Math.max(0,(double)t-tick+part);float u=Math.min(1,age/12);return y(frame(t,part))+offset*(1-u*u*(3-2*u));}
+ public Mpr1Clock set(boolean run,boolean cu,boolean cancel,long t){if(drive==run){
+   if(run&&cu!=copper)return new Mpr1Clock(true,cu,tick,start,offset,false);
+   if(!run&&finish&&cancel)return new Mpr1Clock(false,false,t,0,ram(t,0),false);
+   return this;}
+   if(run)return new Mpr1Clock(true,cu,t,20,ram(t,0)-y(20),false);
+   float f=frame(t,0),r=ram(t,0);float at=f<40?360:280+((f-40)%80+80)%80;
+   return cancel?new Mpr1Clock(false,false,t,0,r,false):new Mpr1Clock(false,copper,t,at,r-y(at),true);
+ }
+}

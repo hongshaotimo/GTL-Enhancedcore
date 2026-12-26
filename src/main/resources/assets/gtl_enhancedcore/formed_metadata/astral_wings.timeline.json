@@ -1,388 +1,87 @@
 {
   "id": "gtl_enhancedcore:astral_wings",
-  "fps": 24,
+  "revision": "AW-6",
   "samples": 193,
   "ticks": 160,
+  "fps": 24,
   "nodes": [
     {
-      "index": 0,
+      "name": "clasp",
       "mesh": 0,
-      "name": "肩胛 · 金翠鸢盾",
-      "vertices": 6912,
-      "triangles": 5380,
       "mode": 0,
-      "tag": 0,
-      "layer": 0
+      "tag": 0
     },
     {
-      "index": 1,
-      "mesh": 1,
       "name": "L_P0_1",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 1,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 2,
       "mesh": 1,
-      "name": "L_P0_2",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 3,
-      "mesh": 1,
-      "name": "L_P0_4",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 4,
-      "mesh": 2,
-      "name": "L_P1_1",
-      "vertices": 7218,
-      "triangles": 7740,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 0
     },
     {
-      "index": 5,
-      "mesh": 2,
-      "name": "L_P1_2",
-      "vertices": 7218,
-      "triangles": 7740,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 6,
-      "mesh": 2,
-      "name": "L_P1_4",
-      "vertices": 7218,
-      "triangles": 7740,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 7,
-      "mesh": 3,
-      "name": "L_P2_1",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 1,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 8,
-      "mesh": 3,
-      "name": "L_P2_2",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 9,
-      "mesh": 3,
-      "name": "L_P2_4",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 10,
-      "mesh": 4,
       "name": "L_P3_1",
-      "vertices": 8760,
-      "triangles": 8910,
+      "mesh": 2,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     },
     {
-      "index": 11,
-      "mesh": 4,
-      "name": "L_P3_2",
-      "vertices": 8760,
-      "triangles": 8910,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
+      "name": "L_P1_1",
+      "mesh": 3,
+      "mode": 1,
+      "tag": 0
     },
     {
-      "index": 12,
-      "mesh": 4,
-      "name": "L_P3_4",
-      "vertices": 8760,
-      "triangles": 8910,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 13,
-      "mesh": 5,
       "name": "L_P4_1",
-      "vertices": 6991,
-      "triangles": 7200,
+      "mesh": 4,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     },
     {
-      "index": 14,
+      "name": "L_P2_1",
       "mesh": 5,
-      "name": "L_P4_2",
-      "vertices": 6991,
-      "triangles": 7200,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
+      "mode": 1,
+      "tag": 0
     },
     {
-      "index": 15,
-      "mesh": 5,
-      "name": "L_P4_4",
-      "vertices": 6991,
-      "triangles": 7200,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 16,
-      "mesh": 6,
       "name": "L_P5_1",
-      "vertices": 4491,
-      "triangles": 4450,
+      "mesh": 6,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     },
     {
-      "index": 17,
-      "mesh": 6,
-      "name": "L_P5_2",
-      "vertices": 4491,
-      "triangles": 4450,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 18,
-      "mesh": 6,
-      "name": "L_P5_4",
-      "vertices": 4491,
-      "triangles": 4450,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 19,
-      "mesh": 7,
       "name": "R_P0_1",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 1,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 20,
       "mesh": 7,
-      "name": "R_P0_2",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 21,
-      "mesh": 7,
-      "name": "R_P0_4",
-      "vertices": 5953,
-      "triangles": 6450,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 22,
-      "mesh": 8,
-      "name": "R_P1_1",
-      "vertices": 7218,
-      "triangles": 7740,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 0
     },
     {
-      "index": 23,
-      "mesh": 8,
-      "name": "R_P1_2",
-      "vertices": 7218,
-      "triangles": 7740,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 24,
-      "mesh": 8,
-      "name": "R_P1_4",
-      "vertices": 7218,
-      "triangles": 7740,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 25,
-      "mesh": 9,
-      "name": "R_P2_1",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 1,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 26,
-      "mesh": 9,
-      "name": "R_P2_2",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 27,
-      "mesh": 9,
-      "name": "R_P2_4",
-      "vertices": 9183,
-      "triangles": 9600,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 28,
-      "mesh": 10,
       "name": "R_P3_1",
-      "vertices": 8760,
-      "triangles": 8910,
+      "mesh": 8,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     },
     {
-      "index": 29,
-      "mesh": 10,
-      "name": "R_P3_2",
-      "vertices": 8760,
-      "triangles": 8910,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
+      "name": "R_P1_1",
+      "mesh": 9,
+      "mode": 1,
+      "tag": 0
     },
     {
-      "index": 30,
-      "mesh": 10,
-      "name": "R_P3_4",
-      "vertices": 8760,
-      "triangles": 8910,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 31,
-      "mesh": 11,
       "name": "R_P4_1",
-      "vertices": 6991,
-      "triangles": 7200,
+      "mesh": 10,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     },
     {
-      "index": 32,
+      "name": "R_P2_1",
       "mesh": 11,
-      "name": "R_P4_2",
-      "vertices": 6991,
-      "triangles": 7200,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
+      "mode": 1,
+      "tag": 0
     },
     {
-      "index": 33,
-      "mesh": 11,
-      "name": "R_P4_4",
-      "vertices": 6991,
-      "triangles": 7200,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 34,
-      "mesh": 12,
       "name": "R_P5_1",
-      "vertices": 4491,
-      "triangles": 4450,
+      "mesh": 12,
       "mode": 1,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 35,
-      "mesh": 12,
-      "name": "R_P5_2",
-      "vertices": 4491,
-      "triangles": 4450,
-      "mode": 2,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 36,
-      "mesh": 12,
-      "name": "R_P5_4",
-      "vertices": 4491,
-      "triangles": 4450,
-      "mode": 4,
-      "tag": 0,
-      "layer": 0
-    },
-    {
-      "index": 37,
-      "mesh": 13,
-      "name": "星玺 · 内嵌八芒",
-      "vertices": 812,
-      "triangles": 428,
-      "mode": 0,
-      "tag": 0,
-      "layer": 0
+      "tag": 2
     }
   ]
 }

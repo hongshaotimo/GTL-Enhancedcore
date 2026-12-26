@@ -54,7 +54,7 @@ public final class Asl1Renderer {
         pass.begin(p,proj,light);RenderSystem.enableDepthTest();RenderSystem.depthFunc(GL11.GL_LEQUAL);RenderSystem.disableCull();
         RenderSystem.depthMask(true);RenderSystem.disableBlend();p.safeGetUniform("Light").set(Math.max(.035f,Math.min(1.45f,light)));
         p.safeGetUniform("ProjMat").set(proj);p.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);
-        p.setSampler("GrainMap",a.texture(26));
+        p.setSampler("GrainMap",a.sampler(26));
         int prev=-1,prevMat=-1;
         for(var part:m.solids){
             int g=part.group();if(!m.visible[g]||Asl1Mesh.spark(g))continue;
@@ -63,7 +63,7 @@ public final class Asl1Renderer {
             if(prevMat!=mat){
                 prevMat=mat;
                 if(mat<Asl1Mesh.METALS.length){
-                    p.setSampler("BaseMap",a.texture(mat*2));p.setSampler("OrmMap",a.texture(mat*2+1));p.safeGetUniform("Mode").set(0);
+                    p.setSampler("BaseMap",a.sampler(mat*2));p.setSampler("OrmMap",a.sampler(mat*2+1));p.safeGetUniform("Mode").set(0);
                 }else p.safeGetUniform("Mode").set(1);
                 var c=m.colors[mat];p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]);
             }

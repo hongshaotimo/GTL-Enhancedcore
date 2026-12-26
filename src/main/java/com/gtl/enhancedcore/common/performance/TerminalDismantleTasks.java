@@ -13,11 +13,15 @@ import com.gregtechceu.gtceu.api.pattern.MultiblockState;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.config.TerminalDismantleConfig;
+import com.gtl.enhancedcore.common.recipe.iv.IvBuffers;
+import com.gtl.enhancedcore.common.structure.EarthboreSiteCondition;
 import com.gtl.enhancedcore.mixin.gtladditions.TerminalDismantleRemovedStructureAccessor;
 import com.gtl.enhancedcore.mixin.gtladditions.TerminalDismantleStructureModifyAccessor;
 import com.gtl.enhancedcore.mixin.gtlcore.TerminalDismantlePatternAccessor;
 import com.gtladd.gtladditions.api.machine.feature.IStructureTierMachine;
 import com.gtladd.gtladditions.common.machine.trait.StructureModifyTrait;
+import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
+import dev.ftb.mods.ftbchunks.api.Protection;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayDeque;
 import java.util.List;
@@ -26,6 +30,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
@@ -38,6 +43,7 @@ import net.minecraftforge.event.level.LevelEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.event.server.ServerStartingEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.loading.FMLPaths;
 import org.gtlcore.gtlcore.api.pattern.AdvancedBlockPattern;
@@ -47,6 +53,7 @@ import org.gtlcore.gtlcore.integration.ae2.WirelessTerminalGridResolver;
 /** Server-thread jobs. Never retains a per-block world snapshot or requests a chunk ticket. */
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID)
 public final class TerminalDismantleTasks {
+    private static final boolean CLAIMS = ModList.get().isLoaded("ftbchunks");
     private static final ArrayDeque<Job> JOBS = new ArrayDeque<>();
     private static final DismantleResumeLayouts<IMultiController, TraceabilityPredicate[][][]> RESUME =
             new DismantleResumeLayouts<>();
@@ -81,7 +88,7 @@ public final class TerminalDismantleTasks {
     @SubscribeEvent
     public static void tick(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
-        TerminalDismantleConfig.Settings settings = configuration().poll(configTick++);
+        TerminalDismantleConfig.Settings settings = configuration().refresh(configTick++, net.minecraft.Util.ioPool());
         if (JOBS.isEmpty()) return;
         DismantleBudget budget = new DismantleBudget(settings.maxScansPerTick(), settings.maxRemovalsPerTick(),
                 settings.budgetMilliseconds() * 1_000_000L, System::nanoTime);
@@ -101,7 +108,7 @@ public final class TerminalDismantleTasks {
                     int outcome = job.step();
                     if (outcome < 0) {
                         keep = false;
-                        job.finish(true);
+                        job.finish(outcome == -1);
                         break;
                     }
                     if (outcome == 2) {
@@ -220,7 +227,7 @@ public final class TerminalDismantleTasks {
         private boolean initialized;
         private long storageTick = Long.MIN_VALUE;
         private MEStorage cachedStorage;
-        private boolean invalidated;
+        private boolean invalidated, deniedRemoval;
         private long lastProgress;
         private DismantleEmptyProbe emptyProbe;
         private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
@@ -260,14 +267,29 @@ public final class TerminalDismantleTasks {
         private String invalidReason() {
             if (player.hasDisconnected()) return "offline";
             if (player.level() != level) return "dimension";
+            // Respawn may keep the connection while replacing the inventory-owning player object.
+            if (!player.isAlive() || player.isRemoved() || player.isSpectator() || !player.mayBuild()
+                    || level.getServer().getPlayerList().getPlayer(player.getUUID()) != player) return "player";
             if (!loaded(level, origin)) return "controller_unloaded";
             if (MetaMachine.getMachine(level, origin) != controller.self()) return "controller";
             if (controller.self().getFrontFacing() != facing || controller.self().getUpwardsFacing() != upwards)
                 return "direction";
+            return denied(origin, false);
+        }
+
+        private String denied(BlockPos pos, boolean edit) {
+            if (!level.getWorldBorder().isWithinBounds(pos)) return "border";
+            if (!level.mayInteract(player, pos)) return "permission";
+            if (CLAIMS) {
+                var api = FTBChunksAPI.api();
+                if (!api.isManagerLoaded()) return "protection_unavailable";
+                if (api.getManager().shouldPreventInteraction(player, InteractionHand.MAIN_HAND, pos,
+                        edit ? Protection.EDIT_BLOCK : Protection.INTERACT_BLOCK, null)) return "claim";
+            }
             return null;
         }
 
-        /** 0 = read/control step, 1 = committed removal, 2 = unloaded/locked pause, -1 = done. */
+        /** 0 = read/control step, 1 = committed removal, 2 = unloaded/locked pause, -1 = done, -2 = denied. */
         private int step() {
             if (level.getGameTime() - lastProgress >= 40) {
                 lastProgress = level.getGameTime();
@@ -281,7 +303,7 @@ public final class TerminalDismantleTasks {
                 try {
                     MultiblockState state = controller.getMultiblockState();
                     DismantleLayoutPlanner.Layout formed = formedLayout(state);
-                    if (!restoreCapturedBlocks()) return 2;
+                    if (!restoreCapturedBlocks()) return deniedRemoval ? -2 : 2;
                     if (formed != null) {
                         layout = formed;
                         startCursor();
@@ -326,12 +348,13 @@ public final class TerminalDismantleTasks {
                     return 0;
                 }
             }
-            if (!predicate.isAny() && !pos.equals(origin)) {
+            if (!predicate.isAny() && !EarthboreSiteCondition.isSite(predicate) && !pos.equals(origin)) {
                 if (!loaded(level, pos)) return 2;
                 BlockState state = level.getBlockState(pos);
                 if (!state.isAir() && !setting.shouldPreserveDuringDismantle(state.getBlock())
                         && access.enhancedcore$valid(state, pos, predicate, temporary)) {
                     boolean changed = remove(pos, state);
+                    if (deniedRemoval) return -2;
                     cursor.advance();
                     examined++;
                     return changed ? 1 : 0;
@@ -376,6 +399,9 @@ public final class TerminalDismantleTasks {
                     int z = BlockPos.getZ(pos) >> 4;
                     if (checkedChunks.add(ChunkPos.asLong(x, z)) && level.getChunkSource().getChunkNow(x, z) == null)
                         return false;
+                    // Native restoration writes back every hidden cell at once. Preflight all
+                    // of them before invoking the first trait, including cells across a claim line.
+                    if (!canEdit(probePos.set(pos))) return false;
                 }
             }
             for (var trait : traits) {
@@ -414,7 +440,7 @@ public final class TerminalDismantleTasks {
                 }
                 return 0;
             }
-            if (!predicate.isAny()) {
+            if (!predicate.isAny() && !EarthboreSiteCondition.isSite(predicate)) {
                 BlockPos pos = position(x, y, slice.z(), slice.flipped());
                 if (!loaded(level, pos)) return 2;
                 var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
@@ -531,7 +557,24 @@ public final class TerminalDismantleTasks {
             return cachedStorage;
         }
 
+        private boolean canEdit(BlockPos pos) {
+            String denial = denied(pos, true);
+            if (denial == null) return true;
+            stopReason = denial;
+            deniedRemoval = true;
+            return false;
+        }
+
         private boolean remove(BlockPos pos, BlockState state) {
+            // Shared-part mixins veto at HEAD. Check remaining cells before any drops or writes.
+            // A synthetic BreakEvent could trigger destructive shift-mining on isolated buffers.
+            if (!canEdit(pos)) return false;
+            // Match the explosion guard. Leave the sole ledger in place, even after
+            // removing a different part has invalidated the controller.
+            if (state.hasBlockEntity()) {
+                var ledgerState = IvBuffers.state(MetaMachine.getMachine(level, pos));
+                if (ledgerState != null && (!ledgerState.jobs.isEmpty() || !ledgerState.healthy())) return false;
+            }
             MEStorage storage = storage();
             IActionSource source = IActionSource.ofPlayer(player);
             List<ItemStack> drops = state.getBlock() instanceof LiquidBlock ? List.of()
@@ -596,7 +639,11 @@ public final class TerminalDismantleTasks {
                 GTLEnhancedcore.LOGGER.warn("Terminal dismantle stopped: reason={}, controller={}, removed={}",
                         stopReason, origin, removed);
                 if (!player.hasDisconnected()) message(player, "stopped", removed,
-                        Component.translatable("gtl_enhancedcore.terminal.dismantle.reason." + stopReason));
+                        Component.translatable(switch (stopReason) {
+                            case "player", "border", "permission", "claim", "protection_unavailable" ->
+                                    "gtl_enhancedcore.terminal.build.reason." + stopReason;
+                            default -> "gtl_enhancedcore.terminal.dismantle.reason." + stopReason;
+                        }));
             } else if (!player.hasDisconnected()) {
                 message(player, removed == 0 ? (emptyLoadedRegion && probeUnloaded ? "empty_unloaded" : "empty") : "done", removed);
             }

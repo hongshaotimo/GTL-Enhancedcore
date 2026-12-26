@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.client.renderer;
 
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import net.minecraft.world.phys.Vec3;
 import org.joml.FrustumIntersection;
 import org.joml.Matrix3f;
@@ -9,11 +10,9 @@ import org.joml.Vector3f;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL20;
 
-import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
 import java.nio.FloatBuffer;
-import java.util.zip.GZIPInputStream;
 
 /** Indexed steel sectors (CAL2) and the original triangle stream (CAL1) share motion and optical tracks. */
 final class AggregationModel {
@@ -51,8 +50,7 @@ final class AggregationModel {
 
     AggregationModel(MachineUpload<?> assets) throws IOException {
         String path = "/assets/gtl_enhancedcore/models/formed/create_aggregation.cal.gz";
-        try (var stream = AggregationModel.class.getResourceAsStream(path);
-             var in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream, 32768)))) {
+        try (var in = PackedShm.openForUpload(AggregationModel.class.getResourceAsStream(path))) {
             int version = in.readInt();
             if (version != 0x43414c31 && version != 0x43414c32) throw new IOException("Invalid CAL model");
             meshes = new Mesh[in.readUnsignedShort()];

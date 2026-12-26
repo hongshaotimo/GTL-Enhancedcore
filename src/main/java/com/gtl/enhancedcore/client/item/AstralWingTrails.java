@@ -34,8 +34,8 @@ public final class AstralWingTrails {
     private static final Map<AbstractClientPlayer, Track> TRACKS = new HashMap<>();
     private static final Map<AbstractClientPlayer, Capture> FRAME = new HashMap<>();
     private static ClientLevel level;
-    private static final int[] TINTS = {0xff80ddff, 0xffcc94ff};
-    private record Capture(Matrix4f local, AstralWingLayer.Flight flight) {}
+    private static final int[] TINTS = {0xffbcf4ff, 0xffffe6bb};
+    private record Capture(Matrix4f local, AstralFlightRig.Wings flight) {}
     private record Sample(double time, Vec3 center, Vec3[] tips) {}
     private record Strip(Vec3 p, Vec3 axis, float alpha, float u) {}
     private static final class Track {
@@ -59,11 +59,11 @@ public final class AstralWingTrails {
                  var reader=new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8)) {
                 var out=new Vec3[2*LANES];
                 var meta=JsonParser.parseReader(reader).getAsJsonObject();
-                if (!"AW-4".equals(meta.get("revision").getAsString())) throw new IllegalArgumentException("Expected AW-4 anchors");
+                if (!"AW-6".equals(meta.get("revision").getAsString())) throw new IllegalArgumentException("Expected AW-6 anchors");
                 for (var e : meta.getAsJsonArray("tips")) {
                     var a=e.getAsJsonObject(); var v=a.getAsJsonArray("local");
                     int index=(a.get("side").getAsInt()==-1?0:LANES)+a.get("lane").getAsInt();
-                    if (out[index]!=null) throw new IllegalArgumentException("Duplicate AW-4 tip " + index);
+                    if (out[index]!=null) throw new IllegalArgumentException("Duplicate AW-6 tip " + index);
                     PARTS[index]=a.get("part").getAsInt();
                     out[index]=new Vec3(v.get(0).getAsDouble(),v.get(1).getAsDouble(),v.get(2).getAsDouble());
                 }
@@ -74,7 +74,7 @@ public final class AstralWingTrails {
     }
     private abstract static class TrailType extends RenderType {
         private TrailType() { super("astral_trail_unused",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,0,false,false,()->{},()->{}); }
-        static final RenderType GLOW = create("astral_aw4_trail",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,16384,false,false,
+        static final RenderType GLOW = create("astral_aw6_trail",DefaultVertexFormat.NEW_ENTITY,VertexFormat.Mode.QUADS,16384,false,false,
                 CompositeState.builder().setShaderState(RENDERTYPE_ENTITY_TRANSLUCENT_EMISSIVE_SHADER)
                         .setTextureState(new TextureStateShard(GTLEnhancedcore.id("textures/astral_wings_trail.png"),true,false))
                         .setTransparencyState(LIGHTNING_TRANSPARENCY).setCullState(NO_CULL).setWriteMaskState(COLOR_WRITE)
@@ -87,7 +87,7 @@ public final class AstralWingTrails {
     // The inventory player and other off-world previews must never supply the next world frame.
     public static void beginWorldFrame() { FRAME.clear(); }
     // This is the same pose stack and partial tick that draw the feathers, also for remote players.
-    static void capture(AbstractClientPlayer player, Matrix4f local, AstralWingLayer.Flight flight) {
+    static void capture(AbstractClientPlayer player, Matrix4f local, AstralFlightRig.Wings flight) {
         if (com.gtl.enhancedcore.client.renderer.MachineShaders.shadow() || !visible(player)) return;
         FRAME.put(player,new Capture(new Matrix4f(local),flight));
     }
@@ -118,7 +118,7 @@ public final class AstralWingTrails {
             for (var entry:FRAME.entrySet()) {
                 var p=entry.getKey(); var sample=entry.getValue(); var flight=sample.flight;
                 boolean local=p==event.getCamera().getEntity();
-                float strength=smooth((flight.boost()-.045f)/.75f);
+                float strength=smooth(((float)flight.motion.boost()-.045f)/.75f);
                 if (!visible(p) || p.level()!=level || (local && mc.options.getCameraType().isFirstPerson())
                         || strength<=0 || p.position().distanceToSqr(camera)>160*160) { TRACKS.remove(p); continue; }
                 Matrix4f transform=new Matrix4f(inverse).mul(sample.local);

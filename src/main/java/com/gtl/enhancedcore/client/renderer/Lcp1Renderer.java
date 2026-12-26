@@ -48,7 +48,7 @@ public final class Lcp1Renderer {
         p.safeGetUniform("Light").set(Math.max(.035f,Math.min(1.45f,light)));
         p.safeGetUniform("ProjMat").set(proj);p.safeGetUniform("Effect").set(m.effect);
         p.safeGetUniform("OpticalSurface").set(GiantMachinePass.writingMaterials()?2f:1f);
-        p.setSampler("GrainMap",ASSET.texture(26));
+        p.setSampler("GrainMap",ASSET.sampler(26));
         int prev=-1;
         for(var part:m.solids){
             int g=part.group();if(prev!=g){prev=g;p.safeGetUniform("ModelViewMat").set(m.pose[g]);}
@@ -70,6 +70,6 @@ public final class Lcp1Renderer {
         }finally{RenderSystem.depthMask(true);RenderSystem.disableBlend();}
         return true;
     }
-    private static void maps(ShaderInstance p,int mat){p.setSampler("BaseMap",ASSET.texture(mat*2));p.setSampler("OrmMap",ASSET.texture(mat*2+1));}
+    private static void maps(ShaderInstance p,int mat){p.setSampler("BaseMap",ASSET.sampler(mat*2));p.setSampler("OrmMap",ASSET.sampler(mat*2+1));}
     private static void emission(ShaderInstance p,float[] c){p.safeGetUniform("Emission").set(c[0],c[1],c[2],c[3]);}
 }

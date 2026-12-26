@@ -363,8 +363,9 @@ public final class TooltipPolicyRegression {
     private static void nativeCompositionBehavior() {
         var paths = new HashSet<>(IvMachineScope.NATIVE_IDS);
         IvMachineScope.FOREIGN_NATIVE_IDS.values().forEach(paths::addAll);
-        require(paths.size() == 20 && IvMachineScope.NATIVE_IDS.size() == 17,
-                "Coverage includes 17 GT and three ADD isolation targets without duplicate paths");
+        require(paths.size() == 21 && IvMachineScope.NATIVE_IDS.size() == 18
+                        && IvMachineScope.NATIVE_IDS.contains("mega_alloy_blast_smelter"),
+                "Coverage includes 18 GT and three ADD isolation targets without duplicate paths");
         var isolation = TooltipPolicy.page("native_isolation");
         require(isolation.select(false, TooltipPolicy.SHIFT_HINT).equals(List.of(
                         "gtl_enhancedcore.tooltip.iv_native.1", "gtl_enhancedcore.tooltip.iv_native_threads",
@@ -372,8 +373,9 @@ public final class TooltipPolicyRegression {
                         "tooltip.gtl_enhancedcore.iv_break")),
                 "Mode, baseline threads, catalyst rules, refunds and break losses must all be visible by default");
         for (String id : IvMachineScope.ADD_THREAD_ONLY_IDS) {
-            require(!paths.contains(id) && IvMachineScope.addThreadBaseline(id) == 128,
-                    id + ": ADD-only threads must never select the isolation page");
+            int threads = id.equals("space_cosmic_probe_receivers") ? 5 : 128;
+            require(!paths.contains(id) && IvMachineScope.addThreadBaseline(id) == threads,
+                    id + ": ADD-only machines keep their own thread count without an isolation page");
         }
         var summaryKeys = new HashSet<String>();
         TooltipPolicy.pages().values().forEach(page -> summaryKeys.addAll(page.summary()));

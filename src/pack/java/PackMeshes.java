@@ -87,51 +87,88 @@ public final class PackMeshes {
         }
     }
 
+    // ORE2 groups have a 13-byte drive prefix followed by the same mesh layout as SHM1.
+    private void ore(DataInputStream in, Path target) throws IOException {
+        in.readFully(row, 0, 6);
+        if ((int) WORD.get(row, 0) != 0x3245524f) throw new IOException("Expected ORE2");
+        int count = (row[4] & 255) << 8 | (row[5] & 255);
+        if (count == 0 || count > 16) throw new IOException("Bad ORE2 group count");
+        try (var out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(target), 32768))) {
+            out.writeInt(0x53485031);
+            raw(out, row, 6);
+            for (int i = 0; i < count; i++) {
+                in.readFully(row, 0, 45);
+                int vertices = Integer.reverseBytes((int) WORD.get(row, 13));
+                int indices = Integer.reverseBytes((int) WORD.get(row, 17));
+                if (vertices <= 0 || vertices > 2_000_000 || indices <= 0 || indices > 6_000_000 || indices % 3 != 0)
+                    throw new IOException("Bad ORE2 group " + i);
+                raw(out, row, 45);
+                block(in, out, 7, vertices);
+                block(in, out, 1, indices);
+            }
+            if (in.read() != -1) throw new IOException("Trailing ORE2 data");
+            out.writeByte(255);
+        }
+    }
+
+    private boolean shm(DataInputStream in, Path source, Path target) throws IOException {
+        // CAL2 shares the SHM1 mesh payload. Its shorter header is followed by
+        // a node hierarchy instead of a server collision pose track.
+        boolean cal = source.getFileName().toString().equals("create_aggregation.cal.gz");
+        int header = cal ? 8 : 10;
+        in.readFully(row, 0, header);
+        Path companion = target.resolveSibling(target.getFileName().toString().replace(".bin.gz", ".pose.gz"));
+        // Other formats pass through unchanged.
+        if ((int) WORD.get(row, 0) != (cal ? 0x324c4143 : 0x314d4853)) {
+            if (!cal) Files.deleteIfExists(companion); // generated output from a previous simple rig
+            Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+            return false;
+        }
+        int meshes = ((row[4] & 255) << 8) | (row[5] & 255);
+        // A simple SHM1 rig has a fixed prefix, then exactly one track per moving
+        // mesh. Server-side collision needs the original counts and pose samples only.
+        int fixed = ((row[6] & 255) << 8) | (row[7] & 255);
+        int tracks = cal ? 0 : ((row[8] & 255) << 8) | (row[9] & 255);
+        boolean simpleRig = fixed > 0 && tracks > 0 && fixed + tracks == meshes;
+        if (!cal && !simpleRig) Files.deleteIfExists(companion); // stale generated companion on an incremental build
+        try (var out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(target), 32768));
+             var pose = simpleRig ? new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(companion))) : null) {
+            if (pose != null) {
+                pose.writeInt(0x53504d31); // SPM1
+                pose.write(row, 0, 10);
+            }
+            out.writeInt(0x53485031);
+            raw(out, row, header);
+            for (int i = 0; i < meshes; ++i) {
+                in.readFully(row, 0, 32);
+                int vertices = Integer.reverseBytes((int) WORD.get(row, 0));
+                int indices = Integer.reverseBytes((int) WORD.get(row, 4));
+                if (vertices <= 0 || vertices > 2_000_000 || indices <= 0 || indices > 6_000_000 || indices % 3 != 0) {
+                    throw new IOException("Bad SHM1 mesh " + i + " in " + source);
+                }
+                raw(out, row, 32);
+                if (pose != null) pose.write(row, 0, 8);
+                block(in, out, 7, vertices);
+                block(in, out, 1, indices);
+            }
+            for (int read; (read = in.readNBytes(row, 0, 65535)) > 0;) {
+                raw(out, row, read);
+                if (pose != null) pose.write(row, 0, read);
+            }
+            out.writeByte(255);
+        }
+        return true;
+    }
+
     private void pack(Path source, Path target) throws Exception {
         MessageDigest hash = MessageDigest.getInstance("SHA-256");
         Files.createDirectories(target.getParent());
         try (var gzip = new GZIPInputStream(Files.newInputStream(source), 32768);
              var in = new DataInputStream(new DigestInputStream(gzip, hash))) {
-            in.readFully(row, 0, 10);
-            Path companion = target.resolveSibling(target.getFileName().toString().replace(".bin.gz", ".pose.gz"));
-            // Non-SHM1 resources in this folder are opaque and untouched.
-            if ((int) WORD.get(row, 0) != 0x314d4853) {
-                Files.deleteIfExists(companion); // generated output from a previous simple rig
-                Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
+            if (source.getFileName().toString().matches("me_ore_processing_center_[1-5]\\.bin\\.gz")) {
+                ore(in, target);
+            } else if (!shm(in, source, target)) {
                 return;
-            }
-            int meshes = ((row[4] & 255) << 8) | (row[5] & 255);
-            // A simple SHM1 rig has a fixed prefix, then exactly one track per moving
-            // mesh. Server-side collision needs the original counts and pose samples only.
-            int fixed = ((row[6] & 255) << 8) | (row[7] & 255);
-            int tracks = ((row[8] & 255) << 8) | (row[9] & 255);
-            boolean simpleRig = fixed > 0 && tracks > 0 && fixed + tracks == meshes;
-            if (!simpleRig) Files.deleteIfExists(companion); // stale generated companion on an incremental build
-            try (var out = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(target), 32768));
-                 var pose = simpleRig ? new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(companion))) : null) {
-                if (pose != null) {
-                    pose.writeInt(0x53504d31); // SPM1
-                    pose.write(row, 0, 10);
-                }
-                out.writeInt(0x53485031);
-                raw(out, row, 10);
-                for (int i = 0; i < meshes; ++i) {
-                    in.readFully(row, 0, 32);
-                    int vertices = Integer.reverseBytes((int) WORD.get(row, 0));
-                    int indices = Integer.reverseBytes((int) WORD.get(row, 4));
-                    if (vertices <= 0 || vertices > 2_000_000 || indices <= 0 || indices > 6_000_000 || indices % 3 != 0) {
-                        throw new IOException("Bad SHM1 mesh " + i + " in " + source);
-                    }
-                    raw(out, row, 32);
-                    if (pose != null) pose.write(row, 0, 8);
-                    block(in, out, 7, vertices);
-                    block(in, out, 1, indices);
-                }
-                for (int read; (read = in.readNBytes(row, 0, 65535)) > 0;) {
-                    raw(out, row, read);
-                    if (pose != null) pose.write(row, 0, read);
-                }
-                out.writeByte(255);
             }
         }
         byte[] expected = hash.digest();
@@ -139,7 +176,7 @@ public final class PackMeshes {
             Files.copy(source, target, StandardCopyOption.REPLACE_EXISTING);
         try (var decoded = new DigestInputStream(PackedShm.open(Files.newInputStream(target)), hash)) {
             decoded.transferTo(OutputStream.nullOutputStream());
-            if (!Arrays.equals(expected, hash.digest())) throw new IOException("SHM1 lossless verification failed for " + source);
+            if (!Arrays.equals(expected, hash.digest())) throw new IOException("Mesh lossless verification failed for " + source);
         }
         System.out.printf("%s %d %d %s%n", source.getFileName(), Files.size(source), Files.size(target), HexFormat.of().formatHex(expected));
     }
@@ -151,7 +188,8 @@ public final class PackMeshes {
             throw new IllegalArgumentException("Packed outputs must be separate from the authored models");
         var encoder = new PackMeshes();
         try (var files = Files.list(root)) {
-            for (Path source : files.filter(p -> p.toString().endsWith(".bin.gz")).sorted().toList()) {
+            for (Path source : files.filter(p -> p.toString().endsWith(".bin.gz")
+                    || p.getFileName().toString().equals("create_aggregation.cal.gz")).sorted().toList()) {
                 encoder.pack(source, output.resolve(source.getFileName()));
             }
         } finally {

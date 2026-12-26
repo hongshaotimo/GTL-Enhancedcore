@@ -20,21 +20,30 @@ public abstract class AstralFlightCameraMixin {
 
     @Redirect(method = "setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;getMaxZoom(D)D"))
-    private double gtl_enhancedcore$frameFlightFromBehind(Camera camera, double distance, BlockGetter level,
+    private double gtl_enhancedcore$frameFlight(Camera camera, double distance, BlockGetter level,
                                                          Entity entity, boolean detached, boolean mirrored, float partialTick) {
-        if (mirrored || !(entity instanceof LocalPlayer player) || player != Minecraft.getInstance().player) {
+        if (!(entity instanceof LocalPlayer player) || player != Minecraft.getInstance().player) {
             return getMaxZoom(distance);
         }
-        float progress = AstralFlightVisuals.poseProgress(player, partialTick);
-        float open=com.gtl.enhancedcore.client.item.AstralWingLayer.cameraOpen(player,partialTick);
-        if (progress > 0F || open > .0001F) {
-            // Change the pivot before the vanilla obstruction test, without changing player aim or FOV.
+        var motion = AstralFlightVisuals.sample(player, partialTick);
+        double open = motion.level();
+        if (open > 0.) {
+            // Follow the chest, never the beat. Short hops stay at the normal camera distance.
+            double glide = motion.stream();
             var pivot = camera.getPosition();
-            setPosition(pivot.x, pivot.y - 0.62 * progress - .27 * open * (1F - progress), pivot.z);
-            float pitch = camera.getXRot();
-            float lift = 16F * (1F - Mth.clamp((Math.abs(pitch) - 55F) / 30F, 0F, 1F));
-            setRotation(camera.getYRot(), pitch + lift * progress);
-            distance += 1.35 * Math.max(open,progress) - .10 * progress;
+            setPosition(pivot.x, pivot.y + (.19-.23*glide)*open, pivot.z);
+            var mc=Minecraft.getInstance();
+            float ratio=(float)mc.getWindow().getWidth()/Math.max(1,mc.getWindow().getHeight());
+            double halfHeight=Math.tan(mc.options.fov().get()*Math.PI/360.);
+            double fit=Math.max(4.56/Mth.clamp(ratio,1.05F,1.85F), 2.83)/halfHeight;
+            if (mirrored) {
+                distance += open*Mth.clamp(fit-3.87,.26,4.4);
+            } else {
+                float pitch = camera.getXRot();
+                float lift = 7F * (1F - Mth.clamp((Math.abs(pitch) - 55F) / 30F, 0F, 1F));
+                setRotation(camera.getYRot(), pitch + lift*(float)(glide*open));
+                distance += open*Mth.clamp(fit-2.86+.46*glide,1.31,4.9);
+            }
         }
         return getMaxZoom(distance);
     }

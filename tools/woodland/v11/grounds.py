@@ -7,7 +7,7 @@ import struct
 import numpy as np
 from scipy import ndimage
 
-from districts import FACES, HALF, PRESET, bounds, turn
+from districts import FACES, PRESET, bounds, turn
 from architecture import decorate
 
 MATERIALS = {
@@ -65,8 +65,9 @@ def state(key):
 
 def view(layer, rect):
     x, z, xx, zz = rect
-    assert -HALF <= x <= xx < HALF and -HALF <= z <= zz < HALF, rect
-    return layer[z + HALF : zz + HALF + 1, x + HALF : xx + HALF + 1]
+    half = len(layer) // 2
+    assert -half <= x <= xx < half and -half <= z <= zz < half, rect
+    return layer[z + half : zz + half + 1, x + half : xx + half + 1]
 
 
 def expand(rect, size):
@@ -78,7 +79,9 @@ class Ground:
     def __init__(self, plan, data):
         self.rows = {r['id']: r for r in data['reservations']}
         self.profiles, self.cache = [], {}
-        self.floor = np.full((2 * HALF, 2 * HALF), self.profile('grass'), np.uint8)
+        self.half = -plan['bounds'][0]
+        assert plan['bounds'] == [-self.half, -self.half, self.half - 1, self.half - 1]
+        self.floor = np.full((2 * self.half, 2 * self.half), self.profile('grass'), np.uint8)
         self.roads = np.zeros_like(self.floor, bool)
         self.water = np.zeros_like(self.floor, bool)
         self.garden = np.ones_like(self.floor, bool)
@@ -254,10 +257,10 @@ class Ground:
         def connect(x, z, n, r, tag):
             dx, dz = turn(0, -1, n)
             px, pz = x, z
-            while not self.roads[pz + HALF, px + HALF]:
+            while not self.roads[pz + self.half, px + self.half]:
                 px += dx
                 pz += dz
-                assert max(abs(px), abs(pz)) < HALF and abs(px - x) + abs(pz - z) < 160, tag
+                assert max(abs(px), abs(pz)) < self.half, tag
             box = bounds((x + dz * r, z + dx * r), (px - dz * r, pz - dx * r))
             assert not view(self.water, box).any(), ('approach', tag)
             self.rect(box, 'kerb')

@@ -9,12 +9,15 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
 import java.util.HexFormat;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPInputStream;
 
 /**
@@ -26,14 +29,28 @@ import java.util.zip.GZIPInputStream;
 public final class PackedShm extends InputStream {
     private static final int MAGIC = 0x53485031; // SHP1 inside gzip
     private static final int ZSTD = 0x53485a31; // SHZ1: gzip containing a verified Zstd frame of SHP1
+    private static final int FRAMED = 0x53485a32; // SHZ2: ordered, individually verified Zstd frames
     private static final int BLOCK = 16_384;
     private static final VarHandle WORD = MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.LITTLE_ENDIAN);
     private final DataInputStream in;
-    private final byte[] row = new byte[BLOCK * 28], lane = new byte[BLOCK * 4];
+    private final boolean reusable;
+    private Buffers buffers;
     private int pos, limit;
     private boolean ended;
 
-    private PackedShm(DataInputStream in) { this.in = in; }
+    private static final class Buffers {
+        // Only an idle pair may be cached. A nested or parallel stream gets its own.
+        static final ThreadLocal<Buffers> IDLE = new ThreadLocal<>();
+        final byte[] row = new byte[BLOCK * 28], lane = new byte[BLOCK * 4];
+    }
+
+    private PackedShm(DataInputStream in, boolean reusable) {
+        this.in = in;
+        this.reusable = reusable;
+        Buffers idle = reusable ? Buffers.IDLE.get() : null;
+        if (idle != null) Buffers.IDLE.set(null);
+        buffers = idle == null ? new Buffers() : idle;
+    }
 
     // Zstd is for our own build output only. Resource packs can still supply SHM1 or SHP1.
     private static final class Bundled {
@@ -60,22 +77,155 @@ public final class PackedShm extends InputStream {
         }
     }
 
+    /** The directory pins the order, exact sizes and digests of a complete SHP1
+     * sequence. Never hand bytes from a resource override to the Zstd decoder
+     * before checking both the directory and the individual frame. */
+    private static final class Frames extends InputStream {
+        private static final int MAX_RAW = (8 << 20) - 64;
+        private static final int MAX_CODED = (4 << 20) - 64;
+        private static final int ENTRY = 40;
+        private static final AtomicReference<Workspace> IDLE = new AtomicReference<>();
+
+        private static final class Workspace {
+            final FastFrame decoder = new FastFrame();
+            byte[] encoded, decoded;
+
+            // Grow geometrically. Leave room for the array header in a G1 region.
+            private static byte[] reserve(byte[] bytes, int size) {
+                if (bytes != null && bytes.length >= size) return bytes;
+                int capacity = Math.max(65536, Integer.highestOneBit(size + 63) << 1);
+                return new byte[capacity - 64];
+            }
+        }
+
+        private final DataInputStream source;
+        private final MessageDigest sha;
+        private final byte[] directory;
+        private final ByteBuffer table;
+        private Workspace workspace;
+        private int entry = 6, pos, limit;
+
+        Frames(DataInputStream source) throws IOException {
+            this.source = source;
+            try {
+                sha = MessageDigest.getInstance("SHA-256");
+            } catch (NoSuchAlgorithmException impossible) {
+                throw new AssertionError(impossible);
+            }
+            int count = source.readUnsignedShort();
+            if (count == 0 || count > 64) throw new IOException("Bad mesh frame count");
+            directory = new byte[6 + count * ENTRY];
+            table = ByteBuffer.wrap(directory);
+            table.putInt(FRAMED).putShort((short) count);
+            source.readFully(directory, 6, count * ENTRY);
+            if (!Bundled.FRAMES.contains(HexFormat.of().formatHex(sha.digest(directory))))
+                throw new IOException("Unrecognized mesh directory");
+            int raw = 0, coded = 0;
+            while (table.hasRemaining()) {
+                int n = table.getInt(), size = table.getInt();
+                if (n <= 0 || n > MAX_CODED || size <= 0 || size > MAX_RAW)
+                    throw new IOException("Bad mesh frame lengths");
+                raw = Math.max(raw, size);
+                coded = Math.max(coded, n);
+                table.position(table.position() + 32);
+            }
+            // One idle workspace across server and client, independent leases for
+            // concurrent or nested decodes. The cache never owns a resource stream.
+            Workspace idle = IDLE.getAndSet(null);
+            workspace = idle != null ? idle : new Workspace();
+            workspace.encoded = Workspace.reserve(workspace.encoded, coded);
+            workspace.decoded = Workspace.reserve(workspace.decoded, raw);
+        }
+
+        private boolean ready() throws IOException {
+            if (pos < limit) return true;
+            if (workspace == null || entry > directory.length) return false;
+            if (entry == directory.length) {
+                if (source.read() != -1) throw new IOException("Trailing compressed model data");
+                entry++;
+                return false;
+            }
+            int compressed = table.getInt(entry), expected = table.getInt(entry + 4);
+            byte[] bytes = workspace.encoded;
+            source.readFully(bytes, 0, compressed);
+            sha.update(bytes, 0, compressed);
+            if (!Arrays.equals(directory, entry + 8, entry + ENTRY, sha.digest(), 0, 32))
+                throw new IOException("Unexpected mesh frame");
+            int produced = workspace.decoder.decompress(bytes, 0, compressed, workspace.decoded, 0, expected);
+            if (produced != expected) throw new IOException("Incomplete mesh frame");
+            entry += ENTRY;
+            pos = 0;
+            limit = produced;
+            return true;
+        }
+
+        @Override public int read() throws IOException {
+            return ready() ? workspace.decoded[pos++] & 255 : -1;
+        }
+
+        @Override public int read(byte[] dest, int offset, int length) throws IOException {
+            Objects.checkFromIndexSize(offset, length, dest.length);
+            if (length == 0) return 0;
+            if (!ready()) return -1;
+            int n = Math.min(length, limit - pos);
+            System.arraycopy(workspace.decoded, pos, dest, offset, n);
+            pos += n;
+            return n;
+        }
+
+        @Override public long skip(long length) throws IOException {
+            if (length <= 0 || !ready()) return 0;
+            int n = (int) Math.min(length, limit - pos);
+            pos += n;
+            return n;
+        }
+
+        @Override public void close() throws IOException {
+            Workspace returned = workspace;
+            if (returned == null) return;
+            workspace = null;
+            pos = limit = 0;
+            try {
+                source.close();
+            } finally {
+                IDLE.compareAndSet(null, returned);
+            }
+        }
+    }
+
     /** Takes ownership of the supplied resource stream, even if header validation fails. */
     public static DataInputStream open(InputStream source) throws IOException {
+        return open(source, false);
+    }
+
+    /** Sequential uploads use one idle 512 KiB lane buffer per decoding thread.
+     * SHZ2 also leases one shared idle frame workspace of at most 12 MiB. */
+    public static DataInputStream openForUpload(InputStream source) throws IOException {
+        return open(source, true);
+    }
+
+    private static DataInputStream open(InputStream source, boolean reusable) throws IOException {
         if (source == null) throw new FileNotFoundException("Missing compressed model resource");
         InputStream owned = source;
         try {
-            owned = new GZIPInputStream(source, 32768);
-            var data = new DataInputStream(new BufferedInputStream(owned, 32768));
+            int size = reusable ? 4096 : 8192;
+            owned = new GZIPInputStream(source, size);
+            var data = new DataInputStream(new BufferedInputStream(owned, size));
             data.mark(4);
             int magic = data.readInt();
+            if (magic == FRAMED) {
+                owned = new Frames(data);
+                data = new DataInputStream(owned);
+                if (data.readInt() != MAGIC) throw new IOException("Invalid SHZ2 payload");
+                return new DataInputStream(new PackedShm(data, true));
+            }
             if (magic == ZSTD) {
                 owned = Bundled.open(data);
                 data = new DataInputStream(new BufferedInputStream(owned, 32768));
                 magic = data.readInt();
                 if (magic != MAGIC) throw new IOException("Invalid SHZ1 payload");
             }
-            if (magic == MAGIC) return new DataInputStream(new PackedShm(data));
+            if (magic == MAGIC) return new DataInputStream(new PackedShm(data, reusable));
             data.reset();
             return data;
         } catch (IOException | RuntimeException | LinkageError e) {
@@ -106,6 +256,7 @@ public final class PackedShm extends InputStream {
             in.skipNBytes(size);
             return size;
         }
+        byte[] row = buffers.row, lane = buffers.lane;
         if (stride == 0) in.readFully(row, 0, size);
         else for (int column = 0; column < stride; ++column, flags >>>= 2) {
             in.readFully(lane, 0, count * 4);
@@ -125,7 +276,7 @@ public final class PackedShm extends InputStream {
 
     @Override public int read() throws IOException {
         if (pos == limit && next(0) < 0) return -1;
-        return row[pos++] & 255;
+        return buffers.row[pos++] & 255;
     }
 
     @Override public int read(byte[] dest, int offset, int length) throws IOException {
@@ -133,7 +284,7 @@ public final class PackedShm extends InputStream {
         if (length == 0) return 0;
         if (pos == limit && next(0) < 0) return -1;
         int count = Math.min(length, limit - pos);
-        System.arraycopy(row, pos, dest, offset, count);
+        System.arraycopy(buffers.row, pos, dest, offset, count);
         pos += count;
         return count;
     }
@@ -149,5 +300,16 @@ public final class PackedShm extends InputStream {
         return count;
     }
 
-    @Override public void close() throws IOException { in.close(); }
+    @Override public void close() throws IOException {
+        var returned = buffers;
+        if (returned == null) return;
+        buffers = null;
+        ended = true;
+        pos = limit = 0;
+        try {
+            in.close();
+        } finally {
+            if (reusable) Buffers.IDLE.set(returned);
+        }
+    }
 }

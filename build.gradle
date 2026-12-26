@@ -1,5 +1,7 @@
 import java.security.DigestInputStream
 import java.security.MessageDigest
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 buildscript {
     repositories {
@@ -214,7 +216,9 @@ def authoredShm = file("src/main/resources/$formedRoot")
 def packedShm = layout.buildDirectory.dir("generated/packedShm")
 def packingClasses = layout.buildDirectory.dir("classes/meshPacking")
 def compileMeshPacker = tasks.register("compileMeshPacker", JavaCompile) {
-    source("src/pack/java/PackMeshes.java", "src/main/java/com/gtl/enhancedcore/common/structure/PackedShm.java")
+    source("src/pack/java/PackMeshes.java", "src/pack/java/CheckPackedModels.java",
+            "src/main/java/com/gtl/enhancedcore/common/structure/PackedShm.java",
+            "src/main/java/com/gtl/enhancedcore/common/structure/FastFrame.java")
     classpath = codecs
     destinationDirectory = packingClasses
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
@@ -225,11 +229,11 @@ def packMeshes = tasks.register("packMeshes", JavaExec) {
     mainClass = "PackMeshes"
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
     maxHeapSize = "96m"
-    inputs.files(fileTree(authoredShm) { include "*.bin.gz" }).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree(authoredShm) { include "*.bin.gz", "create_aggregation.cal.gz" }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(packedShm)
     args authoredShm.absolutePath, packedShm.get().asFile.absolutePath
 }
-sourceSets.main.resources.exclude("$formedRoot/*.bin.gz")
+sourceSets.main.resources.exclude("$formedRoot/*.bin.gz", "$formedRoot/create_aggregation.cal.gz")
 // The same manifest feeds the isolated client. Resource checks run even for a deployment
 // that skips the test suite. They require only the Python already used by the packer.
 def verifyGiantModels = tasks.register("verifyGiantModels", Exec) {
@@ -244,7 +248,8 @@ processResources {
         // A previous incremental build may contain files for a retired model.
         include { entry ->
             def name = entry.name
-            name.endsWith(".gz") && (name.endsWith(".bin.gz") || name.endsWith(".pose.gz")) &&
+            name.endsWith(".gz") && (name.endsWith(".bin.gz") || name.endsWith(".pose.gz") ||
+                    name == "create_aggregation.cal.gz") &&
                     new File(authoredShm, name.replace(".pose.gz", ".bin.gz")).isFile()
         }
     }
@@ -253,24 +258,30 @@ processResources {
 // Keep authored PNGs on the dev classpath. Pack the production jar after Forge remaps it.
 def textureSource = file("src/main/resources/assets/gtl_enhancedcore/textures")
 def textureProfiles = file("src/pack/texture-streams.tsv")
+def tuneAtlases = providers.gradleProperty("tuneAtlases").map { it.toBoolean() }.orElse(false)
 // A changed transport or grade must start from the original entries, even on an incremental build.
 tasks.named("jar", Jar) {
+    inputs.property("tuneAtlases", tuneAtlases)
     inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/java/PackTextures.java",
-            "src/pack/java/StoreTextures.java", "src/pack/requirements.txt")
+            "src/pack/java/StoreTextures.java", "src/pack/requirements.txt",
+            "src/pack/compact_assets.py", "src/pack/derived_fields.py", "src/pack/tune_atlases.py", "src/pack/material_runs.py",
+            "src/pack/java/CheckFormedImages.java", "src/pack/formed-grade1.tsv", "src/pack/atlas-grades.tsv")
 }
 def assetManifest = layout.buildDirectory.file("generated/gradedAssets.tsv")
 def assetCache = file(".gradle/graded-assets")
 def textureClasses = layout.buildDirectory.dir("classes/texturePacking")
 def packLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 def compileTexturePacker = tasks.register("compileTexturePacker", JavaCompile) {
-    source("src/pack/java/PackTextures.java", "src/pack/java/StoreTextures.java")
+    source("src/pack/java/PackTextures.java", "src/pack/java/StoreTextures.java", "src/pack/java/CheckFormedImages.java")
+    source("src/main/java/com/gtl/enhancedcore/client/renderer/MaterialDigestInputStream.java")
+    source("src/main/java/com/gtl/enhancedcore/client/renderer/MaterialRuns.java")
     classpath = codecs
     destinationDirectory = textureClasses
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }
 }
 def packTextures = tasks.register("packTextures", Exec) {
     dependsOn packMeshes
-    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/requirements.txt", packedShm)
+    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/mesh-frames.tsv", "src/pack/requirements.txt", packedShm)
     inputs.files(fileTree(textureSource) { include "*.png" }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.file(assetManifest)
     // Recheck the content-addressed cache even after an external cache cleanup.
@@ -280,7 +291,10 @@ def packTextures = tasks.register("packTextures", Exec) {
 def productionArchive = tasks.named("jar", Jar).flatMap { it.archiveFile }
 tasks.matching { it.name == "reobfJar" }.configureEach {
     dependsOn packTextures, compileTexturePacker
-    inputs.files(textureClasses, textureProfiles, assetManifest, codecs).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(textureClasses, packingClasses, textureProfiles, assetManifest, codecs).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files("src/pack/compact_assets.py", "src/pack/derived_fields.py", "src/pack/tune_atlases.py", "src/pack/material_runs.py",
+            "src/pack/formed-grade1.tsv", "src/pack/atlas-grades.tsv")
+    inputs.property("tuneAtlases", tuneAtlases)
     doLast {
         project.javaexec {
             executable = packLauncher.get().executablePath.asFile.absolutePath
@@ -290,6 +304,25 @@ tasks.matching { it.name == "reobfJar" }.configureEach {
             jvmArgs "-XX:+UseSerialGC", "-XX:ActiveProcessorCount=2"
             args productionArchive.get().asFile, assetCache, assetManifest.get().asFile
         }
+        // Load the approved frame directory from the production archive.
+        project.javaexec {
+            executable = packLauncher.get().executablePath.asFile.absolutePath
+            classpath = files(packingClasses, productionArchive) + codecs
+            mainClass = "CheckPackedModels"
+            maxHeapSize = "128m"
+            jvmArgs "-XX:ActiveProcessorCount=2"
+            args productionArchive.get().asFile, authoredShm
+        }
+        // Preserve the original until the shipped Java reader has compared every material.
+        def original = productionArchive.get().asFile
+        def stage = new File(original.parentFile, original.name + "." + UUID.randomUUID() + ".stage")
+        project.exec {
+            commandLine "python", "-B", "src/pack/compact_assets.py", original, "--output", stage,
+                    "--java", packLauncher.get().executablePath.asFile,
+                    "--classpath", (files(textureClasses) + codecs).asPath
+            if (tuneAtlases.get()) args "--tune-atlases"
+        }
+        Files.move(stage.toPath(), original.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 }
 

@@ -35,8 +35,9 @@ public final class Vcm1Site {
     private static final class Shape {
         static final boolean exact=verify();
         static boolean verify() {
-            for(String suffix:new String[]{".bin.gz",".field.gz",".timeline.json"})if(Vcm1Site.class.getResource("/assets/gtl_enhancedcore/models/formed/void_constrained_mining_field"+suffix)==null)return false;
-            for(String suffix:new String[]{"contact"})if(Vcm1Site.class.getResource("/data/gtl_enhancedcore/collision/vcm1."+suffix+".gz")==null)return false;
+            for(String suffix:new String[]{".bin.gz",".timeline.json"})if(Vcm1Site.class.getResource("/assets/gtl_enhancedcore/models/formed/void_constrained_mining_field"+suffix)==null)return false;
+            if(Vcm1Site.class.getResource("/assets/gtl_enhancedcore/models/formed/vcm1.banks.gz")==null)return false;
+            if(Vcm1Site.class.getResource("/data/gtl_enhancedcore/collision/vcm1.contact.gz")==null)return false;
             try (var raw=Vcm1Site.class.getResourceAsStream(HollowStructureResources.resolve(GRID,true))) {
                 if(raw==null)return false;
                 try (var in=new GZIPInputStream(raw)) {

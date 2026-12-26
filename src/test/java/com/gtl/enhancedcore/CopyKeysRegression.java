@@ -81,8 +81,10 @@ public final class CopyKeysRegression {
         for (String key : new String[]{"copyItemId", "copyFluidId", "copyRecipe", "liveGenerateRecipe"}) {
             check(config.contains(key), "The configuration exposes the switch " + key);
         }
-        check(config.contains("Files.getLastModifiedTime"),
-                "The file timestamp is polled so edits hot-reload without a restart");
+        String watcher = source("common/config/FileRefresh.java");
+        check(config.contains("watcher.request(Util.ioPool())")
+                        && watcher.contains("Files.readAttributes") && watcher.contains("lastModifiedTime()"),
+                "Modification timestamps are checked in the I/O pool, off the client tick");
         check(config.contains("ConfigFiles.writeAtomically"),
                 "Saving reuses the project's atomic writer");
         check(config.contains("GTLEnhancedcore.LOGGER.error"),

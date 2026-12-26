@@ -11,7 +11,13 @@ public record Sbs1Clock(byte state,byte mode,long tick,float source,float a,floa
  public float frame(long t,float p){return state==RUN?(mode%3)*320+(float)(Math.max(0.,(double)t-tick+p)%320):state==DRAIN?source:0f;}
  private static float ease(float x){x=Math.max(0,Math.min(1,x));return x*x*(3f-2f*x);}
  public float disp(int g,long t,float p){float old=switch(g){case 0->a;case 1->b;case 2->c;case 3->gate;case 4->left;case 5->right;default->throw new IllegalArgumentException();};
- if(state==IDLE)return 0;float age=age(t,p);if(state==DRAIN)return old*(1-ease(age/(g==3?24:32f)));float f=frame(t,p);int k=(int)f;var tr=TRACK[g];return (mode>=3&&g>=3?0:tr[k]+(tr[k+1]-tr[k])*(f-k))+old*(1-ease(age/18f));}
+ if(state==IDLE)return 0;
+ float age=age(t,p);
+ if(state==DRAIN)return old*(1-ease(age/(g==3?24:32f)));
+ float f=frame(t,p);int k=(int)f;var tr=TRACK[g];
+ // The float frame can round up to the final authored sample just before wrap.
+ int next=Math.min(k+1,tr.length-1);
+ return (mode>=3&&g>=3?0:tr[k]+(tr[next]-tr[k])*(f-k))+old*(1-ease(age/18f));}
  public boolean drive(){return state==RUN;}
  public Sbs1Clock set(boolean on,byte m,long t){
  if(!on&&state==DRAIN&&age(t,0)>=32)return idle(t);

@@ -34,6 +34,9 @@ public final class PatternCutService {
     private static final Logger LOG = LoggerFactory.getLogger("GTL-Enhancedcore/PatternCut");
     private static final Map<ServerPlayer, Session> SESSIONS = new WeakHashMap<>();
     private static final class Session { UUID selected; boolean smart = true; }
+    private static final class InterruptedPaste extends IOException {
+        InterruptedPaste(String message, RuntimeException cause) { super(message, cause); }
+    }
     private PatternCutService() {}
     private static Session session(ServerPlayer player) {
         return SESSIONS.computeIfAbsent(player, unused -> new Session());
@@ -167,23 +170,25 @@ public final class PatternCutService {
         if (!mayEdit(player, hand, buffer.getPos())) return text("blocked");
         if (!idle(buffer)) return text("busy");
         var store = store(player);
-        var payloads = new ArrayList<CompoundTag>();
-        for (var entry : group) {
-            CompoundTag payload = store.read(entry.id());
-            if (payload.getList("patterns", Tag.TAG_COMPOUND).size() != entry.patterns())
-                return text("paste_failed");
-            payloads.add(payload);
-        }
+        var payloads = store.readGroup(group);
+        if (payloads.isEmpty()) return text("paste_failed");
         var plan = PatternCutPaste.prepare(buffer, payloads);
         if (!plan.ready()) return Component.translatable(plan.reason());
         var ids = group.stream().map(PatternCutStore.Entry::id).toList();
         store.takeAll(ids);
-        plan.apply();
-        refresh(buffer);
-        for (var id : ids) {
-            try { store.finish(id); }
-            catch (IOException failure) { LOG.warn("Unable to remove consumed pattern-cut file {}", id, failure); }
+        try {
+            plan.apply();
+            refresh(buffer);
+        } catch (RuntimeException error) {
+            // A callback may have committed a prefix. Never reoffer these records to another
+            // buffer. Keep the claimed files for reconciliation and stop smart matching.
+            try { buffer.markDirty(); }
+            catch (RuntimeException dirty) { if (dirty != error) error.addSuppressed(dirty); }
+            throw new InterruptedPaste("Partial pattern paste possible at " + player.serverLevel().dimension().location()
+                    + " " + buffer.getPos() + ", retained unindexed files " + ids, error);
         }
+        try { store.finishAll(ids); }
+        catch (IOException failure) { LOG.warn("Unable to remove consumed pattern-cut files {}", ids, failure); }
         return null;
     }
     private static PatternCutNetwork.View direct(ServerPlayer player, InteractionHand hand, MEPatternBufferPartMachine buffer) {
@@ -193,7 +198,8 @@ public final class PatternCutService {
             Component failure = pasteGroup(player, hand, List.of(chosen.get()), buffer);
             return view(player, hand, failure == null ? text("paste_ok", cleanName(buffer.getCustomName())) : failure);
         } catch (IOException failure) {
-            LOG.error("Unable to paste pattern cut for {}", player.getUUID(), failure); return view(player, hand, text("file_error"));
+            LOG.error("Unable to paste pattern cut for {}", player.getUUID(), failure);
+            return view(player, hand, text(failure instanceof InterruptedPaste ? "interrupted" : "file_error"));
         }
     }
     private static PatternCutNetwork.View smart(ServerPlayer player, InteractionHand hand, BlockPos clicked) {
@@ -214,7 +220,8 @@ public final class PatternCutService {
             }
             return view(player, hand, text("smart_result", pasted, records.size() - pasted));
         } catch (IOException failure) {
-            LOG.error("Unable to smart paste for {}", player.getUUID(), failure); return view(player, hand, text("file_error"));
+            LOG.error("Unable to smart paste for {}", player.getUUID(), failure);
+            return view(player, hand, text(failure instanceof InterruptedPaste ? "interrupted" : "file_error"));
         }
     }
     public static void use(ServerPlayer player, InteractionHand hand, BlockPos clicked) {

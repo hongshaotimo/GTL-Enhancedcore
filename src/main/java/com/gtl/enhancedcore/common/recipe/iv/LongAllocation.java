@@ -13,11 +13,13 @@ public final class LongAllocation {
         int source = stock.size() + needs.size(), sink = source + 1;
         List<List<Edge>> graph = new ArrayList<>();
         for (int i = 0; i <= sink; i++) graph.add(new ArrayList<>());
-        long required = 0;
+        // Item counts, fluid volumes and virtual requirements can each fit in a long
+        // while their sum does not. Count unsatisfied sink edges instead.
+        int unsatisfied = 0;
         for (int j = 0; j < needs.size(); j++) {
             Need<K> need = needs.get(j);
             if (need.amount < 0) throw new IllegalArgumentException("negative demand");
-            required = Math.addExact(required, need.amount);
+            if (need.amount > 0) unsatisfied++;
             add(graph, stock.size() + j, sink, need.amount);
         }
         for (int i = 0; i < stock.size(); i++) {
@@ -30,11 +32,10 @@ public final class LongAllocation {
                     add(graph, i, stock.size() + j, Math.min(supply.amount, need.amount));
             }
         }
-        long flow = 0;
         Edge[] path = new Edge[graph.size()];
         int[] parent = new int[graph.size()];
         int[] queue = new int[graph.size()];
-        while (flow < required) {
+        while (unsatisfied > 0) {
             Arrays.fill(parent, -1);
             parent[source] = source;
             int head = 0, tail = 0;
@@ -48,14 +49,15 @@ public final class LongAllocation {
                 }
             }
             if (parent[sink] < 0) return null;
-            long amount = required - flow;
+            long amount = Long.MAX_VALUE;
             for (int node = sink; node != source; node = parent[node]) amount = Math.min(amount, path[node].left);
             for (int node = sink; node != source; node = parent[node]) {
                 Edge edge = path[node];
                 edge.left -= amount;
                 edge.reverse.left += amount;
             }
-            flow += amount;
+            // The search ends at the sink, so a saturated sink edge is never reversed.
+            if (path[sink].left == 0) unsatisfied--;
         }
         Map<K, Long> consumed = new LinkedHashMap<>();
         for (int i = 0; i < stock.size(); i++) for (Edge edge : graph.get(i)) {

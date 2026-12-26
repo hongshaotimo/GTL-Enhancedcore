@@ -1,7 +1,9 @@
 package com.gtl.enhancedcore.client.renderer;
+
+import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.ujf.*;
-import com.google.gson.*;import java.io.*;import java.nio.*;import java.nio.charset.StandardCharsets;import java.util.*;import java.util.zip.GZIPInputStream;
+import com.google.gson.*;import java.io.*;import java.nio.*;import java.nio.charset.StandardCharsets;import java.util.*;
 import org.joml.Matrix4f;
 /** Exact SHM1 solids and field key-pair meshes. Spark masks use only the active authored morph union. */
 final class Ujf2Mesh{
@@ -18,13 +20,15 @@ final class Ujf2Mesh{
  static float val(JsonArray a,int k)throws IOException{float v=a.get(k).getAsFloat();must(Float.isFinite(v),"nonfinite key");return v;}
  static int slice(JsonArray a,int len,ByteBuffer data)throws IOException{int off=a.get(0).getAsInt();must(off>=0&&off%4==0&&a.get(1).getAsInt()==len&&off<=data.limit()-len,"field slice");return off;}
  Ujf2Mesh(MachineUpload<?> in)throws IOException{
-  JsonObject d;try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=JsonParser.parseReader(r).getAsJsonObject();}
+  // Resolve the canonical collision/animation curves on the loader before publishing the model.
+  Ujf2Pose.prepare();
+  JsonObject d;try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, weights, 5, null, true);}
   must("UJF-2".equals(d.get("version").getAsString())&&"d3a6d604d802e425a07085a91e39c9b7781f96451da94528cf016c7fff743286".equals(d.get("gridSha256").getAsString())&&d.get("fps").getAsInt()==12&&d.get("paidTicks").getAsInt()==320,"revision");
   var ids=new HashMap<String,Integer>();var mats=d.getAsJsonArray("materialIndex");must(mats.size()==35,"materials");
   for(int i=0;i<35;i++)ids.put(mats.get(i).getAsString(),i);for(int i=0;i<18;i++)must(ids.get(METALS[i])==i,"metal order");
   for(var e:d.getAsJsonObject("emissive").entrySet()){int i=ids.get(e.getKey());var a=e.getValue().getAsJsonArray();for(int k=0;k<3;k++)colors[i][k]=val(a.get(0).getAsJsonArray(),k);colors[i][3]=val(a,1);}
   for(int i=0;i<pose.length;i++)pose[i]=new Matrix4f();
-  try(var s=new DataInputStream(new BufferedInputStream(new GZIPInputStream(open(in,".bin.gz"))))){
+  try(var s=PackedShm.openForUpload(open(in,".bin.gz"))){
    must(s.readInt()==0x53484d31&&s.readUnsignedShort()==15&&s.readUnsignedShort()==1&&s.readUnsignedShort()==14,"solid header");
    for(int g=0;g<15;g++){var mesh=ShmMesh.read(s,in);int end=0;
     for(var v:d.getAsJsonObject("shmRanges").getAsJsonArray(Ujf2Pose.SOLID[g])){var a=v.getAsJsonArray();int m=ids.get(a.get(0).getAsString()),first=a.get(1).getAsInt(),n=a.get(2).getAsInt();
@@ -34,9 +38,9 @@ final class Ujf2Mesh{
     var keys=d.getAsJsonObject("tracks").getAsJsonObject(Ujf2Pose.SOLID[g+1]);for(String k:List.of("translation","rotation","scale")){int dim=k.equals("rotation")?4:3;must(s.readUnsignedShort()==193,"solid samples");var a=keys.getAsJsonArray(k);for(int f=0;f<193;f++)for(int j=0;j<dim;j++)must(Math.abs(s.readFloat()-val(a.get(f).getAsJsonArray(),j))<.00001,"binary/timeline diverge");}}
    must(s.read()==-1&&solids.stream().mapToInt(Solid::count).sum()==199176*3,"solid census");
   }
-  var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");byte[] raw;try(var z=new GZIPInputStream(open(in,".field.gz"))){raw=z.readNBytes(255361);must(raw.length==255360,"field length");}var b=ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-  for(int g=0;g<5;g++){var tr=ft.getAsJsonObject(FIELD[g]);var keys=tr.getAsJsonArray("keys");int nc=tr.getAsJsonArray("channels").size();must(nc<=13&&keys.size()==193,"field track");
-   for(int j=0;j<193;j++){var row=keys.get(j).getAsJsonArray();must(row.size()==nc,"field key size");for(int k=0;k<nc;k++)weights[g][j][k]=val(row,k);}
+  var f=d.getAsJsonObject("field");var ft=f.getAsJsonObject("tracks");
+  var b = in.readField(open(in, ".field.gz"), 255360);
+  for(int g=0;g<5;g++){int nc=ft.getAsJsonObject(FIELD[g]).getAsJsonArray("channels").size();must(nc<=13,"field track");
    for(int j=0;j<193;j++){int mask=0;for(int k=0;k<nc;k++)if(weights[g][j][k]!=0||weights[g][Math.min(192,j+1)][k]!=0)mask|=1<<k;must(Integer.bitCount(mask)<=6,"active morph union");masks[g][j]=mask;}
   }
   int triangles=0;
