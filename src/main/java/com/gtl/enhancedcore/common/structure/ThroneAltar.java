@@ -70,14 +70,18 @@ final class ThroneAltar {
         var item = ForgeRegistries.ITEMS.getValue(CHEST);
         if (item == null || item == Items.AIR) return Issue.RETRY;
         var existing = level.getEntity(id);
-        if (existing != null)
-            return existing instanceof ItemEntity drop && drop.isAlive() && drop.getItem().is(item)
-                    ? Issue.EXISTING : Issue.RETRY;
+        if (existing != null) {
+            if (!(existing instanceof ItemEntity drop) || !drop.isAlive() || !drop.getItem().is(item))
+                return Issue.RETRY;
+            ThroneReward.mark(drop);
+            return Issue.EXISTING;
+        }
         var xyz = Vec3.atCenterOf(ThroneHooks.at(p, OUTPUT)).add(0, .1, 0);
         var chest = new ItemEntity(level, xyz.x, xyz.y, xyz.z, new ItemStack(item), 0, 0, 0);
         chest.setUUID(id);
         chest.setDefaultPickUpDelay();
         if (!level.noCollision(chest, chest.getBoundingBox())) return Issue.RETRY;
+        ThroneReward.mark(chest);
         return level.addFreshEntity(chest) ? Issue.CREATED : Issue.RETRY;
     }
     static void award(ServerLevel level, Placement p, int milestones) {

@@ -2,18 +2,31 @@
   "draconic_ambience": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_ambience",
     "sounds": [
-      {"name": "minecraft:block/respawn_anchor/ambient1", "attenuation_distance": 72},
-      {"name": "minecraft:block/respawn_anchor/ambient2", "attenuation_distance": 72},
-      {"name": "minecraft:block/respawn_anchor/ambient3", "attenuation_distance": 72}
+      {
+        "name": "minecraft:block/respawn_anchor/ambient1",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/ambient2",
+        "attenuation_distance": 72
+      },
+      {
+        "name": "minecraft:block/respawn_anchor/ambient3",
+        "attenuation_distance": 72
+      }
     ]
   },
   "draconic_pull": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_pull",
-    "sounds": ["gtl_enhancedcore:draconic/pull"]
+    "sounds": [
+      "gtl_enhancedcore:draconic/pull"
+    ]
   },
   "draconic_implosion": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_implosion",
-    "sounds": ["gtl_enhancedcore:draconic/implosion"]
+    "sounds": [
+      "gtl_enhancedcore:draconic/implosion"
+    ]
   },
   "sky_fold": {
     "subtitle": "subtitles.gtl_enhancedcore.sky_fold",
@@ -73,6 +86,14 @@
     "subtitle": "subtitles.gtl_enhancedcore.sky_prism",
     "sounds": [
       "gtl_enhancedcore:sky/prism"
+    ]
+  },
+  "afterlight": {
+    "sounds": [
+      {
+        "name": "gtl_enhancedcore:afterlight/film",
+        "stream": true
+      }
     ]
   }
 }

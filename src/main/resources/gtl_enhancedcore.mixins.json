@@ -533,7 +533,8 @@
     "led.Led1ContactVolumesMixin",
     "led.Led1ConcurrentMixin",
     "led.Led1PaidMixin",
-    "gtlcore.RelayTransfiniteCraftingMixin"
+    "gtlcore.RelayTransfiniteCraftingMixin",
+    "throne.ThroneDropMixin"
   ],
   "client": [
     "client.ForeignOverlayPackMixin",
@@ -889,7 +890,9 @@
     "led.Led1SceneTailMixin",
     "led.Led1PresenceMixin",
     "led.Led1CachedSceneMixin",
-    "led.Led1CachedLayerMixin"
+    "led.Led1CachedLayerMixin",
+    "client.AfterlightMix",
+    "client.AfterlightWorldMixin"
   ],
   "refmap": "gtl_enhancedcore.refmap.json"
 }

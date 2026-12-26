@@ -1,0 +1,37 @@
+{
+  "software": "dav1d 1.5.5",
+  "license": "BSD-2-Clause",
+  "official": "https://code.videolan.org/videolan/dav1d",
+  "artifacts": {
+    "win-64": {
+      "source": "https://conda.anaconda.org/conda-forge/win-64/libdav1d7-1.5.5-h7a3f0e1_0.conda",
+      "packageSha256": "51e0bb208b7a2209b74e3169eb28fd3c2ccc7748f9c8e636769f0e509180f23f",
+      "sourceFile": "dav1d.dll",
+      "sha256": "8597d6c5672b0251de1041898aa78b2dc6a39a0030b217a930df44463b30b188"
+    },
+    "linux-64": {
+      "source": "https://conda.anaconda.org/conda-forge/linux-64/libdav1d7-1.5.5-hebe6cf0_0.conda",
+      "packageSha256": "179819d673e305d3e388e93b0c5b1f3eba04ffc586462774ac8091780d5775c3",
+      "sourceFile": "libdav1d.so.7.0.0",
+      "sha256": "2ae5c0b92f88310f097f9dc38bcf5c07ed72c58306acac6ac492f7ee871c10e0"
+    },
+    "linux-aarch64": {
+      "source": "https://conda.anaconda.org/conda-forge/linux-aarch64/libdav1d7-1.5.5-h29ee22c_0.conda",
+      "packageSha256": "f839a1093efe9dac1a3d670fbce9f3614248c5c00ba4ccc9d15f8e0bcde50432",
+      "sourceFile": "libdav1d.so.7.0.0",
+      "sha256": "bbbbd7e3e9ad6b9071f88bf6cf8ead3df6413797ae7bc3ad377aeae25861574a"
+    },
+    "osx-64": {
+      "source": "https://conda.anaconda.org/conda-forge/osx-64/libdav1d7-1.5.5-h9ec13f6_0.conda",
+      "packageSha256": "6d834029d1818647dd17af8fda3a5bf7a463af4a4258601e990574b79fe2597c",
+      "sourceFile": "libdav1d.7.dylib",
+      "sha256": "877a9e0526f6f941a352e21d32f4749e9050dd847563c76777eaddbecc0c00f7"
+    },
+    "osx-arm64": {
+      "source": "https://conda.anaconda.org/conda-forge/osx-arm64/libdav1d7-1.5.5-h602ebc4_0.conda",
+      "packageSha256": "8ac62d590c1d7476af6a32ab339aee73659cceef98e5fc266cf5b9e8dd19c6fd",
+      "sourceFile": "libdav1d.7.dylib",
+      "sha256": "2b6833520534d88bbebcacc91a15a270e67902e8c268e044d2ee7695e98b0385"
+    }
+  }
+}
