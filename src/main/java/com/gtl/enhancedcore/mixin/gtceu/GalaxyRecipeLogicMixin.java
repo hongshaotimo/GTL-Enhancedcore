@@ -23,6 +23,7 @@ public abstract class GalaxyRecipeLogicMixin implements com.gtl.enhancedcore.com
     @Shadow protected boolean recipeDirty;
     @Shadow protected com.gregtechceu.gtceu.api.machine.TickableSubscription subscription;
     @Unique private int galaxy$rotation;
+    @Unique private long galaxy$nextLocalProbe;
     @Unique private GalaxyIndependentRecipeEngine galaxy$independent;
     @Unique private boolean galaxy$nativeFallback;
     @Override public boolean galaxy$hasIndependentJobs() {
@@ -143,7 +144,21 @@ public abstract class GalaxyRecipeLogicMixin implements com.gtl.enhancedcore.com
     private boolean galaxy$finishBeforeIndependent(boolean dirty) {
         var logic = (RecipeLogic)(Object)this;
         // This read follows native output delivery and controls immediate recipe reuse.
-        return dirty || !galaxy$nativeFallback && GalaxyIndependentRecipeEngine.supports(logic)
+        if (dirty) return true;
+        if (logic.getMachine() instanceof WorkableElectricMultiblockMachine m
+                && com.gtl.enhancedcore.common.machine.hatch.ThreadHatches.localBatch(m)
+                && GalaxyRecipeBatch.applicable(logic)
+                && !((org.gtlcore.gtlcore.api.machine.trait.ILockRecipe)(Object)logic).isLock()) {
+            if (GalaxyRecipeBatch.localFragment(m)) return true; // retains its immediate reprobe
+            // Do not repeat only the paid origin forever when a second input arrived mid-batch.
+            // Throttle the additional lookup to once per second, and only at an output boundary.
+            long now = m.getLevel().getGameTime();
+            if (now >= galaxy$nextLocalProbe) {
+                galaxy$nextLocalProbe = now + 20;
+                return true;
+            }
+        }
+        return !galaxy$nativeFallback && GalaxyIndependentRecipeEngine.supports(logic)
                 && GalaxyLinks.crossRecipeEnabledByConnection((WorkableElectricMultiblockMachine)logic.getMachine());
     }
     @Inject(method = "onRecipeFinish", at = @At("HEAD"), cancellable = true, require = 1)

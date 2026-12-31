@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.item;
 
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
@@ -51,17 +52,15 @@ public final class AstralWingsItem extends Item implements Equipable {
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_motto")
-                .withStyle(ChatFormatting.LIGHT_PURPLE, ChatFormatting.ITALIC));
+                .withStyle(ChatFormatting.LIGHT_PURPLE));
         tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_wings_flight")
-                .withStyle(ChatFormatting.WHITE));
-        tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_wings_vision")
-                .withStyle(ChatFormatting.WHITE));
-        tooltip.add(Component.empty());
+                .withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_speed_increase",
                 Component.keybind("key.gtl_enhancedcore.astral_speed")).withStyle(ChatFormatting.WHITE));
         tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_speed_reset",
                 Component.keybind("key.gtl_enhancedcore.astral_speed_reset")).withStyle(ChatFormatting.WHITE));
         tooltip.add(Component.translatable("tooltip.gtl_enhancedcore.astral_vision_toggle",
                 Component.keybind("key.gtl_enhancedcore.astral_vision")).withStyle(ChatFormatting.WHITE));
+        PlayerTooltipStyles.appendCredit(tooltip);
     }
 }

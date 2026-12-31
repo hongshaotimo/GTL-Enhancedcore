@@ -19,6 +19,11 @@ public abstract class IvSuperBufferMixin extends MEPatternBufferPartMachine impl
     }
     protected IvSuperBufferMixin(IMachineBlockEntity holder, int size, IO io) { super(holder, size, io); }
 
+    @Inject(method = "onPatternChange", at = @At("HEAD"), require = 1)
+    private void iv$protectWidePattern(int slot, CallbackInfo ci) {
+        IvBufferTransfer.beforePatternChange(this, slot);
+    }
+
     /** ADD 3.3.1 overrides pushPattern without calling the base method that owns our other hook. */
     @Inject(method = "pushPattern(Lappeng/api/crafting/IPatternDetails;[Lappeng/api/stacks/KeyCounter;)Z",
             at = @At("HEAD"), cancellable = true, require = 1, allow = 1)

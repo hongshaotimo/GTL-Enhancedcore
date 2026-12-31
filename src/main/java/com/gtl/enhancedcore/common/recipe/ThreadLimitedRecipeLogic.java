@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.content.Content;
+import com.gregtechceu.gtceu.api.recipe.modifier.ParallelLogic;
 import com.gregtechceu.gtceu.data.recipe.builder.GTRecipeBuilder;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
@@ -21,6 +22,7 @@ import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -40,15 +42,36 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
     private static final ManagedFieldHolder FIELDS = new ManagedFieldHolder(ThreadLimitedRecipeLogic.class, MANAGED_FIELD_HOLDER);
     @DescSynced private String diagnosticJson = "";
     private final IntSupplier threads;
+    private final boolean perRecipeLimit;
+    private long admittedParallel;
     private final FairRecipeSelector<GTRecipe> selector = new FairRecipeSelector<>();
     private RecipeResult searchFailure;
     private String searchDiagnostic = "";
     private GTRecipe pendingLock;
-    private record Admission(GTRecipe origin, long parallel, GTRecipe scaled) {}
+    private com.gtl.enhancedcore.common.parallelcheck.OrdinaryParallel.Batch observedBatch;
+    private record Admission(GTRecipe origin, long parallel, GTRecipe scaled, long requested) {}
 
     public ThreadLimitedRecipeLogic(GTLAddWorkableElectricMultipleRecipesMachine machine, IntSupplier threads) {
+        this(machine, threads, false);
+    }
+
+    private ThreadLimitedRecipeLogic(GTLAddWorkableElectricMultipleRecipesMachine machine, IntSupplier threads,
+                                     boolean perRecipeLimit) {
         super(machine);
         this.threads = threads;
+        this.perRecipeLimit = perRecipeLimit;
+    }
+
+    /** Keep the upstream voltage and per-recipe ceiling even for catalyst-only matches. */
+    public static ThreadLimitedRecipeLogic perRecipe(GTLAddWorkableElectricMultipleRecipesMachine machine, int threads) {
+        return new ThreadLimitedRecipeLogic(machine, () -> threads, true);
+    }
+
+    @Override
+    protected long getMaxParallel(GTRecipe recipe, long budget) {
+        if (!perRecipeLimit) return super.getMaxParallel(recipe, budget);
+        int limit = (int) Math.min(budget, getMachine().getMaxParallel());
+        return Math.min(limit, ParallelLogic.getMaxRecipeMultiplier(recipe, machine, limit));
     }
 
     @Override
@@ -62,9 +85,7 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
 
     @Override
     public int getMultipleThreads() {
-        if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active(getMachine()))
-            return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(getMachine(), threads.getAsInt());
-        return Math.max(1, threads.getAsInt());
+        return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(getMachine(), Math.max(1, threads.getAsInt()));
     }
 
     @Override
@@ -93,7 +114,11 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         searchDiagnostic = "";
         diagnosticJson = "";
         pendingLock = null;
+        observedBatch = null;
         GTRecipe recipe = super.getGTRecipe();
+        // ADD 3.6.12 binds its monitor after buildFinal* and otherwise writes zero for
+        // batches admitted here. Jade needs the amounts that actually fit the hatches.
+        if (perRecipeLimit && recipe != null) recipe.data.putLong("gtlcore:actual_parallels", admittedParallel);
         if (recipe == null && searchFailure != null) {
             var current = getRecipeStatus();
             if (current == null || current.isSuccess() || priority(searchFailure) >= priority(current)) {
@@ -120,21 +145,32 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             return null;
         }
         var admitted = new ArrayList<Admission>();
+        long[] requested = data.getParallels();
+        long[] reservations = perRecipeLimit ? new long[requested.length] : null;
         for (int recipeIndex = 0; recipeIndex < data.getOriginRecipeList().size(); recipeIndex++) {
             GTRecipe origin = data.getOriginRecipeList().get(recipeIndex);
             // Total-CWU research has one work ledger; ordinary recipes cannot share that ledger.
             if (!admitted.isEmpty() && (origin.data.getBoolean("duration_is_total_cwu")
                     || admitted.getFirst().origin().data.getBoolean("duration_is_total_cwu"))) continue;
-            long accepted = BoundedRecipeAdmission.maximum(data.getParallels()[recipeIndex],
-                    parallel -> fits(admitted, origin, parallel, wireless));
+            // Independent gas recipes see the same empty hatches. Reserve one run of each
+            // before allowing any one gas to occupy multiple hatches.
+            long limit = perRecipeLimit ? Math.min(1, requested[recipeIndex]) : requested[recipeIndex];
+            long accepted = BoundedRecipeAdmission.maximum(limit,
+                    parallel -> fits(admitted, admitted.size(), origin, parallel, wireless));
             if (accepted <= 0) continue;
+            if (perRecipeLimit) reservations[recipeIndex] = accepted;
             GTRecipe scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(origin.copy(), accepted);
-            admitted.add(new Admission(origin, accepted, scaled));
+            admitted.add(new Admission(origin, accepted, scaled, requested[recipeIndex]));
             if (wireless == null && totalEnergy(admitted) / getMachine().getOverclockVoltage() > 10000) break;
         }
         if (admitted.isEmpty()) {
             ComputationNetwork.forget(machine);
             return null;
+        }
+        if (perRecipeLimit) {
+            expandReservations(admitted, requested, reservations, wireless);
+            if (admitted.size() < data.getOriginRecipeList().size())
+                selector.resumeAfter(admitted.getFirst().origin().id.toString());
         }
         GTRecipe batch = buildBatch(admitted, wireless, false);
         if (!batch.matchTickRecipe(machine).isSuccess()) {
@@ -144,6 +180,7 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             ComputationNetwork.forget(machine);
             return null;
         }
+        observedBatch = new com.gtl.enhancedcore.common.parallelcheck.OrdinaryParallel.Batch();
         batch = buildBatch(admitted, wireless, true);
         if (!RecipeRunnerHelper.matchRecipeInputNocache(machine, batch)) {
             record(RecipeResult.FAIL_INPUT, MachineDiagnostics.text("input"));
@@ -158,7 +195,27 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         return batch;
     }
 
-    private boolean fits(List<Admission> admitted, GTRecipe origin, long parallel,
+    private void expandReservations(List<Admission> admitted, long[] requested, long[] reservations,
+                                    IWirelessNetworkEnergyHandler wireless) {
+        int index = 0;
+        for (int row = 0; row < requested.length; row++) {
+            if (reservations[row] == 0) continue;
+            int slot = index++;
+            GTRecipe origin = admitted.get(slot).origin();
+            long extra = BoundedRecipeAdmission.maximum(requested[row] - 1,
+                    more -> fits(admitted, slot, origin, 1 + more, wireless));
+            if (extra == 0) continue;
+            long total = 1 + extra;
+            GTRecipe scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(origin.copy(), total);
+            admitted.set(slot, new Admission(origin, total, scaled, requested[row]));
+            reservations[row] = total;
+        }
+        // ADD binds these rows to the completed batch, including zeros for skipped recipes.
+        System.arraycopy(reservations, 0, requested, 0, requested.length);
+        admittedParallel = Arrays.stream(reservations).sum();
+    }
+
+    private boolean fits(List<Admission> admitted, int slot, GTRecipe origin, long parallel,
                          IWirelessNetworkEnergyHandler wireless) {
         GTRecipe scaled;
         try {
@@ -174,7 +231,9 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             return false;
         }
         var proposed = new ArrayList<>(admitted);
-        proposed.add(new Admission(origin, parallel, scaled));
+        var candidate = new Admission(origin, parallel, scaled, parallel);
+        if (slot == proposed.size()) proposed.add(candidate);
+        else proposed.set(slot, candidate);
         double energy = totalEnergy(proposed);
         if (wireless == null && (!Double.isFinite(energy) || energy < 0
                 || energy / getMachine().getOverclockVoltage() > Integer.MAX_VALUE)) {
@@ -210,6 +269,8 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         var inputs = new RecipeInputAdmission();
         for (var admission : admitted) {
             GTRecipe scaled = admission.scaled();
+            if (settleOutputs && observedBatch != null)
+                observedBatch.line(admission.origin(), admission.requested(), admission.parallel());
             append(combined.outputs, (settleOutputs ? IParallelLogic.getRecipeOutputChance(machine, scaled) : scaled).outputs);
             inputs.include(machine, scaled, settleOutputs);
             appendTick(combined.tickInputs, scaled.tickInputs);
@@ -325,6 +386,8 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
     }
 
     private void committed() {
+        com.gtl.enhancedcore.common.parallelcheck.OrdinaryParallel.committed(this, observedBatch);
+        observedBatch = null;
         diagnosticJson = "";
         if (isLock() && getLockRecipe() == null && pendingLock != null) setLockRecipe(pendingLock);
         pendingLock = null;

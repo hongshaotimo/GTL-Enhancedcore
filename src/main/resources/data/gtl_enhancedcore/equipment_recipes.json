@@ -5,63 +5,152 @@
       "output": "me_quest_relay",
       "tier": "lv",
       "method": "crafting",
-      "pattern": ["IFI", "FBF", "IFI"],
+      "pattern": [
+        "IFI",
+        "FBF",
+        "IFI"
+      ],
       "key": {
-        "I": { "item": "minecraft:iron_ingot", "count": 1 },
-        "F": { "item": "ae2:fluix_crystal", "count": 1 },
-        "B": { "item": "ftbquests:book", "count": 1 }
+        "I": {
+          "item": "minecraft:iron_ingot",
+          "count": 1
+        },
+        "F": {
+          "item": "ae2:fluix_crystal",
+          "count": 1
+        },
+        "B": {
+          "item": "ftbquests:book",
+          "count": 1
+        }
       }
     },
     {
       "output": "multiblock_builder",
       "tier": "iv",
       "method": "crafting",
-      "pattern": ["ARA", "CHC", "ETE"],
+      "pattern": [
+        "ARA",
+        "CHC",
+        "ETE"
+      ],
       "key": {
-        "A": { "item": "gtceu:iv_robot_arm", "count": 1 },
-        "R": { "item": "minecraft:amethyst_shard", "count": 1 },
-        "C": { "tag": "gtceu:circuits/iv", "count": 1 },
-        "H": { "item": "gtceu:iv_machine_hull", "count": 1 },
-        "E": { "item": "ae2:engineering_processor", "count": 1 },
-        "T": { "item": "ae2:terminal", "count": 1 }
+        "A": {
+          "item": "gtceu:iv_robot_arm",
+          "count": 1
+        },
+        "R": {
+          "item": "minecraft:amethyst_shard",
+          "count": 1
+        },
+        "C": {
+          "tag": "gtceu:circuits/iv",
+          "count": 1
+        },
+        "H": {
+          "item": "gtceu:iv_machine_hull",
+          "count": 1
+        },
+        "E": {
+          "item": "ae2:engineering_processor",
+          "count": 1
+        },
+        "T": {
+          "item": "ae2:terminal",
+          "count": 1
+        }
       }
     },
     {
       "output": "overlimit_crafting_storage",
       "tier": "max",
       "method": "crafting",
-      "pattern": ["ASA", "EME", "ASA"],
+      "pattern": [
+        "ASA",
+        "EME",
+        "ASA"
+      ],
       "key": {
-        "A": { "item": "ae2:crafting_accelerator", "count": 1 },
-        "S": { "item": "ae2:singularity", "count": 1 },
-        "E": { "item": "ae2:engineering_processor", "count": 1 },
-        "M": { "item": "gtlcore:max_storage", "count": 1 }
+        "A": {
+          "item": "ae2:crafting_accelerator",
+          "count": 1
+        },
+        "S": {
+          "item": "ae2:singularity",
+          "count": 1
+        },
+        "E": {
+          "item": "ae2:engineering_processor",
+          "count": 1
+        },
+        "M": {
+          "item": "gtlcore:max_storage",
+          "count": 1
+        }
       }
     },
     {
       "output": "portable_central_teleporter",
       "tier": "hv",
       "method": "crafting",
-      "pattern": ["PEP", "CTC", "PDP"],
+      "pattern": [
+        "PEP",
+        "CTC",
+        "PDP"
+      ],
       "key": {
-        "P": { "item": "gtceu:steel_plate", "count": 1 },
-        "E": { "item": "minecraft:ender_eye", "count": 1 },
-        "C": { "tag": "gtceu:circuits/hv", "count": 1 },
-        "T": { "item": "ae2:terminal", "count": 1 },
-        "D": { "item": "gtceu:data_stick", "count": 1 }
+        "P": {
+          "item": "gtceu:steel_plate",
+          "count": 1
+        },
+        "E": {
+          "item": "minecraft:ender_eye",
+          "count": 1
+        },
+        "C": {
+          "tag": "gtceu:circuits/hv",
+          "count": 1
+        },
+        "T": {
+          "item": "ae2:terminal",
+          "count": 1
+        },
+        "D": {
+          "item": "gtceu:data_stick",
+          "count": 1
+        }
       }
     },
     {
       "output": "assembly_manager",
       "tier": "hv",
       "method": "crafting",
-      "pattern": ["PEP", "CTC", "PDP"],
+      "pattern": [
+        "PEP",
+        "CTC",
+        "PDP"
+      ],
       "key": {
-        "P": { "item": "gtceu:steel_plate", "count": 1 },
-        "E": { "item": "minecraft:ender_pearl", "count": 1 },
-        "C": { "tag": "gtceu:circuits/hv", "count": 1 },
-        "T": { "item": "ae2:terminal", "count": 1 },
-        "D": { "item": "gtceu:data_stick", "count": 1 }
+        "P": {
+          "item": "gtceu:steel_plate",
+          "count": 1
+        },
+        "E": {
+          "item": "minecraft:ender_pearl",
+          "count": 1
+        },
+        "C": {
+          "tag": "gtceu:circuits/hv",
+          "count": 1
+        },
+        "T": {
+          "item": "ae2:terminal",
+          "count": 1
+        },
+        "D": {
+          "item": "gtceu:data_stick",
+          "count": 1
+        }
       }
     },
     {
@@ -1020,10 +1109,22 @@
       "method": "assembler",
       "duration": 600,
       "ingredients": [
-        { "item": "gtl_enhancedcore:neutron_control_factory", "count": 1 },
-        { "item": "gtceu:zpm_machine_hull", "count": 1 },
-        { "item": "gtceu:zpm_field_generator", "count": 2 },
-        { "item": "gtceu:zpm_emitter", "count": 4 }
+        {
+          "item": "gtl_enhancedcore:neutron_control_factory",
+          "count": 1
+        },
+        {
+          "item": "gtceu:zpm_machine_hull",
+          "count": 1
+        },
+        {
+          "item": "gtceu:zpm_field_generator",
+          "count": 2
+        },
+        {
+          "item": "gtceu:zpm_emitter",
+          "count": 4
+        }
       ],
       "fluids": []
     },
@@ -2081,10 +2182,6 @@
       "duration": 7200,
       "ingredients": [
         {
-          "item": "gtceu:uev_fusion_reactor",
-          "count": 4
-        },
-        {
           "item": "gtceu:uiv_machine_hull",
           "count": 16
         },
@@ -2114,7 +2211,7 @@
         },
         {
           "item": "gtlcore:fusion_coil_mk2",
-          "count": 32
+          "count": 36
         },
         {
           "item": "gtceu:tritanium_frame",
@@ -2130,7 +2227,23 @@
         },
         {
           "tag": "gtceu:circuits/uiv",
+          "count": 24
+        },
+        {
+          "item": "kubejs:unstable_star",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uhv_field_generator",
           "count": 8
+        },
+        {
+          "item": "kubejs:nm_chip",
+          "count": 512
+        },
+        {
+          "item": "gtceu:enderite_single_wire",
+          "count": 128
         }
       ],
       "fluids": [
@@ -2141,6 +2254,10 @@
         {
           "fluid": "gtceu:polyetheretherketone",
           "amount": 4608
+        },
+        {
+          "fluid": "gtceu:seaborgium",
+          "amount": 1152
         }
       ]
     },
@@ -2519,6 +2636,570 @@
         {
           "fluid": "gtceu:polytetrafluoroethylene",
           "amount": 2304
+        }
+      ]
+    },
+    {
+      "output": "me_process_terminal",
+      "tier": "iv",
+      "method": "assembler",
+      "duration": 400,
+      "ingredients": [
+        {
+          "item": "ae2:wireless_terminal",
+          "count": 1
+        },
+        {
+          "item": "ae2:pattern_access_terminal",
+          "count": 1
+        },
+        {
+          "item": "gtceu:iv_sensor",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/iv",
+          "count": 2
+        },
+        {
+          "item": "gtceu:data_stick",
+          "count": 2
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 576
+        }
+      ]
+    },
+    {
+      "output": "ev_thread_hatch",
+      "tier": "ev",
+      "method": "assembler",
+      "duration": 2400,
+      "ingredients": [
+        {
+          "item": "gtceu:ev_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:ev_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:ev_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:ev_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/ev",
+          "count": 32
+        },
+        {
+          "item": "gtceu:titanium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 4608
+        }
+      ]
+    },
+    {
+      "output": "iv_thread_hatch",
+      "tier": "iv",
+      "method": "assembler",
+      "duration": 2800,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:ev_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:iv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:iv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:iv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:iv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/iv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:tungsten_steel_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 4608
+        }
+      ]
+    },
+    {
+      "output": "luv_thread_hatch",
+      "tier": "luv",
+      "method": "assembly_line",
+      "duration": 3200,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:iv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:luv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:luv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:luv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:luv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/luv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:rhodium_plated_palladium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "zpm_thread_hatch",
+      "tier": "zpm",
+      "method": "assembly_line",
+      "duration": 3600,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:luv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:zpm_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:zpm_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:zpm_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:zpm_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/zpm",
+          "count": 32
+        },
+        {
+          "item": "gtceu:naquadah_alloy_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "uv_thread_hatch",
+      "tier": "uv",
+      "method": "assembly_line",
+      "duration": 4000,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:zpm_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:uv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:uv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:uv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/uv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:darmstadtium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "uhv_thread_hatch",
+      "tier": "uhv",
+      "method": "assembly_line",
+      "duration": 4400,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:uv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:uhv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uhv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:uhv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:uhv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/uhv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:neutronium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "uev_thread_hatch",
+      "tier": "uev",
+      "method": "assembly_line",
+      "duration": 4800,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:uhv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:uev_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uev_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:uev_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:uev_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/uev",
+          "count": 32
+        },
+        {
+          "item": "gtceu:quantanium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "uiv_thread_hatch",
+      "tier": "uiv",
+      "method": "assembly_line",
+      "duration": 5200,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:uev_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:uiv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uiv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:uiv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:uiv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/uiv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:adamantium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "uxv_thread_hatch",
+      "tier": "uxv",
+      "method": "assembly_line",
+      "duration": 5600,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:uiv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:uxv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:uxv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:uxv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:uxv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/uxv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:vibranium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "opv_thread_hatch",
+      "tier": "opv",
+      "method": "assembly_line",
+      "duration": 6000,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:uxv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:opv_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtceu:opv_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtceu:opv_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtceu:opv_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/opv",
+          "count": 32
+        },
+        {
+          "item": "gtceu:draconium_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "max_thread_hatch",
+      "tier": "max",
+      "method": "assembly_line",
+      "duration": 6400,
+      "ingredients": [
+        {
+          "item": "gtl_enhancedcore:opv_thread_hatch",
+          "count": 1
+        },
+        {
+          "item": "gtceu:max_machine_hull",
+          "count": 4
+        },
+        {
+          "item": "gtlcore:max_field_generator",
+          "count": 8
+        },
+        {
+          "item": "gtlcore:max_sensor",
+          "count": 16
+        },
+        {
+          "item": "gtlcore:max_emitter",
+          "count": 16
+        },
+        {
+          "tag": "gtceu:circuits/max",
+          "count": 32
+        },
+        {
+          "item": "gtceu:chaos_plate",
+          "count": 64
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 9216
+        }
+      ]
+    },
+    {
+      "output": "me_production_meter",
+      "tier": "mv",
+      "method": "assembler",
+      "duration": 300,
+      "ingredients": [
+        {
+          "item": "ae2:terminal",
+          "count": 1
+        },
+        {
+          "item": "gtceu:mv_sensor",
+          "count": 2
+        },
+        {
+          "item": "gtceu:mv_emitter",
+          "count": 1
+        },
+        {
+          "tag": "gtceu:circuits/mv",
+          "count": 2
+        },
+        {
+          "item": "gtceu:aluminium_plate",
+          "count": 4
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 288
+        }
+      ]
+    },
+    {
+      "output": "me_passive_production_hatch",
+      "tier": "iv",
+      "method": "assembler",
+      "duration": 800,
+      "ingredients": [
+        {
+          "item": "gtceu:iv_machine_hull",
+          "count": 1
+        },
+        {
+          "item": "ae2:interface",
+          "count": 2
+        },
+        {
+          "item": "ae2:level_emitter",
+          "count": 2
+        },
+        {
+          "item": "gtceu:iv_sensor",
+          "count": 4
+        },
+        {
+          "item": "gtceu:iv_emitter",
+          "count": 4
+        },
+        {
+          "tag": "gtceu:circuits/iv",
+          "count": 4
+        }
+      ],
+      "fluids": [
+        {
+          "fluid": "gtceu:soldering_alloy",
+          "amount": 1152
         }
       ]
     }

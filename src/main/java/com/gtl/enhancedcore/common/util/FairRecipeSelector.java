@@ -11,6 +11,11 @@ import java.util.function.Function;
 public final class FairRecipeSelector<T> {
     private String lastSelected;
 
+    /** Continue after an admitted recipe when shared capacity excluded other selections. */
+    public void resumeAfter(String id) {
+        lastSelected = id;
+    }
+
     public Set<T> select(Collection<T> candidates, int requested, Function<T, String> id) {
         if (candidates == null || candidates.isEmpty()) return Set.of();
         var sorted = new ArrayList<>(candidates);

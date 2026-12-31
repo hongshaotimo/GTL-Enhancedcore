@@ -1,5 +1,10 @@
 package com.gtl.enhancedcore.common.recipe.iv;
 
+import com.gtl.enhancedcore.common.parallelcheck.ParallelSignals;
+import com.gtl.enhancedcore.common.parallelcheck.ParallelEvents;
+
+import com.gtl.enhancedcore.common.production.ProductionMeter;
+import com.gtl.enhancedcore.common.production.StockControl;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEKey;
 import com.gregtechceu.gtceu.api.recipe.*;
@@ -15,6 +20,8 @@ import com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
 import java.math.BigInteger;
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import java.util.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -56,13 +63,14 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private boolean advancedThisTick;
     private boolean partsAvailable;
     private final IvIdleOrderPolling idlePolling = new IvIdleOrderPolling();
+    private ParallelSignals checks = ParallelSignals.NONE;
     private record Ref(MEPatternBufferPartMachine buffer, IvJob job) {}
 
     public IvRecipeLogic(TieredParallelMachine machine) { super(machine); }
     @Override public int getMultipleThreads() {
         TieredParallelMachine machine = (TieredParallelMachine)getMachine();
         return IvMachineScope.unlimited(machine) ? Integer.MAX_VALUE
-                : IvMachineScope.crossRecipeEnabled(machine) ? machine.getThreadsForTier() : 1;
+                : IvMachineScope.crossRecipeEnabled(machine) ? IvMachineScope.threads(machine) : GalaxyLinks.threads(machine, 1);
     }
     @Override protected double getEuMultiplier() {
         if (!((TieredParallelMachine)getMachine()).ivMaintenancePenalty()) return super.getEuMultiplier();
@@ -146,7 +154,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             currentEUt = 0; currentGridEUt = BigInteger.ZERO;
             ivWorkingEnabled = false; setStatus(Status.SUSPEND); getMachine().markDirty();
             IvTaskLog.error(null, null, "MACHINE_TICK", failure);
-        }
+        } finally { checks = ParallelSignals.NONE; }
     }
     /** One extra, fully settled work tick; never advance the display-only progress field. */
     public boolean accelerateTick() {
@@ -182,7 +190,11 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         }
         if (!waitingReasons.isEmpty())
             waitingReasons.keySet().retainAll(all.stream().map(ref -> ref.job.id).collect(java.util.stream.Collectors.toSet()));
-        for (Ref ref : all) ref.job.validateAccounting();
+        checks = ParallelSignals.begin(machine, false, false, false, all.isEmpty());
+        for (Ref ref : all) {
+            ref.job.validateAccounting();
+            checks.track(ref.buffer, ref.job);
+        }
         BigInteger stellarPower = GalaxyPower.availablePower(machine);
         if (stellarPower.signum() > 0) for (Ref ref : all) if (ref.job.active()) {
             var job = ref.job;
@@ -212,6 +224,8 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             IvBufferState state = IvBuffers.state(buffer);
             if (state != null && state.removeJobsIf(job -> {
                 if (!job.done()) return false;
+                ParallelEvents.retired(machine, job);
+                checks.retired(job);
                 waitingReasons.remove(job.id);
                 IvTaskLog.event(buffer, job, "RETIRE", job.cancelled?"CANCELLED_AND_DRAINED":"FULLY_DELIVERED", "cancelledOperations",job.cancelledOperations,"completedOperations",job.completedOperations,
                         "deliveredOperations",job.deliveredOperations,"totalOperations",job.totalOperations); return true;
@@ -231,6 +245,8 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         }
         Ref shown = all.stream().filter(ref -> ref.job.active()).findFirst().orElse(null);
         queuedTasks = all.size(); runningTasks = (int)all.stream().filter(ref -> ref.job.active()).count();
+        ParallelEvents.cycle(machine, all.size(), enabled);
+        checks.publishing(all.size(), enabled, null);
         updateOrderSummary(all, machine);
         if (shown == null) {
             lastRecipe = null; progress = 0; duration = 0; setStatus(enabled ? Status.IDLE : Status.SUSPEND);
@@ -306,7 +322,13 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private void start(List<Ref> all, TieredParallelMachine machine) {
         long budget = IvMachineScope.budget(machine);
         int slots = getMultipleThreads();
-        for (Ref ref : all) if (ref.job.active()) { budget = Math.max(0, budget - ref.job.parallel); slots--; }
+        int totalSlots = slots;
+        long pool = budget, occupied = 0;
+        for (Ref ref : all) if (ref.job.active()) {
+            budget = Math.max(0, budget - ref.job.parallel); slots--;
+            occupied = checks.occupied(occupied, ref.job.parallel);
+        }
+        checks.limits(pool, totalSlots, budget, slots, occupied);
         if (slots <= 0 || budget <= 0) {
             for (Ref ref : all) if (!ref.job.halted && !ref.job.active() && ref.job.pending.isEmpty() && ref.job.remaining > 0)
                 waiting(ref, slots <= 0 ? "gtl_enhancedcore.diagnostic.iv_threads" : "gtl_enhancedcore.diagnostic.iv_parallel");
@@ -316,17 +338,24 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         for (Ref ref : all) {
             IvJob job = ref.job;
             if (job.halted || job.active() || !job.pending.isEmpty() || job.remaining <= 0) continue;
+            checks.candidate(job);
             if (isLock() && getLockRecipe() != null && (!getLockRecipe().id.equals(job.recipe.id)
                     || getLockRecipe().recipeType != job.recipe.recipeType)) { waiting(ref, "gtl_enhancedcore.diagnostic.iv_lock"); continue; }
             if (!meetsRecipeConditions(ref, machine)) continue;
             ready.add(ref);
         }
+        // Background requests enter only after all runnable player orders have first choice.
+        if (ready.stream().anyMatch(r -> r.job.producer == null)) ready.removeIf(r -> checks.filter(r.job, r.job.producer != null, true));
+        ready.removeIf(r -> checks.filter(r.job, !StockControl.allowStart(r.buffer, r.job), false));
         if (ready.isEmpty()) return;
         List<Ref> chosen = new ArrayList<>(selector.select(ready, slots, ref -> ref.job.id));
         long[] wants = new long[chosen.size()];
         for (int i = 0; i < chosen.size(); i++) {
             IvJob job = chosen.get(i).job;
-            wants[i] = IvRecipeInputs.maxParallel(job.recipe, job.inventory, availableVirtual(chosen.get(i)), Math.min(job.remaining, budget));
+            long limit = Math.min(job.remaining, budget);
+            wants[i] = IvRecipeInputs.maxParallel(job.recipe.inputs, job.inventory, availableVirtual(chosen.get(i)), limit,
+                    checks.matching(job, limit, false));
+            checks.matched(job, wants[i], false);
             if (wants[i] == 0) {
                 Ref ref = chosen.get(i);
                 String reason = "gtl_enhancedcore.diagnostic.iv_catalyst";
@@ -338,8 +367,10 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         }
         long[] allocation = FairBudget.divide(budget, wants, 0);
         String cycle = UUID.randomUUID().toString();
-        for (int i = 0; i < chosen.size(); i++) if (allocation[i] > 0) {
+        for (int i = 0; i < chosen.size(); i++) {
             Ref ref = chosen.get(i);
+            checks.allocation(ref.job, wants[i], allocation[i], 0);
+            if (allocation[i] <= 0) continue;
             if (isLock() && getLockRecipe() != null && (!ref.job.recipe.id.equals(getLockRecipe().id)
                     || ref.job.recipe.recipeType != getLockRecipe().recipeType)) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.iv_lock");
@@ -353,6 +384,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private void prepare(Ref ref, long parallel, TieredParallelMachine machine, String cycle) {
         IvJob job = ref.job;
         try {
+            checks.preparing(job);
             boolean stellar = GalaxyLinks.active(machine);
             GTRecipe scaleSource = job.recipe;
             if (stellar) {
@@ -375,7 +407,23 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
                     inputPower, Math.max(1, machine.getLimitedDuration()));
             long eut = stellar ? stellarTiming.eut().min(BigInteger.valueOf(Long.MAX_VALUE)).longValueExact() : RecipeHelper.getInputEUt(timing);
             int ticks = stellar ? stellarTiming.duration() : timing.duration;
+            checks.modified(job, parallel, parallel);
+            var required = stellar ? stellarTiming.eut() : BigInteger.valueOf(eut);
             if (eut < 0 || ticks < 1) throw new IllegalStateException("任务计时无效");
+            // Background starts cannot roll or commit against a partial first tick.
+            long startupStored = job.producer != null && !stellar ? GridEnergyInputs.stored(machine) : -1;
+            checks.supply(job, required, stellar ? stellarPower : null, stellar ? -1 : inputPower, startupStored, stellar ? "stellar" : "local");
+            if (job.producer != null && !stellar && startupStored < eut) {
+                waiting(ref, "gtl_enhancedcore.diagnostic.power", MachineDiagnostics.power(machine, eut));
+                return;
+            }
+            checks.beforeGuard();
+            boolean permitted = GridGuard.ready(machine, stellar ? com.gtl.enhancedcore.common.machine.galaxy.GalaxyWirelessEnergyHandler.forMachine(machine) : null, required);
+            checks.guard(job);
+            if (!permitted) {
+                checks.special(job, "reserve");
+                waiting(ref, "gtl_enhancedcore.diagnostic.power"); return;
+            }
             if (!machine.beforeWorking(scaled)) { waiting(ref, "gtl_enhancedcore.diagnostic.start_rejected"); return; }
             // Roll once, only after all deterministic input checks. Keep the result with the active task.
             GTRecipe outputs = IParallelLogic.getRecipeOutputChance(machine, scaled);
@@ -390,8 +438,12 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (consume == null) throw new IllegalStateException("任务原料在提交前发生变化");
             Map<AEKey, Long> produced = IvRecipeInputs.outputs(outputs.outputs);
             IvRecipeInputs.subtract(job.inventory, consume);
+            checks.paidInputs(job);
+            ProductionMeter.consumed(machine, job, consume);
             job.completion.clear(); job.completion.putAll(produced);
             job.remaining -= parallel; job.parallel = parallel;
+            if (job.trace != null) job.trace.started();
+            job.waitingDetail = null;
             job.cycle = cycle;
             job.eut = eut; job.duration = ticks; job.elapsed = 0;
             job.ivGalaxy = stellar; job.ivGalaxyEUt = stellar ? stellarTiming.eut() : BigInteger.ZERO;
@@ -399,11 +451,18 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             job.energyTotal=job.energyLeft;job.supplyPower=inputPower;
             job.error = ""; waitingReasons.remove(job.id); ref.buffer.markDirty();
             job.validateAccounting();
+            checks.started(job);
+            ParallelEvents.started(machine, job);
             IvTaskLog.event(ref.buffer, job, "COMMIT_INPUT", "OK", "consumed", IvTaskLog.stock(consume), "left", IvTaskLog.stock(job.inventory));
             IvTaskLog.event(ref.buffer, job, "START", "OK", "parallel", parallel, "remaining", job.remaining,
                     "eut", eut, "duration", job.duration, "energy", job.energyLeft.toString(), "cycle", job.cycle, "completion", IvTaskLog.stock(job.completion),
                     "sharedCatalysts", IvTaskLog.stock(IvBuffers.sharedCatalysts(ref.buffer)));
-        } catch (RuntimeException failure) { job.halted = true; job.error = "gtl_enhancedcore.diagnostic.iv_failure"; ref.buffer.markDirty(); IvTaskLog.error(ref.buffer, job, "PREPARE", failure); }
+        } catch (RuntimeException failure) {
+            job.halted = true; job.error = "gtl_enhancedcore.diagnostic.iv_failure"; ref.buffer.markDirty();
+            checks.rejected(job, job.error);
+            ParallelEvents.waiting(machine, job, job.error, null, ref.buffer);
+            IvTaskLog.error(ref.buffer, job, "PREPARE", failure);
+        }
     }
     private void advance(List<Ref> all, TieredParallelMachine machine) {
         long reservationBudget = IvMachineScope.budget(machine);
@@ -411,9 +470,14 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         for (Ref ref : runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(), getMultipleThreads(), ref -> ref.job.id)) {
             if (ref.job.parallel > reservationBudget) { waiting(ref, "gtl_enhancedcore.diagnostic.iv_parallel"); continue; }
             running.add(ref); reservationBudget -= ref.job.parallel;
+            checks.eligible(ref.job);
         }
         if (running.isEmpty()) return;
-        if (!machine.onWorking()) { message = "gtl_enhancedcore.diagnostic.conditions"; return; }
+        if (!machine.onWorking()) {
+            checks.workingDenied();
+            message = "gtl_enhancedcore.diagnostic.conditions";
+            return;
+        }
         long[] wants = new long[running.size()];
         boolean[] eligible = new boolean[running.size()];
         for (int i = 0; i < wants.length; i++) {
@@ -426,12 +490,15 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         long[] grants = new long[running.size()];
         boolean physicalDemand = false;
         for (long want : wants) physicalDemand |= want > 0;
+        BigInteger availableGrid = null, availableStellar = null;
+        long localStock = -1, localRate = -1;
         if (physicalDemand) {
             var energy = machine.getEnergyContainer();
             var grid = GridEnergyInputs.find(machine);
             if (grid != null && grid.gridEnergyUnboundedPower()) {
                 currentGridEUt = BigInteger.ZERO;
-                grants = FairBudget.divide(grid.gridEnergyAvailable(), wants, powerRotation++);
+                availableGrid = grid.gridEnergyAvailable();
+                grants = FairBudget.divide(availableGrid, wants, powerRotation++);
                 BigInteger requested = BigInteger.ZERO;
                 for (long grant : grants) requested = requested.add(BigInteger.valueOf(grant));
                 if (com.gtl.enhancedcore.common.recipe.GridRecipePayment.pay(requested, false,
@@ -439,7 +506,8 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
                 else java.util.Arrays.fill(grants, 0);
                 currentEUt = com.gtl.enhancedcore.common.recipe.GridRecipePayment.availableAsLong(currentGridEUt);
             } else {
-                long available = Math.min(inputPower, GridEnergyInputs.stored(machine));
+                localStock = GridEnergyInputs.stored(machine);
+                long available = localRate = Math.min(inputPower, localStock);
                 grants = FairBudget.divide(Math.max(0, available), wants, powerRotation++);
                 long requested = 0; for (long grant : grants) requested = Math.addExact(requested, grant);
                 long removed = GridEnergyInputs.remove(energy, grid, requested);
@@ -456,6 +524,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             stellarWants[i] = BigInteger.ZERO;
             if (!job.ivGalaxy) continue;
             if (!GalaxyLinks.active(machine)) {
+                checks.special(job, "offline");
                 waiting(running.get(i), "gtl_enhancedcore.diagnostic.power");
                 continue;
             }
@@ -466,7 +535,8 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         boolean stellarDemand = false;
         for (var want : stellarWants) stellarDemand |= want.signum() > 0;
         if (stellarDemand) {
-            BigInteger[] stellarGrants = IvWideEnergy.divide(GalaxyPower.availablePower(machine), stellarWants, powerRotation++);
+            availableStellar = GalaxyPower.availablePower(machine);
+            BigInteger[] stellarGrants = IvWideEnergy.divide(availableStellar, stellarWants, powerRotation++);
             BigInteger stellarPayment = BigInteger.ZERO; for (var grant : stellarGrants) stellarPayment = stellarPayment.add(grant);
             if (stellarPayment.signum() > 0 && GalaxyPower.pay(machine, stellarPayment)) {
                 for (int i = 0; i < payments.length; i++) payments[i] = payments[i].add(stellarGrants[i]);
@@ -477,6 +547,10 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         for (int i = 0; i < running.size(); i++) {
             Ref ref = running.get(i); IvJob job = ref.job;
             if (!eligible[i]) continue;
+            checks.sharedPower(job, job.ivGalaxy || availableGrid != null ? -1 : inputPower, currentGridEUt);
+            checks.supply(job, job.ivGalaxy ? stellarWants[i] : wants[i] == grants[i] ? payments[i] : BigInteger.valueOf(wants[i]),
+                    job.ivGalaxy ? availableStellar : availableGrid, job.ivGalaxy ? -1 : localRate,
+                    job.ivGalaxy ? -1 : localStock, job.ivGalaxy ? "stellar" : availableGrid != null ? "grid" : "local");
             if (payments[i].signum() == 0 && job.energyLeft.signum() > 0) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", MachineDiagnostics.power(machine, job.eut));
                 continue;
@@ -486,12 +560,19 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             // without turning paid-energy percentage into fictitious elapsed seconds.
             if (!job.ivGalaxy && grants[i] > 0) job.duration = IvRemainingTime.estimatedDuration(job.energyLeft, grants[i],
                     job.elapsed, Math.max(1, machine.getLimitedDuration()));
+            ProductionMeter.advanced(machine, job.id, job.parallel, 1, payments[i]);
+            if (job.trace != null) job.trace.advanced();
+            job.waitingDetail = null;
             job.energyLeft = job.energyLeft.subtract(payments[i]);
             if (job.elapsed < job.duration) job.elapsed++;
+            checks.advanced(job, payments[i]);
+            ParallelEvents.advanced(machine, job);
             if (IvTaskLog.TRACE_TICKS) IvTaskLog.event(ref.buffer, job, "ADVANCE", "OK", "requestedEU", job.ivGalaxy ? stellarWants[i].toString() : wants[i], "paidEU", payments[i].toString(),
                     "energyLeft", job.energyLeft.toString(), "elapsed", job.elapsed, "minimumTicks", job.duration);
             if (job.energyLeft.signum() == 0 && job.elapsed >= job.duration) {
+                ProductionMeter.completed(machine, job.id, job.completion);
                 job.completeBatch();
+                checks.complete(job);
                 // Maintenance is charged once for the admitted group, not once per parallel task.
                 if (all.stream().noneMatch(other -> other.job.active() && other.job.cycle.equals(job.cycle))) {
                     try { machine.afterWorking(); }
@@ -506,6 +587,9 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         IvJob job = ref.job;
         if (job.pending.isEmpty()) {
             acknowledgeDelivery(ref); return;
+        }
+        if (!StockControl.sameNetwork(ref.buffer, job)) {
+            waiting(ref, "gtl_enhancedcore.diagnostic.iv_ae"); return;
         }
         var grid = ref.buffer.getGrid();
         if (grid == null || !ref.buffer.getMainNode().isActive()) {
@@ -524,7 +608,9 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             var entry = iterator.next();
             var transfer = IvOutputTransfer.transfer(grid.getEnergyService(), grid.getStorageService().getInventory(),
                     entry.getKey(), entry.getValue(), IActionSource.ofMachine(ref.buffer));
+            ParallelEvents.transfer((TieredParallelMachine) getMachine(), job, entry.getKey(), transfer, ref.buffer);
             long inserted = transfer.inserted();
+            if (inserted > 0) ProductionMeter.delivered(getMachine(), job.id, entry.getKey(), job.deliveredProduct(entry.getKey(), inserted));
             if (inserted > 0) madeProgress = true;
             if (transfer.remaining() > 0 && outputDetail == null) {
                 outputDetail = transfer.detail(entry.getKey());
@@ -556,6 +642,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         waitingReasons.remove(ref.job.id);
         ref.job.deliveredOperations = Math.addExact(ref.job.deliveredOperations, ref.job.pendingOperations);
         ref.job.pendingOperations = 0; ref.job.validateAccounting(); ref.buffer.markDirty();
+        checks.delivered(ref.job);
         IvTaskLog.event(ref.buffer, ref.job, "BATCH_DELIVERED", "OK", "deliveredOperations", ref.job.deliveredOperations, "totalOperations", ref.job.totalOperations, "remaining", ref.job.remaining);
     }
     private void updateOrderSummary(List<Ref> all, TieredParallelMachine machine) {
@@ -564,6 +651,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         int outputWaiting = 0;
         for (Ref ref : all) {
             IvJob job = ref.job;
+            checks.publish(job, job.parallel);
             left = left.add(BigInteger.valueOf(job.remaining)); inProgress = inProgress.add(BigInteger.valueOf(job.parallel));
             if (!job.pending.isEmpty()) outputWaiting++;
             if (rows.size() >= 6) continue;
@@ -581,6 +669,7 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
         summary.putInt("outputWaiting",outputWaiting); summary.putString("remaining",left.toString()); summary.putString("running",inProgress.toString());
         summary.putBoolean("unlimited",IvMachineScope.unlimited(machine));
         summary.putLong("parallelHatch",IvMachineScope.parallel(machine)); summary.putInt("threads",getMultipleThreads());
+        checks.published(summary.getLong("parallelHatch"), summary.getInt("threads"));
         summary.putLong("budget",IvMachineScope.budget(machine)); summary.putLong("eut",currentEUt);
         if (currentGridEUt.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0)
             summary.putString("wideEut", currentGridEUt.toString());
@@ -595,6 +684,9 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
     private void waiting(Ref ref, String reason, Component detail) {
         if (!reason.equals(ref.job.error)) IvTaskLog.event(ref.buffer, ref.job, "WAIT", "PAUSED", "reason", reason, "remaining", ref.job.remaining, "inventory", IvTaskLog.stock(ref.job.inventory));
         ref.job.error = reason;
+        ref.job.waitingDetail = detail;
+        checks.rejected(ref.job, reason);
+        ParallelEvents.waiting((TieredParallelMachine) getMachine(), ref.job, reason, detail, ref.buffer);
         waitingReasons.put(ref.job.id, detail);
     }
     private void conditionFailure(Ref ref, GTRecipe.ActionResult condition) {

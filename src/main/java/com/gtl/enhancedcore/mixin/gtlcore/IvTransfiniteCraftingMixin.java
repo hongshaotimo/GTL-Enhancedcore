@@ -90,12 +90,12 @@ public abstract class IvTransfiniteCraftingMixin {
     @WrapMethod(method = "executeCrafting(JLappeng/me/service/CraftingService;Lappeng/api/networking/energy/IEnergyService;Lnet/minecraft/world/level/Level;)J", require = 1)
     private long iv$withDispatchScope(long budget, CraftingService service, IEnergyService energy, Level level,
             Operation<Long> original) {
-        IvDispatchContext.clear();
+        var previous = IvDispatchContext.suspend();
         try {
             return original.call(budget, service, energy, level);
         } finally {
             // Extraction or power checks can exit before the provider dispatch hook.
-            IvDispatchContext.clear();
+            IvDispatchContext.restore(previous);
         }
     }
 
@@ -105,9 +105,8 @@ public abstract class IvTransfiniteCraftingMixin {
         if(processing && provider instanceof MEPatternBufferPartMachine && !iv$initialInputs.isEmpty())
             iv$initialInputs.replenish(pattern,operations,inventory,cpu.getGrid(),cpu.getActionSource(),cpu::markDirty);
         if(processing)operations=Math.max(1,ProcessingDispatchBatch.limit(pattern,operations,inventory,((TransfiniteCraftingLogic)(Object)this)::getWaitingFor));
-        if(provider instanceof MEPatternBufferPartMachine buffer && IvBuffers.isolated(buffer)){
-            iv$requiresProducedOutput=true;IvDispatchContext.set(provider,pattern,operations);
-        }
+        if (provider instanceof MEPatternBufferPartMachine buffer && IvBuffers.isolated(buffer)) iv$requiresProducedOutput = true;
+        IvDispatchContext.set(provider, pattern, CraftingPatternAutoExpand.canAutoExpand(processing, provider) ? operations : 1);
         return operations;
     }
     @Redirect(method="executeCrafting",at=@At(value="INVOKE",target="Lorg/gtlcore/gtlcore/integration/ae2/AEUtils;extractForProcessingPattern(Lappeng/api/crafting/IPatternDetails;Lappeng/crafting/inv/ICraftingInventory;Lappeng/api/stacks/KeyCounter;J)[Lappeng/api/stacks/KeyCounter;"),require=1,allow=1)
@@ -121,7 +120,9 @@ public abstract class IvTransfiniteCraftingMixin {
     @Redirect(method="executeCrafting",at=@At(value="INVOKE",target="Lappeng/api/networking/crafting/ICraftingProvider;pushPattern(Lappeng/api/crafting/IPatternDetails;[Lappeng/api/stacks/KeyCounter;)Z"))
     private boolean iv$dispatch(ICraftingProvider provider,IPatternDetails pattern,KeyCounter[] input){
         try{
-            boolean pushed=provider.pushPattern(pattern,input);
+            boolean pushed=
+                com.gtl.enhancedcore.common.ordertrace.DispatchBook.push(((TransfiniteCraftingLogic)(Object)this).getLastLink(), provider, pattern, input,
+                        IvDispatchContext.operations(provider, pattern), null, () -> provider.pushPattern(pattern, input));
             if(provider instanceof MEPatternBufferPartMachine buffer && IvBuffers.isolated(buffer))
                 IvTaskLog.event(buffer,null,"CPU_DISPATCH",pushed?"ACCEPTED":"REJECTED","cpu",cpu.getId(),"operations",IvDispatchContext.operations(provider,pattern));
             return pushed;

@@ -43,11 +43,12 @@ public abstract class WorldFragmentLookupMixin {
         var patternRecipes = iterator.getAdditionalRecipes();
         if (patternRecipes == null) {
             iterator.setAdditionalRecipes(matchingRoutes);
-        } else if (!matchingRoutes.isEmpty()) {
+        } else if (!matchingRoutes.isEmpty() || WorldFragmentRecipes.collector(holder)) {
             var recipes = new ArrayList<>(patternRecipes);
             for (var recipe : matchingRoutes) {
                 if (patternRecipes.stream().noneMatch(pattern -> pattern.getId().equals(recipe.getId()))) recipes.add(recipe);
             }
+            WorldFragmentRecipes.prioritizeDrills(holder, recipes);
             iterator.setAdditionalRecipes(recipes);
         }
     }

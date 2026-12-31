@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.recipe;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.capability.recipe.*;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
@@ -10,6 +12,7 @@ import com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyPower;
 import com.gtladd.gtladditions.api.machine.logic.MutableRecipesLogic;
 import com.gtladd.gtladditions.utils.recipe.RecipeCalculationHelper;
+import it.unimi.dsi.fastutil.objects.ObjectLongPair;
 import java.math.BigInteger;
 import java.util.*;
 import org.gtlcore.gtlcore.api.recipe.IGTRecipe;
@@ -30,6 +33,20 @@ public final class GalaxyRecipeBatch {
     private static final ThreadLocal<Boolean> INDEPENDENT = ThreadLocal.withInitial(() -> false);
     public static boolean modifying() { return MODIFYING.get(); }
     public static boolean preparingIndependent() { return INDEPENDENT.get(); }
+    // Only active around fullModifyRecipe for a single lane of a local large fragment collector.
+    // The ordinary native modifier still computes its actual IO, voltage limits and chance.
+    private static final ThreadLocal<Integer> FRAGMENT_LIMIT = new ThreadLocal<>();
+    public static int preparationLimit(int limit) {
+        if (preparingIndependent()) return Math.min(1, limit);
+        Integer lane = FRAGMENT_LIMIT.get();
+        return lane == null ? limit : Math.min(limit,lane);
+    }
+    public static boolean localFragment(WorkableElectricMultiblockMachine machine) {
+        return machine.getRecipeType() == org.gtlcore.gtlcore.common.data.GTLRecipeTypes.FRAGMENT_WORLD_COLLECTION
+                && machine.getDefinition().getId().equals(LARGE_FRAGMENT) && ThreadHatches.localBatch(machine);
+    }
+    private static final net.minecraft.resources.ResourceLocation LARGE_FRAGMENT =
+            new net.minecraft.resources.ResourceLocation("gtceu","large_fragment_world_collection_machine");
     private record Candidate(GTRecipe recipe, long capacity) {}
     public record Prepared(GTRecipe origin, GTRecipe recipe, long capacity, GTRecipe chanceSource) {
         public Prepared(GTRecipe origin, GTRecipe recipe, long capacity) {
@@ -41,17 +58,21 @@ public final class GalaxyRecipeBatch {
         return !com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.addConcurrent(logic)
                 && !(logic instanceof MultipleRecipesLogic) && !(logic instanceof MutableRecipesLogic<?>)
                 && !(logic instanceof com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic)
-                && logic.getMachine() instanceof WorkableElectricMultiblockMachine m && GalaxyLinks.active(m);
+                && logic.getMachine() instanceof WorkableElectricMultiblockMachine m
+                && (GalaxyLinks.active(m) || ThreadHatches.localBatch(m));
     }
     public static GTRecipe find(WorkableElectricMultiblockMachine machine, RecipeLogic logic, int rotation) {
         if (!machine.hasProxies() || !machine.isRecipeLogicAvailable()) return null;
         var candidates = candidates(machine, logic, rotation);
         int threads = GalaxyLinks.ordinaryThreads(machine);
-        if (candidates.size() > threads) candidates.subList(threads, candidates.size()).clear();
+        boolean local = ThreadHatches.localBatch(machine);
+        if (local && (candidates.size() < 2 || ((ILockRecipe) (Object) logic).isLock())) return null;
+        if (!local && candidates.size() > threads) candidates.subList(threads, candidates.size()).clear();
         var modified = new ArrayList<Candidate>();
         boolean previousModifying = MODIFYING.get();
         MODIFYING.set(true);
         try {
+            if (local) return threadBatch(machine, logic, candidates, threads);
             for (var origin : candidates) {
                 if (!origin.checkConditions(logic).isSuccess()) continue;
                 GTRecipe copy = origin.copy(); copy.data = origin.data.copy();
@@ -63,6 +84,81 @@ public final class GalaxyRecipeBatch {
             }
         } finally { if (previousModifying) MODIFYING.set(true); else MODIFYING.remove(); }
         return allocate(machine, logic, modified);
+    }
+    /**
+     * Ordinary controllers lack ADD's wireless/parallel machine interfaces. Use ADD's greedy
+     * allocator with one independently modified recipe per lane. The callback only reserves
+     * materials in the proposed union. GTCEu setupRecipe pays once, after the final admission.
+     */
+    private static GTRecipe threadBatch(WorkableElectricMultiblockMachine machine, RecipeLogic logic,
+                                        List<GTRecipe> candidates, int threads) {
+        if (localFragment(machine)) return fragmentLanes(machine,logic,candidates,threads);
+        var reserved = new ArrayList<GTRecipe>();
+        var parallel = RecipeCalculationHelper.INSTANCE.calculateParallelsWithGreedyAllocation(
+                candidates, threads, (origin, remaining) -> {
+                    if (!origin.checkConditions(logic).isSuccess()
+                            || !RecipeRunnerHelper.matchRecipeInputNocache(machine, origin)
+                            || !RecipeRunnerHelper.matchRecipeOutput(machine, origin)) return null;
+                    var copy = origin.copy();
+                    copy.data = origin.data.copy();
+                    var recipe = RecipeBatchPreparation.apply(machine, origin,
+                            machine.fullModifyRecipe(copy, new OCParams(), new OCResult()));
+                    if (recipe == null || !mergeable(recipe) || !recipe.checkConditions(logic).isSuccess()) return null;
+                    reserved.add(recipe);
+                    if (fits(machine, logic, reserved)) return ObjectLongPair.of(recipe, 1L);
+                    reserved.removeLast();
+                    return null;
+                });
+        if (parallel == null || parallel.getProcessedRecipeList().size() < 2) return null;
+        return build(machine, parallel.getProcessedRecipeList(), true);
+    }
+
+    private static GTRecipe fragmentLane(WorkableElectricMultiblockMachine m, RecipeLogic logic, GTRecipe origin, int max) {
+        Integer previous = FRAGMENT_LIMIT.get();
+        FRAGMENT_LIMIT.set(max);
+        try {
+            GTRecipe copy=origin.copy(); copy.data=origin.data.copy();
+            GTRecipe r=RecipeBatchPreparation.apply(m,origin,m.fullModifyRecipe(copy,new OCParams(),new OCResult()));
+            return r != null && mergeable(r) && r.checkConditions(logic).isSuccess() ? r : null;
+        } finally { if(previous==null) FRAGMENT_LIMIT.remove(); else FRAGMENT_LIMIT.set(previous); }
+    }
+    private static GTRecipe fragmentLanes(WorkableElectricMultiblockMachine m, RecipeLogic logic, List<GTRecipe> available, int threads) {
+        // A route that would run by itself must not reserve ALL shared drill heads before
+        // the other fragment has had a chance to reserve a single native operation.
+        WorldFragmentRecipes.prioritizeDrills(m,available);
+        var origins=new ArrayList<GTRecipe>(); var reserved=new ArrayList<GTRecipe>();
+        for (var source:available) {
+            if (origins.size()>=threads) break;
+            if (!source.checkConditions(logic).isSuccess() || WorldFragmentRecipes.yieldLargePlain(m,source)
+                    || !RecipeRunnerHelper.matchRecipeInputNocache(m,source)
+                    || !RecipeRunnerHelper.matchRecipeOutput(m,source)) continue;
+            var r=fragmentLane(m,logic,source,1);
+            if(r==null)continue;
+            reserved.add(r);
+            if(fits(m,logic,reserved)) origins.add(source); else reserved.removeLast();
+        }
+        if(origins.size()<2)return null;
+        // First raise the common share, then reuse spare stock/output space on individual
+        // routes. The native collector caps each invocation at 64, including single-route fallback.
+        var common=new ArrayList<>(reserved);
+        BoundedRecipeAdmission.maximum(64, n->{
+            var next=new ArrayList<GTRecipe>();
+            for(var source:origins){
+                var r=fragmentLane(m,logic,source,(int)n);if(r==null)return false;next.add(r);
+            }
+            if(!fits(m,logic,next))return false;
+            common.clear();common.addAll(next);return true;
+        });
+        for(int i=0;i<origins.size();i++) {
+            final int lane=i;
+            BoundedRecipeAdmission.maximum(64, n->{
+                var r=fragmentLane(m,logic,origins.get(lane),(int)n);if(r==null)return false;
+                if(IGTRecipe.of(r).getRealParallels()<=IGTRecipe.of(common.get(lane)).getRealParallels())return true;
+                var trial=new ArrayList<>(common);trial.set(lane,r);
+                if(!fits(m,logic,trial))return false;common.set(lane,r);return true;
+            });
+        }
+        return build(m,common,true);
     }
     private static ArrayList<GTRecipe> candidates(WorkableElectricMultiblockMachine machine, RecipeLogic logic, int rotation) {
         var origins = new LinkedHashSet<GTRecipe>();
@@ -185,6 +281,9 @@ public final class GalaxyRecipeBatch {
     /** Also covers custom searches which override findAndHandleRecipe and call setup directly. */
     public static GTRecipe expand(RecipeLogic logic, GTRecipe recipe) {
         if (recipe.data.getBoolean(MARKER) || !applicable(logic) || !mergeable(recipe)) return recipe;
+        // Custom setup callers already selected and possibly paid for one particular recipe.
+        // A local hatch only joins sources from the regular search, never these direct calls.
+        if (!GalaxyLinks.active((WorkableElectricMultiblockMachine) logic.getMachine())) return recipe;
         var machine = (WorkableElectricMultiblockMachine)logic.getMachine();
         long capacity = Math.max(1, IGTRecipe.of(recipe).getRealParallels());
         GTRecipe copy = recipe.copy(); copy.data = recipe.data.copy();
@@ -299,14 +398,36 @@ public final class GalaxyRecipeBatch {
         BigInteger energy = BigInteger.ZERO;
         int ticks = 1;
         long operations = 0;
+        boolean local = ThreadHatches.localBatch(machine);
+        var firstData = first.data.copy();
+        firstData.remove(GalaxyPower.EU_TAG);
+        // Local candidates already passed their own voltage and overclock checks.
+        // The combined recipe should report the highest required source tier.
+        if (local) firstData.remove("euTier");
+        // The blast table's minimum heat was tested by each lane's own full modifier.
+        // Different feasible minima can coexist: retain the stricter one (and its NBT width).
+        boolean localBlastHeat = local && machine.getRecipeType() ==
+                com.gregtechceu.gtceu.common.data.GTRecipeTypes.BLAST_RECIPES
+                && firstData.contains("ebf_temp", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC);
+        if (localBlastHeat) firstData.remove("ebf_temp");
         boolean tickProducer=recipes.stream().anyMatch(recipe->!recipe.tickOutputs.isEmpty());
         for (GTRecipe recipe : recipes) {
             // Ingredient actions address their own recipe inputs; a union cannot
             // safely execute just the first recipe's actions for every source.
             if (recipes.size() > 1 && !recipe.ingredientActions.isEmpty()) return null;
             // Keep machine-specific data on the batch; conflicting metadata cannot be merged.
-            var firstData = first.data.copy(); firstData.remove(GalaxyPower.EU_TAG);
-            var recipeData = recipe.data.copy(); recipeData.remove(GalaxyPower.EU_TAG);
+            var recipeData = recipe.data.copy();
+            recipeData.remove(GalaxyPower.EU_TAG);
+            if (local && recipeData.contains("euTier")) {
+                combined.data.putInt("euTier", Math.max(combined.data.getInt("euTier"), recipeData.getInt("euTier")));
+                recipeData.remove("euTier");
+            }
+            if (localBlastHeat) {
+                if (!recipeData.contains("ebf_temp", net.minecraft.nbt.Tag.TAG_ANY_NUMERIC)) return null;
+                if (recipeData.getInt("ebf_temp") > combined.data.getInt("ebf_temp"))
+                    combined.data.put("ebf_temp", recipeData.get("ebf_temp").copy());
+                recipeData.remove("ebf_temp");
+            }
             if (!firstData.equals(recipeData)) return null;
             if (recipes.size()>1 && recipe.data.getBoolean("duration_is_total_cwu")) return null;
             // A per-tick producer must keep its exact run length; unequal durations
@@ -326,7 +447,7 @@ public final class GalaxyRecipeBatch {
         inputs.writeTo(combined.inputs);
         // Preserve total EU and account for real input power. Additional parallel work extends
         // duration when power is finite, just as ADD's ordinary multi-recipe batching does.
-        BigInteger power = GalaxyPower.availablePower(machine);
+        BigInteger power = local ? BigInteger.valueOf(machine.getOverclockVoltage()) : GalaxyPower.availablePower(machine);
         if (energy.signum() == 0) power = power.max(BigInteger.ONE);
         if (power.signum() <= 0) return null;
         // Independent ordinary candidates have already passed their native modifiers.
@@ -336,8 +457,15 @@ public final class GalaxyRecipeBatch {
         if (plan == null) return null;
         if (tickProducer && plan.duration()!=ticks) return null;
         combined.duration = plan.duration();
-        combined.data.putString(GalaxyPower.EU_TAG, plan.eut().toString());
-        combined.data.putString(GalaxyPower.LEFT_TAG, energy.toString());
+        if (local) {
+            // Every ordinary tick is paid by the machine's own EU handlers. Never mark
+            // these batches for stellar payment, even if a network appears mid-batch.
+            if (energy.signum() > 0) combined.tickInputs.put(EURecipeCapability.CAP,
+                    List.of(new Content(plan.eut().longValueExact(), 10000, 10000, 0, null, null)));
+        } else {
+            combined.data.putString(GalaxyPower.EU_TAG, plan.eut().toString());
+            combined.data.putString(GalaxyPower.LEFT_TAG, energy.toString());
+        }
         combined.data.putBoolean(MARKER, true);
         combined.data.putLong(OPERATIONS_TAG, operations);
         combined.data.putLong(RECIPES_TAG, recipes.size());

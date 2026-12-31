@@ -6,6 +6,7 @@ import com.gregtechceu.gtceu.api.machine.SimpleTieredMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableFluidTank;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableItemStackHandler;
+import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.lowdragmc.lowdraglib.misc.FluidStorage;
@@ -14,8 +15,10 @@ import com.lowdragmc.lowdraglib.side.fluid.FluidStack;
 import it.unimi.dsi.fastutil.ints.Int2LongFunction;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -24,14 +27,35 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import org.gtlcore.gtlcore.api.recipe.ingredient.LongIngredient;
 
-/** The original slots are an extraction window onto recipe output that grows when needed. */
+/** The extraction window can overflow by one paid batch, never by another queued batch. */
 public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
     private static final int ITEM_WINDOW = 12;
+    private static final int BLOCKED_RETRY_TICKS = 20;
     private static final String EXTRA_TANKS_KEY = "FragmentExtraTanks";
     private TickableSubscription outputRefresh;
 
     public WorldFragmentCollectorMachine(IMachineBlockEntity holder, int tier, Int2LongFunction tankScaling) {
         super(holder, tier, tankScaling);
+    }
+
+    private boolean outputBlocked() {
+        // No scan of old overflow inventories. The extract/refresh callbacks shrink them.
+        if (exportItems.getSlots() > ITEM_WINDOW || exportFluids.getTanks() > 1) return true;
+        if (exportFluids.getFluidInTank(0).getAmount() >= exportFluids.getTankCapacity(0)) return true;
+        for (int slot = 0; slot < ITEM_WINDOW; slot++) {
+            if (exportItems.getStackInSlot(slot).isEmpty()) return false;
+        }
+        return true;
+    }
+
+    @Override protected RecipeLogic createRecipeLogic(Object... args) {
+        return new RecipeLogic(this) {
+            @Override public void serverTick() {
+                // Stop idle matching, including cached retries. Never interrupt a paid run.
+                if (isIdle() && outputBlocked()) return;
+                super.serverTick();
+            }
+        };
     }
 
     @Override protected NotifiableItemStackHandler createExportItemHandler(Object... args) {
@@ -113,6 +137,7 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
 
     private static final class GrowingItems extends NotifiableItemStackHandler {
         private final WorldFragmentCollectorMachine owner;
+        private long retryAfter;
 
         GrowingItems(WorldFragmentCollectorMachine owner) {
             super(owner, ITEM_WINDOW, IO.OUT, IO.OUT, GrowingTransfer::new);
@@ -122,21 +147,30 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
         @Override public List<Ingredient> handleRecipeInner(IO io, GTRecipe recipe, List<Ingredient> items,
                 String slotName, boolean simulate) {
             if (io != IO.OUT) return items;
-            if (simulate) return null;
+            if (simulate) return owner.outputBlocked() ? items : null;
             var transfer = (GrowingTransfer) storage;
+            var open = transfer.getSlots() > 64 && items.size() > 1 ? transfer.openSlots() : null;
             for (var item : items) {
                 var stacks = item.getItems();
                 if (stacks.length == 0 || stacks[0].isEmpty()) continue;
                 long amount = item instanceof LongIngredient large ? large.getActualAmount() : stacks[0].getCount();
-                transfer.store(stacks[0], amount);
+                transfer.store(stacks[0], amount, open);
             }
             storage.onContentsChanged();
             return null;
         }
 
         @Override public void onContentsChanged() {
+            retryAfter = 0;
             super.onContentsChanged();
             owner.refreshOutputWindowLater();
+        }
+
+        @Override public void exportToNearby(Direction... directions) {
+            long now = owner.getOffsetTimer();
+            if (now < retryAfter) return;
+            retryAfter = now + BLOCKED_RETRY_TICKS;
+            super.exportToNearby(directions);
         }
     }
 
@@ -170,16 +204,37 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
             return true;
         }
 
-        void store(ItemStack item, long amount) {
-            // GTLCore's output loop snapshots the slot count. Only grow in this recipe-owned path.
-            for (int slot = 0; slot < getSlots() && amount > 0; slot++) {
+        private BitSet openSlots() {
+            var open = new BitSet(stacks.size());
+            for (int slot = 0; slot < stacks.size(); slot++) {
+                var stack = stacks.get(slot);
+                if (stack.isEmpty() || stack.getCount() < getSlotLimit(slot)) open.set(slot);
+            }
+            return open;
+        }
+
+        void store(ItemStack item, long amount, BitSet open) {
+            ItemStack request = null;
+            for (int slot = open == null ? 0 : open.nextSetBit(0);
+                    amount > 0 && slot >= 0 && slot < stacks.size();
+                    slot = open == null ? slot + 1 : open.nextSetBit(slot + 1)) {
+                var current = stacks.get(slot);
+                if (!current.isEmpty() && (current.getItem() != item.getItem() || current.getCount() >= getSlotLimit(slot))) continue;
                 int count = (int) Math.min(amount, Integer.MAX_VALUE);
-                var remaining = insertItem(slot, item.copyWithCount(count), false, false);
-                amount -= count - remaining.getCount();
+                if (request == null || request.getCount() != count) request = item.copyWithCount(count);
+                var remaining = insertItem(slot, request, false, false);
+                int moved = count - remaining.getCount();
+                if (moved != 0) {
+                    amount -= moved;
+                    request = null;
+                    if (open != null && stacks.get(slot).getCount() >= getSlotLimit(slot)) open.clear(slot);
+                }
             }
             while (amount > 0) {
-                int count = (int) Math.min(amount, getStackLimit(getSlots(), item));
+                int slot = stacks.size();
+                int count = (int) Math.min(amount, getStackLimit(slot, item));
                 stacks.add(item.copyWithCount(count));
+                if (open != null && count < getSlotLimit(slot)) open.set(slot);
                 amount -= count;
             }
             peakSlots = Math.max(peakSlots, stacks.size());
@@ -190,6 +245,7 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
         private final WorldFragmentCollectorMachine owner;
         private final long tankCapacity;
         private FluidStorage[] tanks;
+        private long retryAfter;
 
         GrowingFluids(WorldFragmentCollectorMachine owner, long capacity) {
             super(owner, 1, capacity, IO.OUT);
@@ -203,7 +259,7 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
         @Override public List<FluidIngredient> handleRecipeInner(IO io, GTRecipe recipe, List<FluidIngredient> fluids,
                 String slotName, boolean simulate) {
             if (io != IO.OUT) return fluids;
-            if (simulate) return null;
+            if (simulate) return owner.outputBlocked() ? fluids : null;
             var additional = new ArrayList<FluidStorage>();
             for (var ingredient : fluids) {
                 var stacks = ingredient.getStacks();
@@ -232,9 +288,17 @@ public final class WorldFragmentCollectorMachine extends SimpleTieredMachine {
         }
 
         @Override public void onContentsChanged() {
+            retryAfter = 0;
             super.onContentsChanged();
             owner.markDirty();
             owner.refreshOutputWindowLater();
+        }
+
+        @Override public void exportToNearby(Direction... directions) {
+            long now = owner.getOffsetTimer();
+            if (now < retryAfter) return;
+            retryAfter = now + BLOCKED_RETRY_TICKS;
+            super.exportToNearby(directions);
         }
 
         private FluidStorage newTank() {

@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.recipe.iv;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.google.common.primitives.Ints;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.utils.FormattingUtil;
@@ -30,7 +32,10 @@ public final class IvMachineDisplay {
     /** Preserve null on the client: it disables server-side text polling in the upstream widget. */
     public static Consumer<List<Component>> wrap(WorkableElectricMultiblockMachine machine,
             Consumer<List<Component>> upstream) {
-        return upstream == null ? null : after(upstream, lines -> update(machine, lines));
+        return upstream == null ? null : after(upstream, lines -> {
+            update(machine, lines);
+            com.gtl.enhancedcore.common.parallelcheck.ParallelTab.decorate(machine, lines);
+        });
     }
 
     public static Consumer<List<Component>> after(Consumer<List<Component>> upstream,
@@ -42,6 +47,7 @@ public final class IvMachineDisplay {
     }
 
     private static void update(WorkableElectricMultiblockMachine machine, List<Component> text) {
+        if (machine instanceof com.gtl.enhancedcore.common.machine.dt3.Dt3Machine) return; // Three named progress rows.
         long stellarRecipes = com.gtl.enhancedcore.common.recipe.SingleRecipeParallel.galaxyRecipes(machine);
         if (stellarRecipes >= 0) {
             canonicalLine(text, "gtl_enhancedcore.parallel.galaxy_recipes", Component.translatable(
@@ -66,6 +72,15 @@ public final class IvMachineDisplay {
             canonicalLine(text, "gtceu.multiblock.parallel", unlimitedLine("gtceu.multiblock.parallel"));
         if (IvMachineScope.unlimitedThreads(machine))
             canonicalLine(text, "gtladditions.multiblock.threads", unlimitedLine("gtladditions.multiblock.threads"));
+        if (machine.isFormed() && ThreadHatches.extra(machine) > 0 && !IvMachineScope.crossRecipeEnabled(machine)
+                && !IvMachineScope.unlimitedThreads(machine)) {
+            canonicalLine(text, "gtladditions.multiblock.threads", threadLine(plainThreads(machine)));
+            if(machine.getRecipeLogic() instanceof com.gtladd.gtladditions.api.machine.logic.MutableRecipesLogic<?>
+                    && !((org.gtlcore.gtlcore.api.machine.trait.IBatchMachine)(Object)machine).supportsBatchProcessing()
+                    && org.gtlcore.gtlcore.api.recipe.BatchProcessing.isCrossRecipeParallel(machine))
+                text.add(Component.translatable("gui.gtl_enhancedcore.batch_block.thread").withStyle(ChatFormatting.GRAY));
+            return;
+        }
         if (!IvMachineScope.nativeTarget(machine) || !machine.isFormed()) return;
         if (!IvMachineScope.crossRecipeEnabled(machine)) {
             int threads = plainThreads(machine);
@@ -170,18 +185,24 @@ public final class IvMachineDisplay {
         return Ints.saturatedCast((long)IvMachineScope.UPSTREAM_MULTIPLE_RECIPE_THREADS + additionalThreads);
     }
     /** Match the ordinary-mode branches of GTLAdditions' ParallelProviderMixin. */
-    private static int plainThreads(WorkableElectricMultiblockMachine machine) {
+    public static int plainThreads(WorkableElectricMultiblockMachine machine) {
         var logic = machine.getRecipeLogic();
         if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active(machine)
                 && GalaxyIndependentRecipeEngine.supports(logic))
             return GalaxyIndependentRecipeEngine.threads(logic);
         if (logic instanceof com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic add)
             return add.getMultipleThreads();
-        if (logic instanceof MultipleRecipesLogic && machine instanceof IThreadModifierMachine modifier)
-            return plainBatchThreads(modifier.getAdditionalThread());
+        if (logic instanceof MultipleRecipesLogic) {
+            if (IvMachineScope.nativeTarget(machine) && !IvMachineScope.keepsNativeThreads(machine))
+                return ThreadHatches.add(machine, 1);
+            return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.nativeMultipleRecipeThreads(machine);
+        }
         if (logic instanceof MutableRecipesLogic<?> mutable && mutable.isMultipleRecipeMode())
             return mutable.getMultipleThreads();
-        return 0;
+        if (machine instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine ore)
+            return ore.limits().threads();
+        return ThreadHatches.extra(machine) > 0 ?
+                com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.ordinaryThreads(machine) : 0;
     }
 
 }

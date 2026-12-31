@@ -19,6 +19,7 @@ import com.gtladd.gtladditions.api.machine.feature.TierRequirement;
 import com.gtladd.gtladditions.api.machine.gui.StructureTierPage;
 import com.gtladd.gtladditions.common.machine.trait.StructureTierTrait;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
+import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +49,8 @@ public final class NanoForgeSeriesMachine extends StorageMachine implements IStr
                     NanoForgeUpgradeCost.items(next),
                     List.of(new Previous(next-1)))).toList());
 
+    @Persisted
+    @DescSynced
     private final StructureTierTrait tiers;
     private boolean selecting;
     @DescSynced private int visibleTier, visualEpoch;

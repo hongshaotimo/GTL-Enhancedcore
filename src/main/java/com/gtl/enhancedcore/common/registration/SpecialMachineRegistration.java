@@ -60,7 +60,9 @@ public final class SpecialMachineRegistration {
                 .recipeTypes(GTLEnhancedcoreRecipeTypes.CAUSALITY_TERMINAL)
                 .pattern(FieldMachineStructures::causality)
                 .tooltipBuilder(MachineTooltips.create("causality_terminal", Map.of(
-                        "tooltip.gtl_enhancedcore.causality_terminal.power", new Object[]{GTValues.VN[GTValues.MAX] + " 163840A"})))
+                        "tooltip.gtl_enhancedcore.causality_terminal.power",
+                        new Object[]{GTValues.VN[GTValues.MAX] + " " + CausalityTerminalMachine.EUT_AMPS + "A"}),
+                        GTLEnhancedcoreRecipeTypes.CAUSALITY_TERMINAL))
                 .renderer(() -> new CausalityMachineRenderer())
                 .hasTESR(true)
                 .register();
@@ -76,7 +78,7 @@ public final class SpecialMachineRegistration {
                 .pattern(definition -> GTLStructures.infinitySingularityCompressor(definition))
                 .tooltipBuilder(MachineTooltips.create("infinity_singularity", Map.of(
                         "tooltip.gtl_enhancedcore.infinity_singularity.power", new Object[]{GTValues.VN[GTValues.UIV] + " 2650A"},
-                        "tooltip.gtl_enhancedcore.infinity_singularity.duration", new Object[]{1200}),
+                        "tooltip.gtl_enhancedcore.infinity_singularity.duration", new Object[]{1200 / 60}),
                         GTLEnhancedcoreRecipeTypes.INFINITY_SINGULARITY))
                 .recipeModifier((machine, recipe, params, result) -> recipe, false)
                 .renderer(() -> new com.gtl.enhancedcore.client.renderer.machine.NeutronStarInfinityRenderer())
@@ -95,7 +97,7 @@ public final class SpecialMachineRegistration {
                 .recipeModifier(MachineRecipeModifiers::neutronFactory, false)
                 .tooltipBuilder(MachineTooltips.create("neutron_control_factory", Map.of(
                         "tooltip.gtl_enhancedcore.neutron_control_factory.parallel",
-                        new Object[]{NeutronControlFactoryMachine.BASE_PARALLEL}), GTLRecipeTypes.NEUTRON_ACTIVATOR_RECIPES))
+                        new Object[]{String.format(java.util.Locale.ROOT, "%,d", NeutronControlFactoryMachine.BASE_PARALLEL)}), GTLRecipeTypes.NEUTRON_ACTIVATOR_RECIPES))
                 .workableCasingRenderer(new ResourceLocation("gtlcore", "block/casings/process_machine_casing"),
                         GTLEnhancedcore.id("block/multiblock/neutron_control_factory"))
                 .register();

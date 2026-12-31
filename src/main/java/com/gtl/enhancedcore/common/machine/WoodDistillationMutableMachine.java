@@ -50,10 +50,9 @@ public final class WoodDistillationMutableMachine extends AddThreadMutableMachin
 
         @Override
         public int getMultipleThreads() {
-            if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active(owner))
-                return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner, (int)Math.min(Integer.MAX_VALUE, (long)owner.threadBaseline() + Math.max(0, owner.getAdditionalThread())));
-            return (int) Math.min(Integer.MAX_VALUE,
-                    (long) CROSS_RECIPE_THREADS + Math.max(0, owner.getAdditionalThread()));
+            long total = (long) owner.threadBaseline() + Math.max(0, owner.getAdditionalThread());
+            return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner,
+                    (int) Math.clamp(total, 1, Integer.MAX_VALUE));
         }
 
         @Override

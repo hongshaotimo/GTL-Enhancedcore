@@ -6,6 +6,9 @@ import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.capability.recipe.IRecipeCapabilityHolder;
 import com.gregtechceu.gtceu.api.capability.recipe.ItemRecipeCapability;
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
+import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
+import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
+import com.gtl.enhancedcore.common.machine.WorldFragmentCollectorMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.recipe.RecipeCondition;
 import com.gregtechceu.gtceu.api.recipe.GTRecipeType;
@@ -26,6 +29,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraftforge.registries.ForgeRegistries;
 import org.gtlcore.gtlcore.api.recipe.ingredient.LongIngredient;
+import org.gtlcore.gtlcore.api.recipe.RecipeRunnerHelper;
+import org.gtlcore.gtlcore.api.machine.trait.ILockRecipe;
 import org.gtlcore.gtlcore.common.data.GTLRecipeTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.Item;
@@ -36,15 +41,53 @@ public final class WorldFragmentRecipes {
     private WorldFragmentRecipes() {}
 
     private static final ResourceLocation CIRCUIT = new ResourceLocation("gtceu", "programmed_circuit");
-    private static volatile Map<GTRecipeType, List<GTRecipe>> mergedRoutes = Map.of();
+    private static final ResourceLocation LARGE_COLLECTOR = new ResourceLocation("gtceu", "large_fragment_world_collection_machine");
+    private record Index(Map<GTRecipeType, List<GTRecipe>> types, LargeFragmentDrillRoutes drills) {}
+    private static volatile Index index = new Index(Map.of(), LargeFragmentDrillRoutes.index(List.of()));
 
     public static boolean isFragmentType(GTRecipeType type) {
         return type == GTLRecipeTypes.FRAGMENT_WORLD_COLLECTION || type == GTLAddRecipesTypes.INSTANCE.getSTAR_CORE_STRIPPER();
     }
 
-    public static List<GTRecipe> routes(GTRecipeType type) { return mergedRoutes.getOrDefault(type, List.of()); }
+    public static List<GTRecipe> routes(GTRecipeType type) { return index.types.getOrDefault(type, List.of()); }
+
+    public static boolean collector(IRecipeCapabilityHolder holder) {
+        return holder instanceof WorldFragmentCollectorMachine ||
+                holder instanceof WorkableElectricMultiblockMachine machine && LARGE_COLLECTOR.equals(machine.getDefinition().getId());
+    }
+
+    private static boolean locked(IRecipeLogicMachine machine) {
+        var lock = (ILockRecipe) machine.getRecipeLogic();
+        return lock.isLock() && lock.getLockRecipe() != null;
+    }
+
+    public static boolean yieldLargePlain(IRecipeCapabilityHolder holder, GTRecipe recipe) {
+        if (recipe == null || recipe.recipeType != GTLRecipeTypes.FRAGMENT_WORLD_COLLECTION || !collector(holder)) return false;
+        var choices = index.drills.alternatives().get(recipe.id);
+        if (choices == null) return false;
+        var machine = (IRecipeLogicMachine) holder;
+        if (locked(machine)) return false;
+        // Test each complete route against the real handlers. A partial order or a full
+        // output hatch must not suppress the only recipe the machine can still run.
+        for (var drill : choices) {
+            if (RecipeRunnerHelper.matchRecipeInputNocache(holder, drill)
+                    && drill.checkConditions(machine.getRecipeLogic()).isSuccess()
+                    && drill.matchTickRecipe(holder).isSuccess()
+                    && RecipeRunnerHelper.matchRecipeOutput(holder, drill)) return true;
+        }
+        return false;
+    }
+
+    public static void prioritizeDrills(IRecipeCapabilityHolder holder, List<GTRecipe> recipes) {
+        if (!collector(holder) || locked((IRecipeLogicMachine) holder)) return;
+        var drills = index.drills;
+        if (recipes.stream().noneMatch(r -> drills.drilling().contains(r.id))) return;
+        // Stable order keeps all other recipe types and explicit pattern choices intact.
+        recipes.sort(Comparator.comparingInt(recipe -> drills.alternatives().containsKey(recipe.id) ? 1 : 0));
+    }
 
     public static Predicate<GTRecipe> matching(IRecipeCapabilityHolder holder) {
+        if (collector(holder)) return recipe -> RecipeRunnerHelper.matchRecipeInputNocache(holder, recipe);
         return recipe -> recipe.matchRecipeContents(IO.IN, holder, recipe.inputs, false).isSuccess();
     }
 
@@ -73,7 +116,8 @@ public final class WorldFragmentRecipes {
                 .collect(Collectors.groupingBy(recipe -> recipe.recipeType));
         Map<GTRecipeType, List<GTRecipe>> merged = new IdentityHashMap<>();
         sources.forEach((type, variants) -> merged.put(type, mergeType(type, variants, recipes)));
-        mergedRoutes = Map.copyOf(merged);
+        index = new Index(Map.copyOf(merged), LargeFragmentDrillRoutes.index(
+                merged.getOrDefault(GTLRecipeTypes.FRAGMENT_WORLD_COLLECTION, List.of())));
     }
 
     private static List<GTRecipe> mergeType(GTRecipeType type, List<GTRecipe> sources, Map<ResourceLocation, Recipe<?>> recipes) {

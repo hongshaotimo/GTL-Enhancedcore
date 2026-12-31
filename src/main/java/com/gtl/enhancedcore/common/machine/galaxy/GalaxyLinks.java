@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.machine.galaxy;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -77,6 +79,7 @@ public final class GalaxyLinks {
                 : (int)Math.min(Integer.MAX_VALUE, (long)original + EXTRA_THREADS);
     }
     public static int threads(WorkableElectricMultiblockMachine machine, int original) {
+        original = ThreadHatches.add(machine, original);
         var station = linkedStation(machine);
         return station == null ? original : connectionThreads(true,
                 hasThreadModifierHatch(machine), station.installedArrays(), original);
@@ -94,11 +97,13 @@ public final class GalaxyLinks {
         return threads(machine, nativeThreads);
     }
     public static long batchBudget(WorkableElectricMultiblockMachine machine, long original) {
-        if (!active(machine)) return original;
-        if (unlimited(machine)) return (long)Integer.MAX_VALUE * Integer.MAX_VALUE;
-        // The fragment stripper supplies a recipe-specific native lane budget.
-        // Core and ADD thread-times-parallel budgets use their effective thread getters.
-        return ordinaryBatchBudget(original);
+        int bonus = ThreadHatches.extra(machine);
+        if (active(machine)) {
+            if (unlimited(machine)) return (long)Integer.MAX_VALUE * Integer.MAX_VALUE;
+            bonus += EXTRA_THREADS;
+        }
+        // The fragment stripper uses a per-lane budget, not the ADD getter.
+        return original > Long.MAX_VALUE / (bonus + 1L) ? Long.MAX_VALUE : original * (bonus + 1L);
     }
     public static long ordinaryBatchBudget(long original) {
         return original > Long.MAX_VALUE / (EXTRA_THREADS + 1L)

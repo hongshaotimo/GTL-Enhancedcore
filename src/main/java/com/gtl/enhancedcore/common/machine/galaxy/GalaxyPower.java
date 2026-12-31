@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.machine.galaxy;
 
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import java.math.BigInteger;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
@@ -27,17 +29,22 @@ public final class GalaxyPower {
         return handler == null ? BigInteger.ZERO : handler.getMaxAvailableEnergy().max(BigInteger.ZERO);
     }
     public static boolean ready(WorkableElectricMultiblockMachine machine, BigInteger amount) {
-        return amount.signum() >= 0
+        return GridGuard.ready(machine, GalaxyWirelessEnergyHandler.forMachine(machine), amount)
+                && amount.signum() >= 0
                 && availablePower(machine).compareTo(amount) >= 0;
     }
     public static boolean pay(WorkableElectricMultiblockMachine machine, BigInteger amount) {
         var handler = GalaxyWirelessEnergyHandler.forMachine(machine);
         return ready(machine, amount) && handler != null && handler.consumeEnergy(amount.negate());
     }
-    public record Payment(java.util.UUID owner, WorkableElectricMultiblockMachine machine, BigInteger amount) {
+    public record Payment(java.util.UUID owner, WorkableElectricMultiblockMachine machine, BigInteger amount, GridFlow.Receipt receipt) {
+        public Payment(java.util.UUID owner, WorkableElectricMultiblockMachine machine, BigInteger amount) {
+            this(owner, machine, amount, null);
+        }
         public void refund() {
-            if (amount.signum() > 0 && !com.hepdd.gtmthings.api.misc.WirelessEnergyManager
-                    .addEUToGlobalEnergyMap(owner, amount, machine))
+            java.util.function.BooleanSupplier credit = () -> com.hepdd.gtmthings.api.misc.WirelessEnergyManager
+                    .addEUToGlobalEnergyMap(owner, amount, machine);
+            if (amount.signum() > 0 && !(receipt == null ? credit.getAsBoolean() : receipt.refund(credit)))
                 throw new IllegalStateException("Galaxy energy refund rejected");
         }
     }
@@ -45,7 +52,8 @@ public final class GalaxyPower {
         var station = GalaxyLinks.linkedStation(machine);
         if (station == null || !ready(machine, amount)) return null;
         var owner = station.getUserId();
-        return owner != null && com.hepdd.gtmthings.api.misc.WirelessEnergyManager
-                .addEUToGlobalEnergyMap(owner, amount.negate(), machine) ? new Payment(owner, machine, amount) : null;
+        var receipt = new GridFlow.Receipt();
+        return owner != null && receipt.pay(() -> com.hepdd.gtmthings.api.misc.WirelessEnergyManager
+                .addEUToGlobalEnergyMap(owner, amount.negate(), machine)) ? new Payment(owner, machine, amount, receipt) : null;
     }
 }

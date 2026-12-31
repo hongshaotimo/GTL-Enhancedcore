@@ -42,6 +42,11 @@ public final class MachineDiagnostics {
     }
 
     public static List<Component> currentDetails(MetaMachine machine) {
+        if (com.gtl.enhancedcore.common.grid.GridInsights.reserveBlocked(machine)) {
+            if (machine instanceof com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine m && !m.getRecipeLogic().isWorkingEnabled()
+                    || machine instanceof WirelessChargerMachine charger && !charger.isWorkingEnabled()) return List.of(text("paused"));
+            return List.of(Component.translatable("gtl_enhancedcore.grid.protected"));
+        }
         if (machine instanceof WirelessChargerMachine charger) return singleton(charger.getDiagnostic());
         if (machine instanceof EndCrystalResonatorMachine resonator && resonator.getUserId() == null)
             return List.of(text("wireless_owner"));

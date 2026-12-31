@@ -15,6 +15,8 @@ public abstract class GalaxyConnectionHatchUiMixin {
     private void galaxy$excludeConnectionPorts(CallbackInfoReturnable<List<IFancyUIProvider>> cir) {
         var tabs = cir.getReturnValue();
         if (tabs == null || tabs.isEmpty()) return;
-        cir.setReturnValue(tabs.stream().filter(tab -> !(tab instanceof GalaxyConnectionHatch)).toList());
+        cir.setReturnValue(tabs.stream().filter(tab -> !(tab instanceof GalaxyConnectionHatch)
+                && !(tab instanceof java.util.function.IntSupplier && tab instanceof com.gregtechceu.gtceu.api.machine.MetaMachine part
+                && com.gtl.enhancedcore.common.machine.hatch.ThreadHatchMachine.THREAD_HATCH.isApplicable(part.getDefinition().getBlock()))).toList());
     }
 }

@@ -27,6 +27,7 @@ public final class CommonProxy {
             com.gtl.enhancedcore.common.assembly.AssemblyManagerNetwork.register();
             com.gtl.enhancedcore.common.assembly.AssemblyMirrorNetwork.register();
             com.gtl.enhancedcore.common.patterncut.PatternCutNetwork.register();
+            com.gtl.enhancedcore.common.processreview.ReviewNetwork.register();
             AstralFlightNetwork.register();
             FlightStateConcurrency.install();
         }));

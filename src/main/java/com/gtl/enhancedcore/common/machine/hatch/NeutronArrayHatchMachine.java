@@ -114,7 +114,8 @@ public final class NeutronArrayHatchMachine extends TieredPartMachine implements
     }
 
     public static Component stackInfo(ItemStack stack) {
-        return displayStage(itemStage(stack));
+        return Component.translatable("tooltip.gtl_enhancedcore.neutron_array_hatch.intro",
+                String.format(java.util.Locale.ROOT, "%,d", itemStage(stack).bonus)).withStyle(ChatFormatting.DARK_AQUA);
     }
 
     private static Stage itemStage(ItemStack stack) {

@@ -34,6 +34,10 @@ public final class IvRecipeInputs {
     }
     public static Map<AEKey, Long> plan(Map<RecipeCapability<?>, List<Content>> inputs,
                                        Map<AEKey, Long> input, Map<AEKey, Long> virtual, long count) {
+        return plan(inputs, input, virtual, count, null);
+    }
+    private static Map<AEKey, Long> plan(Map<RecipeCapability<?>, List<Content>> inputs,
+            Map<AEKey, Long> input, Map<AEKey, Long> virtual, long count, LongAllocation.Proof<AEKey> proof) {
         List<LongAllocation.Supply<AEKey>> supplies = new ArrayList<>();
         input.forEach((key, amount) -> supplies.add(new LongAllocation.Supply<>(key, amount, true)));
         virtual.forEach((key, amount) -> supplies.add(new LongAllocation.Supply<>(key, amount, false)));
@@ -51,9 +55,10 @@ public final class IvRecipeInputs {
                 matches = key -> key instanceof AEFluidKey fluid && ingredient.test(FluidStack.create(fluid.getFluid(), 1, fluid.getTag()));
             } else throw new IllegalArgumentException("不支持的任务输入能力：" + entry.getKey().name);
             if (amount <= 0) throw new IllegalArgumentException("配方输入数量无效");
+            if (proof != null) proof.need(needs.size(), amount, consume, consume && content.chance < content.maxChance);
             needs.add(new LongAllocation.Need<>(matches, Math.multiplyExact(amount, consume ? count : 1), consume));
         }
-        return LongAllocation.plan(supplies, needs);
+        return LongAllocation.plan(supplies, needs, proof);
     }
     public static Map<AEKey, Long> outputs(Map<RecipeCapability<?>, List<Content>> outputs) {
         Map<AEKey, Long> result = new LinkedHashMap<>();
@@ -118,11 +123,15 @@ public final class IvRecipeInputs {
 
     private static long maxParallel(Map<RecipeCapability<?>, List<Content>> inputs,
                                     Map<AEKey, Long> input, Map<AEKey, Long> virtual, long limit) {
+        return maxParallel(inputs, input, virtual, limit, null);
+    }
+    public static long maxParallel(Map<RecipeCapability<?>, List<Content>> inputs,
+            Map<AEKey, Long> input, Map<AEKey, Long> virtual, long limit, LongAllocation.Proof<AEKey> proof) {
         long low = 0, high = limit;
         while (low < high) {
             long mid = low + (high - low) / 2 + 1;
             boolean fits;
-            try { fits = plan(inputs, input, virtual, mid) != null; }
+            try { fits = plan(inputs, input, virtual, mid, proof != null && !proof.captured() ? proof : null) != null; }
             catch (ArithmeticException overflow) { fits = false; }
             if (fits) low = mid; else high = mid - 1;
         }

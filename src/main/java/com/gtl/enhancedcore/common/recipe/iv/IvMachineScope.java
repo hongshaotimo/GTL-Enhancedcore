@@ -5,6 +5,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMa
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.common.machine.TieredParallelMachine;
+import com.gtl.enhancedcore.common.machine.dt3.Dt3Machine;
 import com.gtladd.gtladditions.api.machine.IThreadModifierMachine;
 import java.util.Map;
 import java.util.Set;
@@ -106,6 +107,8 @@ public final class IvMachineScope {
                 : ADD_THREAD_ONLY_IDS.contains(path) ? NATIVE_CROSS_RECIPE_THREADS : 0;
     }
     public static boolean nativeTarget(Object machine) {
+        // Only the replacement controller has three furnaces. Keep the upstream machine untouched.
+        if (machine instanceof Dt3Machine) return true;
         return machine instanceof WorkableElectricMultiblockMachine electric
                 && (com.gtl.enhancedcore.common.config.MachineOverrideConfig.current().enhanceOriginalMachines()
                 && nativeTarget(electric.getDefinition().getId()));
@@ -127,6 +130,7 @@ public final class IvMachineScope {
         return machine instanceof WorkableMultiblockMachine workable && crossRecipeEnabled(workable);
     }
     public static int parallel(WorkableMultiblockMachine machine) {
+        if (machine instanceof Dt3Machine forge) return forge.parallel();
         if (unlimitedParallel(machine)) return Integer.MAX_VALUE;
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return 1;
         if (machine instanceof ParallelMachine parallel) return Math.max(1, parallel.getMaxParallel());
@@ -154,6 +158,7 @@ public final class IvMachineScope {
      * 普通输入/输出仓室模式应显示上游原模式，不应把这里新增的 128 条算进普通模式。
      */
     public static int threads(WorkableMultiblockMachine machine) {
+        if (machine instanceof Dt3Machine) return 3;
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return 1;
         if (unlimitedThreads(machine)) return Integer.MAX_VALUE;
         if (machine instanceof TieredParallelMachine iv) return grantGalaxyThreads(machine, Math.max(1, iv.getThreadsForTier()));
@@ -241,6 +246,8 @@ public final class IvMachineScope {
         return total;
     }
     public static long budget(WorkableMultiblockMachine machine) {
+        // Each furnace owns one base share, only the hatch's P-1 extras are shared.
+        if (machine instanceof Dt3Machine forge) return (long) forge.parallel() + 2;
         return IvNativeCapacity.budget(parallel(machine, null), crossRecipeEnabled(machine) ? threads(machine) : 1);
     }
 
@@ -249,6 +256,7 @@ public final class IvMachineScope {
      * 引擎实际分配仍用 {@link #budget}；普通模式应交给上游显示。
      */
     public static long displayCapacity(WorkableMultiblockMachine machine) {
+        if (machine instanceof Dt3Machine) return budget(machine);
         return IvNativeCapacity.budget(parallel(machine, null), threads(machine));
     }
 

@@ -41,6 +41,7 @@ public final class GTLEnhancedcoreMachines {
     private static volatile MultiblockMachineDefinition causalityTerminal;
     private static volatile MultiblockMachineDefinition infinitySingularityCompressor;
     private static volatile MachineDefinition neutronArrayHatch;
+    private static volatile MachineDefinition[] threadHatches;
     private static volatile MultiblockMachineDefinition neutronControlFactory;
     private static volatile MultiblockMachineDefinition starCoreStripper;
     private static volatile MultiblockMachineDefinition highFluxBreederReactor;
@@ -95,6 +96,7 @@ public final class GTLEnhancedcoreMachines {
         causalityTerminal = SpecialMachineRegistration.registerCausalityTerminal();
         infinitySingularityCompressor = SpecialMachineRegistration.registerInfinitySingularityCompressor();
         neutronArrayHatch = PartMachineRegistration.registerNeutronArrayHatch();
+        threadHatches = PartMachineRegistration.registerThreadHatches();
         neutronControlFactory = SpecialMachineRegistration.registerNeutronControlFactory();
         starCoreStripper = SpecialMachineRegistration.registerStarCoreStripper();
         highFluxBreederReactor = SpecialMachineRegistration.registerHighFluxBreederReactor();
@@ -294,6 +296,7 @@ public final class GTLEnhancedcoreMachines {
                 compressedFusionReactorSeries,
                 stellarConfinementFusionReactor,
                 basicOrePlant, processingPlus, assemblingPlus, separatingPlus, mixingPlus, integratedUniversalFactory, nanoForgeSeries, oreCenter));
+        for (MachineDefinition definition : threadHatches) if (definition != null) result.add(definition);
         for (MachineDefinition definition : crystalResonators) if (definition != null) result.add(definition);
         for (MachineDefinition definition : wirelessChargers) if (definition != null) result.add(definition);
         return List.copyOf(result);
