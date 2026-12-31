@@ -9,6 +9,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
 import java.util.HexFormat;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
 
 /**
  * Lossless byte-delta runs for smooth bundled maps. Never used on a resource pack.
@@ -17,17 +19,64 @@ import java.util.HexFormat;
  */
 public final class MaterialRuns {
     private static final int LIMIT = 262_144, HEADER = 13;
-    private static final ThreadLocal<MaterialRuns> LOCAL = ThreadLocal.withInitial(MaterialRuns::new);
-    private final byte[] packed = new byte[131_072], steps = new byte[LIMIT];
+    private static final ThreadLocal<MaterialRuns> LOCAL = new ThreadLocal<>();
+    private final byte[] packed = new byte[131_072], steps = new byte[LIMIT + 1];
     private final int[] pixels = new int[LIMIT];
-    private final ZstdDecompressor zstd = new ZstdDecompressor();
+    // RLE2 uses one native inflater per worker, without allocating per symbol during JVM warmup.
+    private final Inflater inflater = new Inflater();
+    private ZstdDecompressor legacy;
 
     private MaterialRuns() {}
 
     public record Frame(int width, int height, int[] rgba) {}
 
     public static Frame read(InputStream stream, String file) throws IOException {
-        return LOCAL.get().decode(stream, file);
+        var decoder = LOCAL.get();
+        if (decoder == null) {
+            decoder = new MaterialRuns();
+            LOCAL.set(decoder);
+        }
+        return decoder.decode(stream, file);
+    }
+
+    public static void releaseThread() {
+        var decoder = LOCAL.get();
+        LOCAL.remove();
+        if (decoder != null) decoder.inflater.end();
+    }
+
+    private int inflate(int size) throws IOException {
+        try {
+            inflater.setInput(packed, HEADER, size - HEADER);
+            int length = 0;
+            while (!inflater.finished()) {
+                int n = inflater.inflate(steps, length, steps.length - length);
+                if (n == 0 && !inflater.finished()) throw new IOException("Incomplete RLE2 stream");
+                length += n;
+                if (length > LIMIT) throw new IOException("Oversized RLE2 stream");
+            }
+            if (length == 0 || inflater.getRemaining() != 0)
+                throw new IOException("Empty or trailing RLE2 stream");
+            return length;
+        } catch (DataFormatException invalid) {
+            throw new IOException("Invalid RLE2 stream", invalid);
+        } finally {
+            inflater.reset();
+        }
+    }
+
+    // An incremental installation can still carry older, content-addressed RLE1 maps.
+    private int legacy(int size) throws IOException {
+        try {
+            long expected = ZstdDecompressor.getDecompressedSize(packed, HEADER, size - HEADER);
+            if (expected <= 0 || expected > LIMIT) throw new IOException("Invalid run stream size");
+            if (legacy == null) legacy = new ZstdDecompressor();
+            int length = legacy.decompress(packed, HEADER, size - HEADER, steps, 0, (int) expected);
+            if (length != expected) throw new IOException("Incomplete material frame");
+            return length;
+        } catch (RuntimeException badFrame) {
+            throw new IOException("Invalid material frame", badFrame);
+        }
     }
 
     private Frame decode(InputStream stream, String file) throws IOException {
@@ -43,22 +92,15 @@ public final class MaterialRuns {
             throw new AssertionError(impossible);
         }
         var header = ByteBuffer.wrap(packed);
-        if (header.getInt() != 0x524c4531) throw new IOException("Bad RLE1 header");
+        int type = header.getInt();
+        if (type != 0x524c4531 && type != 0x524c4532) throw new IOException("Bad material header");
         int width = header.getShort(), height = header.getShort();
         int base = header.order(ByteOrder.LITTLE_ENDIAN).getInt();
         int mask = header.get() & 255;
         if (width < 1 || height < 1 || width > 1024 || height > 1024 || width * height > LIMIT
-                || mask == 0 || mask > 15) throw new IOException("Invalid RLE1 dimensions or channels");
+                || mask == 0 || mask > 15) throw new IOException("Invalid material dimensions or channels");
 
-        int length;
-        try {
-            long expected = ZstdDecompressor.getDecompressedSize(packed, HEADER, size - HEADER);
-            if (expected <= 0 || expected > steps.length) throw new IOException("Invalid run stream size");
-            length = zstd.decompress(packed, HEADER, size - HEADER, steps, 0, (int) expected);
-            if (length != expected) throw new IOException("Incomplete material frame");
-        } catch (RuntimeException badFrame) {
-            throw new IOException("Invalid material frame", badFrame);
-        }
+        int length = type == 0x524c4532 ? inflate(size) : legacy(size);
 
         int count = width * height;
         Arrays.fill(pixels, 0, count, base);
