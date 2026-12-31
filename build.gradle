@@ -51,6 +51,8 @@ minecraft {
 mixin {
     add sourceSets.main, "gtl_enhancedcore.refmap.json"
     config "gtl_enhancedcore.mixins.json"
+    config "gtl_enhancedcore.neutronwireless.mixins.json"
+    config "gtl_enhancedcore_me_wireless.mixins.json"
 }
 
 repositories {
@@ -70,7 +72,20 @@ def codecs = files(codecHashes.collect { name, expected ->
         throw new GradleException("Wrong decoder: " + name)
     lib
 })
+// Keep the same MixinSquared runtime as the cumulative Forge JAR. Its API is the nested common JAR.
+def mixinSquaredName = "mixinsquared-forge-0.3.6-beta.1.jar"
+def mixinSquared = [file("gradle/embedded/${mixinSquaredName}"), file("libs/${mixinSquaredName}")].find { it.isFile() }
+if (mixinSquared == null) throw new GradleException("Missing " + mixinSquaredName + "; see README.md")
+if (MessageDigest.getInstance("SHA-256").digest(mixinSquared.bytes).encodeHex().toString() !=
+        "778bb6ed23de986e295f14f9044609baf321961a54970fc9ed7f2d2d096aab3c")
+    throw new GradleException("Wrong MixinSquared dependency")
+// The graph engine and MixinSquared API already ship inside runtime dependencies.
+def mixinSquaredCommon = files(zipTree(mixinSquared).matching { include "META-INF/jars/MixinSquared-0.3.6-beta.1.jar" })
+def gtlCoreApi = file("libs/gtlcore-1.2.3.4-fix2.jar")
 dependencies {
+    compileOnly mixinSquaredCommon
+    annotationProcessor mixinSquaredCommon
+    compileOnly files(zipTree(gtlCoreApi).matching { include "META-INF/jars/cgse-engine-0.5.3.jar" })
     implementation codecs
     minecraft "net.minecraftforge:forge:1.20.1-47.3.7"
     def localDependencies = new groovy.json.JsonSlurper().parse(file("gradle/local-dependencies.json"))
@@ -108,7 +123,7 @@ tasks.register("verifyLocalDependencies") {
 tasks.named("compileJava") { dependsOn("verifyLocalDependencies") }
 
 jar {
-    from(codecs) { into "META-INF/jarjar" }
+    from(codecs, mixinSquared) { into "META-INF/jarjar" }
     from(codecDir) {
         include "metadata.json"
         into "META-INF/jarjar"
@@ -124,7 +139,7 @@ jar {
             "Specification-Version": version,
             "Implementation-Title": project.name,
             "Implementation-Version": version,
-            "MixinConfigs": "gtl_enhancedcore.mixins.json",
+            "MixinConfigs": "gtl_enhancedcore.mixins.json,gtl_enhancedcore.neutronwireless.mixins.json,gtl_enhancedcore_me_wireless.mixins.json",
         ])
     }
 }
