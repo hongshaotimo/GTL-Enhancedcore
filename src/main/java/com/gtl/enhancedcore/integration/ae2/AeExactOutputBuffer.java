@@ -12,7 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /** The long map remains the upstream view; only out-of-range keys need a wide balance. */
-public final class AeExactOutputBuffer extends Object2LongOpenHashMap<AEKey> {
+public final class AeExactOutputBuffer extends PendingLongOutputs {
     private static final String WIDE_TAG = "gtl_enhancedcore:ae_output_wide";
     private Map<AEKey, BigInteger> wide;
 
@@ -53,7 +53,19 @@ public final class AeExactOutputBuffer extends Object2LongOpenHashMap<AEKey> {
         return wide == null ? null : wide.get(key);
     }
 
-    void forgetWideAmount(AEKey key) {
+    @Override
+    void debit(AEKey key, long paid) {
+        if (wideAmount(key) != null) addAmount(key, -paid);
+        else super.debit(key, paid);
+    }
+
+    @Override
+    public long removeLong(Object key) {
+        forgetWideAmount(key);
+        return super.removeLong(key);
+    }
+
+    private void forgetWideAmount(Object key) {
         if (wide != null) {
             wide.remove(key);
             if (wide.isEmpty()) wide = null;

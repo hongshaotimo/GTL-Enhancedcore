@@ -13,10 +13,10 @@ final class OreBook {
     static final class Stock {
         long amount, reserve;
         int policy=INHERIT, circuit=1, priority;
-        boolean infinite;
+        boolean infinite, awaitingReturn;
         long in,used,rateIn,rateOut;
         String state="";
-        long available(){return Math.max(0,amount-reserve);}
+        long available(){return awaitingReturn?0:Math.max(0,amount-reserve);}
     }
     static final class Target {
         long low,high,observed;
@@ -31,11 +31,14 @@ final class OreBook {
     final Map<AEItemKey,Stock> stock=new LinkedHashMap<>();
     final Object2LongLinkedOpenHashMap<AEKey> delivery=new Object2LongLinkedOpenHashMap<>();
     final OreBlacklist filter=new OreBlacklist();
+    final OreMetrics metrics=new OreMetrics();
     // Fluid credits only contain leftovers of an interrupted input transfer.
     final Map<AEFluidKey,Long> credit=new LinkedHashMap<>();
     final Map<AEKey,Target> targets=new LinkedHashMap<>();
     boolean collecting=true,process=true,demand,boost,wireless=true;
-    int policy,circuit=1,remaining,length,running,cursor;
+    int policy,circuit=1,remaining,length,running;
+    // Anchor each priority to the last ore actually served, even across save/reload.
+    final AEItemKey[] lastServed=new AEItemKey[4];
     long parallel;
     BigInteger debt=BigInteger.ZERO;
     String status="offline";
@@ -45,6 +48,7 @@ final class OreBook {
     static long plus(long a,long b){return Long.MAX_VALUE-a<b?Long.MAX_VALUE:a+b;}
     Stock slot(AEItemKey key){return stock.computeIfAbsent(key,k->new Stock());}
     boolean busy(){return remaining>0||!delivery.isEmpty()||debt.signum()>0;}
+    boolean showingBatch(){return remaining>0||"working".equals(status);}
     void receive(Stock s,long n){
         s.amount=Math.addExact(s.amount,n);
         s.in=plus(s.in,n);received=plus(received,n);
@@ -71,7 +75,7 @@ final class OreBook {
         var tag=new CompoundTag();
         tag.put("ores",save(stock,s->{
             if(s.amount==0&&s.reserve==0&&s.policy==INHERIT&&s.priority==0)return null;
-            var t=count(s.amount);t.putLong("keep",s.reserve);t.putInt("mode",s.policy);
+            var t=count(s.amount);if(s.awaitingReturn&&s.amount>0)t.putBoolean("awaitingReturn",true);t.putLong("keep",s.reserve);t.putInt("mode",s.policy);
             t.putInt("circuit",s.circuit);t.putInt("priority",s.priority);return t;
         }));
         tag.put("targets",save(targets,v->{
@@ -83,11 +87,17 @@ final class OreBook {
         tag.putBoolean("intake",collecting);tag.putBoolean("work",process);
         tag.putBoolean("auto",demand);tag.putBoolean("boost",boost);tag.putBoolean("wireless",wireless);
         tag.putInt("policy",policy);tag.putInt("circuit",circuit);
+        for(int p=0;p<lastServed.length;p++)
+            if(lastServed[p]!=null)tag.put("lastOre"+p,lastServed[p].toTagGeneric());
         filter.save(tag);
         return tag;
     }
     void load(CompoundTag tag) {
         stock.clear();delivery.clear();credit.clear();targets.clear();
+        for(int p=0;p<lastServed.length;p++){
+            var key=tag.contains("lastOre"+p,Tag.TAG_COMPOUND)?AEKey.fromTagGeneric(tag.getCompound("lastOre"+p)):null;
+            lastServed[p]=key instanceof AEItemKey item?item:null;
+        }
         filter.load(tag);
         for(String name:List.of("ores","delivery","credit","targets")) {
             var list=tag.getList(name,Tag.TAG_COMPOUND);
@@ -100,7 +110,7 @@ final class OreBook {
                     case "ores" -> {
                         if(!(k instanceof AEItemKey key))continue;
                         var s=slot(key);
-                        s.amount=n;s.reserve=Math.max(0,t.getLong("keep"));
+                        s.amount=n;s.awaitingReturn=n>0&&t.getBoolean("awaitingReturn");s.reserve=Math.max(0,t.getLong("keep"));
                         s.policy=Math.clamp(t.getInt("mode"),HOLD,5);
                         s.circuit=Math.clamp(t.getInt("circuit"),0,32);
                         s.priority=Math.clamp(t.getInt("priority"),0,3);

@@ -1,5 +1,10 @@
 package com.gtl.enhancedcore.common.builder;
 
+import appeng.api.stacks.AEItemKey;
+import com.gregtechceu.gtceu.common.block.LampBlock;
+import net.minecraft.network.chat.HoverEvent;
+import net.minecraft.world.item.BlockItem;
+
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -37,7 +42,20 @@ public final class BuilderWire {
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(GTLEnhancedcore.id("builder"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
-    public record Need(Item item, int count) {}
+    public record Need(AEItemKey material, int count) {
+        public Item item() { return material.getItem(); }
+        public Component label() {
+            var stack = material.toStack();
+            var label = stack.getHoverName().copy();
+            if (material.getTag() != null && item() instanceof BlockItem b && b.getBlock() instanceof LampBlock) {
+                if (LampBlock.isInverted(material.getTag())) label.append(" · ").append(Component.translatable("block.gtceu.lamp.tooltip.inverted"));
+                if (!LampBlock.isLightEnabled(material.getTag())) label.append(" · ").append(Component.translatable("block.gtceu.lamp.tooltip.no_light"));
+                if (!LampBlock.isBloomEnabled(material.getTag())) label.append(" · ").append(Component.translatable("block.gtceu.lamp.tooltip.no_bloom"));
+                label.withStyle(style -> style.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ITEM, new HoverEvent.ItemStackInfo(stack))));
+            }
+            return label;
+        }
+    }
     public record Row(Component label, Component detail, int button, boolean selected) {}
     public record View(int menu, Phase phase, int progress, int tempo, int form, Component source, Component status,
                        int page, int pages, int totalTargets, boolean preview, int recover, List<Row> rows) {}

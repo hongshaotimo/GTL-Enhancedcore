@@ -34,7 +34,6 @@ import static com.gtl.enhancedcore.common.structure.ShellImage.*;
  * The index contains a few 8x8 cell entries, not one per occupied block or chunk. */
 final class ShellAudience {
     private static final ResourceLocation FORGE = StellarForgeField.ID;
-    private static final Matrix4f IDENTITY = new Matrix4f();
     private static final int MAX_DORMANT = 1024;
     private final HashMap<UUID, View> viewers = new HashMap<>();
     private final Long2ObjectOpenHashMap<ArrayList<Slot>> grid = new Long2ObjectOpenHashMap<>();
@@ -206,7 +205,7 @@ final class ShellAudience {
         for (var s : v.looms()) {
             var m = s.machine;
             boolean run = m.getRecipeLogic().isWorking();
-            offer(m, Kind.LOOM, 0, s.center, IDENTITY, s.renderBounds,
+            offer(m, Kind.LOOM, 0, s.center, s.basis, s.renderBounds,
                     Motion.simple(run ? RUN : 0, run ? 0 : s.phase(), 0, 0));
         }
         for (var s : v.stations()) {

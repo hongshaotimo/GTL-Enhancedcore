@@ -13,9 +13,9 @@ import com.gtl.enhancedcore.common.recipe.iv.IvBufferRegistry;
 
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.*;
 
-/** WorldEdit import: 107 x 65 x 40; only the central 11 x 13 front panel accepts hatches. */
+/** UJF-2. The front panel and additional ports share one material-port limit. */
 public final class IntegratedFactoryStructure {
-    public static final int MAX_SUPER_BUFFERS = 30;
+    public static final int MAX_SUPER_BUFFERS = 33;
 
     private IntegratedFactoryStructure() {}
 

@@ -72,16 +72,22 @@ public final class AssemblyMirrorService {
         return GridHelper.getExposedNode(level, pos, face);
     }
 
+    private static boolean mayView(ServerPlayer player, BlockPos pos) {
+        return com.gtl.enhancedcore.common.grid.GridAccess.visible(player, player.serverLevel(), pos)
+                && (player.serverLevel().getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) == null
+                || appeng.util.Platform.hasPermissions(new appeng.api.util.DimensionalBlockPos(player.serverLevel(), pos), player));
+    }
+
     private static Network resolve(ServerPlayer player, InteractionHand hand) {
         Binding binding = binding(player, hand);
-        IGridNode node = binding.anchor == null || !binding.dimension.equals(player.serverLevel().dimension().location())
+        IGridNode node = binding.anchor == null || !binding.dimension.equals(player.serverLevel().dimension().location()) || !mayView(player, binding.anchor)
                 ? null : node(player.serverLevel(), binding.anchor, binding.face);
         List<MEPatternBufferPartMachine> sources = new ArrayList<>();
         if (node != null) {
             IGrid grid = node.getGrid();
             for (IGridNode member : grid.getNodes()) {
                 if (member.getOwner() instanceof MEPatternBufferPartMachine source && source.getLevel() == player.serverLevel()
-                        && source.getMainNode().getNode() == member
+                        && source.getMainNode().getNode() == member && mayView(player, source.getPos())
                         && loadedMachine(player.serverLevel(), source.getPos()) == source) sources.add(source);
             }
         }
@@ -110,11 +116,13 @@ public final class AssemblyMirrorService {
         List<AssemblyMirrorNetwork.Source> sources = new ArrayList<>();
         List<AssemblyMirrorNetwork.Mirror> mirrors = new ArrayList<>();
         for (var source : network.sources) {
-            String name = name(source);
+            var owners = AssemblyOwner.of(player, source);
+            String name = AssemblyOwner.display(name(source), owners);
             boolean superBuffer = source instanceof MESuperPatternBufferPartMachine;
             var positions = source.getBoundProxyPositions();
             int mirrorStart = mirrors.size();
             for (BlockPos pos : positions) {
+                if (!mayView(player, pos)) continue;
                 var chunk = player.serverLevel().getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
                 boolean loaded = chunk != null;
                 var machine = loaded ? MetaMachine.getMachine(chunk, pos) : null;
@@ -125,17 +133,18 @@ public final class AssemblyMirrorService {
             }
             int count = mirrors.size() - mirrorStart;
             sources.add(new AssemblyMirrorNetwork.Source(source.getPos(), name, superBuffer, count,
-                    IvBuffers.isolated(source) ? "iv_exclusive" : !source.getMainNode().isActive() ? "source_offline" : ""));
+                    IvBuffers.isolated(source) ? "iv_exclusive" : !source.getMainNode().isActive() ? "source_offline" : "", owners));
         }
         mirrors.sort(Comparator.comparingLong(mirror -> mirror.pos().asLong()));
         if (message == null) message = text(binding.anchor == null ? "choose_network"
                 : !binding.dimension.equals(player.serverLevel().dimension().location()) ? "same_dimension"
                 : !network.online() ? "network_offline" : "ready");
-        String selectedName = network.sources.stream().filter(source -> source.getPos().equals(binding.selected))
-                .findFirst().map(AssemblyMirrorService::name).filter(value -> !value.isBlank()).orElse(binding.selectedName);
-        return new AssemblyMirrorNetwork.View(hand, player.serverLevel().dimension().location(), binding.anchor,
-                binding.anchor == null ? "" : coordinates(binding.anchor), network.online(), binding.selected,
-                selectedName, List.copyOf(sources), List.copyOf(mirrors), message);
+        var selected = sources.stream().filter(source -> source.pos().equals(binding.selected)).findFirst().orElse(null);
+        var anchor = binding.anchor != null && binding.dimension.equals(player.serverLevel().dimension().location())
+                && mayView(player, binding.anchor) ? binding.anchor : null;
+        return new AssemblyMirrorNetwork.View(hand, player.serverLevel().dimension().location(), anchor,
+                anchor == null ? "" : coordinates(anchor), network.online(), selected == null ? null : selected.pos(),
+                selected == null ? "" : selected.name(), List.copyOf(sources), List.copyOf(mirrors), message);
     }
 
     private static String coordinates(BlockPos pos) { return pos.getX() + ", " + pos.getY() + ", " + pos.getZ(); }

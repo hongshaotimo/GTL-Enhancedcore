@@ -1,0 +1,7 @@
+{
+  "gtceu:advanced_assembly_line": "gtceu:solid_machine_casing",
+  "gtl_enhancedcore:compressed_fusion_reactor_series": "gtceu:fusion_casing",
+  "gtl_enhancedcore:high_flux_breeder_reactor": "gtlcore:supercritical_turbine_casing",
+  "gtl_enhancedcore:hydrothermal_leaching_complex": "gtlcore:iridium_casing",
+  "gtl_enhancedcore:mineral_liberation_flotation_complex": "gtlcore:pikyonium_machine_casing"
+}

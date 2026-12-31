@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.builder;
 
 import com.gtl.enhancedcore.common.util.MachineTooltips;
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -111,5 +112,6 @@ public final class BuilderBlock extends BaseEntityBlock {
             String id = "builder.gtl_enhancedcore.tip." + key;
             lines.add(Component.translatable(id).withStyle(MachineTooltips.rowColor(id)));
         }
+        PlayerTooltipStyles.appendCredit(lines);
     }
 }

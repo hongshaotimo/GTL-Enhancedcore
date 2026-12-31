@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.builder;
 
+import appeng.api.stacks.AEItemKey;
+
 import appeng.api.networking.GridFlags;
 import appeng.api.networking.GridHelper;
 import appeng.api.networking.IGridNode;
@@ -50,7 +52,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     private static final AtomicLong SHOW_IDS = new AtomicLong();
     private final IManagedGridNode node = GridHelper.createManagedNode(this, (holder, ignored) -> holder.setChanged())
             .setInWorldNode(true).setFlags(GridFlags.REQUIRE_CHANNEL).setIdlePowerUsage(2);
-    private final Map<Item, Integer> airborne = new LinkedHashMap<>(), recovery = new LinkedHashMap<>();
+    private final Map<AEItemKey, Integer> airborne = new LinkedHashMap<>(), recovery = new LinkedHashMap<>();
     private Direction containerSide = Direction.UP;
     private BlockPos container;
     private UUID owner, wireless;
@@ -61,8 +63,54 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     private Phase phase = Phase.IDLE;
     private Component status = text("idle");
     private BuilderPlan.Radar radar;
-    private BuilderPlan plan;
+    private BuilderPlan plan, previousPlan;
     private BuilderRun run;
+    final RestockOrders orders = new RestockOrders(this);
+    private RestockWatch watch;
+
+    void restock(ServerPlayer p) {
+        if (phase!=Phase.READY || run!=null || plan==null || !plan.stillCurrent(p)) return;
+        var desk=com.gtl.enhancedcore.common.builddesk.BuildDesk.begin(p);
+        desk.show(new RestockPanel(desk,this,plan));
+    }
+
+    boolean runningRestocked() { return run!=null; }
+    boolean selected(BuilderPlan expected) { return plan==expected && phase==Phase.READY && run==null; }
+    boolean auto() { return watch!=null && watch.auto; }
+    void watch(ServerPlayer p,boolean auto) {
+        watch=new RestockWatch(this,p,plan,auto);
+    }
+    void disarm(boolean explain) {
+        watch=null;
+        if (explain && orders.any()) orders.notifyDestinations(ownerOnline());
+    }
+    void refreshPlan(BuilderPlan checked, ServerPlayer p) {
+        disarm(false);
+        clearPreview();
+        plan=checked;
+        needs=p.isCreative()?List.of():BuilderRun.missing(BuilderSupply.select(this,p),outstanding(plan));
+        status=com.gtl.enhancedcore.common.builddesk.DeskPage.tr("plan_review");
+    }
+    void ready(BuilderPlan checked,ServerPlayer p) {
+        plan=checked;
+        needs=List.of();
+        watch=null;
+        start(p);
+    }
+    void reminder(Component message) {
+        status=message;
+        var player=ownerOnline();
+        if (player!=null) player.sendSystemMessage(message);
+    }
+    Map<AEItemKey,Integer> outstanding(BuilderPlan current) {
+        var remaining=new LinkedHashMap<AEItemKey,Integer>();
+        var held=new LinkedHashMap<>(recovery);
+        current.materials.forEach((item,n)->{
+            int needed=n-useHeld(held,item,n,null);
+            if (needed>0) remaining.put(item,needed);
+        });
+        return remaining;
+    }
     private List<BuilderWire.Need> needs = List.of();
 
     public BuilderBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -76,9 +124,22 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     BlockPos container() { return container; }
     Direction containerSide() { return containerSide; }
     UUID wireless() { return wireless; }
+    private static int useHeld(Map<AEItemKey,Integer> available, AEItemKey item, int count,
+                               Map<AEItemKey,Integer> into) {
+        int used=0;
+        for (AEItemKey key=item;key!=null && used<count;key=BuilderSupply.bareEquivalent(key)) {
+            int n=Math.min(count-used,available.getOrDefault(key,0));
+            if (n==0) continue;
+            available.compute(key,(k,left)->left==n?null:left-n);
+            if (into!=null) into.merge(key,n,Integer::sum);
+            used+=n;
+        }
+        return used;
+    }
     boolean configurable() { return run == null && phase != Phase.SCAN && phase != Phase.PLAN; }
     void wireless(ServerPlayer player, UUID id) {
         if (!configurable() || id != null && !BuilderWireless.accessible(player, id)) return;
+        disarm(true);
         wireless = id;
         resetShortage();
         setChanged();
@@ -111,7 +172,8 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     boolean owns(ServerPlayer player) { return player.getUUID().equals(owner); }
     boolean usable(ServerPlayer player) {
         return !isRemoved() && player.level() == level && owns(player)
-                && player.serverLevel().getBlockEntity(worldPosition) == this && BuilderSupply.allowed(player.serverLevel(), player, worldPosition, false);
+                && BuilderSupply.allowed(player.serverLevel(), player, worldPosition, false)
+                && player.serverLevel().getBlockEntity(worldPosition) == this;
     }
 
     ServerPlayer ownerOnline() { return owner == null ? null : ((ServerLevel) level).getServer().getPlayerList().getPlayer(owner); }
@@ -123,6 +185,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     void tick() {
         var world = (ServerLevel) level;
         if (!node.isReady()) node.create(world, worldPosition);
+        if (watch != null) watch.tick();
         if (phase == Phase.IDLE && getBlockState().getValue(BlockStateProperties.LIT)) active(false);
         if (phase != Phase.SCAN && phase != Phase.PLAN && run == null && !preview) return;
         var player = ownerOnline();
@@ -140,6 +203,12 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
             if (plan.tick()) {
                 phase = plan.size() == 0 ? Phase.SELECT : Phase.READY;
                 status = text("planned", plan.size(), plan.unresolved());
+                if (previousPlan!=null) {
+                    var old=previousPlan;
+                    previousPlan=null;
+                    if (phase==Phase.READY && plan.equivalent(old)) start(player);
+                    else refreshPlan(plan,player);
+                }
             }
         } else if (run != null) {
             run.tick(player, now);
@@ -157,6 +226,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
             player.displayClientMessage(text("bind_invalid"), true);
             return;
         }
+        disarm(true);
         container = pos.immutable();
         containerSide = side;
         resetShortage();
@@ -165,6 +235,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     }
 
     void action(ServerPlayer player, int button) {
+        if (button==CANCEL && watch!=null) disarm(true);
         if (button == CANCEL && (phase == Phase.SCAN || phase == Phase.PLAN || run != null || preview)) {
             stop(text(airborne.isEmpty() ? "canceled_empty" : "canceled"), List.of(), true);
             return;
@@ -177,14 +248,23 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         }
         switch (button) {
             case SCAN -> scan();
-            case RUN -> { if (plan != null && plan.size() != 0 && (phase == Phase.READY || !needs.isEmpty())) start(player); }
+            case RUN -> {
+                if (plan == null || plan.size()==0 || phase!=Phase.READY || !plan.stillCurrent(player)) return;
+                previousPlan=plan;
+                plan=new BuilderPlan(player.serverLevel(),previousPlan.controller);
+                phase=Phase.PLAN;
+                needs=List.of();
+                status=text("planning",0);
+                clearPreview();
+                disarm(false);
+            }
             case PREVIEW -> {
                 if (preview) clearPreview();
                 else if (plan != null && plan.size() != 0 && (phase == Phase.READY || !needs.isEmpty()) && plan.stillCurrent(player)) showPreview(player);
             }
             case SLOWER, FASTER -> { tempo = Mth.clamp(tempo + (button == SLOWER ? 25 : -25), 25, 400); setChanged(); }
             case BIND -> { BuilderBinding.arm(player, this); player.closeContainer(); player.displayClientMessage(text("bind_prompt"), false); }
-            case UNBIND -> { container = null; setChanged(); status = text("unbound"); needs = List.of(); }
+            case UNBIND -> { disarm(true); container = null; setChanged(); status = text("unbound"); needs = List.of(); }
             case COLLECT -> collect(player);
         }
     }
@@ -199,6 +279,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         }
         clearPreview();
         needs = List.of();
+        disarm(true);
         if (machine.isFormed()) { plan = null; phase = Phase.SELECT; status = text("formed"); return; }
         plan = new BuilderPlan(world, machine);
         phase = Phase.PLAN;
@@ -206,6 +287,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     }
 
     private void scan() {
+        disarm(true);
         clearPreview();
         plan = null;
         needs = List.of();
@@ -224,12 +306,13 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         boolean creative = player.isCreative();
         if (!creative) {
             var supply = BuilderSupply.select(this, player);
-            needs = BuilderRun.missing(supply, plan.required);
+            needs = BuilderRun.missing(supply, outstanding(plan));
             if (!needs.isEmpty()) { status = text("shortage"); return; }
             var shortfall = new ArrayList<BuilderWire.Need>();
-            plan.required.forEach((item, count) -> {
-                int taken = supply.extract(item, count, false);
-                if (taken > 0) airborne.merge(item, taken, Integer::sum);
+            plan.materials.forEach((item, count) -> {
+                int held=useHeld(recovery,item,count,airborne);
+                int taken=held+(held==count?0:supply.extract(item,count-held,false,
+                        (key,n)->airborne.merge(key,n,Integer::sum)));
                 if (taken < count) shortfall.add(new BuilderWire.Need(item, count - taken));
             });
             if (!shortfall.isEmpty()) { stop(text("shortage"), shortfall, true); return; }
@@ -237,6 +320,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         }
         needs = List.of();
         clearPreview();
+        watch=null;
         run = new BuilderRun(this, player.serverLevel(), plan, creative, SHOW_IDS.incrementAndGet());
         phase = Phase.SUMMON;
         active(true);
@@ -252,8 +336,10 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     void stop(Component message, List<BuilderWire.Need> missing, boolean canceled) {
         if (run != null) run.send(canceled ? Phase.CANCEL : Phase.DONE, level.getGameTime());
         // A stopped plan may be stale, including any already-finished placements. Rescan or reselect it.
+        watch=null;
         run = null;
         plan = null;
+        previousPlan = null;
         clearPreview();
         airborne.forEach((item, count) -> recovery.merge(item, count, Integer::sum));
         airborne.clear();
@@ -284,8 +370,12 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
 
     boolean wasInterrupted(BuilderRun expected) { return run != expected || isRemoved(); }
 
-    boolean release(Item item, boolean refund) {
+    boolean release(AEItemKey item, boolean refund) {
         Integer count = airborne.get(item);
+        if (count == null) {
+            item = BuilderSupply.bareEquivalent(item);
+            if (item != null) count = airborne.get(item);
+        }
         if (count == null) return false;
         if (count == 1) airborne.remove(item); else airborne.put(item, count - 1);
         if (refund) recovery.merge(item, 1, Integer::sum);
@@ -299,7 +389,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
             var entry = iterator.next();
             int original = entry.getValue(), remaining = original;
             while (remaining > 0) {
-                var stack = new ItemStack(entry.getKey(), Math.min(remaining, entry.getKey().getMaxStackSize()));
+                var stack = entry.getKey().toStack(Math.min(remaining, entry.getKey().getMaxStackSize()));
                 int offer = stack.getCount();
                 player.getInventory().add(stack);
                 remaining -= offer - stack.getCount();
@@ -315,6 +405,8 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     boolean carriesMaterials() { return packedOnRemoval || !airborne.isEmpty() || !recovery.isEmpty(); }
 
     void removedByBlockChange() {
+        disarm(true);
+        orders.forget();
         if (run != null) run.send(Phase.CANCEL, level.getGameTime());
         run = null;
         clearPreview();
@@ -333,6 +425,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
     @Override public void setRemoved() {
         super.setRemoved();
         if (level instanceof ServerLevel) {
+            watch=null;
             node.destroy();
             clearPreview();
         }
@@ -386,7 +479,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         if (!visibleNeeds.isEmpty()) {
             for (int i = first; i < Math.min(visibleNeeds.size(), first + ROWS); i++) {
                 var missing = visibleNeeds.get(i);
-                rows.add(new BuilderWire.Row(missing.item().getDescription(), text("amount", missing.count()), -1, false));
+                rows.add(new BuilderWire.Row(missing.label(), text("amount", missing.count()), -1, false));
             }
         } else if (radar != null) {
             for (int i = first; i < Math.min(radar.targets.size(), first + ROWS); i++) {
@@ -407,6 +500,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         tag.putInt("Form", form);
         tag.putInt("Tempo", tempo);
         tag.put("HeldMaterials", heldMaterials());
+        tag.put("RestockOrders",orders.save());
         node.saveToNBT(tag);
     }
 
@@ -415,7 +509,7 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
         airborne.forEach((item, count) -> stored.merge(item, count, Integer::sum));
         var list = new ListTag();
         stored.forEach((item, count) -> {
-            var itemTag = new ItemStack(item).save(new CompoundTag());
+            var itemTag = item.toStack().save(new CompoundTag());
             itemTag.putInt("Amount", count);
             list.add(itemTag);
         });
@@ -436,8 +530,9 @@ public final class BuilderBlockEntity extends BlockEntity implements MenuProvide
             var itemTag = list.getCompound(i);
             var stack = ItemStack.of(itemTag);
             int count = itemTag.getInt("Amount");
-            if (!stack.isEmpty() && count > 0) recovery.merge(stack.getItem(), count, Integer::sum);
+            if (!stack.isEmpty() && count > 0) recovery.merge(AEItemKey.of(stack), count, Integer::sum);
         }
+        orders.read(tag.getList("RestockOrders",Tag.TAG_COMPOUND));
         node.loadFromNBT(tag);
     }
 }

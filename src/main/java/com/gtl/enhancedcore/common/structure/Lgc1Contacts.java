@@ -15,8 +15,9 @@ public final class Lgc1Contacts {
     private static final Owner[] EMPTY={}; private static final String ID="gtceu:large_gas_collector";
     private static final String PATH="/data/gtl_enhancedcore/collision/lgc1.contact.gz";
     public static DraconicModel.Placement placement(MultiblockControllerMachine m,Direction front,Direction up,boolean mirror){
-        // North-only authored pattern: world delta from controller = (-x,y-2,6-z).
-        return new DraconicModel.Placement(m.getPos().offset(0,-2,6),new BlockPos(-1,0,0),new BlockPos(0,1,0),new BlockPos(0,0,-1));
+        // The mesh uses pattern XYZ about (11,0,6), relative to the controller at (11,2,12).
+        var p = DraconicModel.Placement.at(m, front, up, mirror, -2, -6);
+        return new DraconicModel.Placement(p.origin(), p.x().multiply(-1), p.y(), p.z().multiply(-1));
     }
     private static boolean target(MultiblockControllerMachine m){return ID.equals(m.getDefinition().getId().toString());}
     // Authored oblique axes. Broad-phase boxes are not used as physical shapes.
@@ -57,8 +58,8 @@ public final class Lgc1Contacts {
     private static final class Owner{
         final MultiblockControllerMachine machine;final Direction front,up;final boolean flip;final Level level;
         final DraconicModel.Placement p; final AABB box;private final Cache fixed=new Cache(384),moving=new Cache(256); double lastAngle=Double.NaN;
-        Owner(MultiblockControllerMachine m){machine=m;level=m.getLevel();front=m.getFrontFacing();up=m.getUpwardsFacing();flip=m.isFlipped();p=placement(m,front,up,flip);box=bounds(p);}
-        boolean current(){return machine.getFrontFacing()==front&&machine.getUpwardsFacing()==up&&machine.isFlipped()==flip;}
+        Owner(MultiblockControllerMachine m){machine=m;level=m.getLevel();front=FormedFacing.of(m);up=m.getUpwardsFacing();flip=m.isFlipped();p=placement(m,front,up,flip);box=bounds(p);}
+        boolean current(){return FormedFacing.of(machine)==front&&machine.getUpwardsFacing()==up&&machine.isFlipped()==flip;}
         boolean alive(){return machine.isFormed()&&!machine.getHolder().self().isRemoved()&&machine.getLevel()==level;}
         private static int proj(int x,int y,int z,BlockPos dir){return x*dir.getX()+y*dir.getY()+z*dir.getZ();}
         synchronized VoxelShape at(BlockPos cell){

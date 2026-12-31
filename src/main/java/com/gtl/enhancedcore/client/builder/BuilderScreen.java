@@ -93,7 +93,8 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
         iconButton(g, 252, MAIN_Y, 7, 5, canPreview(), x, y);
         iconButton(g, 272, MAIN_Y, 6, 4, !busy && view.recover() > 0, x, y);
         boolean missing = !view.rows().isEmpty() && view.rows().get(0).button() < 0;
-        draw(g, missing ? text("list.missing") : text("list.targets", view.totalTargets()), 12, 89, 276, SOFT);
+        draw(g, missing ? text("list.missing") : text("list.targets", view.totalTargets()), 12, 89, 189, SOFT);
+        if (canPlay()) button(g,204,86,86,13,com.gtl.enhancedcore.common.builddesk.DeskPage.tr("restock"),true,x,y);
         well(g, 10, 99, 290, 189, 0xffe0e7eb);
         int hovered = rowAt(x, y, false, view.rows().size());
         for (int i = 0; i < view.rows().size(); i++) {
@@ -253,6 +254,7 @@ public final class BuilderScreen extends AbstractContainerScreen<BuilderMenu> {
             }
             return true;
         }
+        if (canPlay() && within(xx, yy, 204, 86, 86, 13)) { send(RESTOCK); return true; }
         if (!busy() && within(xx, yy, 10, MAIN_Y, 98, 18)) { panel = Panel.FORMS; return true; }
         if (!busy() && within(xx, yy, 213, 7, 77, 18)) { panel = Panel.NETWORKS; networks = null; send(ME_OPEN); return true; }
         int action = -1;

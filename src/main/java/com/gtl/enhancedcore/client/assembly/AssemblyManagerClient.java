@@ -133,7 +133,8 @@ public final class AssemblyManagerClient {
         List<AssemblyManagerNetwork.Target> stableTargets = new ArrayList<>(TARGETS.values());
         stableTargets.sort(Comparator.comparingLong(t -> t.pos().asLong()));
         for (var target : stableTargets) {
-            if (!matcher.matches(displayName(target.name()).getString())) continue;
+            if (!matcher.matches(displayName(target.name()).getString() + " " + target.pos().toShortString()
+                    + " " + com.gtl.enhancedcore.common.assembly.AssemblyOwner.details(target.controllers()))) continue;
             BlockPos pos = target.pos();
             double distanceSq = mc.player.position().distanceToSqr(net.minecraft.world.phys.Vec3.atCenterOf(pos));
             Vector4f clip = combined.transform(new Vector4f((float)(pos.getX() + .5 - cx),

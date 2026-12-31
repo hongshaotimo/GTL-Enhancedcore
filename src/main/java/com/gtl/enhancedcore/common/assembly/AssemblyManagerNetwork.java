@@ -28,7 +28,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 @Mod.EventBusSubscriber(modid = GTLEnhancedcore.MOD_ID)
 public final class AssemblyManagerNetwork {
-    private static final String PROTOCOL = "2";
+    private static final String PROTOCOL = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GTLEnhancedcore.MOD_ID, "assembly_manager"), () -> PROTOCOL,
             PROTOCOL::equals, PROTOCOL::equals);
@@ -42,7 +42,9 @@ public final class AssemblyManagerNetwork {
         List<Target> targets;
     }
 
-    public record Target(BlockPos pos, String name) {}
+    public record Target(BlockPos pos, String name, List<AssemblyOwner> controllers) {
+        public Target(BlockPos pos, String name) { this(pos, name, List.of()); }
+    }
     private record OpenRequest() {}
     private record RefreshRequest() {}
     private record TeleportRequest(ResourceLocation dimension, BlockPos pos) {}
@@ -60,13 +62,13 @@ public final class AssemblyManagerNetwork {
         CHANNEL.registerMessage(3, Snapshot.class, (p, b) -> {
             b.writeResourceLocation(p.dimension); b.writeBoolean(p.open);
             b.writeVarInt(p.targets.size());
-            for (Target target : p.targets) { b.writeBlockPos(target.pos); b.writeUtf(target.name); }
+            for (Target target : p.targets) { b.writeBlockPos(target.pos); b.writeUtf(target.name); AssemblyOwner.write(b, target.controllers); }
         }, b -> {
             ResourceLocation dimension = b.readResourceLocation(); boolean open = b.readBoolean();
             int count = b.readVarInt();
             if (count < 0 || count > b.readableBytes() / 9) throw new IllegalArgumentException("invalid target count");
             var targets = new java.util.ArrayList<Target>(count);
-            for (int i = 0; i < count; i++) targets.add(new Target(b.readBlockPos(), b.readUtf()));
+            for (int i = 0; i < count; i++) targets.add(new Target(b.readBlockPos(), b.readUtf(), AssemblyOwner.read(b)));
             return new Snapshot(dimension, List.copyOf(targets), open);
         }, (p, ctx) -> {
             var context = ctx.get();
@@ -136,8 +138,8 @@ public final class AssemblyManagerNetwork {
         } else if (!immediate && now - requests.snapshot < 20) return;
         requests.snapshot = now;
         ResourceLocation dimension = player.serverLevel().dimension().location();
-        List<Target> targets = AssemblyManagerIndex.get(player.serverLevel()).snapshot(player.serverLevel());
-        if (!open && !immediate && requests.targets == targets
+        List<Target> targets = AssemblyManagerIndex.get(player.serverLevel()).visible(player);
+        if (!open && !immediate && targets.equals(requests.targets)
                 && dimension.equals(requests.dimension)) return;
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new Snapshot(dimension, targets, open));
@@ -145,20 +147,29 @@ public final class AssemblyManagerNetwork {
         requests.targets = targets;
     }
 
-    private static void teleport(ServerPlayer player, BlockPos pos) {
+    public static boolean claimTravel(ServerPlayer player) {
         long now = player.server.overworld().getGameTime();
         var requests = REQUESTS.computeIfAbsent(player, unused -> new RequestTimes());
-        if (now - requests.travel < 10) { reply(player, false, "cooldown"); return; }
+        if (now - requests.travel < 10) return false;
         requests.travel = now;
+        return true;
+    }
+
+    private static void teleport(ServerPlayer player, BlockPos pos) {
+        if (!claimTravel(player)) { reply(player, false, "cooldown"); return; }
         if (!isHolding(player) || player.isSpectator() || !player.isAlive() || player.isPassenger() || player.isSleeping()) {
             reply(player, false, "blocked"); return;
         }
         ServerLevel level = player.serverLevel();
-        if (!AssemblyManagerIndex.get(level).contains(pos)) {
+        if (!AssemblyManagerIndex.get(level).contains(pos) || !com.gtl.enhancedcore.common.grid.GridAccess.visible(player, level, pos)) {
             reply(player, false, "invalid_target"); return;
         }
         var chunk = level.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
         var machine = com.gregtechceu.gtceu.api.machine.MetaMachine.getMachine(chunk, pos);
+        if (!com.gtl.enhancedcore.common.grid.GridAccess.visible(player, level, pos)
+                || !appeng.util.Platform.hasPermissions(new appeng.api.util.DimensionalBlockPos(level, pos), player)) {
+            reply(player, false, "blocked"); return;
+        }
         if (!AssemblyManagerIndex.isTarget(machine)) { AssemblyManagerIndex.get(level).reconcile(level, chunk); reply(player, false, "invalid_target"); return; }
         Direction front = machine.getFrontFacing();
         BlockPos feet = AssemblyManagerTeleport.find(level, player, pos, front);
@@ -170,6 +181,8 @@ public final class AssemblyManagerNetwork {
         }
         var currentChunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (!isHolding(player) || player.serverLevel() != level || currentChunk == null
+                || !com.gtl.enhancedcore.common.grid.GridAccess.visible(player, level, pos)
+                || !appeng.util.Platform.hasPermissions(new appeng.api.util.DimensionalBlockPos(level, pos), player)
                 || com.gregtechceu.gtceu.api.machine.MetaMachine.getMachine(currentChunk, pos) != machine
                 || !AssemblyManagerTeleport.safeAt(level, player, feet)) { reply(player, false, "unsafe"); return; }
         player.teleportTo(level, x, y, z, player.getYRot(), player.getXRot());
@@ -194,11 +207,12 @@ public final class AssemblyManagerNetwork {
         boolean holding = isHolding(player);
         boolean owns = holding || ownsManager(player);
         if (owns) {
-            var index = AssemblyManagerIndex.get(player.serverLevel());
             boolean immediate = (holding && !state.holding) || !state.ownsManager
                     || !player.serverLevel().dimension().location().equals(state.dimension);
-            if (immediate || state.targets != index.snapshot(player.serverLevel()))
-                sendSnapshot(player, false, true);
+            // The filtered view is player-specific and cannot share the raw index list's identity.
+            // Re-resolve names, physical owners and permissions only while displaying the HUD.
+            if (immediate || holding && player.server.overworld().getGameTime() - state.snapshot >= 20)
+                sendSnapshot(player, false, immediate);
         } else {
             state.targets = null;
             state.dimension = null;

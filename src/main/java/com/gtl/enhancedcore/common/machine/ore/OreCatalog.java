@@ -57,6 +57,10 @@ public final class OreCatalog {
     List<Route> forKey(AEItemKey k) {
         return recipes.getOrDefault(k.getItem(),List.of());
     }
+    final OreLookup.Index reverse=new OreLookup.Index();
+    List<Route> valid(AEItemKey key) {
+        return forKey(key).stream().filter(r->r.input().test(key.toStack((int)r.consume()))).toList();
+    }
     record Product(AEKey key,long amount,Content content,boolean gem) {
         double probability(int tier,GTRecipe recipe) {
             if(content.maxChance<=0 || content.chance>=content.maxChance)return 1;
@@ -99,6 +103,9 @@ public final class OreCatalog {
         recipes.values().forEach(v->v.sort(Comparator.comparingInt(Route::circuit).thenComparing(k->k.recipe.id)));
         orePrimaries=net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues().stream()
                 .filter(this::accepts).map(item->AEItemKey.of(item)).filter(Objects::nonNull).toList();
+        for(var key:orePrimaries)reverse.register(this,key);
+        for(var routes:recipes.values())for(var route:routes)for(var stack:route.input().getItems())
+            if(!stack.isEmpty()&&stack.hasTag()&&accepts(stack.getItem()))reverse.register(this,AEItemKey.of(stack));
         GTLEnhancedcore.LOGGER.info("ME Ore Center: {} routes, {} input items, {} unsupported recipes",usable,recipes.size(),ignored);
     }
     private static boolean unsupported(RecipeCapability<?> key) {

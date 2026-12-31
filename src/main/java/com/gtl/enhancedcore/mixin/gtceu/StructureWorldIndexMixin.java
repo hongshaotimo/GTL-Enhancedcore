@@ -10,8 +10,8 @@ import com.gtl.enhancedcore.common.performance.structure.StructureWorldAccess;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CopyOnWriteArraySet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -40,21 +40,27 @@ public abstract class StructureWorldIndexMixin implements StructureWorldAccess {
 
     @Inject(method = "addMapping", at = @At("HEAD"), cancellable = true, require = 1)
     private void enhancedcore$indexUniqueChunks(MultiblockState state, CallbackInfo ci) {
-        MultiblockState previous = mapping.put(state.controllerPos, state);
-        if (previous != null && previous != state) enhancedcore$removeChunkMembership(previous);
-        enhancedcore$removeChunkMembership(state);
-        LongOpenHashSet chunks = enhancedcore$memberships.add(state, state.cache.iterator());
-        for (var iterator = chunks.iterator(); iterator.hasNext();) {
-            ChunkPos chunk = new ChunkPos(iterator.nextLong());
-            chunkPosMapping.computeIfAbsent(chunk, ignored -> ConcurrentHashMap.newKeySet()).add(state);
+        // Serialize the forward and reverse index writes. Notifications can iterate a compact
+        // snapshot without locking this writer or visiting a hash table for each casing light.
+        synchronized (enhancedcore$memberships) {
+            MultiblockState previous = mapping.put(state.controllerPos, state);
+            if (previous != null && previous != state) enhancedcore$removeChunkMembership(previous);
+            enhancedcore$removeChunkMembership(state);
+            LongOpenHashSet chunks = enhancedcore$memberships.add(state, state.cache.iterator());
+            for (var iterator = chunks.iterator(); iterator.hasNext();) {
+                ChunkPos chunk = new ChunkPos(iterator.nextLong());
+                chunkPosMapping.computeIfAbsent(chunk, ignored -> new CopyOnWriteArraySet<>()).add(state);
+            }
         }
         ci.cancel();
     }
 
     @Inject(method = "removeMapping", at = @At("HEAD"), cancellable = true, require = 1)
     private void enhancedcore$removeOnlyIndexedChunks(MultiblockState state, CallbackInfo ci) {
-        mapping.remove(state.controllerPos, state);
-        enhancedcore$removeChunkMembership(state);
+        synchronized (enhancedcore$memberships) {
+            mapping.remove(state.controllerPos, state);
+            enhancedcore$removeChunkMembership(state);
+        }
         ci.cancel();
     }
 
@@ -64,6 +70,7 @@ public abstract class StructureWorldIndexMixin implements StructureWorldAccess {
         for (var iterator = chunks.iterator(); iterator.hasNext();) {
             ChunkPos chunk = new ChunkPos(iterator.nextLong());
             Set<MultiblockState> members = chunkPosMapping.get(chunk);
+            if (members == null) continue;
             members.remove(state);
             if (members.isEmpty()) chunkPosMapping.remove(chunk, members);
         }

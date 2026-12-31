@@ -1,11 +1,12 @@
 package com.gtl.enhancedcore.common.patterncut;
 
+import com.gtl.enhancedcore.common.performance.PatternBufferAccess;
+import com.gtl.enhancedcore.mixin.gtlcore.PatternCutBufferAccess;
 import com.lowdragmc.lowdraglib.misc.FluidStorage;
 import com.lowdragmc.lowdraglib.misc.FluidTransferList;
 import com.lowdragmc.lowdraglib.misc.ItemStackTransfer;
 import com.lowdragmc.lowdraglib.side.fluid.FluidStack;
 import com.lowdragmc.lowdraglib.side.fluid.IFluidTransfer;
-import com.gtl.enhancedcore.mixin.gtlcore.PatternCutBufferAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -40,26 +41,34 @@ public final class PatternCutPaste {
     private record Slot(int index, ItemStack pattern, byte cache, ItemStackTransfer items,
                         FluidTransferList fluids) {}
 
+    // Core reserves slots above the configured capacity. Its cutter visits only the visible prefix.
+    static boolean hasVisiblePattern(MEPatternBufferPartMachine buffer) {
+        var inventory = buffer.getPatternInventory();
+        int usable = PatternBufferAccess.usableSlots(buffer);
+        for (int i = 0; i < usable; i++) if (!inventory.getStackInSlot(i).isEmpty()) return true;
+        return false;
+    }
+
     public static Plan prepare(MEPatternBufferPartMachine buffer, CompoundTag payload) {
         return prepare(buffer, List.of(payload));
     }
 
     public static Plan prepare(MEPatternBufferPartMachine buffer, List<CompoundTag> payloads) {
         var access = (PatternCutBufferAccess) buffer;
+        var inventory = buffer.getPatternInventory();
+        int usable = PatternBufferAccess.usableSlots(buffer);
         List<Slot> slots = new ArrayList<>();
         int next = 0;
-        boolean hadPatterns = false;
-        for (int i = 0; i < buffer.getPatternInventory().getSlots(); i++)
-            hadPatterns |= !buffer.getPatternInventory().getStackInSlot(i).isEmpty();
         for (CompoundTag payload : payloads) {
             ListTag incoming = payload.getList("patterns", Tag.TAG_COMPOUND);
             if (incoming.isEmpty()) return failed("paste_failed");
+            if (incoming.size() > usable - next) return failed("no_capacity");
             for (int i = 0; i < incoming.size(); i++) {
-                while (next < buffer.getPatternInventory().getSlots()
-                        && (!buffer.getPatternInventory().getStackInSlot(next).isEmpty()
+                while (next < usable
+                        && (!inventory.getStackInSlot(next).isEmpty()
                         || hasItems(access.enhancedcore$cutItems()[next])
                         || hasFluids(access.enhancedcore$cutFluids()[next]))) next++;
-                if (next >= buffer.getPatternInventory().getSlots()) return failed("no_capacity");
+                if (next >= usable) return failed("no_capacity");
                 CompoundTag entry = incoming.getCompound(i);
                 ItemStack pattern = readItem(entry.getCompound("pattern"));
                 if (pattern.isEmpty()) return failed("paste_failed");
@@ -87,7 +96,7 @@ public final class PatternCutPaste {
             result = mergeFluids(tanks, payload, "sharedCatalystTank");
             if (result != Merge.OK) return failed(result.reason);
         }
-        boolean inheritName = !hadPatterns && buffer.getCustomName().isBlank();
+        boolean inheritName = !hasVisiblePattern(buffer) && buffer.getCustomName().isBlank();
         String sourceName = payloads.isEmpty() ? "" : payloads.getFirst().getString("name");
         boolean keepByProduct = access.enhancedcore$keepByProduct()
                 || payloads.stream().anyMatch(payload -> payload.getBoolean("keepByProduct"));

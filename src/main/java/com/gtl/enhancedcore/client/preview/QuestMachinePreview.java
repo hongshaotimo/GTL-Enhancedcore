@@ -55,12 +55,12 @@ public final class QuestMachinePreview {
     private record Display(String link, ResourceLocation machine) {}
     // Only these links may request geometry. Never resolve arbitrary machines supplied by a quest file.
     private static final Map<Long, Display> DISPLAYS = Map.ofEntries(
-            Map.entry(0x788FB2D4EABACF18L, new Display("#5CE50DDC960340D8", new ResourceLocation("gtceu:primitive_blast_furnace"))),
+            Map.entry(0x788FB2D4EABACF18L, new Display("#4A96F99E9B466799", new ResourceLocation("gtceu:ulv_fragment_world_collection_machine"))),
             Map.entry(0x396EC5E3BC3FE314L, new Display("#19A588E594BEF4E9", new ResourceLocation("gtl_enhancedcore:industrial_steam_platform"))),
             Map.entry(0x60BA9706123A0538L, new Display("#07D0D7005DA4F446", new ResourceLocation("gtceu:electric_blast_furnace"))),
             Map.entry(0x5BE61467767CD2D5L, new Display("#24472A24B4F47B93", new ResourceLocation("gtl_enhancedcore:basic_ore_processing_plant"))),
-            Map.entry(0x65B7D8575F62632FL, new Display("#0752A7F2C67CDF76", new ResourceLocation("gtceu:desulfurizer"))),
-            Map.entry(0x101C3C3848E97273L, new Display("#57079E571BBB7F1D", new ResourceLocation("gtl_enhancedcore:platinum_refining_matrix"))),
+            Map.entry(0x65B7D8575F62632FL, new Display("#027197A71E630966", new ResourceLocation("gtceu:vacuum_freezer"))),
+            Map.entry(0x101C3C3848E97273L, new Display("#650980AB3D2A6AF6", new ResourceLocation("gtceu:large_gas_collector"))),
             Map.entry(0x06D08E7D80EB667FL, new Display("#7F8C2ECC7CE2BF20", new ResourceLocation("gtceu:assembly_line"))),
             Map.entry(0x5BC229BEA6EC2A7AL, new Display("#118FDF6D9F868002", new ResourceLocation("gtl_enhancedcore:fusion_reactor_series"))),
             Map.entry(0x2298132DC3A54119L, new Display("#147CF724BD94F283", new ResourceLocation("gtl_enhancedcore:neutron_control_factory"))),
@@ -220,6 +220,7 @@ public final class QuestMachinePreview {
         private final boolean[] visible = new boolean[SIDES.length];
         private final WaterSurface water = new WaterSurface();
         private final int w, h, d;
+        private final boolean multiblock;
         private BlockPos controllerPos;
         private final ArrayList<BlockPos> machines = new ArrayList<>();
         private final ArrayList<BlockPos> parts = new ArrayList<>();
@@ -238,10 +239,18 @@ public final class QuestMachinePreview {
 
         Bake(ResourceLocation id) {
             this.id = id;
-            if (!(GTRegistries.MACHINES.get(id) instanceof MultiblockMachineDefinition definition))
-                throw new IllegalArgumentException("Missing multiblock " + id);
+            var definition = GTRegistries.MACHINES.get(id);
+            if (definition == null) throw new IllegalArgumentException("Missing machine " + id);
             controller = definition.getBlock();
-            page = preview(definition, id);
+            if (definition instanceof MultiblockMachineDefinition multi) {
+                multiblock = true;
+                page = preview(multi, id);
+            } else {
+                // Let place() create the private block entity, just like a real controller cell.
+                multiblock = false;
+                var block = new BlockInfo(controller.defaultBlockState(), false);
+                page = new PreviewGeometry.Page(new BlockInfo[][][] {{{block}}}, 1, 1, null, null, 1);
+            }
             var cells = page.source();
             h = cells == null ? page.height() : cells[0].length;
             d = cells == null ? page.depth() : cells[0][0].length;
@@ -304,7 +313,7 @@ public final class QuestMachinePreview {
             frames++;
             if (!linked) {
                 if (!populate(deadline)) return false;
-                if (!linkParts(deadline)) return false;
+                if (multiblock && !linkParts(deadline)) return false;
                 float angle = d > w * 1.5f ? 1.05f : w > d * 1.5f ? .43f : .59f;
                 yaw -= angle;
                 sinYaw = (float) Math.sin(yaw);

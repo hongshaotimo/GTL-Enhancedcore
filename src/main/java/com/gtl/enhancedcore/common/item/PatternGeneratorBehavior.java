@@ -41,7 +41,12 @@ public final class PatternGeneratorBehavior implements IItemUIFactory, IItemLife
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
-        if (!PatternGeneratorSettings.load(stack).transferArmed) return InteractionResult.PASS;
+        if (!PatternGeneratorSettings.load(stack).transferArmed) {
+            if (context.getPlayer() == null || !context.getPlayer().isShiftKeyDown()) return InteractionResult.PASS;
+            if (context.getPlayer() instanceof ServerPlayer player)
+                com.gtl.enhancedcore.common.processreview.PatternLookup.bind(player, context);
+            return InteractionResult.SUCCESS;
+        }
         if (context.getPlayer() instanceof ServerPlayer player) PatternGeneratorTransfer.begin(player, context);
         return InteractionResult.SUCCESS;
     }

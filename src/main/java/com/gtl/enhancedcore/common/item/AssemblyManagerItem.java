@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.common.item;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.assembly.AssemblyMirrorNetwork;
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -52,9 +53,9 @@ public final class AssemblyManagerItem extends Item {
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.usage").withStyle(ChatFormatting.DARK_AQUA));
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.mirror_usage").withStyle(ChatFormatting.WHITE));
-        tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.markers").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.markers",
+                Component.keybind("key.gtl_enhancedcore.assembly_teleport")).withStyle(ChatFormatting.WHITE));
         tooltip.add(Component.translatable("item.gtl_enhancedcore.assembly_manager.range").withStyle(ChatFormatting.WHITE));
-        tooltip.add(com.gtl.enhancedcore.common.util.PlayerTooltipStyles.rainbow(
-                com.gtl.enhancedcore.common.util.TooltipPolicy.CREDIT_KEY));
+        PlayerTooltipStyles.appendCredit(tooltip);
     }
 }

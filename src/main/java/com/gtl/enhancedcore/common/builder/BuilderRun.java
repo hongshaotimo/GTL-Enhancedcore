@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.builder;
 
+import appeng.api.stacks.AEItemKey;
+
 import com.gtl.enhancedcore.common.util.BlockReplacementTransaction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -103,7 +105,7 @@ final class BuilderRun {
     int progress() { return (int) (done * 100L / plan.size()); }
     int placed() { return done; }
 
-    static List<BuilderWire.Need> missing(BuilderSupply supply, Map<Item, Integer> required) {
+    static List<BuilderWire.Need> missing(BuilderSupply supply, Map<AEItemKey, Integer> required) {
         List<BuilderWire.Need> needs = new ArrayList<>();
         required.forEach((item, count) -> {
             int missing = count - supply.extract(item, count, true);
@@ -290,13 +292,13 @@ final class BuilderRun {
         if (!BuilderSupply.allowed(level, player, pos, true)) return false;
         if (!level.getBlockState(pos).isAir()) {
             if (!plan.alreadyFits(entry)) return false;
-            if (!creative) builder.release(entry.item(), true);
+            if (!creative) builder.release(entry.material(), true);
             return true;
         }
         var state = entry.state();
         if (!state.canSurvive(level, pos) || !level.isUnobstructed(state, pos, CollisionContext.empty())) return false;
-        var result = BlockReplacementTransaction.replace(level, player, pos, state, new ItemStack(entry.item()),
-                () -> !builder.wasInterrupted(this) && (creative || builder.release(entry.item(), false)));
+        var result = BlockReplacementTransaction.replace(level, player, pos, state, entry.material().toStack(),
+                () -> !builder.wasInterrupted(this) && (creative || builder.release(entry.material(), false)));
         return result == BlockReplacementTransaction.Result.PLACED || result == BlockReplacementTransaction.Result.PLACED_WITH_WARNING;
     }
 }

@@ -39,6 +39,8 @@ public final class PatternGeneratorSettings {
     public CompoundTag transferConfiguration = new CompoundTag();
     public UUID generatorId;
     public boolean transferArmed;
+    public boolean onlyMissing;
+    public long queueNetwork;
 
     public static PatternGeneratorSettings load(ItemStack tool) {
         var result = new PatternGeneratorSettings();
@@ -55,7 +57,10 @@ public final class PatternGeneratorSettings {
         // Legacy 0 was advertised as unrestricted. The new schema separates it from no circuit.
         circuit = tag.contains("circuit") ? tag.getInt("circuit") : PatternGeneratorFilter.ANY_CIRCUIT;
         if (!current && circuit == 0) circuit = PatternGeneratorFilter.ANY_CIRCUIT;
-        circuit = Math.max(PatternGeneratorFilter.ANY_CIRCUIT, Math.min(32, circuit));
+        if (tag.getInt("schema") < 7 && circuit == 0) circuit = PatternGeneratorFilter.NO_CIRCUIT;
+        circuit = Math.max(PatternGeneratorFilter.NO_CIRCUIT, Math.min(32, circuit));
+        onlyMissing = tag.getBoolean("onlyMissing");
+        queueNetwork = tag.getLong("queueNetwork");
         inputWhite = limit(tag.getString("inputsWhite"));
         outputWhite = limit(tag.getString("outputsWhite"));
         readSlots(tag.getList("inputIncludes", Tag.TAG_COMPOUND), inputInclude);
@@ -89,7 +94,9 @@ public final class PatternGeneratorSettings {
 
     public CompoundTag write() {
         var tag = new CompoundTag();
-        tag.putInt("schema", 6);
+        tag.putInt("schema", 7);
+        tag.putBoolean("onlyMissing",onlyMissing);
+        if (queueNetwork!=0 && (!pending.isEmpty() || !transferRecipes.isEmpty())) tag.putLong("queueNetwork",queueNetwork);
         tag.put("machine", machine.save(new CompoundTag()));
         tag.putString("recipeType", recipeType);
         tag.putInt("circuit", circuit);
@@ -187,6 +194,7 @@ public final class PatternGeneratorSettings {
         CompoundTag tag = write();
         tag.remove("pending"); tag.remove("generatorId"); tag.remove("transferArmed");
         tag.remove("transferRecipes"); tag.remove("transferConfiguration");
+        tag.remove("queueNetwork");
         return tag;
     }
 
@@ -194,6 +202,7 @@ public final class PatternGeneratorSettings {
         var safe = config.copy();
         safe.remove("pending"); safe.remove("generatorId"); safe.remove("transferArmed");
         safe.remove("transferRecipes"); safe.remove("transferConfiguration");
+        safe.remove("queueNetwork");
         UUID identity = generatorId;
         read(safe);
         generatorId = identity;
