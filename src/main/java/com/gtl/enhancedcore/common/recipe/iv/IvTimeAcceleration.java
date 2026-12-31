@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.recipe.iv;
 
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalRecipeLogic;
@@ -16,11 +18,14 @@ public final class IvTimeAcceleration {
         if (logic instanceof ExoticChemicalRecipeLogic || logic.getMachine().isRemote() || !IvMachineScope.crossRecipeEnabled(logic.getMachine())
                 || !logic.isWorkingEnabled() || !logic.isWorking()) return false;
         int steps = IvTimeAccelerationBudget.steps(logic.getDuration(), logic.getProgress());
-        return IvTimeAccelerationBudget.run(steps, () -> cost(logic),
-                amount -> WirelessEnergyManager.addEUToGlobalEnergyMap(player, amount.negate(), logic.getMachine()),
-                amount -> WirelessEnergyManager.addEUToGlobalEnergyMap(player, amount, logic.getMachine()),
+        GridFlow.Receipt[] fee = {null};
+        try (var scope = GridFlow.enter(logic.getMachine())) {
+            return IvTimeAccelerationBudget.run(steps, () -> cost(logic),
+                amount -> (fee[0] = new GridFlow.Receipt()).pay(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(player, amount.negate(), logic.getMachine())),
+                amount -> fee[0].refund(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(player, amount, logic.getMachine())),
                 () -> logic instanceof IvRecipeLogic own ? own.accelerateTick()
                         : logic instanceof IvNativeAccess nativeAccess && nativeAccess.iv$engine().accelerateTick());
+        }
     }
 
     private static BigInteger cost(RecipeLogic logic) {

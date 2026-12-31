@@ -8,7 +8,7 @@ public final class StructureSearchBackoff {
     private boolean delayed;
     private volatile boolean urgent;
 
-    private boolean building;
+    private boolean building, buildProbe;
     private boolean searching;
     private boolean pending;
     private boolean available = true;
@@ -43,7 +43,15 @@ public final class StructureSearchBackoff {
     public synchronized void endTerminalBuild() {
         if (!building) return;
         building = false;
+        buildProbe = true;
         wake();
+    }
+
+    /** A long terminal build can outlast the original placement tickets. Consume once. */
+    public synchronized boolean takeBuildProbe() {
+        boolean pendingProbe = buildProbe;
+        buildProbe = false;
+        return pendingProbe;
     }
 
     public synchronized void load() { available = true; searching = false; requiresFormation = true; wake(); }
@@ -53,7 +61,7 @@ public final class StructureSearchBackoff {
     public synchronized boolean requiresFormation() { return requiresFormation; }
 
     /** Called by the actual native callback, including a successful manual/event-driven rebuild. */
-    public synchronized void formationCompleted() { requiresFormation = false; wake(); urgent = false; }
+    public synchronized void formationCompleted() { buildProbe = false; requiresFormation = false; wake(); urgent = false; }
 
     public synchronized boolean current(long token) { return available && revision == token; }
     public synchronized void lockBusy() { searching = false; }

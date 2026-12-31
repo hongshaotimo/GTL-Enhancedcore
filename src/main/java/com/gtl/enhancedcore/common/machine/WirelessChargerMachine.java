@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.machine;
 
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.capability.GTCapabilityHelper;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
@@ -271,12 +273,13 @@ public class WirelessChargerMachine extends TieredMachine implements IMachineLif
                        continue;
                     }
 
-                    if (WirelessEnergyManager.addEUToGlobalEnergyMap(
-                            this.userId, BigInteger.valueOf(-needed), this)) {
+                    var receipt = new GridFlow.Receipt();
+                    if (receipt.pay(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(
+                            this.userId, BigInteger.valueOf(-needed), this))) {
                         long accepted = Math.max(0L, Math.min(needed, ec.addEnergy(needed)));
                         if (accepted < needed) {
-                            WirelessEnergyManager.addEUToGlobalEnergyMap(
-                                    this.userId, BigInteger.valueOf(needed - accepted), this);
+                            receipt.refund(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(
+                                    this.userId, BigInteger.valueOf(needed - accepted), this));
                         }
                         distributed = saturatingAdd(distributed, accepted);
                    }

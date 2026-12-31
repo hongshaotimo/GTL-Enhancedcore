@@ -116,6 +116,8 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
                 }
             }
         }
+        if ("com.gtl.enhancedcore.mixin.parallelcheck.OrdinaryStockMixin".equals(mixinClassName))
+            com.gtl.enhancedcore.common.parallelcheck.OrdinaryStockBinding.bind(targetClass);
         OverlimitCraftingHostBinding.postApply(targetClass, mixinClassName);
         ExPatternTerminalExtras.postApply(targetClassName, targetClass, mixinClassName);
         MultiblockPreviewLaziness.postApply(targetClassName, targetClass, mixinClassName);

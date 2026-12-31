@@ -24,6 +24,21 @@ public abstract class ChunkButtonMixin extends Widget {
         super(panel);
     }
 
+    @Inject(method = "drawBackground", at = @At("RETURN"), require = 1)
+    private void enhancedcore$machineTier(GuiGraphics g, Theme theme, int x, int y, int w, int h, CallbackInfo ci) {
+        int grade = com.gtl.enhancedcore.common.chunk.MachineChunkMap.grade(chunkPos.x(), chunkPos.z());
+        if (grade == 0) return;
+        int size = Math.max(2, Math.min(w, h) / 3);
+        g.fill(x, y, x + size + 1, y + size + 1, 0xff141719);
+        g.fill(x, y, x + size, y + size, grade == 31 ? 0xffef635b : grade == 32 ? 0xffffcb54 : 0xff62b9f6);
+    }
+
+    @Inject(method = "addMouseOverText", at = @At("RETURN"), require = 1)
+    private void enhancedcore$machineHint(dev.ftb.mods.ftblibrary.util.TooltipList tooltip, CallbackInfo ci) {
+        int grade = com.gtl.enhancedcore.common.chunk.MachineChunkMap.grade(chunkPos.x(), chunkPos.z());
+        if (grade != 0) tooltip.add(net.minecraft.network.chat.Component.translatable("gtl_enhancedcore.machine_land." + grade));
+    }
+
     /** Upstream setSize(16, 16): follow the 31x31 layout tile size. */
     @ModifyConstant(method = "<init>", constant = @Constant(intValue = 16), require = 2)
     private int gtlEnhancedcore$tileSize(int original) {

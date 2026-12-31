@@ -41,14 +41,18 @@ public final class WirelessMachineRegistration {
                     .rotationState(RotationState.NON_Y_AXIS)
                     .tier(tier)
                     .tooltipBuilder(MachineTooltips.create("crystal_resonator", Map.of(
-                            "tooltip.gtl_enhancedcore.crystal_resonator.rate", new Object[]{generation},
-                            "tooltip.gtl_enhancedcore.crystal_resonator.detail", new Object[]{voltage, amperage},
-                            "tooltip.gtl_enhancedcore.crystal_resonator.buffer", new Object[]{capacity})))
+                            "tooltip.gtl_enhancedcore.crystal_resonator.rate", new Object[]{grouped(generation)},
+                            "tooltip.gtl_enhancedcore.crystal_resonator.detail", new Object[]{grouped(voltage), grouped(amperage)},
+                            "tooltip.gtl_enhancedcore.crystal_resonator.buffer", new Object[]{grouped(capacity)})))
                     .register();
             defs[tier] = def;
             GTLEnhancedcore.LOGGER.debug("Registered {}-crystal_resonator (id: {})", tierName, def.getId());
         }
         return defs;
+    }
+
+    private static String grouped(long value) {
+        return String.format(Locale.ROOT, "%,d", value);
     }
 
     public static MachineDefinition[] registerWirelessChargers() {
@@ -66,7 +70,8 @@ public final class WirelessMachineRegistration {
                     .renderer(() -> new com.gtl.enhancedcore.client.renderer.machine.WirelessChargerRenderer(tier))
                     .hasTESR(true)
                     .tooltipBuilder(MachineTooltips.create("wireless_charger", Map.of(
-                            "tooltip.gtl_enhancedcore.wireless_charger.power", new Object[]{GTValues.VN[tier]},
+                            "tooltip.gtl_enhancedcore.wireless_charger.power",
+                            new Object[]{GTValues.VN[tier], WirelessChargerMachine.chunkCount()},
                             "tooltip.gtl_enhancedcore.wireless_charger.scan", new Object[]{20})))
                     .register();
             defs[tier] = def;
