@@ -1,32 +1,24 @@
 {
+  "afterlight": {
+    "sounds": [
+      {"name": "gtl_enhancedcore:afterlight/film", "stream": true}
+    ]
+  },
   "draconic_ambience": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_ambience",
     "sounds": [
-      {
-        "name": "minecraft:block/respawn_anchor/ambient1",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "minecraft:block/respawn_anchor/ambient2",
-        "attenuation_distance": 72
-      },
-      {
-        "name": "minecraft:block/respawn_anchor/ambient3",
-        "attenuation_distance": 72
-      }
+      {"name": "minecraft:block/respawn_anchor/ambient1", "attenuation_distance": 72},
+      {"name": "minecraft:block/respawn_anchor/ambient2", "attenuation_distance": 72},
+      {"name": "minecraft:block/respawn_anchor/ambient3", "attenuation_distance": 72}
     ]
   },
   "draconic_pull": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_pull",
-    "sounds": [
-      "gtl_enhancedcore:draconic/pull"
-    ]
+    "sounds": ["gtl_enhancedcore:draconic/pull"]
   },
   "draconic_implosion": {
     "subtitle": "subtitles.gtl_enhancedcore.draconic_implosion",
-    "sounds": [
-      "gtl_enhancedcore:draconic/implosion"
-    ]
+    "sounds": ["gtl_enhancedcore:draconic/implosion"]
   },
   "sky_fold": {
     "subtitle": "subtitles.gtl_enhancedcore.sky_fold",
@@ -88,396 +80,480 @@
       "gtl_enhancedcore:sky/prism"
     ]
   },
-  "afterlight": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:afterlight/film",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ev.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ev_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ev.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ev_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ev.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ev_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.hv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/hv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.hv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/hv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.hv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/hv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.iv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/iv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.iv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/iv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.iv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/iv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.luv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/luv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.luv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/luv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.luv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/luv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.lv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/lv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.lv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/lv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.lv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/lv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.max.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/max_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.max.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/max_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.max.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/max_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.mv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/mv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.mv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/mv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.mv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/mv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.opv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/opv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.opv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/opv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.opv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/opv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.over.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/over_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.over.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/over_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.over.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/over_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uev.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uev_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uev.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uev_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uev.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uev_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uhv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uhv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uhv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uhv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uhv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uhv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uiv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uiv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uiv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uiv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uiv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uiv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ulv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ulv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ulv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ulv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.ulv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/ulv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uxv.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uxv_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uxv.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uxv_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.uxv.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/uxv_c",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.zpm.a": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/zpm_a",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.zpm.b": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/zpm_b",
-        "stream": true
-      }
-    ]
-  },
-  "music.voltage.zpm.c": {
-    "sounds": [
-      {
-        "name": "gtl_enhancedcore:music/voltage/zpm_c",
-        "stream": true
-      }
-    ]
-  }
+  "music.voltage.ulv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ulv_a", "stream": true}]},
+  "music.voltage.ulv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ulv_b", "stream": true}]},
+  "music.voltage.ulv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ulv_c", "stream": true}]},
+  "music.voltage.lv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/lv_a", "stream": true}]},
+  "music.voltage.lv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/lv_b", "stream": true}]},
+  "music.voltage.lv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/lv_c", "stream": true}]},
+  "music.voltage.mv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/mv_a", "stream": true}]},
+  "music.voltage.mv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/mv_b", "stream": true}]},
+  "music.voltage.mv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/mv_c", "stream": true}]},
+  "music.voltage.hv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/hv_a", "stream": true}]},
+  "music.voltage.hv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/hv_b", "stream": true}]},
+  "music.voltage.hv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/hv_c", "stream": true}]},
+  "music.voltage.ev.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ev_a", "stream": true}]},
+  "music.voltage.ev.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ev_b", "stream": true}]},
+  "music.voltage.ev.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/ev_c", "stream": true}]},
+  "music.voltage.iv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/iv_a", "stream": true}]},
+  "music.voltage.iv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/iv_b", "stream": true}]},
+  "music.voltage.iv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/iv_c", "stream": true}]},
+  "music.voltage.luv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/luv_a", "stream": true}]},
+  "music.voltage.luv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/luv_b", "stream": true}]},
+  "music.voltage.luv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/luv_c", "stream": true}]},
+  "music.voltage.zpm.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/zpm_a", "stream": true}]},
+  "music.voltage.zpm.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/zpm_b", "stream": true}]},
+  "music.voltage.zpm.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/zpm_c", "stream": true}]},
+  "music.voltage.uv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uv_a", "stream": true}]},
+  "music.voltage.uv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uv_b", "stream": true}]},
+  "music.voltage.uv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uv_c", "stream": true}]},
+  "music.voltage.uhv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uhv_a", "stream": true}]},
+  "music.voltage.uhv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uhv_b", "stream": true}]},
+  "music.voltage.uhv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uhv_c", "stream": true}]},
+  "music.voltage.uev.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uev_a", "stream": true}]},
+  "music.voltage.uev.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uev_b", "stream": true}]},
+  "music.voltage.uev.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uev_c", "stream": true}]},
+  "music.voltage.uiv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uiv_a", "stream": true}]},
+  "music.voltage.uiv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uiv_b", "stream": true}]},
+  "music.voltage.uiv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uiv_c", "stream": true}]},
+  "music.voltage.uxv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uxv_a", "stream": true}]},
+  "music.voltage.uxv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uxv_b", "stream": true}]},
+  "music.voltage.uxv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/uxv_c", "stream": true}]},
+  "music.voltage.opv.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/opv_a", "stream": true}]},
+  "music.voltage.opv.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/opv_b", "stream": true}]},
+  "music.voltage.opv.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/opv_c", "stream": true}]},
+  "music.voltage.max.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/max_a", "stream": true}]},
+  "music.voltage.max.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/max_b", "stream": true}]},
+  "music.voltage.max.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/max_c", "stream": true}]},
+  "music.voltage.over.a": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/over_a", "stream": true}]},
+  "music.voltage.over.b": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/over_b", "stream": true}]},
+  "music.voltage.over.c": {"sounds": [{"name": "gtl_enhancedcore:music/voltage/over_c", "stream": true}]},
+  "machine.steam_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/steam_boiler", "attenuation_distance": 40}]},
+  "machine.steam_solar_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/steam_solar_boiler", "attenuation_distance": 40}]},
+  "machine.steam_solid_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/steam_solid_boiler", "attenuation_distance": 40}]},
+  "machine.steam_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/steam_furnace", "attenuation_distance": 40}]},
+  "machine.steam_alloy_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/steam_alloy_smelter", "attenuation_distance": 40}]},
+  "machine.steam_forge_hammer": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/steam_forge_hammer", "attenuation_distance": 40}]},
+  "machine.steam_compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/steam_compressor", "attenuation_distance": 40}]},
+  "machine.steam_macerator": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/steam_macerator", "attenuation_distance": 40}]},
+  "machine.steam_rock_crusher": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/steam_rock_crusher", "attenuation_distance": 40}]},
+  "machine.steam_extractor": {"subtitle": "subtitles.gtl_enhancedcore.machine.piston", "sounds": [{"name": "gtl_enhancedcore:machine/steam_extractor", "attenuation_distance": 40}]},
+  "machine.steam_miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/steam_miner", "attenuation_distance": 40}]},
+  "machine.steam_mixer": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/steam_mixer", "attenuation_distance": 40}]},
+  "machine.steam_ore_washer": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/steam_ore_washer", "attenuation_distance": 40}]},
+  "machine.steam_bath": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/steam_bath", "attenuation_distance": 40}]},
+  "machine.large_steam_centrifuge": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_centrifuge", "attenuation_distance": 40}]},
+  "machine.large_steam_circuit_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_circuit_assembler", "attenuation_distance": 40}]},
+  "machine.industrial_steam_platform": {"subtitle": "subtitles.gtl_enhancedcore.machine.piston", "sounds": [{"name": "gtl_enhancedcore:machine/industrial_steam_platform", "attenuation_distance": 40}]},
+  "machine.large_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/large_boiler", "attenuation_distance": 40}]},
+  "machine.dimensionally_transcendent_steam_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_steam_boiler", "attenuation_distance": 58}]},
+  "machine.dimensionally_transcendent_steam_oven": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_steam_oven", "attenuation_distance": 40}]},
+  "machine.primitive_void_ore": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/primitive_void_ore", "attenuation_distance": 40}]},
+  "machine.motor": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/motor", "attenuation_distance": 40}]},
+  "machine.fisher": {"subtitle": "subtitles.gtl_enhancedcore.machine.catch", "sounds": [{"name": "gtl_enhancedcore:machine/fisher", "attenuation_distance": 40}]},
+  "machine.item_collector": {"subtitle": "subtitles.gtl_enhancedcore.machine.vacuum", "sounds": [{"name": "gtl_enhancedcore:machine/item_collector", "attenuation_distance": 40}]},
+  "machine.block_breaker": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/block_breaker", "attenuation_distance": 40}]},
+  "machine.pump": {"subtitle": "subtitles.gtl_enhancedcore.machine.pump", "sounds": [{"name": "gtl_enhancedcore:machine/pump", "attenuation_distance": 40}]},
+  "machine.primitive_pump": {"subtitle": "subtitles.gtl_enhancedcore.machine.pump", "sounds": [{"name": "gtl_enhancedcore:machine/primitive_pump", "attenuation_distance": 40}]},
+  "machine.primitive_magic_energy": {"subtitle": "subtitles.gtl_enhancedcore.machine.resonate", "sounds": [{"name": "gtl_enhancedcore:machine/primitive_magic_energy", "attenuation_distance": 40}]},
+  "machine.wireless_charging_station": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/wireless_charging_station", "attenuation_distance": 40}]},
+  "machine.bender": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/bender", "attenuation_distance": 40}]},
+  "machine.compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/compressor", "attenuation_distance": 40}]},
+  "machine.forming_press": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/forming_press", "attenuation_distance": 40}]},
+  "machine.forge_hammer": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/forge_hammer", "attenuation_distance": 40}]},
+  "machine.large_material_press": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/large_material_press", "attenuation_distance": 40}]},
+  "machine.mega_presser": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/mega_presser", "attenuation_distance": 46}]},
+  "machine.wiremill": {"subtitle": "subtitles.gtl_enhancedcore.machine.mill", "sounds": [{"name": "gtl_enhancedcore:machine/wiremill", "attenuation_distance": 40}]},
+  "machine.large_wiremill": {"subtitle": "subtitles.gtl_enhancedcore.machine.mill", "sounds": [{"name": "gtl_enhancedcore:machine/large_wiremill", "attenuation_distance": 40}]},
+  "machine.mega_wiremill": {"subtitle": "subtitles.gtl_enhancedcore.machine.mill", "sounds": [{"name": "gtl_enhancedcore:machine/mega_wiremill", "attenuation_distance": 48}]},
+  "machine.lathe": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/lathe", "attenuation_distance": 40}]},
+  "machine.cutter": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/cutter", "attenuation_distance": 40}]},
+  "machine.large_cutter": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/large_cutter", "attenuation_distance": 40}]},
+  "machine.extruder": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/extruder", "attenuation_distance": 40}]},
+  "machine.field_extruder_factory": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/field_extruder_factory", "attenuation_distance": 40}]},
+  "machine.plasma_machine_tool": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/plasma_machine_tool", "attenuation_distance": 40}]},
+  "machine.canner": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/canner", "attenuation_distance": 40}]},
+  "machine.mega_canner": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/mega_canner", "attenuation_distance": 40}]},
+  "machine.packer": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/packer", "attenuation_distance": 40}]},
+  "machine.large_packer": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/large_packer", "attenuation_distance": 40}]},
+  "machine.disassembly": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/disassembly", "attenuation_distance": 40}]},
+  "machine.large_recycler": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/large_recycler", "attenuation_distance": 40}]},
+  "machine.macerator": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/macerator", "attenuation_distance": 40}]},
+  "machine.rock_breaker": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/rock_breaker", "attenuation_distance": 40}]},
+  "machine.large_maceration_tower": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/large_maceration_tower", "attenuation_distance": 40}]},
+  "machine.large_rock_crusher": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/large_rock_crusher", "attenuation_distance": 40}]},
+  "machine.sifter": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/sifter", "attenuation_distance": 40}]},
+  "machine.isa_mill": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/isa_mill", "attenuation_distance": 40}]},
+  "machine.miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/miner", "attenuation_distance": 40}]},
+  "machine.large_miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/large_miner", "attenuation_distance": 40}]},
+  "machine.digital_miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/digital_miner", "attenuation_distance": 40}]},
+  "machine.void_miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/void_miner", "attenuation_distance": 40}]},
+  "machine.large_void_miner": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/large_void_miner", "attenuation_distance": 40}]},
+  "machine.tectonic_fault_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/tectonic_fault_generator", "attenuation_distance": 69}]},
+  "machine.integrated_ore_processor": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/integrated_ore_processor", "attenuation_distance": 40}]},
+  "machine.advanced_integrated_ore_processor": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_integrated_ore_processor", "attenuation_distance": 40}]},
+  "machine.basic_ore_processing_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/basic_ore_processing_plant", "attenuation_distance": 40}]},
+  "machine.me_ore_processing_center": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/me_ore_processing_center", "attenuation_distance": 40}]},
+  "machine.space_ore_processor": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/space_ore_processor", "attenuation_distance": 40}]},
+  "machine.slaughterhouse": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/slaughterhouse", "attenuation_distance": 40}]},
+  "machine.assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/assembler", "attenuation_distance": 40}]},
+  "machine.large_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/large_assembler", "attenuation_distance": 40}]},
+  "machine.precision_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/precision_assembler", "attenuation_distance": 40}]},
+  "machine.circuit_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/circuit_assembler", "attenuation_distance": 40}]},
+  "machine.large_circuit_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/large_circuit_assembler", "attenuation_distance": 40}]},
+  "machine.circuit_assembly_line": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/circuit_assembly_line", "attenuation_distance": 40}]},
+  "machine.pcb_factory": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/pcb_factory", "attenuation_distance": 38}]},
+  "machine.component_assembly_line": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/component_assembly_line", "attenuation_distance": 40}]},
+  "machine.assembly_line": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/assembly_line", "attenuation_distance": 40}]},
+  "machine.advanced_assembly_line": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_assembly_line", "attenuation_distance": 44}]},
+  "machine.suprachronal_assembly_line": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/suprachronal_assembly_line", "attenuation_distance": 58}]},
+  "machine.circuit_resonatic_assemble": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/circuit_resonatic_assemble", "attenuation_distance": 40}]},
+  "machine.laser_engraver": {"subtitle": "subtitles.gtl_enhancedcore.machine.beam", "sounds": [{"name": "gtl_enhancedcore:machine/laser_engraver", "attenuation_distance": 40}]},
+  "machine.large_engraving_laser": {"subtitle": "subtitles.gtl_enhancedcore.machine.beam", "sounds": [{"name": "gtl_enhancedcore:machine/large_engraving_laser", "attenuation_distance": 40}]},
+  "machine.precision_laser_engraver": {"subtitle": "subtitles.gtl_enhancedcore.machine.beam", "sounds": [{"name": "gtl_enhancedcore:machine/precision_laser_engraver", "attenuation_distance": 40}]},
+  "machine.dimensional_focus_engraving_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.beam", "sounds": [{"name": "gtl_enhancedcore:machine/dimensional_focus_engraving_array", "attenuation_distance": 40}]},
+  "machine.photon_matrix_etch": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/photon_matrix_etch", "attenuation_distance": 40}]},
+  "machine.scanner": {"subtitle": "subtitles.gtl_enhancedcore.machine.scan", "sounds": [{"name": "gtl_enhancedcore:machine/scanner", "attenuation_distance": 40}]},
+  "machine.research_station": {"subtitle": "subtitles.gtl_enhancedcore.machine.scan", "sounds": [{"name": "gtl_enhancedcore:machine/research_station", "attenuation_distance": 40}]},
+  "machine.world_data_scanner": {"subtitle": "subtitles.gtl_enhancedcore.machine.scan", "sounds": [{"name": "gtl_enhancedcore:machine/world_data_scanner", "attenuation_distance": 40}]},
+  "machine.molecular_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/molecular_assembler", "attenuation_distance": 40}]},
+  "machine.computation": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/computation", "attenuation_distance": 40}]},
+  "machine.super_computation": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/super_computation", "attenuation_distance": 40}]},
+  "machine.causality_terminal": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/causality_terminal", "attenuation_distance": 55}]},
+  "machine.cleanroom": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/cleanroom", "attenuation_distance": 40}]},
+  "machine.magic_manufacturer": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/magic_manufacturer", "attenuation_distance": 40}]},
+  "machine.nightmare_crafting": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/nightmare_crafting", "attenuation_distance": 40}]},
+  "machine.sps_crafting": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/sps_crafting", "attenuation_distance": 40}]},
+  "machine.advanced_sps_crafting": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_sps_crafting", "attenuation_distance": 40}]},
+  "machine.dragon_egg_copier": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/dragon_egg_copier", "attenuation_distance": 40}]},
+  "machine.claim_replacement_terminal": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/claim_replacement_terminal", "attenuation_distance": 40}]},
+  "machine.chemical_bath": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_bath", "attenuation_distance": 40}]},
+  "machine.chemical_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_reactor", "attenuation_distance": 40}]},
+  "machine.large_chemical_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_chemical_reactor", "attenuation_distance": 40}]},
+  "machine.chemical_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_plant", "attenuation_distance": 40}]},
+  "machine.large_chemical_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_chemical_plant", "attenuation_distance": 40}]},
+  "machine.dimensionally_transcendent_chemical_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_chemical_plant", "attenuation_distance": 40}]},
+  "machine.chemical_distort": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_distort", "attenuation_distance": 40}]},
+  "machine.exotic_chemical_complex": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/exotic_chemical_complex", "attenuation_distance": 40}]},
+  "machine.petrochemical_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/petrochemical_plant", "attenuation_distance": 40}]},
+  "machine.cracker": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/cracker", "attenuation_distance": 40}]},
+  "machine.distillery": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/distillery", "attenuation_distance": 40}]},
+  "machine.distillation_tower": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/distillation_tower", "attenuation_distance": 40}]},
+  "machine.mega_distillery": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/mega_distillery", "attenuation_distance": 40}]},
+  "machine.wood_distillation": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/wood_distillation", "attenuation_distance": 40}]},
+  "machine.autoclave": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/autoclave", "attenuation_distance": 40}]},
+  "machine.brewer": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/brewer", "attenuation_distance": 40}]},
+  "machine.fermenter": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/fermenter", "attenuation_distance": 40}]},
+  "machine.incubator": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/incubator", "attenuation_distance": 40}]},
+  "machine.huge_incubator": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/huge_incubator", "attenuation_distance": 40}]},
+  "machine.greenhouse": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/greenhouse", "attenuation_distance": 40}]},
+  "machine.biological_simulation": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/biological_simulation", "attenuation_distance": 40}]},
+  "machine.fishing_ground": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/fishing_ground", "attenuation_distance": 40}]},
+  "machine.mixer": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/mixer", "attenuation_distance": 40}]},
+  "machine.large_mixer": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/large_mixer", "attenuation_distance": 40}]},
+  "machine.dimensionally_transcendent_mixer": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_mixer", "attenuation_distance": 40}]},
+  "machine.extractor": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/extractor", "attenuation_distance": 40}]},
+  "machine.mega_extractor": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/mega_extractor", "attenuation_distance": 40}]},
+  "machine.ore_washer": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/ore_washer", "attenuation_distance": 40}]},
+  "machine.flotating_beneficiation": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/flotating_beneficiation", "attenuation_distance": 40}]},
+  "machine.digestion_treatment": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/digestion_treatment", "attenuation_distance": 40}]},
+  "machine.dissolution_treatment": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/dissolution_treatment", "attenuation_distance": 40}]},
+  "machine.hydrothermal_leaching_complex": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/hydrothermal_leaching_complex", "attenuation_distance": 40}]},
+  "machine.evaporation": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/evaporation", "attenuation_distance": 40}]},
+  "machine.desulfurizer": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/desulfurizer", "attenuation_distance": 40}]},
+  "machine.electrolyzer": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/electrolyzer", "attenuation_distance": 40}]},
+  "machine.centrifuge": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/centrifuge", "attenuation_distance": 40}]},
+  "machine.thermal_centrifuge": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/thermal_centrifuge", "attenuation_distance": 40}]},
+  "machine.rare_earth_centrifugal": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/rare_earth_centrifugal", "attenuation_distance": 40}]},
+  "machine.lanthanide_refining": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/lanthanide_refining", "attenuation_distance": 40}]},
+  "machine.fluid_drilling_rig": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/fluid_drilling_rig", "attenuation_distance": 40}]},
+  "machine.void_fluid_drilling_rig": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/void_fluid_drilling_rig", "attenuation_distance": 40}]},
+  "machine.gas_collector": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/gas_collector", "attenuation_distance": 40}]},
+  "machine.large_gas_collector": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/large_gas_collector", "attenuation_distance": 40}]},
+  "machine.coke_oven": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/coke_oven", "attenuation_distance": 40}]},
+  "machine.primitive_blast_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/primitive_blast_furnace", "attenuation_distance": 40}]},
+  "machine.lava_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/lava_furnace", "attenuation_distance": 40}]},
+  "machine.electric_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/electric_furnace", "attenuation_distance": 40}]},
+  "machine.alloy_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/alloy_smelter", "attenuation_distance": 40}]},
+  "machine.electric_blast_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/electric_blast_furnace", "attenuation_distance": 40}]},
+  "machine.blaze_blast_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/blaze_blast_furnace", "attenuation_distance": 40}]},
+  "machine.mega_blast_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/mega_blast_furnace", "attenuation_distance": 48}]},
+  "machine.alloy_blast_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/alloy_blast_smelter", "attenuation_distance": 40}]},
+  "machine.mega_alloy_blast_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/mega_alloy_blast_smelter", "attenuation_distance": 49}]},
+  "machine.super_blast_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/super_blast_smelter", "attenuation_distance": 40}]},
+  "machine.arc_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/arc_furnace", "attenuation_distance": 40}]},
+  "machine.pyrolyse_oven": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/pyrolyse_oven", "attenuation_distance": 40}]},
+  "machine.inferno_cleft_smelting_vault": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/inferno_cleft_smelting_vault", "attenuation_distance": 56}]},
+  "machine.dimensionally_transcendent_dirt_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_dirt_forge", "attenuation_distance": 40}]},
+  "machine.fluid_heater": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/fluid_heater", "attenuation_distance": 40}]},
+  "machine.mega_fluid_heater": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/mega_fluid_heater", "attenuation_distance": 40}]},
+  "machine.fluid_solidifier": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/fluid_solidifier", "attenuation_distance": 40}]},
+  "machine.dehydrator": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/dehydrator", "attenuation_distance": 40}]},
+  "machine.vacuum_drying": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/vacuum_drying", "attenuation_distance": 40}]},
+  "machine.heat_exchanger": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/heat_exchanger", "attenuation_distance": 40}]},
+  "machine.vacuum_freezer": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/vacuum_freezer", "attenuation_distance": 40}]},
+  "machine.mega_vacuum_freezer": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/mega_vacuum_freezer", "attenuation_distance": 40}]},
+  "machine.cooling_tower": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/cooling_tower", "attenuation_distance": 46}]},
+  "machine.plasma_condenser": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/plasma_condenser", "attenuation_distance": 40}]},
+  "machine.antientropy_condensation": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/antientropy_condensation", "attenuation_distance": 40}]},
+  "machine.crystalline_infinity": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/crystalline_infinity", "attenuation_distance": 40}]},
+  "machine.combustion_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/combustion_generator", "attenuation_distance": 40}]},
+  "machine.extreme_combustion_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/extreme_combustion_engine", "attenuation_distance": 40}]},
+  "machine.semi_fluid_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/semi_fluid_generator", "attenuation_distance": 40}]},
+  "machine.steam_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.turbine", "sounds": [{"name": "gtl_enhancedcore:machine/steam_turbine", "attenuation_distance": 40}]},
+  "machine.steam_mega_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.turbine", "sounds": [{"name": "gtl_enhancedcore:machine/steam_mega_turbine", "attenuation_distance": 40}]},
+  "machine.gas_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.turbine", "sounds": [{"name": "gtl_enhancedcore:machine/gas_turbine", "attenuation_distance": 40}]},
+  "machine.plasma_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.turbine", "sounds": [{"name": "gtl_enhancedcore:machine/plasma_generator", "attenuation_distance": 40}]},
+  "machine.rocket_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/rocket_engine", "attenuation_distance": 40}]},
+  "machine.chemical_energy_devourer": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_energy_devourer", "attenuation_distance": 40}]},
+  "machine.electromagnetic_separator": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/electromagnetic_separator", "attenuation_distance": 40}]},
+  "machine.polarizer": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/polarizer", "attenuation_distance": 40}]},
+  "machine.superconducting_electromagnetism": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/superconducting_electromagnetism", "attenuation_distance": 40}]},
+  "machine.lightning_processor": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/lightning_processor", "attenuation_distance": 40}]},
+  "machine.wireless_charger": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/wireless_charger", "attenuation_distance": 40}]},
+  "machine.end_crystal_resonator": {"subtitle": "subtitles.gtl_enhancedcore.machine.resonate", "sounds": [{"name": "gtl_enhancedcore:machine/end_crystal_resonator", "attenuation_distance": 40}]},
+  "machine.fission_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/fission_reactor", "attenuation_distance": 40}]},
+  "machine.high_flux_breeder_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/high_flux_breeder_reactor", "attenuation_distance": 40}]},
+  "machine.naquadah_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/naquadah_reactor", "attenuation_distance": 40}]},
+  "machine.large_naquadah_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/large_naquadah_reactor", "attenuation_distance": 40}]},
+  "machine.hyper_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/hyper_reactor", "attenuation_distance": 40}]},
+  "machine.advanced_hyper_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_hyper_reactor", "attenuation_distance": 40}]},
+  "machine.extreme_reaction": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/extreme_reaction", "attenuation_distance": 55}]},
+  "machine.annihilate_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/annihilate_generator", "attenuation_distance": 40}]},
+  "machine.fuel_refining": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/fuel_refining", "attenuation_distance": 40}]},
+  "machine.decay_hastener": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/decay_hastener", "attenuation_distance": 40}]},
+  "machine.implosion_compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/implosion_compressor", "attenuation_distance": 40}]},
+  "machine.electric_implosion_compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/electric_implosion_compressor", "attenuation_distance": 40}]},
+  "machine.gravitation_shockburst": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/gravitation_shockburst", "attenuation_distance": 58}]},
+  "machine.infinity_singularity": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/infinity_singularity", "attenuation_distance": 68}]},
+  "machine.mass_fabricator": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/mass_fabricator", "attenuation_distance": 40}]},
+  "machine.a_mass_fabricator": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/a_mass_fabricator", "attenuation_distance": 40}]},
+  "machine.matter_fabricator": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/matter_fabricator", "attenuation_distance": 40}]},
+  "machine.block_conversion": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/block_conversion", "attenuation_distance": 40}]},
+  "machine.large_block_conversion_room": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/large_block_conversion_room", "attenuation_distance": 40}]},
+  "machine.transmutation_block_conversion": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/transmutation_block_conversion", "attenuation_distance": 40}]},
+  "machine.em_resonance_conversion_field": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/em_resonance_conversion_field", "attenuation_distance": 40}]},
+  "machine.aggregation_device": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/aggregation_device", "attenuation_distance": 40}]},
+  "machine.draconic_collapse_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/draconic_collapse_core", "attenuation_distance": 65}]},
+  "machine.create_aggregation": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/create_aggregation", "attenuation_distance": 40}]},
+  "machine.neutron_activator": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/neutron_activator", "attenuation_distance": 40}]},
+  "machine.advanced_neutron_activator": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_neutron_activator", "attenuation_distance": 40}]},
+  "machine.neutron_control_factory": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/neutron_control_factory", "attenuation_distance": 51}]},
+  "machine.neutron_compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/neutron_compressor", "attenuation_distance": 40}]},
+  "machine.super_particle_collider": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/super_particle_collider", "attenuation_distance": 67}]},
+  "machine.qft": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/qft", "attenuation_distance": 40}]},
+  "machine.apocalyptic_quantum_warp_matrix": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/apocalyptic_quantum_warp_matrix", "attenuation_distance": 40}]},
+  "machine.apocalyptic_torsion_quantum_matrix": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/apocalyptic_torsion_quantum_matrix", "attenuation_distance": 40}]},
+  "machine.voidflux_reaction": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/voidflux_reaction", "attenuation_distance": 40}]},
+  "machine.fusion_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/fusion_reactor", "attenuation_distance": 47}]},
+  "machine.compressed_fusion_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/compressed_fusion_reactor", "attenuation_distance": 51}]},
+  "machine.stellar_confinement_fusion_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/stellar_confinement_fusion_reactor", "attenuation_distance": 71}]},
+  "machine.stellar_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/stellar_forge", "attenuation_distance": 51}]},
+  "machine.ultimate_material_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/ultimate_material_forge", "attenuation_distance": 69}]},
+  "machine.dimensionally_transcendent_plasma_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/dimensionally_transcendent_plasma_forge", "attenuation_distance": 40}]},
+  "machine.forge_of_the_antichrist": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/forge_of_the_antichrist", "attenuation_distance": 70}]},
+  "machine.stellar_lgnition": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/stellar_lgnition", "attenuation_distance": 70}]},
+  "machine.helioflare_power_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/helioflare_power_forge", "attenuation_distance": 40}]},
+  "machine.chaotic_alchemy": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/chaotic_alchemy", "attenuation_distance": 40}]},
+  "machine.molecular_deconstruction": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/molecular_deconstruction", "attenuation_distance": 40}]},
+  "machine.matter_exotic": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/matter_exotic", "attenuation_distance": 40}]},
+  "machine.heliothermal_plasma_fabricator": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/heliothermal_plasma_fabricator", "attenuation_distance": 40}]},
+  "machine.nano_forge": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge", "attenuation_distance": 40}]},
+  "machine.nano_forge_2": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge_2", "attenuation_distance": 40}]},
+  "machine.nano_forge_3": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge_3", "attenuation_distance": 40}]},
+  "machine.nano_forge_series": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge_series", "attenuation_distance": 48}]},
+  "machine.universal_joint_factory": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/universal_joint_factory", "attenuation_distance": 58}]},
+  "machine.superconducting_fusion_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/superconducting_fusion_assembler", "attenuation_distance": 40}]},
+  "machine.magnetorheological_convergence_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/magnetorheological_convergence_core", "attenuation_distance": 40}]},
+  "machine.catalytic_cascade_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/catalytic_cascade_array", "attenuation_distance": 40}]},
+  "machine.recursive_reverse_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/recursive_reverse_array", "attenuation_distance": 40}]},
+  "machine.fragment_world_collection": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/fragment_world_collection", "attenuation_distance": 40}]},
+  "machine.large_fragment_world_collection_machine": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/large_fragment_world_collection_machine", "attenuation_distance": 59}]},
+  "machine.star_core_stripper": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/star_core_stripper", "attenuation_distance": 70}]},
+  "machine.element_copying": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/element_copying", "attenuation_distance": 40}]},
+  "machine.space_elevator": {"subtitle": "subtitles.gtl_enhancedcore.machine.lift", "sounds": [{"name": "gtl_enhancedcore:machine/space_elevator", "attenuation_distance": 40}]},
+  "machine.space_elevator_mkii": {"subtitle": "subtitles.gtl_enhancedcore.machine.lift", "sounds": [{"name": "gtl_enhancedcore:machine/space_elevator_mkii", "attenuation_distance": 55}]},
+  "machine.miner_module": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/miner_module", "attenuation_distance": 40}]},
+  "machine.space_probe_surface_reception": {"subtitle": "subtitles.gtl_enhancedcore.machine.scan", "sounds": [{"name": "gtl_enhancedcore:machine/space_probe_surface_reception", "attenuation_distance": 40}]},
+  "machine.space_cosmic_probe_receivers": {"subtitle": "subtitles.gtl_enhancedcore.machine.scan", "sounds": [{"name": "gtl_enhancedcore:machine/space_cosmic_probe_receivers", "attenuation_distance": 40}]},
+  "machine.inter_stellar": {"subtitle": "subtitles.gtl_enhancedcore.machine.transit", "sounds": [{"name": "gtl_enhancedcore:machine/inter_stellar", "attenuation_distance": 61}]},
+  "machine.subspace_corridor_nexus_industrial_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.transit", "sounds": [{"name": "gtl_enhancedcore:machine/subspace_corridor_nexus_industrial_array", "attenuation_distance": 64}]},
+  "machine.astral_convergence_nexus": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/astral_convergence_nexus", "attenuation_distance": 63}]},
+  "machine.dyson_sphere": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/dyson_sphere", "attenuation_distance": 66}]},
+  "machine.brilliant_stars": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/brilliant_stars", "attenuation_distance": 76}]},
+  "machine.cosmos_simulation": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/cosmos_simulation", "attenuation_distance": 76}]},
+  "machine.compressed_astral_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/compressed_astral_array", "attenuation_distance": 68}]},
+  "machine.arcanic_astral_injection": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/arcanic_astral_injection", "attenuation_distance": 64}]},
+  "machine.genesis_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/genesis_engine", "attenuation_distance": 68}]},
+  "machine.heart_of_the_universe": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/heart_of_the_universe", "attenuation_distance": 74}]},
+  "machine.evolution_of_primordial": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/evolution_of_primordial", "attenuation_distance": 40}]},
+  "machine.exotic_proliferation": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/exotic_proliferation", "attenuation_distance": 40}]},
+  "machine.chaos_weave": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/chaos_weave", "attenuation_distance": 40}]},
+  "machine.time_space_distortion": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/time_space_distortion", "attenuation_distance": 40}]},
+  "machine.spacetime_stasis": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/spacetime_stasis", "attenuation_distance": 40}]},
+  "machine.supratemporal_boosting": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/supratemporal_boosting", "attenuation_distance": 40}]},
+  "machine.skeleton_shift_rift_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.transit", "sounds": [{"name": "gtl_enhancedcore:machine/skeleton_shift_rift_engine", "attenuation_distance": 40}]},
+  "machine.door_of_create": {"subtitle": "subtitles.gtl_enhancedcore.machine.transit", "sounds": [{"name": "gtl_enhancedcore:machine/door_of_create", "attenuation_distance": 72}]},
+  "machine.space_scaling_instrument": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/space_scaling_instrument", "attenuation_distance": 40}]},
+  "machine.weather_control": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.simulation_machine": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/simulation_machine", "attenuation_distance": 40}]},
+  "machine.steam_piston_hammer": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/steam_piston_hammer", "attenuation_distance": 40}]},
+  "machine.steam_pressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/steam_pressor", "attenuation_distance": 40}]},
+  "machine.steam_foundry": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/steam_foundry", "attenuation_distance": 40}]},
+  "machine.steam_oven": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/steam_oven", "attenuation_distance": 40}]},
+  "machine.steam_grinder": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/steam_grinder", "attenuation_distance": 40}]},
+  "machine.large_steam_macerator": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_macerator", "attenuation_distance": 40}]},
+  "machine.large_steam_bath": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_bath", "attenuation_distance": 40}]},
+  "machine.large_steam_mixer": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_mixer", "attenuation_distance": 40}]},
+  "machine.large_steam_ore_washer": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_ore_washer", "attenuation_distance": 40}]},
+  "machine.large_steam_thermal_centrifuge": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/large_steam_thermal_centrifuge", "attenuation_distance": 40}]},
+  "machine.bronze_large_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/bronze_large_boiler", "attenuation_distance": 40}]},
+  "machine.steel_large_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/steel_large_boiler", "attenuation_distance": 40}]},
+  "machine.titanium_large_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/titanium_large_boiler", "attenuation_distance": 40}]},
+  "machine.tungstensteel_large_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/tungstensteel_large_boiler", "attenuation_distance": 40}]},
+  "machine.gas_large_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/gas_large_turbine", "attenuation_distance": 40}]},
+  "machine.gas_mega_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/gas_mega_turbine", "attenuation_distance": 49}]},
+  "machine.steam_large_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/steam_large_turbine", "attenuation_distance": 40}]},
+  "machine.supercritical_steam_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/supercritical_steam_turbine", "attenuation_distance": 40}]},
+  "machine.supercritical_mega_steam_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/supercritical_mega_steam_turbine", "attenuation_distance": 53}]},
+  "machine.rocket_large_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/rocket_large_turbine", "attenuation_distance": 40}]},
+  "machine.rocket_mega_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/rocket_mega_turbine", "attenuation_distance": 52}]},
+  "machine.plasma_large_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/plasma_large_turbine", "attenuation_distance": 40}]},
+  "machine.plasma_mega_turbine": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/plasma_mega_turbine", "attenuation_distance": 54}]},
+  "machine.large_combustion_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/large_combustion_engine", "attenuation_distance": 40}]},
+  "machine.large_semi_fluid_generator": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/large_semi_fluid_generator", "attenuation_distance": 40}]},
+  "machine.active_transformer": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/active_transformer", "attenuation_distance": 40}]},
+  "machine.generator_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/generator_array", "attenuation_distance": 40}]},
+  "machine.power_substation": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/power_substation", "attenuation_distance": 40}]},
+  "machine.large_extruder": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/large_extruder", "attenuation_distance": 40}]},
+  "machine.large_solidifier": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/large_solidifier", "attenuation_distance": 40}]},
+  "machine.large_extractor": {"subtitle": "subtitles.gtl_enhancedcore.machine.piston", "sounds": [{"name": "gtl_enhancedcore:machine/large_extractor", "attenuation_distance": 40}]},
+  "machine.large_sifting_funnel": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/large_sifting_funnel", "attenuation_distance": 40}]},
+  "machine.large_electromagnet": {"subtitle": "subtitles.gtl_enhancedcore.machine.flux", "sounds": [{"name": "gtl_enhancedcore:machine/large_electromagnet", "attenuation_distance": 40}]},
+  "machine.large_centrifuge": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/large_centrifuge", "attenuation_distance": 40}]},
+  "machine.advanced_rare_earth_centrifugal": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_rare_earth_centrifugal", "attenuation_distance": 40}]},
+  "machine.mineral_liberation_flotation_complex": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/mineral_liberation_flotation_complex", "attenuation_distance": 51}]},
+  "machine.platinum_refining_matrix": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/platinum_refining_matrix", "attenuation_distance": 40}]},
+  "machine.advanced_infinite_driller": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_infinite_driller", "attenuation_distance": 60}]},
+  "machine.bedrock_drilling_rig": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/bedrock_drilling_rig", "attenuation_distance": 40}]},
+  "machine.void_constrained_mining_field": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/void_constrained_mining_field", "attenuation_distance": 63}]},
+  "machine.nebula_reaper": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/nebula_reaper", "attenuation_distance": 66}]},
+  "machine.holy_separator": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/holy_separator", "attenuation_distance": 40}]},
+  "machine.quantum_mass_spectrum_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/quantum_mass_spectrum_array", "attenuation_distance": 58}]},
+  "machine.macro_atomic_resonant_fragment_stripper": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/macro_atomic_resonant_fragment_stripper", "attenuation_distance": 68}]},
+  "machine.multi_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/multi_smelter", "attenuation_distance": 40}]},
+  "machine.large_arc_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/large_arc_smelter", "attenuation_distance": 40}]},
+  "machine.advanced_multi_smelter": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_multi_smelter", "attenuation_distance": 40}]},
+  "machine.large_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/large_furnace", "attenuation_distance": 40}]},
+  "machine.charcoal_pile_igniter": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/charcoal_pile_igniter", "attenuation_distance": 40}]},
+  "machine.large_pyrolyse_oven": {"subtitle": "subtitles.gtl_enhancedcore.machine.hot", "sounds": [{"name": "gtl_enhancedcore:machine/large_pyrolyse_oven", "attenuation_distance": 40}]},
+  "machine.large_autoclave": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/large_autoclave", "attenuation_distance": 40}]},
+  "machine.large_chemical_bath": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_chemical_bath", "attenuation_distance": 40}]},
+  "machine.large_brewer": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_brewer", "attenuation_distance": 40}]},
+  "machine.large_cracker": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/large_cracker", "attenuation_distance": 40}]},
+  "machine.large_distillery": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/large_distillery", "attenuation_distance": 40}]},
+  "machine.large_electrolyzer": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/large_electrolyzer", "attenuation_distance": 40}]},
+  "machine.advanced_vacuum_drying_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/advanced_vacuum_drying_furnace", "attenuation_distance": 40}]},
+  "machine.hadron_catalytic_refinery": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/hadron_catalytic_refinery", "attenuation_distance": 61}]},
+  "machine.cold_ice_freezer": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/cold_ice_freezer", "attenuation_distance": 40}]},
+  "machine.heliophase_leyline_crystallizer": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/heliophase_leyline_crystallizer", "attenuation_distance": 65}]},
+  "machine.air_scrubber": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/air_scrubber", "attenuation_distance": 40}]},
+  "machine.large_greenhouse": {"subtitle": "subtitles.gtl_enhancedcore.machine.cool", "sounds": [{"name": "gtl_enhancedcore:machine/large_greenhouse", "attenuation_distance": 40}]},
+  "machine.large_incubator": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/large_incubator", "attenuation_distance": 40}]},
+  "machine.garden_of_hermes": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/garden_of_hermes", "attenuation_distance": 56}]},
+  "machine.biosphere_iii": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/biosphere_iii", "attenuation_distance": 63}]},
+  "machine.create_computation": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/create_computation", "attenuation_distance": 55}]},
+  "machine.creative_computation_provider": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/creative_computation_provider", "attenuation_distance": 40}]},
+  "machine.high_performance_computation_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/high_performance_computation_array", "attenuation_distance": 40}]},
+  "machine.network_switch": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/network_switch", "attenuation_distance": 40}]},
+  "machine.overlimit_crafting_storage": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/overlimit_crafting_storage", "attenuation_distance": 40}]},
+  "machine.arcane_cache_vault": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/arcane_cache_vault", "attenuation_distance": 47}]},
+  "machine.weather_anchor": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_anchor", "attenuation_distance": 51}]},
+  "machine.world_accelerator": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/world_accelerator", "attenuation_distance": 40}]},
+  "machine.planetary_ionisation_convergence_tower": {"subtitle": "subtitles.gtl_enhancedcore.machine.arc", "sounds": [{"name": "gtl_enhancedcore:machine/planetary_ionisation_convergence_tower", "attenuation_distance": 67}]},
+  "machine.assemble_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/assemble_plant", "attenuation_distance": 40}]},
+  "machine.assembling_plus": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/assembling_plus", "attenuation_distance": 40}]},
+  "machine.mage_assembler": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/mage_assembler", "attenuation_distance": 40}]},
+  "machine.assembler_module": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/assembler_module", "attenuation_distance": 40}]},
+  "machine.suprachronal_assembly_line_module": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/suprachronal_assembly_line_module", "attenuation_distance": 48}]},
+  "machine.processing_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/processing_plant", "attenuation_distance": 40}]},
+  "machine.processing_plus": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/processing_plus", "attenuation_distance": 40}]},
+  "machine.mixed_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/mixed_plant", "attenuation_distance": 40}]},
+  "machine.mixing_plus": {"subtitle": "subtitles.gtl_enhancedcore.machine.stir", "sounds": [{"name": "gtl_enhancedcore:machine/mixing_plus", "attenuation_distance": 40}]},
+  "machine.separated_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/separated_plant", "attenuation_distance": 40}]},
+  "machine.separating_plus": {"subtitle": "subtitles.gtl_enhancedcore.machine.rotor", "sounds": [{"name": "gtl_enhancedcore:machine/separating_plus", "attenuation_distance": 40}]},
+  "machine.nexus_satellite_factory_mk1": {"subtitle": "subtitles.gtl_enhancedcore.machine.tool", "sounds": [{"name": "gtl_enhancedcore:machine/nexus_satellite_factory_mk1", "attenuation_distance": 48}]},
+  "machine.nexus_satellite_factory_mk2": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/nexus_satellite_factory_mk2", "attenuation_distance": 49}]},
+  "machine.nexus_satellite_factory_mk3": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/nexus_satellite_factory_mk3", "attenuation_distance": 51}]},
+  "machine.nexus_satellite_factory_mk4": {"subtitle": "subtitles.gtl_enhancedcore.machine.line", "sounds": [{"name": "gtl_enhancedcore:machine/nexus_satellite_factory_mk4", "attenuation_distance": 54}]},
+  "machine.steam_liquid_boiler": {"subtitle": "subtitles.gtl_enhancedcore.machine.boiler", "sounds": [{"name": "gtl_enhancedcore:machine/steam_boiler", "attenuation_distance": 40}]},
+  "machine.rock_crusher": {"subtitle": "subtitles.gtl_enhancedcore.machine.crush", "sounds": [{"name": "gtl_enhancedcore:machine/rock_breaker", "attenuation_distance": 40}]},
+  "machine.random_ore": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/large_void_miner", "attenuation_distance": 40}]},
+  "machine.titan_crip_earthbore": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/tectonic_fault_generator", "attenuation_distance": 69}]},
+  "machine.engraving_laser_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.beam", "sounds": [{"name": "gtl_enhancedcore:machine/precision_laser_engraver", "attenuation_distance": 40}]},
+  "machine.lucid_etchdreamer": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/photon_matrix_etch", "attenuation_distance": 40}]},
+  "machine.molecular_assembler_matrix": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/molecular_assembler", "attenuation_distance": 40}]},
+  "machine.data_bank": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/computation", "attenuation_distance": 40}]},
+  "machine.transfinite_computation_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.data", "sounds": [{"name": "gtl_enhancedcore:machine/super_computation", "attenuation_distance": 40}]},
+  "machine.dimension_focus_infinity_crafting_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/nightmare_crafting", "attenuation_distance": 40}]},
+  "machine.distort": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/chemical_distort", "attenuation_distance": 40}]},
+  "machine.brewery": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/brewer", "attenuation_distance": 40}]},
+  "machine.mineral_liberation_flotation": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/flotating_beneficiation", "attenuation_distance": 40}]},
+  "machine.evaporation_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/evaporation", "attenuation_distance": 40}]},
+  "machine.platinum_refining": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/lanthanide_refining", "attenuation_distance": 40}]},
+  "machine.drilling_module": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/fluid_drilling_rig", "attenuation_distance": 40}]},
+  "machine.leyline_crystallize": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/crystalline_infinity", "attenuation_distance": 40}]},
+  "machine.combustion": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/combustion_generator", "attenuation_distance": 40}]},
+  "machine.semi_fluid": {"subtitle": "subtitles.gtl_enhancedcore.machine.engine", "sounds": [{"name": "gtl_enhancedcore:machine/semi_fluid_generator", "attenuation_distance": 40}]},
+  "machine.crystal_resonator": {"subtitle": "subtitles.gtl_enhancedcore.machine.resonate", "sounds": [{"name": "gtl_enhancedcore:machine/end_crystal_resonator", "attenuation_distance": 40}]},
+  "machine.extreme_reactor": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/extreme_reaction", "attenuation_distance": 55}]},
+  "machine.atomic_energy_excitation": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/fuel_refining", "attenuation_distance": 40}]},
+  "machine.infinity_singularity_compressor": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/infinity_singularity", "attenuation_distance": 68}]},
+  "machine.block_conversion_room": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/block_conversion", "attenuation_distance": 40}]},
+  "machine.subatomic_transmutatioon_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/transmutation_block_conversion", "attenuation_distance": 40}]},
+  "machine.atomic_transmutation_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.particle", "sounds": [{"name": "gtl_enhancedcore:machine/em_resonance_conversion_field", "attenuation_distance": 40}]},
+  "machine.quantum_syphon_matrix": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/voidflux_reaction", "attenuation_distance": 40}]},
+  "machine.fusion_reactor_series": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/fusion_reactor", "attenuation_distance": 47}]},
+  "machine.compressed_fusion_reactor_series": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/compressed_fusion_reactor", "attenuation_distance": 51}]},
+  "machine.star_ultimate_material_forge_factory": {"subtitle": "subtitles.gtl_enhancedcore.machine.hammer", "sounds": [{"name": "gtl_enhancedcore:machine/ultimate_material_forge", "attenuation_distance": 69}]},
+  "machine.fuxi_bagua_heaven_forging_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.plasma", "sounds": [{"name": "gtl_enhancedcore:machine/stellar_lgnition", "attenuation_distance": 70}]},
+  "machine.heliofluix_melting_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.pour", "sounds": [{"name": "gtl_enhancedcore:machine/chaotic_alchemy", "attenuation_distance": 40}]},
+  "machine.heliofusion_exoticizer": {"subtitle": "subtitles.gtl_enhancedcore.machine.fusion", "sounds": [{"name": "gtl_enhancedcore:machine/matter_exotic", "attenuation_distance": 40}]},
+  "machine.nano_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge", "attenuation_distance": 40}]},
+  "machine.nano_forge_1": {"subtitle": "subtitles.gtl_enhancedcore.machine.arm", "sounds": [{"name": "gtl_enhancedcore:machine/nano_forge", "attenuation_distance": 40}]},
+  "machine.fragment_world_collection_machine": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/fragment_world_collection", "attenuation_distance": 40}]},
+  "machine.resource_collection": {"subtitle": "subtitles.gtl_enhancedcore.machine.mine", "sounds": [{"name": "gtl_enhancedcore:machine/miner_module", "attenuation_distance": 40}]},
+  "machine.subspace_corridor_hub_industrial_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.transit", "sounds": [{"name": "gtl_enhancedcore:machine/inter_stellar", "attenuation_distance": 61}]},
+  "machine.stellar_vortex_space_station": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/brilliant_stars", "attenuation_distance": 76}]},
+  "machine.eye_of_harmony": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/cosmos_simulation", "attenuation_distance": 76}]},
+  "machine.arcanic_astrograph": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/compressed_astral_array", "attenuation_distance": 68}]},
+  "machine.arcanic_armillary": {"subtitle": "subtitles.gtl_enhancedcore.machine.orbit", "sounds": [{"name": "gtl_enhancedcore:machine/arcanic_astral_injection", "attenuation_distance": 64}]},
+  "machine.heart_of_the_cosmos": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/genesis_engine", "attenuation_distance": 68}]},
+  "machine.primordial_evolution_nexus": {"subtitle": "subtitles.gtl_enhancedcore.machine.light", "sounds": [{"name": "gtl_enhancedcore:machine/evolution_of_primordial", "attenuation_distance": 40}]},
+  "machine.dragon_field_proliferation_core": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/exotic_proliferation", "attenuation_distance": 40}]},
+  "machine.taixu_turbid_array": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/chaos_weave", "attenuation_distance": 40}]},
+  "machine.anchor_clear": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.anchor_thunder": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.anchor_day": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.anchor_night": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.anchor_rain": {"subtitle": "subtitles.gtl_enhancedcore.machine.cloud", "sounds": [{"name": "gtl_enhancedcore:machine/weather_control", "attenuation_distance": 40}]},
+  "machine.atomic_energy_excitation_plant": {"subtitle": "subtitles.gtl_enhancedcore.machine.reactor", "sounds": [{"name": "gtl_enhancedcore:machine/fuel_refining", "attenuation_distance": 40}]},
+  "machine.digestion_tank": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/digestion_treatment", "attenuation_distance": 40}]},
+  "machine.dissolving_tank": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/dissolution_treatment", "attenuation_distance": 40}]},
+  "machine.flotation_cell_regulator": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/flotating_beneficiation", "attenuation_distance": 40}]},
+  "machine.vacuum_drying_furnace": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/vacuum_drying", "attenuation_distance": 40}]},
+  "machine.lanthanide_refining_hub": {"subtitle": "subtitles.gtl_enhancedcore.machine.bubbles", "sounds": [{"name": "gtl_enhancedcore:machine/lanthanide_refining", "attenuation_distance": 40}]},
+  "machine.antientropy_condensation_center": {"subtitle": "subtitles.gtl_enhancedcore.machine.ice", "sounds": [{"name": "gtl_enhancedcore:machine/antientropy_condensation", "attenuation_distance": 40}]},
+  "machine.biological_simulation_laboratory": {"subtitle": "subtitles.gtl_enhancedcore.machine.water", "sounds": [{"name": "gtl_enhancedcore:machine/biological_simulation", "attenuation_distance": 40}]},
+  "machine.space_infinity_integrated_ore_processor": {"subtitle": "subtitles.gtl_enhancedcore.machine.screen", "sounds": [{"name": "gtl_enhancedcore:machine/space_ore_processor", "attenuation_distance": 40}]},
+  "machine.spacetime_stasis_device": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/spacetime_stasis", "attenuation_distance": 40}]},
+  "machine.suprachronal_assembly_resonatic_circuit_assembly_module": {"subtitle": "subtitles.gtl_enhancedcore.machine.board", "sounds": [{"name": "gtl_enhancedcore:machine/circuit_resonatic_assemble", "attenuation_distance": 40}]},
+  "machine.supratemporal_boosting_engine": {"subtitle": "subtitles.gtl_enhancedcore.machine.field", "sounds": [{"name": "gtl_enhancedcore:machine/supratemporal_boosting", "attenuation_distance": 40}]},
+  "machine.time_space_distorter": {"subtitle": "subtitles.gtl_enhancedcore.machine.space", "sounds": [{"name": "gtl_enhancedcore:machine/time_space_distortion", "attenuation_distance": 40}]},
+  "machine.cue_stroke": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/cue_stroke", "attenuation_distance": 40}]},
+  "machine.cue_lock": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/cue_lock", "attenuation_distance": 40}]},
+  "machine.cue_unload": {"subtitle": "subtitles.gtl_enhancedcore.machine.vent", "sounds": [{"name": "gtl_enhancedcore:machine/cue_unload", "attenuation_distance": 40}]},
+  "machine.cue_crush": {"subtitle": "subtitles.gtl_enhancedcore.machine.shock", "sounds": [{"name": "gtl_enhancedcore:machine/cue_crush", "attenuation_distance": 40}]},
+  "machine.cue_intake": {"subtitle": "subtitles.gtl_enhancedcore.machine.press", "sounds": [{"name": "gtl_enhancedcore:machine/cue_intake", "attenuation_distance": 40}]},
+  "machine.cue_return": {"subtitle": "subtitles.gtl_enhancedcore.machine.lift", "sounds": [{"name": "gtl_enhancedcore:machine/cue_return", "attenuation_distance": 40}]}
 }
