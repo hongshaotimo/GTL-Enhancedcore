@@ -1,0 +1,12 @@
+[
+  {"key": "willow", "built": false, "x": -308, "z": 59},
+  {"key": "blossoms", "built": false, "x": 0, "z": 265},
+  {"key": "steam", "built": true, "x": 402, "z": -178},
+  {"key": "green_court", "built": false, "x": -695, "z": -180},
+  {"key": "alloy", "built": true, "x": -695, "z": -180},
+  {"key": "power", "built": true, "x": 175, "z": -1258},
+  {"key": "cove", "built": false, "x": -760, "z": 1315},
+  {"key": "wings", "built": true, "x": -760, "z": 1315},
+  {"key": "causeway", "built": false, "x": 2374, "z": 95},
+  {"key": "twilight", "built": true, "x": 523, "z": 1297}
+]
