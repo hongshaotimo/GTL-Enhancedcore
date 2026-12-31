@@ -151,6 +151,7 @@ public final class RegressionSuite {
         assertions += TooltipPolicyRegression.run();
         assertions += ResonatorPlacementRegression.run();
         assertions += AddedFeaturesRegression.run();
+        assertions += StructureTierPersistenceRegression.run();
         assertions += StructureDetectRegression.run();
         assertions += BlockReplacementTransactionRegression.run();
         check(FusionParallelPolicy.limit("gtceu", "luv_fusion_reactor") == 128, "MK1 parallel limit");

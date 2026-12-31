@@ -370,7 +370,7 @@ public final class TooltipPolicyRegression {
         require(isolation.select(false, TooltipPolicy.SHIFT_HINT).equals(List.of(
                         "gtl_enhancedcore.tooltip.iv_native.1", "gtl_enhancedcore.tooltip.iv_native_threads",
                         "tooltip.gtl_enhancedcore.iv_shared_catalysts", "gtl_enhancedcore.tooltip.iv_native.3",
-                        "tooltip.gtl_enhancedcore.iv_break")),
+                        "tooltip.gtl_enhancedcore.iv_admission", "tooltip.gtl_enhancedcore.iv_break")),
                 "Mode, baseline threads, catalyst rules, refunds and break losses must all be visible by default");
         for (String id : IvMachineScope.ADD_THREAD_ONLY_IDS) {
             int threads = id.equals("space_cosmic_probe_receivers") ? 5 : 128;
@@ -539,18 +539,59 @@ public final class TooltipPolicyRegression {
             require(collapsed.contains("tooltip.gtl_enhancedcore.iv_cancel"), page + ": cancellation and refund behavior is never hidden");
             require(collapsed.contains("tooltip.gtl_enhancedcore.iv_admission"), page + ": the AE cancellation reminder after a refund is never hidden");
         }
-        // The label is applied by MachineTooltips (yellow restriction row); the sentence itself no
-        // longer repeats a "限制：" data-table prefix.
-        require(chinese.get("tooltip.gtl_enhancedcore.iv_maintenance_penalty").equals("不接受维护仓的耗时减免"),
-                "the IV maintenance limit uses the requested player-facing wording");
-        require(english.get("tooltip.gtl_enhancedcore.iv_maintenance_penalty").equals("Maintenance hatches do not reduce recipe duration"),
-                "the IV maintenance limit is translated for English players");
+        String penalty = "tooltip.gtl_enhancedcore.iv_maintenance_penalty";
+        require(chinese.get(penalty).equals("维护仓不能缩短加工时间。")
+                        && english.get(penalty).equals("Maintenance hatches do not speed up processing."),
+                "The maintenance restriction stays explicit in both languages");
         for (String key : List.of("tooltip.gtl_enhancedcore.iv_only_super_buffer", "gtl_enhancedcore.tooltip.iv_native.1")) {
-            require(chinese.get(key).equals("原版输入/输出仓室启用原版机器模式，超级样板总成启用跨配方类型并行模式"),
-                    "Chinese uses the requested machine mode wording: " + key);
-            require(english.get(key).equals("Original I/O hatches enable original mode; Super Pattern Buffers enable parallelism across recipe types"),
-                    "English explains both machine modes: " + key);
+            require(chinese.get(key).contains("超级样板总成") && chinese.get(key).contains("不能混用普通进出仓"),
+                    "Both buffer mode and the I/O exclusion are explicit: " + key);
+            require(english.get(key).contains("Super Pattern Buffers") && english.get(key).contains("Remove regular I/O"),
+                    "English explains the same I/O exclusion: " + key);
         }
+        for (var locale : List.of(chinese, english)) {
+            String cancel = locale.get("tooltip.gtl_enhancedcore.iv_cancel");
+            require(cancel.equals(locale.get("gtl_enhancedcore.tooltip.iv_native.3")) && cancel.contains("§c"),
+                    "Both order engines warn about immediate losses in the same words");
+            require(locale.get("tooltip.gtl_enhancedcore.iv_break").contains("§c"),
+                    "Breaking the buffer has a visible loss warning");
+            require(TooltipPolicy.placeholders(locale.get("item.gtl_enhancedcore.assembly_manager.markers")).equals(Map.of(1, 1)),
+                    "The manager displays the player's current teleport key");
+        }
+        for (String page : List.of("hydrothermal_leaching_complex", "universal_joint_factory")) {
+            var collapsed = TooltipPolicy.page(page).summary();
+            for (String row : List.of("iv_only_super_buffer", "iv_shared_catalysts", "iv_cancel", "iv_admission", "iv_break"))
+                require(collapsed.contains("tooltip.gtl_enhancedcore." + row), page + ": visible order rule " + row);
+        }
+        for (var locale : List.of(chinese, english)) {
+            for (String key : List.of("tooltip.gtl_enhancedcore.neutron_array_hatch.intro",
+                    "config.gtl_enhancedcore.copy_item_hint", "config.gtl_enhancedcore.copy_fluid_hint",
+                    "config.gtl_enhancedcore.copy_recipe_hint")) {
+                require(TooltipPolicy.placeholders(locale.get(key)).equals(Map.of(1, 1)), key + ": one live value");
+            }
+            for (String key : List.of("tooltip.gtl_enhancedcore.large_furnace.base_parallel",
+                    "tooltip.gtl_enhancedcore.wireless_charger.power", "config.gtl_enhancedcore.copy_keys.subtitle")) {
+                require(TooltipPolicy.placeholders(locale.get(key)).equals(Map.of(1, 1, 2, 1)), key + ": two live values");
+            }
+        }
+        require(TooltipPolicy.page("adaptive_maintenance_hatch").summary()
+                        .contains("tooltip.gtl_enhancedcore.adaptive_maintenance_hatch.shared"),
+                "The non-shareable maintenance hatch explains the limit before placement");
+        require(!TooltipPolicy.page("weather_anchor").summary().contains("tooltip.gtl_enhancedcore.weather_anchor.supply"),
+                "The item states the power requirement once, while the controller keeps its supply hint");
+        require(chinese.get("tooltip.gtl_enhancedcore.infinity_singularity.intro").contains("ME无限元件")
+                        && english.get("tooltip.gtl_enhancedcore.infinity_singularity.intro").contains("ME Infinity Cell"),
+                "The compressor names the real ExtendedAE output");
+        for (String id : List.of("fusion_reactor_series", "compressed_fusion_reactor_series")) {
+            var rows = TooltipPolicy.page(id).summary();
+            require(rows.contains("tooltip.gtl_enhancedcore.fusion_series.voltages")
+                            && rows.contains("tooltip.gtl_enhancedcore.fusion_series.capacity")
+                            && rows.stream().anyMatch(key -> key.endsWith(".ports"))
+                            && rows.stream().anyMatch(key -> key.endsWith(".energy")),
+                    id + ": tier and port constraints stay visible without Shift");
+        }
+        require(TooltipPolicy.page("ore_center").summary().contains("gui.gtl_enhancedcore.ore_center.binding"),
+                "The ore center uses its actual binding instruction");
         require(TooltipPolicy.page("forbidden_maintenance").select(false, null)
                         .contains("tooltip.gtl_enhancedcore.no_maintenance_hatch"),
                 "Elevator formation prohibition is visible without Shift");

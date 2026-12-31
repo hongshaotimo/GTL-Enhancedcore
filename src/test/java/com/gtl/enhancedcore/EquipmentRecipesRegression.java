@@ -25,6 +25,7 @@ public final class EquipmentRecipesRegression {
         }
         baseline.getAsJsonArray("plus_factory_ids").forEach(value -> expected.add(value.getAsString()));
         baseline.getAsJsonArray("resonator_tiers").forEach(value -> expected.add(value.getAsString().toLowerCase(java.util.Locale.ROOT) + "_crystal_resonator"));
+        baseline.getAsJsonArray("thread_hatch_tiers").forEach(value -> expected.add(value.getAsString().toLowerCase(java.util.Locale.ROOT) + "_thread_hatch"));
         baseline.getAsJsonArray("charger_tiers").forEach(value -> expected.add(value.getAsString().toLowerCase(java.util.Locale.ROOT) + "_wireless_charger"));
         require(expected.containsAll(EquipmentRecipeCatalog.CREATIVE_MODE_ONLY_OUTPUTS),
                 "Creative-only equipment must be registered"); checked++;
@@ -48,10 +49,14 @@ public final class EquipmentRecipesRegression {
         var items = Files.readString(common.resolve("data/GTLEnhancedcoreItems.java"));
         var builder = Files.readString(common.resolve("builder/BuilderRegistration.java"));
         var parts = Files.readString(common.resolve("registration/PartMachineRegistration.java"));
-        for (String output : Set.of("multiblock_builder", "neutron_array_hatch", "assembly_manager", "portable_central_teleporter")) {
+        var ore = Files.readString(common.resolve("machine/ore/OreWorks.java"));
+        for (String output : Set.of("multiblock_builder", "neutron_array_hatch", "assembly_manager",
+                "portable_central_teleporter", "me_process_terminal", "me_ore_processing_center")) {
             boolean registered = switch (output) {
                 case "multiblock_builder" -> builder.contains(".block(\"" + output + "\",");
                 case "neutron_array_hatch" -> parts.contains(".machine(\"" + output + "\",");
+                case "me_ore_processing_center" -> ore.contains("NAME = \"" + output + "\"")
+                        && ore.contains(".multiblock(NAME,");
                 default -> items.contains(".item(\"" + output + "\",");
             };
             require(registered && EquipmentRecipeCatalog.requiresEquipmentRecipe(output),
@@ -95,6 +100,16 @@ public final class EquipmentRecipesRegression {
             } else if (!recipe.method().equals("crafting")) {
                 require(recipe.ingredients().stream().anyMatch(ingredient -> ingredient.id().equals(
                         "gtceu:circuits/" + EquipmentRecipeCatalog.TIERS.get(recipe.tier()))), "Own-tier circuits required: " + recipe.output()); checked++;
+            }
+        }
+        for (int tier = 4; tier <= 14; tier++) {
+            var recipe = byOutput.get(EquipmentRecipeCatalog.TIERS.get(tier) + "_thread_hatch");
+            require(recipe.tier() == tier && recipe.method().equals(tier < 6 ? "assembler" : "assembly_line"),
+                    "Thread hatch voltage and production route"); checked++;
+            if (tier > 4) {
+                String prior = "gtl_enhancedcore:" + EquipmentRecipeCatalog.TIERS.get(tier - 1) + "_thread_hatch";
+                require(recipe.ingredients().stream().anyMatch(i -> prior.equals(i.id()) && i.count() == 1),
+                        "Thread hatch upgrade consumes the previous tier"); checked++;
             }
         }
         String previous = null;

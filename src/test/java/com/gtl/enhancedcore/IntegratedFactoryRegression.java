@@ -87,9 +87,9 @@ final class IntegratedFactoryRegression {
         check(counts.get("X") == 24 && counts.get("Q") == 118, "142 central panel hatch positions");
         String source = source("common/structure/IntegratedFactoryStructure.java");
         for (String ability : Set.of("MAINTENANCE", "INPUT_ENERGY")) check(source.contains("PartAbility." + ability), "allowed hatch " + ability);
-        check(IntegratedFactoryStructure.MAX_SUPER_BUFFERS == 30
+        check(IntegratedFactoryStructure.MAX_SUPER_BUFFERS == 33
                         && source.contains("IvBufferRegistry.materialPorts(MAX_SUPER_BUFFERS)"),
-                "ordinary material ports or up to thirty pattern buffers can form the structure");
+                "ordinary material ports or up to 33 super pattern buffers can form the structure");
         for (String excluded : Set.of("PARALLEL_HATCH", "INPUT_LASER", "THREAD_MODIFIER", "IMPORT_ITEMS", "EXPORT_ITEMS",
                 "IMPORT_FLUIDS", "EXPORT_FLUIDS")) {
             check(!source.contains(excluded), "no hatch outside the isolated-order contract: " + excluded);
@@ -198,10 +198,12 @@ final class IntegratedFactoryRegression {
             var lang = JsonParser.parseString(Files.readString(Path.of(
                     "src/main/resources/assets/gtl_enhancedcore/lang/" + language + ".json"))).getAsJsonObject();
             check(lang.has("block.gtl_enhancedcore." + JOINT_ID), "localized machine name");
-            String intro = language.equals("zh_cn") ? "普通模式固定 §f64§r 并行，总成模式共享容量。"
-                    : "Standard mode runs §f64§r parallels. Assembly mode shares capacity.";
-            check(lang.get("tooltip.gtl_enhancedcore." + JOINT_ID + ".intro").getAsString().equals(intro),
-                    language + " joint factory mode summary");
+            String base = "tooltip.gtl_enhancedcore." + JOINT_ID;
+            String intro = lang.get(base + ".intro").getAsString();
+            String parallel = lang.get(base + ".parallel").getAsString();
+            check(intro.contains(language.equals("zh_cn") ? "同时" : "at once")
+                            && parallel.contains("§f64§r") && parallel.split("%s", -1).length == 3,
+                    language + " joint factory example and shared capacity");
         }
     }
 
