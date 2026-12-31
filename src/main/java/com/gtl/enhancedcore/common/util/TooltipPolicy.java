@@ -34,10 +34,8 @@ public final class TooltipPolicy {
             Map.entry("primitive_void_ore", page(
                     List.of("primitive_void_ore.output", "primitive_void_ore.dimension", "primitive_void_ore.circuits",
                             "primitive_void_ore.input"), List.of())),
-            // 用户 2026-10-25 指定文案（item_tooltips.json 优化版）。
             Map.entry("large_furnace", page(
-                    List.of("large_furnace.efficient", "large_furnace.base_parallel", "large_furnace.base_threads",
-                            "large_furnace.cross_recipe_parallel", "large_furnace.voltage_scaling",
+                    List.of("large_furnace.efficient", "large_furnace.base_parallel", "large_furnace.voltage_scaling",
                             "large_furnace.parallel_hatch", "large_furnace.thread_engine"), List.of())),
             Map.entry("steam_platform", page(
                     List.of("steam_platform.intro", "steam_platform.steam_cost", "steam_platform.parallel_fixed",
@@ -47,7 +45,7 @@ public final class TooltipPolicy {
             Map.entry("quantum_mass_array", isolatedPage("quantum_mass_array")),
             Map.entry("fusion_assembler", isolatedPage("fusion_assembler")),
             Map.entry("universal_joint_factory", page(
-                    List.of("iv_cross_recipe_toggle", "universal_joint_factory.summary", "iv_only_super_buffer",
+                    List.of("universal_joint_factory.summary", "iv_cross_recipe_toggle", "iv_only_super_buffer",
                             "universal_joint_factory.parallel", "universal_joint_factory.no_parallel_hatch",
                             "iv_shared_catalysts", "iv_cancel", "iv_admission", "iv_break"),
                     List.of("iv_result", "universal_joint_factory.intro"))),
@@ -58,34 +56,50 @@ public final class TooltipPolicy {
             Map.entry("ore_plant", page(
                     List.of("ore_plant.intro", "ore_plant.parallel", "ore_plant.threads", "ore_plant.no_parallel_hatch",
                             "ore_plant.hatch_slots"), List.of())),
+            Map.entry("ore_center", page(
+                    List.of("gui.gtl_enhancedcore.ore_center.tip.0", "gui.gtl_enhancedcore.ore_center.binding",
+                            "gui.gtl_enhancedcore.ore_center.tip.tiers",
+                            "gui.gtl_enhancedcore.ore_center.tip.3", "gui.gtl_enhancedcore.ore_center.tip.4"),
+                    List.of("gui.gtl_enhancedcore.ore_center.tip.1", "gui.gtl_enhancedcore.ore_center.tip.5",
+                            "gui.gtl_enhancedcore.ore_center.tip.stats"))),
             Map.entry("qft", page(
                     List.of("qft.cross_recipe", "qft.threads"), List.of())),
             Map.entry("add_threads", page(
                     List.of("add_threads.cross_recipe", "add_threads.threads"), List.of())),
             Map.entry("wood_distillation", page(
                     List.of("wood_distillation.cross_recipe", "wood_distillation.threads"), List.of())),
+            Map.entry("large_gas_collector", page(
+                    List.of("add_threads.cross_recipe", "large_gas_collector.threads"), List.of())),
             Map.entry("harmony_add", page(
                     List.of("harmony_add.cross_recipe", "harmony_add.threads"), List.of())),
             // 星阵不足64个时仅额外增加10,000线程，装满后解锁无限容量。
-            Map.entry("stellar_vortex", page(List.of("stellar_vortex.flavor", "stellar_vortex.intro", "stellar_vortex.hatches", "stellar_vortex.power",
-                    "stellar_vortex.circuit", "stellar_vortex.buff", "stellar_vortex.pair"), List.of())),
+            Map.entry("stellar_vortex", page(
+                    List.of("stellar_vortex.flavor", "stellar_vortex.intro", "stellar_vortex.buff",
+                            "stellar_vortex.hatches", "stellar_vortex.circuit",
+                            "stellar_vortex.pair", "stellar_vortex.power",
+                            "stellar_vortex.loss"), List.of())),
             Map.entry("galaxy_source", page(List.of("galaxy_source.intro", "galaxy_source.pair", "galaxy_source.targets"), List.of())),
             Map.entry("galaxy_target", page(List.of("galaxy_target.intro", "galaxy_target.buff", "galaxy_target.pair", "galaxy_target.loss", "galaxy_target.reset"), List.of())),
             Map.entry("weather_anchor", page(
                     List.of("weather_anchor.flavor", "weather_anchor.intro", "weather_anchor.power",
-                            "weather_anchor.supply", "supports_laser_hatch"),
+                            "supports_laser_hatch"),
                     List.of("weather_anchor.reform"))),
             Map.entry("causality_terminal", page(
-                    List.of("causality_terminal.flavor", "causality_terminal.intro", "causality_terminal.power",
-                            "causality_terminal.duration", "causality_terminal.fishbig",
-                            "causality_terminal.output_random", "causality_terminal.output", "only_laser_hatch"),
-                    List.of("causality_terminal.editor"))),
+                    List.of("causality_terminal.flavor", "causality_terminal.intro", "causality_terminal.fishbig",
+                            "causality_terminal.output_random",
+                            "causality_terminal.duration", "causality_terminal.power",
+                            "only_laser_hatch"), List.of())),
             Map.entry("infinity_singularity", page(
                     List.of("infinity_singularity.flavor", "infinity_singularity.intro", "infinity_singularity.power",
                             "infinity_singularity.duration", "supports_laser_hatch"),
                     List.of())),
+            // The hatch item prepends its tier-specific parallel bonus from the stack.
+            Map.entry("me_passive_production_hatch", page(List.of("production.intro", "production.mount",
+                    "production.trigger", "production.chance", "production.cancel"), List.of())),
+            Map.entry("thread_hatch", page(
+                    List.of("thread_hatch.intro", "thread_hatch.placement", "thread_hatch.stack"), List.of())),
             Map.entry("neutron_array_hatch", page(
-                    List.of("neutron_array_hatch.intro", "neutron_array_hatch.upgrade"), List.of())),
+                    List.of("neutron_array_hatch.upgrade", "neutron_array_hatch.single"), List.of())),
             Map.entry("neutron_control_factory", page(
                     List.of("neutron_control_factory.flavor", "neutron_control_factory.intro",
                             "neutron_control_factory.convert", "neutron_control_factory.muffler",
@@ -97,23 +111,25 @@ public final class TooltipPolicy {
                     List.of("world_fragment_collection.merge", "world_fragment_collection.yield",
                             "world_fragment_collection.hatch_capacity"), List.of())),
             Map.entry("star_core_stripper", page(
-                    List.of("star_core_stripper.flavor", "star_core_stripper.cross_recipe",
-                            "star_core_stripper.intro", "star_core_stripper.capacity",
-                            "star_core_stripper.power_hatches", "star_core_stripper.processing",
-                            "world_fragment_collection.merge", "world_fragment_collection.yield",
+                    List.of("star_core_stripper.flavor", "star_core_stripper.intro", "star_core_stripper.cross_recipe",
+                            "star_core_stripper.capacity", "star_core_stripper.processing",
+                            "star_core_stripper.power_hatches",
+                            "world_fragment_collection.merge",
+                            "world_fragment_collection.yield",
                             "world_fragment_collection.hatch_capacity"), List.of())),
             Map.entry("high_flux_breeder_reactor", page(
-                    List.of("high_flux_breeder_reactor.flavor", "high_flux_breeder_reactor.cross_recipe",
+                    List.of("high_flux_breeder_reactor.flavor", "high_flux_breeder_reactor.intro",
+                            "high_flux_breeder_reactor.cross_recipe",
                             "high_flux_breeder_reactor.threads",
                             "high_flux_breeder_reactor.parallel", "high_flux_breeder_reactor.hatches"), List.of())),
             Map.entry("hydrothermal_leaching_complex", page(
-                    List.of("hydrothermal_leaching_complex.flavor",
-                            "iv_cross_recipe_toggle", "hydrothermal_leaching_complex.threads",
-                            "hydrothermal_leaching_complex.parallel_hatch", "supports_laser_hatch",
-                            "iv_only_super_buffer", "iv_cancel", "iv_break"), List.of())),
+                    List.of("hydrothermal_leaching_complex.flavor", "hydrothermal_leaching_complex.intro",
+                            "iv_cross_recipe_toggle", "iv_only_super_buffer", "hydrothermal_leaching_complex.threads",
+                            "hydrothermal_leaching_complex.parallel_hatch", "iv_shared_catalysts", "iv_cancel",
+                            "iv_admission", "iv_break"), List.of("iv_batch_progress"))),
             Map.entry("extreme_reactor", page(
-                    List.of("extreme_reactor.flavor", "extreme_reactor.intro", "extreme_reactor.stage",
-                            "extreme_reactor.generation", "extreme_reactor.fuel", "extreme_reactor.wireless",
+                    List.of("extreme_reactor.flavor", "extreme_reactor.intro", "extreme_reactor.fuel",
+                            "extreme_reactor.generation", "extreme_reactor.wireless",
                             "extreme_reactor.hatches"), List.of())),
             Map.entry("platinum_refining_matrix", page(
                     List.of("platinum_refining_matrix.tips", "platinum_refining_matrix.parallel", "no_laser_input"),
@@ -129,7 +145,7 @@ public final class TooltipPolicy {
                             "mineral_liberation_flotation_complex.hatches"), List.of())),
             Map.entry("void_constrained_mining_field", page(
                     List.of("void_constrained_mining_field.tips", "void_constrained_mining_field.parallel",
-                            "void_constrained_mining_field.output", "void_constrained_mining_field.input", "no_laser_input"), List.of())),
+                            "void_constrained_mining_field.input", "void_constrained_mining_field.output", "no_laser_input"), List.of())),
             Map.entry("dragon_field_proliferation_core", page(
                     List.of("dragon_field_proliferation_core.flavor", "dragon_field_proliferation_core.tips",
                             "dragon_field_proliferation_core.parallel",
@@ -144,10 +160,10 @@ public final class TooltipPolicy {
                     List.of("circuit_encoder_hatch.intro", "circuit_encoder_hatch.mechanism", "circuit_encoder_hatch.limit"),
                     List.of())),
             Map.entry("adaptive_maintenance_hatch", page(
-                    List.of("adaptive_maintenance_hatch.intro",
-                            "adaptive_maintenance_hatch.cleanroom_title", "adaptive_maintenance_hatch.cleanroom_absolute",
-                            "adaptive_maintenance_hatch.cleanroom_standard", "adaptive_maintenance_hatch.cleanroom_sterile",
-                            "adaptive_maintenance_hatch.gravity"), List.of())),
+                    List.of("adaptive_maintenance_hatch.intro", "adaptive_maintenance_hatch.cleanroom_standard",
+                            "adaptive_maintenance_hatch.gravity", "adaptive_maintenance_hatch.shared"), List.of())),
+            Map.entry("overlimit_crafting_storage", page(
+                    List.of("overlimit_crafting_storage.capacity", "overlimit_crafting_storage.parallel"), List.of())),
             Map.entry("me_drive", page(
                     List.of("me_drive.intro", "me_drive.auto_fill_desc"),
                     List.of("me_drive.priority_desc"))),
@@ -158,11 +174,10 @@ public final class TooltipPolicy {
                     List.of("quantum_data_access_hatch.0", "quantum_data_access_hatch.1", "quantum_data_access_hatch.2",
                             "quantum_data_access_hatch.blank"), List.of())),
             Map.entry("creative_computation_receiver_hatch", page(
-                    List.of("creative_computation_receiver_hatch.intro", "creative_computation_receiver_hatch.install"),
-                    List.of())),
+                    List.of("creative_computation_receiver_hatch.intro"), List.of())),
             Map.entry("crystal_resonator", page(
-                    List.of("crystal_resonator.intro", "crystal_resonator.rate", "crystal_resonator.usage",
-                            "crystal_resonator.wireless"), List.of("crystal_resonator.detail", "crystal_resonator.buffer"))),
+                    List.of("crystal_resonator.intro", "crystal_resonator.usage", "crystal_resonator.rate"),
+                    List.of("crystal_resonator.detail", "crystal_resonator.buffer"))),
             Map.entry("wireless_charger", page(
                     List.of("wireless_charger.intro", "wireless_charger.range", "wireless_charger.power",
                             "wireless_charger.tier_limit"), List.of("wireless_charger.scan"))),
@@ -170,23 +185,27 @@ public final class TooltipPolicy {
                     List.of("gtl_enhancedcore.tooltip.iv_native.1",
                             "gtl_enhancedcore.tooltip.iv_native_threads",
                             "iv_shared_catalysts",
-                            "gtl_enhancedcore.tooltip.iv_native.3", "iv_break"), List.of())),
+                            "gtl_enhancedcore.tooltip.iv_native.3", "iv_admission", "iv_break"), List.of())),
             Map.entry("optional_maintenance", page(
                     List.of("gtl_enhancedcore.tooltip.optional_maintenance"), List.of())),
             Map.entry("forbidden_maintenance", page(List.of("no_maintenance_hatch"), List.of())),
             Map.entry("nano_forge_series", page(
-                    List.of("nano_forge_series.t1", "nano_forge_series.t2", "nano_forge_series.t3",
-                            "nano_forge_series.t4", "nano_forge_series.upgrade", "series_upgrade_mode"),
+                    List.of("nano_forge_series.intro", "nano_forge_series.t1", "nano_forge_series.t2",
+                            "nano_forge_series.t3", "nano_forge_series.t4",
+                            "nano_forge_series.core", "nano_forge_series.upgrade",
+                            "series_upgrade_mode"),
                     List.of("nano_forge_series.acquire", "nano_forge_series.parallel"))),
             Map.entry("fusion_reactor_series", page(
-                    List.of("fusion_series.t1", "fusion_series.t2", "fusion_series.t3", "fusion_series.t4",
-                            "fusion_series.t5", "fusion_series.parallel", "fusion_series.process", "series_upgrade_mode"),
-                    List.of("fusion_series.ports", "fusion_series.energy"))),
+                    List.of("fusion_series.intro", "fusion_series.voltages", "fusion_series.ports",
+                            "fusion_series.energy", "fusion_series.capacity",
+                            "fusion_series.parallel", "fusion_series.process",
+                            "series_upgrade_mode"), List.of())),
             Map.entry("compressed_fusion_reactor_series", page(
-                    List.of("compressed_fusion_series.t1", "compressed_fusion_series.t2",
-                            "compressed_fusion_series.t3", "compressed_fusion_series.t4", "compressed_fusion_series.t5",
-                            "compressed_fusion_series.parallel", "compressed_fusion_series.process", "series_upgrade_mode"),
-                    List.of("compressed_fusion_series.ports", "compressed_fusion_series.energy"))),
+                    List.of("compressed_fusion_series.intro", "fusion_series.voltages",
+                            "compressed_fusion_series.energy", "fusion_series.capacity",
+                            "compressed_fusion_series.ports",
+                            "compressed_fusion_series.parallel", "fusion_series.process",
+                            "series_upgrade_mode"), List.of())),
             Map.entry("fusion_reactor", page(List.of("fusion_reactor.max_parallel"), List.of())),
             Map.entry("fission_reactor", page(List.of("fission_reactor.simple"), List.of())),
             Map.entry("star_ultimate_material_forge", page(
@@ -194,6 +213,9 @@ public final class TooltipPolicy {
             Map.entry("engraving_laser_plant", page(List.of("engraving_laser_plant.free_cwu"), List.of())),
             Map.entry("pattern_buffer", page(List.of("pattern_buffer.support"), List.of())),
             Map.entry("assembly_line", page(List.of("pattern_buffer.support", "assembly_line.parallel_fixed"), List.of())),
+            Map.entry("dt3", page(
+                    List.of("dt3.intro", "dt3.lane_a", "dt3.lane_b", "dt3.lane_c", "dt3.cold",
+                            "dt3.heat", "dt3.ports", "dt3.storage", "dt3.power"), List.of())),
             Map.entry("dimensional_focus_engraving_array", page(
                     List.of("dimensional_focus_engraving_array.modes"), List.of())));
 
@@ -258,6 +280,7 @@ public final class TooltipPolicy {
 
     public static Set<String> replacedKeys(String page) {
         return switch (page) {
+            case "dt3" -> Set.of("gtceu.machine.dimensionally_transcendent_plasma_forge.tooltip.0");
             case "primitive_void_ore" -> Set.of("tooltip.gtlcore.primitive_void_ore_random_output",
                     "tooltip.gtlcore.supports_dimensions");
             case "star_ultimate_material_forge" -> Set.of(PREFIX + "star_ultimate_material_forge.modified");
@@ -367,7 +390,7 @@ public final class TooltipPolicy {
     }
 
     private static Layout<String> isolatedPage(String id) {
-        return page(List.of("iv_cross_recipe_toggle", id + ".intro", "iv_only_super_buffer", id + ".voltage_thread",
+        return page(List.of(id + ".intro", "iv_cross_recipe_toggle", "iv_only_super_buffer", id + ".voltage_thread",
                         id + ".parallel_hatch", "iv_maintenance_penalty", "iv_shared_catalysts", "iv_cancel", "iv_admission", "iv_break"),
                 List.of("iv_result", "iv_batch_progress"));
     }
@@ -377,6 +400,7 @@ public final class TooltipPolicy {
     }
 
     private static String key(String suffix) {
-        return suffix.startsWith("gtl_enhancedcore.tooltip.") ? suffix : PREFIX + suffix;
+        return suffix.startsWith("gtl_enhancedcore.tooltip.") || suffix.startsWith("gui.gtl_enhancedcore.")
+                ? suffix : PREFIX + suffix;
     }
 }

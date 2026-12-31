@@ -20,8 +20,15 @@ public abstract class IvMachineModeProviderMixin {
             at = @At("HEAD"), cancellable = true, remap = false, require = 1)
     private void gtle$crossRecipeMode(CompoundTag data, BlockAccessor accessor, CallbackInfo ci) {
         if (!(accessor.getBlockEntity() instanceof MetaMachineBlockEntity entity)
-                || !(entity.getMetaMachine() instanceof WorkableElectricMultiblockMachine machine)
-                || !IvMachineScope.crossRecipeEnabled(machine)) return;
+                || !(entity.getMetaMachine() instanceof WorkableElectricMultiblockMachine machine)) return;
+        // The forge has three simultaneous rows, never a selected recipe map.
+        if (machine instanceof com.gtl.enhancedcore.common.machine.dt3.Dt3Machine) {
+            data.remove("RecipeTypes");
+            data.remove("CurrentRecipeType");
+            ci.cancel();
+            return;
+        }
+        if (!IvMachineScope.crossRecipeEnabled(machine)) return;
 
         // GTCEu's appendTooltip translates each ResourceLocation as namespace.path.
         // A single synthetic entry lets its compact and expanded views use the same mode.

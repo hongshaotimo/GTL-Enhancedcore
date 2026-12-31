@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "": [
+      { "model": "gtl_enhancedcore:block/maple_canopy" },
+      { "model": "gtl_enhancedcore:block/maple_canopy", "y": 90 },
+      { "model": "gtl_enhancedcore:block/maple_canopy", "y": 180 },
+      { "model": "gtl_enhancedcore:block/maple_canopy", "y": 270 }
+    ]
+  }
+}

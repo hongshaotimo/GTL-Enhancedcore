@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.integration.jade;
 
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.machine.ore.OreCenterMachine;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -22,11 +23,17 @@ public final class MachineDiagnosticProvider implements IBlockComponentProvider,
     @Override
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         if (accessor.getBlockEntity() instanceof MetaMachineBlockEntity entity) {
+            String label = com.gtl.enhancedcore.common.grid.GridInsights.customName(entity.getMetaMachine());
+            if (!label.isBlank()) data.putString("gtleControllerName", label);
+            else data.remove("gtleControllerName");
+            data.remove(KEY);
+            data.remove(DETAILS_KEY);
+            // Formed ore centers report their own batch state, including unpaid work and ME backpressure.
+            if (entity.getMetaMachine() instanceof OreCenterMachine center && center.liveStage() > 0
+                    && !com.gtl.enhancedcore.common.grid.GridInsights.reserveBlocked(center)) return;
             var reasons = new ListTag();
             for (var reason : MachineDiagnostics.currentDetails(entity.getMetaMachine()))
                 reasons.add(StringTag.valueOf(Component.Serializer.toJson(reason)));
-            data.remove(KEY);
-            data.remove(DETAILS_KEY);
             if (!reasons.isEmpty()) {
                 data.putString(KEY, reasons.getString(0));
                 data.put(DETAILS_KEY, reasons);
@@ -37,6 +44,8 @@ public final class MachineDiagnosticProvider implements IBlockComponentProvider,
     @Override
     public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
         var data = accessor.getServerData();
+        if (data.contains("gtleControllerName")) tooltip.add(Component.literal(data.getString("gtleControllerName"))
+                .withStyle(ChatFormatting.AQUA));
         if (!data.contains(DETAILS_KEY, Tag.TAG_LIST) && data.contains(KEY, Tag.TAG_STRING)) {
             Component reason = MachineDiagnostics.decode(data.getString(KEY));
             if (reason != null) tooltip.add(reason.copy().withStyle(ChatFormatting.YELLOW));

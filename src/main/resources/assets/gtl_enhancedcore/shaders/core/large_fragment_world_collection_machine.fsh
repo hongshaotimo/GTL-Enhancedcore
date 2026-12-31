@@ -3,6 +3,7 @@ uniform sampler2D Sampler0;
 uniform sampler2D Sampler1;
 uniform float Exposure;
 uniform float Daylight;
+uniform float OpticalSurface;
 uniform vec4 SiteSky;
 uniform vec4 SiteBlock;
 uniform float State, Frame, Pass;
@@ -29,7 +30,8 @@ void main(){
     N=normalize(N+t*.22*(track.b-.5));
     vec3 R=reflect(-V,N);
     vec3 sun=normalize(vec3(-.43,.76,-.48));
-    float sky=site(SiteSky)*min(clamp(Daylight,0.,1.),clamp(Exposure,0.,1.));
+    float localSky=site(SiteSky);
+    float sky=localSky*min(clamp(Daylight,0.,1.),clamp(Exposure,0.,1.));
     float lamp=site(SiteBlock);
     vec3 daylight=vec3(.066,.078,.099)+vec3(.91,.93,.91)*sky;
     vec3 room=max(daylight,vec3(.98,.79,.58)*lamp);
@@ -43,8 +45,18 @@ void main(){
     vec3 matte=tone*(.54+.24*hemi+.22*head);
     vec3 shiny=tone*(.40+.60*env+.38*band+.105*lower);
     float line=(.26*band+.24*gleam)*(1.-rough)+.13*fresnel;
-    vec3 lit=room*(mix(matte,shiny,metal)+mix(vec3(1.),tone,.49*metal)*line);
+    vec3 surface=mix(matte,shiny,metal)+mix(vec3(1.),tone,.49*metal)*line;
     int kind=int(tags.b*255.+.5);
+    // Only the native material target supports a lightmap. Leave the active
+    // indicator pass, direct rendering and JEI on their original lighting path.
+    if(OpticalSurface>1.5 && kind==0) {
+        // RGBA16F represents each step of 1/256 exactly in [4,8).
+        // Two five-bit samples carry block and sky light in half-level steps.
+        vec2 light=floor(clamp(vec2(lamp,localSky),0.,1.)*30.+.5);
+        color=vec4(surface,4.+(light.x+32.*light.y)/256.);
+        return;
+    }
+    vec3 lit=room*surface;
     if(kind>0 && State>=0.) {
         float wave=.55+.45*pow(max(0.,cos(Frame/192.*12.5663706+tags.g*6.2831853)),4.);
         float gain=kind==1?.14:0.;

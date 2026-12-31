@@ -51,6 +51,24 @@ void main() {
     ivec2 p = ivec2(gl_FragCoord.xy);
     vec4 sampleColor = texelFetch(Mesh, p, 0);
     vec3 color = max(sampleColor.rgb, vec3(0.));
+    // Only opaque surfaces that supply both local light channels use [4,8).
+    // Preserve alpha 1 for regular surfaces and 2 for opaque optical effects.
+    bool mapped = sampleColor.a >= 4. && sampleColor.a < 8.;
+    vec2 localLight = vec2(0.);
+    if (mapped) {
+        float code = round((sampleColor.a - 4.) * 256.);
+        localLight = vec2(mod(code, 32.), floor(code / 32.)) / 30.;
+#ifdef BSL
+        // Forward shading consumes the material already lit.
+        vec3 skyColor = vec3(.066,.078,.099) + vec3(.91,.93,.91) * localLight.y * clamp(Day,0.,1.);
+        color = clamp(color * max(skyColor, vec3(.98,.79,.58) * localLight.x), 0., 1.);
+#else
+        // Let deferred shading light the albedo once. A bright base color
+        // must not be interpreted as emissive detail during the light pass.
+        if (LightPass) discard;
+#endif
+        sampleColor.a = 1.;
+    }
     float peak = max(color.r, max(color.g, color.b));
     if (peak <= 0. && sampleColor.a == 0.) discard;
     bool solid = sampleColor.a >= .999 && texelFetch(Depth, p, 0).r < 1.;
@@ -90,6 +108,10 @@ void main() {
     vec3 worldNormal = ViewToWorld * n;
     float sky = mix(.79, .99, .5 + .5 * worldNormal.y);
     float lamp = smoothstep(.48, .95, peak) * .46;
+    if (mapped) {
+        lamp = localLight.x;
+        sky = localLight.y;
+    }
 #ifdef DERIVATIVE
     vec2 encoded = octNormal(n);
     result0 = vec4(albedo, 1.);

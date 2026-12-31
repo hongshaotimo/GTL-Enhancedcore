@@ -2,8 +2,8 @@
   "machine": "gtladditions:inferno_cleft_smelting_vault",
   "version": "ICV-1",
   "coordinates": "XYZ east/up/south. Model zero = schematic [33, 0, 47]. Add (0, -5, -36) relative to controller centre, then orient.",
-  "gridSha256": "93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6",
-  "schematicSha256": "5d02b04374f1a7fd615863ed062a06709e7f94dfe137446e30984227b9dc561c",
+  "gridSha256": "e3a75f8b30193c86cb3f8fd21177843400b560673be662565bce8ecd345043d2",
+  "schematicSha256": "e93ed73f461339141637a3f7f0a85b29fc6ca199ff05ef245ac3799dd7c33f34",
   "fps": 20,
   "frames": [
     0,

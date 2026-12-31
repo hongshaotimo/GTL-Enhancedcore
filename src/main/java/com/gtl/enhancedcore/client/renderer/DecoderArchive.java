@@ -51,17 +51,14 @@ final class DecoderArchive {
 
     static void runWorker(Runnable worker) {
         DecoderArchive archive = open();
-        if (archive == null) {
-            worker.run();
-            return;
-        }
-        CURRENT.set(archive);
+        if (archive != null) CURRENT.set(archive);
         try {
             worker.run();
         } finally {
             CURRENT.remove();
+            MaterialRuns.releaseThread();
             try {
-                archive.file.close();
+                if (archive != null) archive.file.close();
             } catch (IOException failure) {
                 GTLEnhancedcore.LOGGER.warn("Failed to close model archive", failure);
             }

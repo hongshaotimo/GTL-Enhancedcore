@@ -118,7 +118,15 @@ public final class AstralWingTrails {
             for (var entry:FRAME.entrySet()) {
                 var p=entry.getKey(); var sample=entry.getValue(); var flight=sample.flight;
                 boolean local=p==event.getCamera().getEntity();
-                float strength=smooth(((float)flight.motion.boost()-.045f)/.75f);
+                var motion=flight.motion;
+                float air=smooth((float)motion.speed()/.63f);
+                float glide=smooth((float)motion.glide());
+                float release=smooth((float)motion.brake()/.94f);
+                float clear=(1f-.82f*release)*(1f-smooth((float)motion.contact()));
+                // Long trails belong to forward speed. Vertical assist should
+                // leave just a short wisp, not two rigid rails across both fans.
+                float reach=(.126f+.36f*air+.514f*glide)*(.22f+.78f*clear);
+                float strength=smooth(((float)motion.boost()-.045f)/.75f)*(.33f+.67f*air)*clear;
                 if (!visible(p) || p.level()!=level || (local && mc.options.getCameraType().isFirstPerson())
                         || strength<=0 || p.position().distanceToSqr(camera)>160*160) { TRACKS.remove(p); continue; }
                 Matrix4f transform=new Matrix4f(inverse).mul(sample.local);
@@ -135,34 +143,80 @@ public final class AstralWingTrails {
                 boolean chase=local && mc.options.getCameraType()==CameraType.THIRD_PERSON_BACK;
                 var buffer=mc.renderBuffers().bufferSource().getBuffer(TrailType.GLOW);
                 for(int i=0;i<tips.length;i++) if(quality>1 || i%LANES==0)
-                    draw(buffer,matrix,camera,track,head,i,chase,strength);
+                    draw(buffer,matrix,camera,track,head,i,chase,strength,reach);
             }
         } finally { FRAME.clear(); }
     }
     private static float smooth(float v){v=Mth.clamp(v,0F,1F);return v*v*(3F-2F*v);}
-    private static void draw(VertexConsumer buffer,Matrix4f matrix,Vec3 eye,Track track,Sample head,int i,boolean chase,float power) {
-        int lane=i%LANES;double limit=(chase?2.25:5.0)*(lane==0?1:.69);
-        var from=head.tips[i];double length=0.;Strip prev=null;
-        // Resample by distance, even at several blocks/tick. Keep u=0 on the actual vertex throughout release.
+    // Time-aware tangent shared by adjacent intervals. Limit it to the slower
+    // chord and collapse it on a reversal so a short sample cannot form a loop.
+    private static Vec3 tangent(Vec3 v,Vec3 w) {
+        double a=v.length(), b=w.length();
+        if (a<1.e-5 || b<1.e-5) return Vec3.ZERO;
+        double cos=Mth.clamp(v.dot(w)/(a*b),-1.,1.);
+        double speed=.5*Math.min(1.25*Math.min(a,b),2.*a*b/(a+b));
+        return v.scale(1./a).add(w.scale(1./b)).scale(speed*Math.min(1.,1.+cos));
+    }
+
+    private static void draw(VertexConsumer buffer,Matrix4f matrix,Vec3 eye,Track track,Sample head,int i,boolean chase,float power,float reach) {
+        int lane=i%LANES;
+        double limit=(chase?2.55:5.25)*(lane==0?1:.68)*reach;
+        var from=head;
+        double length=0.;
+        Strip prev=null;
+        Vec3 incoming=null;
         for(int k=track.points.size()-1;k>=0 && length<limit;k--) {
-            var old=track.points.get(k); var dir=old.tips[i].subtract(from);double size=dir.length();
-            if(size<.002 || old.time>=head.time) continue;
-            double take=Math.min(limit-length,size);int n=(int)Math.ceil(take/.16);
-            var axis=dir.normalize().cross(eye.subtract(from).normalize());
-            if(axis.lengthSqr()<1e-6) axis=prev==null?new Vec3(1,0,0):prev.axis;
-            axis=axis.normalize();if(prev!=null && axis.dot(prev.axis)<0)axis=axis.reverse();
-            for(int j=prev==null?0:1;j<=n;j++) {
-                double d=j*take/n;var point=from.add(dir.scale(d/size)).subtract(eye);
-                float u=(float)((length+d)/limit);float w=(.099f-.032f*lane)*(.26f+.74f*smooth(u*4f))*(1f-.74f*u);
-                float alpha=power*(lane==0?.78f:.6f)*(1f-u*u)*smooth((float)(point.length()-.7)/1.4f);
-                var next=new Strip(point,axis.scale(w),alpha,u);
-                if(prev!=null) {
-                    int color=TINTS[lane];vertex(buffer,matrix,prev,-1,color);vertex(buffer,matrix,next,-1,color);
-                    vertex(buffer,matrix,next,1,color);vertex(buffer,matrix,prev,1,color);
-                }
-                prev=next;
+            var to=track.points.get(k);
+            double dt=from.time-to.time;
+            if (dt<.0001) continue;
+            var start=from.tips[i];
+            var delta=to.tips[i].subtract(start);
+            double size=delta.length();
+            if(size<.002) continue;
+            var velocity=delta.scale(1./dt);
+            var a=(incoming==null ? velocity : incoming).scale(dt);
+            var end=velocity;
+            if(k>0) {
+                var older=track.points.get(k-1);
+                var next=older.tips[i].subtract(to.tips[i]).scale(1./(to.time-older.time));
+                end=tangent(velocity,next);
             }
-            length+=take;from=old.tips[i];
+            var b=end.scale(dt);
+            // Cubic through actual wingtip positions. Truncate by arc length,
+            // retaining the exact leading vertex even below the sampling period.
+            var c=delta.scale(3.).subtract(a.scale(2.)).subtract(b);
+            var d=a.add(b).subtract(delta.scale(2.));
+            int pieces=Math.min(96,Math.max(2,(int)Math.ceil(size/.14)));
+            for(int j=prev==null?0:1;j<=pieces;j++) {
+                double t=j/(double)pieces;
+                var p=start.subtract(eye).add(a.scale(t)).add(c.scale(t*t)).add(d.scale(t*t*t));
+                var direction=a.add(c.scale(2.*t)).add(d.scale(3.*t*t));
+                var axis=direction.cross(p);
+                if(axis.lengthSqr()<1.e-10) axis=prev==null?new Vec3(1,0,0):prev.axis;
+                axis=axis.normalize();
+                if(prev!=null) {
+                    double dist=p.distanceTo(prev.p);
+                    if(dist<.0001) continue;
+                    if(length+dist>limit) p=prev.p.lerp(p,(limit-length)/dist);
+                    length+=dist;
+                    if(axis.dot(prev.axis)<0) axis=axis.reverse();
+                    axis=prev.axis.normalize().lerp(axis,.66).normalize();
+                }
+                float u=(float)Math.min(1.,length/limit);
+                float w=(.095f-.031f*lane)*(.24f+.76f*smooth(u*3.7f))*(1f-.77f*u);
+                float age=(float)(head.time-from.time+t*dt);
+                float fade=smooth(1F-u)*smooth((5.5F-age)/1.6F)*smooth((float)(p.length()-.8)/1.6f);
+                var point=new Strip(p,axis.scale(w),power*(lane==0?.83f:.62f)*fade,u);
+                if(prev!=null) {
+                    int color=TINTS[lane];
+                    vertex(buffer,matrix,prev,-1,color); vertex(buffer,matrix,point,-1,color);
+                    vertex(buffer,matrix,point,1,color); vertex(buffer,matrix,prev,1,color);
+                }
+                prev=point;
+                if (length>=limit) break;
+            }
+            from=to;
+            incoming=end;
         }
     }
     private static void vertex(VertexConsumer buffer,Matrix4f matrix,Strip s,int sign,int color){

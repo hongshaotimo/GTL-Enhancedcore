@@ -31,7 +31,8 @@ final class Lgc1Mesh {
  final List<float[][]> keys=new ArrayList<>();
  final Matrix4f[] pose={new Matrix4f(),new Matrix4f()};
  final ShmMesh optical;
- final ByteBuffer vertices,indices;final int[] triangles,triangleField;final float[] points;final long[] sorted;
+ final ByteBuffer vertices;
+    private final FilmIndices indices;final int[] triangles,triangleField;final float[] points;final long[] sorted;
  float effect;int count;private int vertexBuffer;private boolean dirty=true;
  private float lastFrame=-1;private byte lastMode=-2;
  static void req(boolean b,String m)throws IOException{if(!b)throw new IOException("LGC-1 "+m);}
@@ -81,7 +82,7 @@ final class Lgc1Mesh {
      fields.add(new Field(nv,group,mat,base,delta));nt+=tr;nv+=n;
    }req(nt==27728,"total optical faces");
    var bao=new ByteArrayOutputStream(vb.position()+triangles.length*4+32);try(var out=new DataOutputStream(bao)){out.writeInt(nv);out.writeInt(nt*3);for(float k:new float[]{-9,0,-7,9,12,7})out.writeFloat(k);out.write(vb.array(),0,vb.position());for(int x:triangles)out.writeInt(Integer.reverseBytes(x));}
-   optical=ShmMesh.read(new DataInputStream(new ByteArrayInputStream(bao.toByteArray())),in);vertices=ByteBuffer.allocateDirect(vb.position()).order(ByteOrder.LITTLE_ENDIAN);vertices.put(vb.array(),0,vb.position()).flip();indices=ByteBuffer.allocateDirect(triangles.length*4).order(ByteOrder.nativeOrder());points=new float[nv*3];sorted=new long[nt];
+   optical=ShmMesh.read(new DataInputStream(new ByteArrayInputStream(bao.toByteArray())),in);vertices=ByteBuffer.allocateDirect(vb.position()).order(ByteOrder.LITTLE_ENDIAN);vertices.put(vb.array(),0,vb.position()).flip();indices=new FilmIndices(triangles.length);points=new float[nv*3];sorted=new long[nt];
  }
  static boolean show(int group,byte mode){return mode>0&&(group<=1||group==2&&mode<=3||group>=3&&mode>=4);}
  void sample(Matrix4f mv,Lgc1Clock c,long tick,float part,boolean fx,boolean lod){
@@ -97,9 +98,11 @@ final class Lgc1Mesh {
  void uploadSorted(byte mode){
   count=0;if(effect<=0)return;GlStateManager._glBindVertexArray(optical.vao());
   if(dirty){if(vertexBuffer==0)vertexBuffer=GL20.glGetVertexAttribi(0,GL15.GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING);GlStateManager._glBindBuffer(GL15.GL_ARRAY_BUFFER,vertexBuffer);vertices.position(0);GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER,0L,vertices);dirty=false;}
-  int n=0;var m=pose[0];indices.clear();
+  int n=0;var m=pose[0];indices.begin();
   for(int t=0;t<triangleField.length;t++){if(!show(triangleField[t],mode))continue;int j=t*3,x=triangles[j]*3,y=triangles[j+1]*3,z=triangles[j+2]*3;
    float px=points[x]+points[y]+points[z],py=points[x+1]+points[y+1]+points[z+1],pz=points[x+2]+points[y+2]+points[z+2];float eye=px*m.m02()+py*m.m12()+pz*m.m22();int raw=Float.floatToRawIntBits(eye),ordered=raw^((raw>>31)&0x7fffffff);sorted[n++]=((long)ordered<<32)|(t&0xffffffffL);}
-  Arrays.sort(sorted,0,n);for(int i=0;i<n;i++){int j=(int)sorted[i]*3;indices.putInt(triangles[j]).putInt(triangles[j+1]).putInt(triangles[j+2]);}count=n*3;indices.flip();GL15.glBufferSubData(GL15.GL_ELEMENT_ARRAY_BUFFER,0L,indices);
+  indices.appendSorted(triangles, sorted, n);
+  count = n * 3;
+  indices.upload();
  }
 }

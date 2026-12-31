@@ -306,12 +306,16 @@ public final class OculusMachineLayer implements AutoCloseable {
         private final CelestialVfxState saved = new CelestialVfxState();
 
         State() {
-            GlStateManager._activeTexture(active);
-            // ExtendedShader.clear rebinds the main target without unbinding its GL program.
-            // A nested guard would then clear it a second time *inside* the private pass,
-            // telling Iris to disable every subsequent colour/depth write. Detach once.
-            // CelestialVfxState restores the caller's actual program on exit.
-            GlStateManager._glUseProgram(0);
+            try {
+                GlStateManager._activeTexture(active);
+                // A live ExtendedShader.clear() can rebind Iris's main target. If an inner
+                // mesh guard clears it a second time, Iris silently masks RGBA and depth
+                // writes (notably in rain). Detach once for this pass; saved owns restoration.
+                GlStateManager._glUseProgram(0);
+            } catch (RuntimeException | Error failure) {
+                saved.close();
+                throw failure;
+            }
         }
 
         private static int texture(int unit) {
@@ -320,14 +324,19 @@ public final class OculusMachineLayer implements AutoCloseable {
         }
 
         @Override public void close() {
-            GlStateManager._glBindVertexArray(array);
-            GlStateManager._activeTexture(GL_TEXTURE1);
-            GlStateManager._bindTexture(one);
-            GlStateManager._activeTexture(GL_TEXTURE0);
-            GlStateManager._bindTexture(zero);
-            GlStateManager._activeTexture(active);
-            glBlendEquationSeparate(rgb, alpha);
-            saved.close();
+            try {
+                GlStateManager._glBindVertexArray(array);
+                GlStateManager._activeTexture(GL_TEXTURE1);
+                GlStateManager._bindTexture(one);
+                GlStateManager._activeTexture(GL_TEXTURE0);
+                GlStateManager._bindTexture(zero);
+                GlStateManager._activeTexture(active);
+                glBlendEquationSeparate(rgb, alpha);
+            } finally {
+                // Even an aborted mesh/resolve must give the pack back its program,
+                // framebuffer and the original per-channel colour/depth write state.
+                saved.close();
+            }
         }
     }
 }

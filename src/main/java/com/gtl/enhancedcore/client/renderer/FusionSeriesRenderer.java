@@ -7,9 +7,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.machine.FusionSeriesVisual;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
-import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -108,13 +106,11 @@ public final class FusionSeriesRenderer {
                 throw new IOException("FRS-01 metadata does not match the active shape");
             var groups = meta.getAsJsonArray("groups");
             if (groups.size() != STAGE.length) throw new IOException("Wrong FRS batch count");
-            byte[] payload;
-            try (var raw = resources.open(GTLEnhancedcore.id("models/formed/" + NAME + ".bin.gz"))) {
-                payload = DirectSeriesMeshIntegrity.read(raw, 2_200_000, 7929350,
-                        "674609f4ca1494f9251131481872861518590b496519ebee9e8d869e5a2d00b7");
-            }
-            int faces = 0;
-            try (var in = PackedShm.open(new ByteArrayInputStream(payload))) {
+            resources.check();
+            DirectSeriesMeshIntegrity.read(resources.open(GTLEnhancedcore.id("models/formed/" + NAME + ".bin.gz")),
+                    2_200_000, 7929350,
+                    "674609f4ca1494f9251131481872861518590b496519ebee9e8d869e5a2d00b7", in -> {
+                int faces = 0;
                 if (in.readInt() != 0x53484d31 || in.readUnsignedShort() != meshes.length
                         || in.readUnsignedShort() != meshes.length || in.readUnsignedShort() != 0)
                     throw new IOException("Invalid FRS-01 SHM1 header");
@@ -128,8 +124,9 @@ public final class FusionSeriesRenderer {
                             || group.get("turns").getAsInt() != SPIN[i] || group.get("triangles").getAsInt() != triangles)
                         throw new IOException("FRS-01 batch mismatch " + i);
                 }
-                if (faces != 180_504 || in.read() != -1) throw new IOException("Invalid FRS-01 trailer");
-            }
+                if (faces != 180_504) throw new IOException("Invalid FRS-01 trailer");
+            });
+            resources.check();
             var tiers = cells.getAsJsonArray("stages");
             if (tiers.size() != AIR.length) throw new IOException("FRS-01 clearance count");
             var positions = new ArrayList<BlockPos>();

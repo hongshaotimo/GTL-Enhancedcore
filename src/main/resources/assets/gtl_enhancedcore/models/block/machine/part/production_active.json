@@ -1,0 +1,7 @@
+{
+  "textures": {
+    "overlay_emissive": "gtl_enhancedcore:block/machine/part/production_emissive",
+    "overlay": "gtl_enhancedcore:block/machine/part/production"
+  },
+  "parent": "gtceu:block/overlay/front_emissive"
+}

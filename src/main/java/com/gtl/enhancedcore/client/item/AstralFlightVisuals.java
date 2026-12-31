@@ -8,6 +8,8 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.Collections;
 import java.util.Map;
@@ -113,8 +115,24 @@ public final class AstralFlightVisuals {
             double forward = dz*Math.cos(yaw)-dx*Math.sin(yaw);
             double lateral = dx*Math.cos(yaw)+dz*Math.sin(yaw);
             boolean flight = player.getAbilities().flying;
-            dynamics.tick(flight || !player.onGround(), flight, isBoosting(player), forward, lateral,
-                    dy, turn, Mth.wrapDegrees(lastYaw-player.yBodyRot));
+            boolean airborne = flight || !player.onGround();
+            double approach = airborne && dy<-.025 ? approach(player, -dy) : 0.;
+            dynamics.tick(airborne, flight, isBoosting(player), forward, lateral, dy,
+                    turn, Mth.wrapDegrees(lastYaw-player.yBodyRot), approach);
+        }
+
+        // One short, vertical collision probe while descending. Only blocks in
+        // the player's own column are read. This controls the render pose, not
+        // movement, flight permission, or collision handling.
+        private static double approach(AbstractClientPlayer player, double descent) {
+            var start = player.position().add(0, .0625, 0);
+            double reach = Math.min(12., 22.*descent);
+            var floor = player.level().clip(new ClipContext(start, start.add(0,-reach-.0625,0),
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            if (floor.getType()==HitResult.Type.MISS) return 0.;
+            double distance = Math.max(0., player.getY()-floor.getLocation().y);
+            double t = Math.clamp((1.-distance/reach)/.71, 0., 1.);
+            return t*t*(3.-2.*t);
         }
     }
 }

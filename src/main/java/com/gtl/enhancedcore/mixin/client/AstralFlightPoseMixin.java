@@ -38,27 +38,48 @@ public abstract class AstralFlightPoseMixin<T extends LivingEntity> {
             rightArm.xRot=gtl_enhancedcore$rearArc(rightArm.xRot);
             leftArm.xRot=gtl_enhancedcore$rearArc(leftArm.xRot);
         }
-        if (blend <= 0F) return;
-        float stream = (float)motion.stream();
-        float stroke = (float)motion.stroke(3.1);
-        float bank = (float)motion.bank();
-        float catchAir = (float)motion.brake();
-        float rise = (float)motion.climb();
-        // Preserve the look direction while the shoulder line rolls under the head.
-        head.xRot = Mth.clamp(head.xRot + (float)motion.pitch()*Mth.DEG_TO_RAD*.94F, -1.39F, 1.42F);
-        head.yRot -= (float)motion.yaw()*Mth.DEG_TO_RAD;
+        if (blend <= 0F && motion.yaw() == 0.) return;
+        // The player's head is inside the rolled and pitched torso. Extract its
+        // two free axes from Rx(tilt) Rz(-bank) Ry(look) Rx(view pitch).
+        // Do not store a zRot on a shared model, even for one frame.
+        float look = Mth.clamp(Mth.wrapDegrees(netHeadYaw-(float)motion.yaw()), -81F, 81F)*Mth.DEG_TO_RAD;
+        float tilt = (float)motion.pitch()*Mth.DEG_TO_RAD*.947F;
+        float roll = (float)motion.roll()*Mth.DEG_TO_RAD*.78F;
+        float a = Mth.sin(tilt)*Mth.sin(roll), b = Mth.cos(tilt);
+        float x = a*Mth.cos(look) + b*Mth.sin(look);
+        float z = b*Mth.cos(look) - a*Mth.sin(look);
+        head.xRot = Mth.clamp(head.xRot + (float)Math.atan2(Mth.sin(tilt)*Mth.cos(roll), z), -1.39F, 1.42F);
+        head.yRot = (float)Math.asin(Mth.clamp(x,-1F,1F));
         hat.copyFrom(head);
-        // The feet trail the pelvis, then separate slightly to accept weight on braking.
-        float drag = .035F + .102F*stream + .052F*rise - .108F*catchAir;
-        float split = .146F - .106F*stream + .046F*catchAir + .027F*stroke;
-        float stance = .036F - .022F*stream;
-        gtl_enhancedcore$blendPart(rightLeg, blend, drag+split, stance-.046F*bank);
-        gtl_enhancedcore$blendPart(leftLeg, blend, drag-split, -stance-.046F*bank);
+        if (blend <= 0F) return;
+
+        float stream = (float)motion.stream();
+        float bank = (float)motion.bank();
+        float drift = (float)motion.lateral();
+        float stop = (float)motion.brake();
+        float push = (float)motion.push();
+        float rise = (float)motion.climb();
+        float shoulder = (float)motion.stroke(2.75);
+        float feet = (float)motion.stroke(5.4);
+        float step = (float)Math.sin(Math.PI*motion.contact());
+
+        // The feet lag the chest and part for touchdown. Keep a leading foot
+        // through take-off and deceleration, with a tighter line at speed.
+        float drag = .042F+.065F*stream+.065F*rise+.087F*push-.147F*stop-.090F*step-.021F*feet;
+        float split = .158F-.101F*stream+.054F*stop+.028F*feet+.050F*step;
+        float stance = .041F-.022F*stream+.038F*stop+.026F*step;
+        float lean = -.064F*bank+.109F*drift;
+        gtl_enhancedcore$blendPart(rightLeg, blend, drag+split, stance+lean);
+        gtl_enhancedcore$blendPart(leftLeg, blend, drag-split, -stance+lean);
         if (!player.isUsingItem() && !player.swinging) {
-            float spread = .235F - .125F*stream + .112F*catchAir + .033F*stroke;
-            float trail = .065F + .198F*stream + .061F*rise + .037F*stroke - .208F*catchAir;
-            gtl_enhancedcore$blendPart(rightArm, blend, trail+.044F*bank, spread-.067F*bank);
-            gtl_enhancedcore$blendPart(leftArm, blend, trail-.044F*bank, -spread-.067F*bank);
+            // Hands open with the lower fan to check speed, then tuck behind
+            // the hip. Allow the inner shoulder to lead through a bank.
+            float spread = .223F-.090F*stream+.179F*stop+.049F*shoulder+.041F*step;
+            float trail = .041F+.193F*stream+.046F*rise+.043F*shoulder-.228F*stop+.041F*push;
+            float turn = .083F*bank-.062F*drift;
+            float counter = .071F*bank-.056F*drift;
+            gtl_enhancedcore$blendPart(rightArm, blend, trail+turn, spread-counter);
+            gtl_enhancedcore$blendPart(leftArm, blend, trail-turn, -spread-counter);
         }
     }
 

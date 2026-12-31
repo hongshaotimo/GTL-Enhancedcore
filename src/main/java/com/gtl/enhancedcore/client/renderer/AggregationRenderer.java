@@ -75,7 +75,7 @@ public final class AggregationRenderer {
                 model.begin(view, event.getProjectionMatrix(), transforms, normals);
             }
             boolean active = machine.getRecipeLogic().isWorking();
-            model.submit(shell.origin, eye, shell.phase() + (active ? partial : 0), active ? quality : 0);
+            model.submit(shell.origin, eye, shell.basis, shell.phase() + (active ? partial : 0), active ? quality : 0);
         }
         for (var image : ShellClient.images(Kind.LOOM)) {
             if (!image.visible(event)) continue;
@@ -88,7 +88,7 @@ public final class AggregationRenderer {
             }
             boolean run = image.running();
             float phase = run ? Math.floorMod(image.time(), 480) + partial : image.motion.phase();
-            model.submit(image.center, eye, phase, run ? quality : 0);
+            model.submit(image.center, eye, image.basis, phase, run ? quality : 0);
         }
         if (model != null) model.flush();
     }

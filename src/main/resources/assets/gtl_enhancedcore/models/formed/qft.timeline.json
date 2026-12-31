@@ -2,7 +2,7 @@
   "machine": "gtceu:qft",
   "version": "QF-2",
   "coordinates": "XYZ east/up/south. Model zero = schematic [80,80,80]. Add (0,67,77) relative to controller centre, then orient.",
-  "gridSha256": "9db194762d10aa81977775a2d71c84a7574271a8b2560fb011aa12827df31f06",
+  "gridSha256": "4eed6543a433da2599458f14bdf6de2cc47c12ccbe75456b7f7938aca635a394",
   "fps": 24,
   "frames": [
     0,

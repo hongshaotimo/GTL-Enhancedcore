@@ -2,8 +2,8 @@
   "machine": "gtceu:decay_hastener",
   "version": "DH-2",
   "coordinates": "XYZ east/up/south. Model zero = schematic [24, 0, 11]. Add (0, -2, -11) relative to controller centre, then orient.",
-  "gridSha256": "c99bbebb64f60af7359aa23b7f21ac23181fd743871f0345c5eee3c68630ca03",
-  "schematicSha256": "0c0a3dceaa7b3bbca0b6c20cca34c68db0b599e6724f74d09e3093c81340e866",
+  "gridSha256": "7bdfa67c11fe285b94eff985885b5986ce3e87223459e0b97df7d779a3c4e0e7",
+  "schematicSha256": "e50eb50d92d0d055113483311eafbc0bfcd5a73fc1cf7b25540e08bc62f9df14",
   "fps": 20,
   "frames": [
     0,

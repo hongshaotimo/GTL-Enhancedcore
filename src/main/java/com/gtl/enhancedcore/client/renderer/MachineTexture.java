@@ -152,8 +152,9 @@ final class MachineTexture implements AutoCloseable {
     private Context context;
     private final boolean linear, clamp;
     private NativeImage image;
-    // Single native allocation for VP8L, just like NativeImage for PNG. Never retained after upload.
-    private IntBuffer argb;
+    // Packed inputs own a single native copy until the last upload slice or cancellation.
+    private IntBuffer packedPixels;
+    private int packedFormat = GL12.GL_BGRA;
     private int id, row;
     private static final int TARGET = GL11.GL_TEXTURE_2D;
 
@@ -199,13 +200,14 @@ final class MachineTexture implements AutoCloseable {
                 throw new IOException("Invalid material dimensions for " + spec.file);
             levels = Math.min(spec.mipLevels, 31 - Integer.numberOfLeadingZeros(Math.max(width, height)));
             fingerprint = new Fingerprint(key, blob.substring(0, 64), width, height, levels);
-            image = new NativeImage(width, height, false);
+            // MaterialRuns reuses its scratch array on the next read. Copy just the
+            // valid prefix in one operation before handing it to the render thread.
+            packedFormat = GL11.GL_RGBA;
+            packedPixels = MemoryUtil.memAllocInt(width * height);
             try {
-                int[] pixels = frame.rgba();
-                for (int y = 0, at = 0; y < height; y++) for (int x = 0; x < width; x++)
-                    image.setPixelRGBA(x, y, pixels[at++]);
+                packedPixels.put(frame.rgba(), 0, width * height).flip();
             } catch (RuntimeException | Error error) {
-                image.close();
+                MemoryUtil.memFree(packedPixels);
                 throw error;
             }
             return;
@@ -243,8 +245,8 @@ final class MachineTexture implements AutoCloseable {
                     || spec.width != 0 && (spec.width != width || spec.height != height))
                 throw new IOException("Invalid dimensions " + width + "x" + height + " for " + spec.file);
             if (direct) {
-                argb = MemoryUtil.memAllocInt(width * height);
-                MaterialWebP.decode(in, length - 5, width, height, argb);
+                packedPixels = MemoryUtil.memAllocInt(width * height);
+                MaterialWebP.decode(in, length - 5, width, height, packedPixels);
                 if (((length & 1) != 0 && in.read() < 0) || in.read() != -1)
                     throw new IOException("Invalid VP8L extent: " + spec.file);
             } else {
@@ -261,8 +263,8 @@ final class MachineTexture implements AutoCloseable {
                         var pixels = reader.readNextFrame().getArgbPixels();
                         if (pixels.remaining() != width * height)
                             throw new IOException("Incomplete WebP frame: " + spec.file);
-                        argb = MemoryUtil.memAllocInt(width * height);
-                        argb.put(pixels).flip();
+                        packedPixels = MemoryUtil.memAllocInt(width * height);
+                        packedPixels.put(pixels).flip();
                     }
                 } else decoded = NativeImage.read(NativeImage.Format.RGBA, shield);
                 in.transferTo(OutputStream.nullOutputStream());
@@ -271,7 +273,7 @@ final class MachineTexture implements AutoCloseable {
             if (blob != null && !blob.startsWith(sha + ".")) throw new IOException("Corrupt material: " + spec.file);
         } catch (IOException | RuntimeException | Error error) {
             if (decoded != null) decoded.close();
-            if (argb != null) MemoryUtil.memFree(argb);
+            if (packedPixels != null) MemoryUtil.memFree(packedPixels);
             throw error;
         }
         image = decoded;
@@ -305,9 +307,9 @@ final class MachineTexture implements AutoCloseable {
 
     boolean borrowed() { return borrowed; }
 
-    // Same state as NativeImage._upload. BGRA with reversed packed components reads
-    // native-order 0xAARRGGBB directly, with no pixel copy or byte order assumption.
-    private void uploadArgb(int count) {
+    // REV takes the first channel from the low byte of each native int.
+    // WebP supplies AARRGGBB (BGRA), while RLE1 supplies AABBGGRR (RGBA).
+    private void uploadPacked(int count) {
         if (row == 0) {
             int mag = linear ? GL11.GL_LINEAR : GL11.GL_NEAREST;
             int min = levels == 0 ? mag : linear ? GL11.GL_LINEAR_MIPMAP_LINEAR : GL11.GL_NEAREST_MIPMAP_LINEAR;
@@ -322,15 +324,15 @@ final class MachineTexture implements AutoCloseable {
         GlStateManager._pixelStore(GL11.GL_UNPACK_ROW_LENGTH, 0);
         GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_ROWS, 0);
         GlStateManager._pixelStore(GL11.GL_UNPACK_SKIP_PIXELS, 0);
-        GlStateManager._texSubImage2D(TARGET, 0, 0, row, width, count, GL12.GL_BGRA,
-                GL12.GL_UNSIGNED_INT_8_8_8_8_REV, MemoryUtil.memAddress(argb) + 4L * width * row);
+        GlStateManager._texSubImage2D(TARGET, 0, 0, row, width, count, packedFormat,
+                GL12.GL_UNSIGNED_INT_8_8_8_8_REV, MemoryUtil.memAddress(packedPixels) + 4L * width * row);
     }
 
     private void freePixels() {
         if (image != null) image.close();
-        if (argb != null) MemoryUtil.memFree(argb);
+        if (packedPixels != null) MemoryUtil.memFree(packedPixels);
         image = null;
-        argb = null;
+        packedPixels = null;
     }
 
     /** Upload whole rows and restore the caller's texture unit, PBO and all unpack state touched by NativeImage. */
@@ -361,7 +363,7 @@ final class MachineTexture implements AutoCloseable {
             int remaining = MachineUpload.FRAME_BYTES;
             while (row < height) {
                 int count = Math.min(MachineUpload.SLICE / (width * 4), height - row);
-                if (argb != null) uploadArgb(count);
+                if (packedPixels != null) uploadPacked(count);
                 else image.upload(0, 0, row, 0, row, width, count, linear, clamp, levels > 0, false);
                 row += count;
                 remaining -= count * width * 4;

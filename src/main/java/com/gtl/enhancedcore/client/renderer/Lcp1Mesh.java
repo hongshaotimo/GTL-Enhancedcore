@@ -36,7 +36,8 @@ final class Lcp1Mesh {
     private final float[][][] positions=new float[2][FRAMES][3],rotations=new float[2][FRAMES][4],keys=new float[2][FRAMES][32];
     private final Quaternionf qa=new Quaternionf(),qb=new Quaternionf();
     final ShmMesh optical;
-    private final ByteBuffer vertices,indices;
+    private final ByteBuffer vertices;
+    private final FilmIndices indices;
     private final int[] triangles,triangleMat;
     private final int quartzTriangles;
     private final float[] points;
@@ -166,7 +167,7 @@ final class Lcp1Mesh {
         require(builder.nt==768+6720,"optical triangle census");
         optical=builder.create(in);triangles=builder.i;triangleMat=builder.m;
         vertices=ByteBuffer.allocateDirect(builder.v.position()).order(ByteOrder.LITTLE_ENDIAN);vertices.put(builder.v.array(),0,builder.v.position()).flip();
-        indices=ByteBuffer.allocateDirect(triangles.length*4).order(ByteOrder.nativeOrder());
+        indices=new FilmIndices(triangles.length);
         points=new float[builder.nv()*3];for(int j=0;j<points.length/3;j++)for(int k=0;k<3;k++)points[j*3+k]=vertices.getFloat(j*28+4*k);
         sorted=new long[builder.nt];
     }
@@ -193,7 +194,7 @@ final class Lcp1Mesh {
     }
     /** Sort all film (and fading emissive) triangles together, in eye depth after the
      * actual orientation. Full-opacity indicator meshes still contribute depth first.
-     * This is one VBO update only when phase changes and one sorted EBO update per view. */
+     * Update vertices on phase changes and only the changed index suffix after sorting. */
     void uploadSorted(){
         GlStateManager._glBindVertexArray(optical.vao());
         if(vertexDirty){
@@ -202,13 +203,13 @@ final class Lcp1Mesh {
             vertices.position(0);GL15.glBufferSubData(GL15.GL_ARRAY_BUFFER,0L,vertices);
             vertexDirty=false;
         }
-        indices.clear();int n=0;opaqueCount=0;
+        indices.begin();int n=0;opaqueCount=0;
         int total=effect>0?triangleMat.length:quartzTriangles;
         var m=pose[0];
         for(int t=0;t<total;t++){
             int j=t*3;int mat=triangleMat[t];
             if(effect>=.999999f&&mat<QUARTZ){
-                indices.putInt(triangles[j]).putInt(triangles[j+1]).putInt(triangles[j+2]);opaqueCount+=3;continue;
+                indices.triangle(triangles, j);opaqueCount+=3;continue;
             }
             int x=triangles[j]*3,y=triangles[j+1]*3,z=triangles[j+2]*3;
             float px=(points[x]+points[y]+points[z])/3,py=(points[x+1]+points[y+1]+points[z+1])/3,pz=(points[x+2]+points[y+2]+points[z+2])/3;
@@ -216,9 +217,8 @@ final class Lcp1Mesh {
             int raw=Float.floatToRawIntBits(eye);int ordered=raw^((raw>>31)&0x7fffffff);
             sorted[n++]=((long)ordered<<32)|(t&0xffffffffL);
         }
-        Arrays.sort(sorted,0,n);
-        for(int k=0;k<n;k++){int j=(int)sorted[k]*3;indices.putInt(triangles[j]).putInt(triangles[j+1]).putInt(triangles[j+2]);}
-        translucentCount=n*3;indices.flip();
-        GL15.glBufferSubData(GL15.GL_ELEMENT_ARRAY_BUFFER,0L,indices);
+        indices.appendSorted(triangles, sorted, n);
+        translucentCount = n * 3;
+        indices.upload();
     }
 }
