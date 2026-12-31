@@ -31,7 +31,7 @@ public final class LanthanideMachineRegistration {
                 .pattern(LanthanideRefiningHubStructure::create)
                 .tooltipBuilder(MachineTooltips.create("lanthanide_refining_hub",
                         GTLEnhancedcoreRecipeTypes.LANTHANIDE_REFINING))
-                .workableCasingRenderer(GTCEu.id("block/computer_casing"),
+                .workableCasingRenderer(GTCEu.id("block/casings/hpca/computer_casing/side"),
                         GTCEu.id("block/multiblock/gcym/large_extractor"))
                 .register();
     }

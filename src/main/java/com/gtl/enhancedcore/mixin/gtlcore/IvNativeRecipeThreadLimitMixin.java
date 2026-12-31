@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.gtlcore;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
@@ -19,6 +21,6 @@ public abstract class IvNativeRecipeThreadLimitMixin {
         if (!IvMachineScope.nativeTarget(machine) || IvMachineScope.crossRecipeEnabled(machine)) return original;
         // 保留原生线程的机器同样保留其原生并行预算，避免接入 IV 后削弱原有能力。
         if (IvMachineScope.keepsNativeThreads(machine)) return original;
-        return IvMachineScope.parallel(machine);
+        return (long) IvMachineScope.parallel(machine) * ThreadHatches.add(machine, 1);
     }
 }

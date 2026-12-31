@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.item;
 
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import com.gtl.enhancedcore.common.world.personalplot.PersonalPlotNetwork;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -44,17 +45,16 @@ public final class PlotWorldControllerItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         Boolean dedicated = level != null && !level.isClientSide() && level.getServer() != null
-                ? level.getServer().isDedicatedServer() : environment();
+                ? Boolean.valueOf(level.getServer().isDedicatedServer()) : environment();
         tooltip.add(Component.translatable(dedicated == null ? "item.gtl_enhancedcore.plot_world_controller.usage"
                 : dedicated ? "item.gtl_enhancedcore.plot_world_controller.server_usage"
-                : "item.gtl_enhancedcore.plot_world_controller.single_usage").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.translatable("item.gtl_enhancedcore.plot_world_controller.limit").withStyle(ChatFormatting.YELLOW));
+                : "item.gtl_enhancedcore.plot_world_controller.single_usage").withStyle(ChatFormatting.DARK_AQUA));
+        tooltip.add(Component.translatable("item.gtl_enhancedcore.plot_world_controller.limit").withStyle(ChatFormatting.WHITE));
         if (dedicated != null) tooltip.add(Component.translatable(dedicated
                 ? "item.gtl_enhancedcore.plot_world_controller.server" : "item.gtl_enhancedcore.plot_world_controller.restart")
-                .withStyle(ChatFormatting.GRAY));
-        if (Boolean.TRUE.equals(dedicated)) tooltip.add(Component.translatable("item.gtl_enhancedcore.plot_world_controller.instant")
-                .withStyle(ChatFormatting.GRAY));
+                .withStyle(ChatFormatting.WHITE));
         if (Boolean.TRUE.equals(dedicated)) tooltip.add(Component.translatable("item.gtl_enhancedcore.plot_world_controller.capacity")
-                .withStyle(ChatFormatting.YELLOW));
+                .withStyle(ChatFormatting.WHITE));
+        PlayerTooltipStyles.appendCredit(tooltip);
     }
 }

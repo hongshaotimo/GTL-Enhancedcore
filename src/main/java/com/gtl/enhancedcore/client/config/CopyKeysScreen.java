@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.client.config;
 
+import com.gtl.enhancedcore.client.copy.CopyKeysClient;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -43,7 +44,12 @@ final class CopyKeysScreen extends ConfigPage {
                     key.equals("live_recipe") ? state[0] : CopyKeysConfig.liveGenerateRecipe()));
             holder[0].setMessage(stateLabel(key, state[0]));
         });
-        holder[0].setTooltip(net.minecraft.client.gui.components.Tooltip.create(tr(key + "_hint")));
+        var hint = switch (key) {
+            case "copy_item", "copy_fluid" -> tr(key + "_hint", CopyKeysClient.COPY_ID.getTranslatedKeyMessage());
+            case "copy_recipe" -> tr(key + "_hint", CopyKeysClient.COPY_RECIPE.getTranslatedKeyMessage());
+            default -> tr(key + "_hint");
+        };
+        holder[0].setTooltip(net.minecraft.client.gui.components.Tooltip.create(hint));
     }
 
     private Component stateLabel(String key, boolean on) {
@@ -52,7 +58,9 @@ final class CopyKeysScreen extends ConfigPage {
 
     @Override public void render(GuiGraphics graphics, int x, int y, float partial) {
         super.render(graphics, x, y, partial);
-        graphics.drawCenteredString(font, tr("copy_keys.subtitle"), width / 2, 34, 0xaaaaaa);
+        graphics.drawCenteredString(font, tr("copy_keys.subtitle",
+                CopyKeysClient.COPY_ID.getTranslatedKeyMessage(), CopyKeysClient.COPY_RECIPE.getTranslatedKeyMessage()),
+                width / 2, 34, 0xaaaaaa);
         graphics.drawCenteredString(font, tr("copy_keys.file"),
                 width / 2, height - 46, 0x808080);
     }

@@ -5,6 +5,7 @@ import com.gtl.enhancedcore.client.plot.CampusPlanScreen;
 import com.gtl.enhancedcore.common.item.PortableCentralTeleporterItem;
 import com.gtl.enhancedcore.common.world.campus.CampusDeviceBlocks;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import java.nio.file.Files;
@@ -46,8 +47,8 @@ import org.lwjgl.glfw.GLFW;
 /** A single fresh campus; fixtures only equip/move the player, all actions use native entry points. */
 @Mod("enhancedcore_audit")
 public final class PlayerFeedbackClientChecks {
-    private static final Path ROOT = Path.of("C:/IDEA/GTL-Enhancedcore/_audit/player-feedback-20261116");
-    private static final PlotSettings SETTINGS = PlotSettings.fileCampus("natural_woodland_v11");
+    private static final Path ROOT = Path.of(System.getProperty("gtl.audit.projectRoot", "."), "_audit/player-feedback-20261116").toAbsolutePath().normalize();
+    private static final PlotSettings SETTINGS = PlotSettings.fileCampus("natural_woodland_v13");
     private static final BlockPos CENTRE = new BlockPos(0, SETTINGS.surfaceY() + 1, 0);
     private static final InteractionHand HAND = InteractionHand.MAIN_HAND;
     private static final int[][] SIZES = {{960,600,2},{1280,720,3},{640,480,2}};
@@ -159,8 +160,14 @@ public final class PlayerFeedbackClientChecks {
                 case 12 -> {
                     if (mc.screen instanceof CampusPlanScreen || frames<30) return;
                     server(mc,p->{
-                        double dx=p.getX()-(destination.arrivalX()+.5),dz=p.getZ()-(destination.arrivalZ()+.5);
-                        require(dx*dx+dz*dz<=145,"Native selected-plot travel reaches the server safe arrival area");
+                        var plot=destination.plot();
+                        var at=new BlockPos(plot.controllerX(),SETTINGS.surfaceY()+plot.controllerY(),plot.controllerZ());
+                        var front=Direction.byName(FileCampus.of(SETTINGS.campusPresetId()).primary(plot).frontFacing());
+                        var offset=p.position().subtract(at.getCenter());
+                        require(offset.lengthSqr()<=25 && offset.x*front.getStepX()+offset.z*front.getStepZ()>0,
+                                "Native selected-plot travel reaches the front of its own controller");
+                        require(p.getLookAngle().dot(at.getCenter().add(0,-.375,0).subtract(p.getEyePosition()).normalize())>.999,
+                                "Selected controller centred in view");
                         require(PortableCentralTeleporterItem.binding(p.getMainHandItem())!=null,"Successful travel retains bound item");
                     });next(13);
                 }

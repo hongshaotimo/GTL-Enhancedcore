@@ -6,6 +6,8 @@ import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
 import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
+import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatchMachine;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gtl.enhancedcore.common.config.GalaxyConnectionConfig;
@@ -62,13 +64,13 @@ public final class NanoForgeSeriesPattern {
 
     private static TraceabilityPredicate sockets(boolean terminal) {
         var primary = terminal ? Stock.HYPER : Stock.NAQ;
-        var secondary = terminal ? Stock.NAQ : Stock.HYPER;
+        var secondary = Stock.HYPER;
         var rule = Predicates.blocks(primary)
-                .or(Predicates.blocks(secondary).setPreviewCount(0))
                 .or(Predicates.abilities(PartAbility.IMPORT_ITEMS))
                 .or(Predicates.abilities(PartAbility.EXPORT_ITEMS))
                 .or(Predicates.abilities(PartAbility.IMPORT_FLUIDS))
                 .or(Predicates.abilities(PartAbility.INPUT_LASER));
+        if (!terminal) rule = rule.or(Predicates.blocks(secondary).setPreviewCount(0));
         var target = GTLEnhancedcoreMachines.getGalaxyTargetHatch();
         return target == null || !terminalGalaxyConfigured() ? rule
                 : rule.or(Predicates.blocks(target.getBlock()).setPreviewCount(0));
@@ -87,10 +89,35 @@ public final class NanoForgeSeriesPattern {
                         () -> new BlockInfo[]{com.gtl.enhancedcore.integration.terminal.LampPlacement.info(sample)}));
     }
     public static BlockPattern full(MultiblockMachineDefinition definition) {
-        var builder = StructurePatterns.start(STEM + ".pattern.gz");
+        // A paid ADD layer must not contain global/layer counters. The three new ports
+        // still accept a thread hatch, but the full-machine cap is checked in socketsError.
+        // Give the base ports the native counter so generic port decorators see the
+        // declared thread ability and will not inject it into paid-layer predicates.
+        var builder = FactoryBlockPattern.start();
+        var shape = StructurePatterns.data(STEM + ".pattern.gz");
+        var mask = StructurePatterns.data(STEM + ".stages.gz");
+        int[] depth = {0};
+        shape.forEachAisle(rows -> {
+            int z = depth[0]++;
+            for (int y = 0; y < rows.length; y++) {
+                String row = rows[y];
+                for (int x = row.indexOf('#'); x >= 0; x = row.indexOf('#', x + 1)) {
+                    if (mask.symbol(x, y, z) == '4') {
+                        char[] marked = rows[y].toCharArray();
+                        marked[x] = '!';
+                        rows[y] = new String(marked);
+                    }
+                }
+            }
+            builder.aisle(rows);
+        });
+        builder.where(' ', Predicates.any());
         Stock.FIXED.forEach((symbol, block) -> builder.where(symbol, literal(block)));
         return builder.where('@', Predicates.controller(Predicates.blocks(new IMachineBlock[]{definition.get()})))
-                .where('#', sockets(false)).build();
+                .where('#', sockets(false).or(Predicates.abilities(ThreadHatchMachine.THREAD_HATCH)
+                        .setMaxGlobalLimited(1).setPreviewCount(0)))
+                .where('!', sockets(true).or(Predicates.abilities(ThreadHatchMachine.THREAD_HATCH)
+                        .setPreviewCount(0))).build();
     }
 
     private static final class Mask {
@@ -147,10 +174,16 @@ public final class NanoForgeSeriesPattern {
         boolean terminal = stage == MAX;
         boolean staging = !terminal && machine.getStructureTierTrait().getUnlockedTier() == MAX;
         var ports = terminal ? Ports.ALL : Ports.MAIN;
+        int threadHatches = 0;
         for(int index = 0; index < ports.length; index++) {
             var p = layout().position(ports[index], machine, flip);
             if (!level.hasChunkAt(p)) return unloaded;
             var b = level.getBlockState(p).getBlock();
+            if (ThreadHatchMachine.THREAD_HATCH.isApplicable(b)) {
+                if (++threadHatches > 1)
+                    return Component.translatable("tooltip.gtl_enhancedcore.thread_hatch.placement");
+                continue;
+            }
             boolean special = galaxy(b);
             boolean gal = special && terminalGalaxyConfigured();
             boolean late = index >= Ports.MAIN.length;

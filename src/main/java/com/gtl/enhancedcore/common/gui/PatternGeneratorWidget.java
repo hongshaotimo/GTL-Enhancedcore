@@ -11,6 +11,8 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.PatternGeneratorNameSearch;
 import com.gtl.enhancedcore.client.PatternGeneratorPresets;
 import com.gtl.enhancedcore.common.item.*;
+import com.gtl.enhancedcore.common.processreview.PatternLookup;
+import com.gtl.enhancedcore.common.processreview.PatternQuery;
 import com.lowdragmc.lowdraglib.gui.factory.HeldItemUIFactory;
 import com.lowdragmc.lowdraglib.gui.texture.*;
 import com.lowdragmc.lowdraglib.gui.widget.*;
@@ -33,10 +35,15 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     private static final int STATE = 100, TYPE = 101, CIRCUIT = 102, WHITE = 103, CLEAR = 104,
             PAGE = 105, SELECT = 106, SELECT_ALL = 107, GENERATE = 108, CANCEL = 109, FILL = 110,
             COLUMNS = 111, INCLUDE_TAG = 112, EXPORT_PRESET = 113, APPLY_PRESET = 114, INSPECT_PRESET = 115,
-            PRESET_FILE = 120, PRESET_PREVIEW = 121;
+            ONLY_MISSING = 116, SWITCH_GRID = 117, RECHECK_GRID = 118, WATCH_GRID = 119, PRESET_FILE = 120, PRESET_PREVIEW = 121;
     private static final int BATCH_PER_TICK = 8;
     private final HeldItemUIFactory.HeldItemHolder holder;
     private final PatternGeneratorSettings settings;
+    private final PatternGeneratorReview review = new PatternGeneratorReview();
+    private final WidgetGroup network = new WidgetGroup(0, 0, WIDTH, HEIGHT);
+    private final ButtonWidget networkSummary;
+    private final ImageWidget defaultPreview,queuedType;
+    private int skipped;
     private final WidgetGroup main = new WidgetGroup(0, 0, WIDTH, 158);
     private final WidgetGroup filters = new WidgetGroup(0, 0, WIDTH, HEIGHT);
     private final int[] selectedFilterSlots = new int[4];
@@ -64,7 +71,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     private int revision, page, count, selected, pendingCount, generated, failed, availablePatterns;
     private int queuedTransfers;
     private long lastAvailableCheck = -1;
-    private boolean running, ready, whiteDirty, saveRequested;
+    private boolean running, ready, whiteDirty, saveRequested, watchingNetwork;
     private long editAt;
     private String inputDraft = "", outputDraft = "", presetName = "", presetMessage = "";
     private Component feedback = Component.empty();
@@ -120,7 +127,9 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         machineSlot.setId("pattern_generator.machine");
         main.addWidget(machineSlot);
         main.addWidget(text(42, 35, 248, 10, () -> settings.machine.isEmpty() ? tr("machine_empty") : settings.machine.getHoverName().getString()));
-        main.addWidget(text(42, 46, 248, 9, () -> tr("drag_hint")));
+        main.addWidget(text(42, 46, 248, 9, () -> settings.onlyMissing && hasQueue()
+                ? settings.queueNetwork==review.ticket() ? review.label().getString() : tr("network_wait")
+                : tr("drag_hint")));
         main.addWidget(label(10, 60, "step_recipe"));
         main.addWidget(label(214, 60, "circuit"));
         typeSelector = new SelectorWidget(10, 71, 194, 18, List.of(), 6)
@@ -133,9 +142,14 @@ public final class PatternGeneratorWidget extends WidgetGroup {
                 });
         typeSelector.setClientSideWidget(); typeSelector.setId("pattern_generator.type");
         configuration.add(typeSelector);
+        queuedType=center(10,71,194,18,this::selectedTypeLabel);
+        queuedType.setBackground(GuiTextures.BACKGROUND, queuedType.getImage());
+        queuedType.setVisible(false);
+        main.addWidget(queuedType);
         var circuitButton = button(214, 71, 86, 18, this::circuitLabel, () -> show(circuits));
         circuitButton.setId("pattern_generator.circuit"); configuration.add(circuitButton); main.addWidget(circuitButton);
-        var filterButton = button(10, 92, 140, 18, () -> settings.filterCount() == 0 ? tr("filters_optional") : tr("filters_active", settings.filterCount()), () -> show(filters));
+        var filterButton = button(10, 92, 140, 18, () -> settings.onlyMissing ? tr("filters_network",settings.filterCount())
+                : settings.filterCount() == 0 ? tr("filters_optional") : tr("filters_active", settings.filterCount()), () -> show(filters));
         filterButton.setId("pattern_generator.filters"); main.addWidget(filterButton);
         previewButton = button(160, 92, 140, 18,
                 () -> hasQueue() ? tr("open_queue", pendingCount + queuedTransfers) : tr("open_preview", count),
@@ -150,7 +164,11 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         main.addWidget(typeSelector);
 
         previews.addWidget(button(10, 24, 60, 18, () -> tr("back_main"), () -> show(main)));
-        previews.addWidget(text(76, 24, 132, 18, () -> tr("step_preview")));
+        defaultPreview=text(76, 24, 132, 18, () -> tr("step_preview"));
+        previews.addWidget(defaultPreview);
+        networkSummary=button(74,24,134,18,()->tr("network_preview",review.stateLabel().getString()),()->show(network));
+        networkSummary.setId("pattern_generator.network_summary");
+        previews.addWidget(networkSummary);
         var columns = selector(214, 24, 86, () -> java.util.stream.IntStream.rangeClosed(1, 10).mapToObj(i -> tr("column_count", i)).toList(),
                 () -> tr("column_count", settings.previewColumns), value -> {
                     for (int i = 1; i <= 10; i++) if (value.equals(tr("column_count", i))) { int n = i; send(COLUMNS, b -> b.writeVarInt(n)); break; }
@@ -164,7 +182,10 @@ public final class PatternGeneratorWidget extends WidgetGroup {
                 () -> send(SELECT_ALL, b -> { b.writeVarInt(revision); b.writeBoolean(selected != count); }));
         previews.addWidget(text(216, 45, 84, 16, () -> tr("page_capacity", PatternGeneratorLayout.capacity(settings.previewColumns))));
         grid.setClientSideWidget(); grid.setBackground(GuiTextures.BACKGROUND_INVERSE); previews.addWidget(grid);
-        previews.addWidget(text(10, 196, 224, 14, () -> feedback.getString().isEmpty() ? tr("selected_total", selected, count) : feedback.getString()));
+        previews.addWidget(text(10, 196, 290, 14, () -> {
+            if (!feedback.getString().isEmpty()) return feedback.getString();
+            return settings.onlyMissing && !hasQueue() ? review.summary() : tr("selected_total", selected, count);
+        }));
         cancelButton = button(240, 196, 60, 14, () -> tr("cancel_pending"), () -> send(CANCEL, b -> {}));
         cancelButton.setId("pattern_generator.cancel_pending"); previews.addWidget(cancelButton);
         generationButton = footerButton(10, 140, this::generationLabel, this::compactGenerationLabel,
@@ -179,7 +200,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         previews.addWidget(nextButton);
         previews.addWidget(selectAllButton);
 
-        buildFilters(); buildCircuits();
+        buildFilters(); buildCircuits(); buildNetwork();
         presets.addWidget(button(10, 24, 60, 18, () -> tr("back_main"), () -> show(main)));
         presets.addWidget(text(76, 24, 132, 18, () -> tr("presets")));
         presets.addWidget(button(214, 24, 86, 18, () -> tr("open_folder"), this::openPresetDirectory));
@@ -214,12 +235,12 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         savePreset.addWidget(button(160, 140, 140, 16, () -> tr("open_folder"), this::openPresetDirectory));
         // Page popups can extend over inventory slots, so pages also need input priority.
         bindInventory(); addWidget(inventory);
-        for (WidgetGroup view : List.of(main, filters, circuits, previews, presets, savePreset)) addWidget(view);
+        for (WidgetGroup view : List.of(main, filters, circuits, previews, presets, savePreset, network)) addWidget(view);
         show(main); updateQueueHelp(); updateControls();
     }
 
     private int fillCount() {
-        return availablePatterns + (queuedTransfers > 0 ? queuedTransfers : selected);
+        return (settings.onlyMissing ? 0 : availablePatterns) + (queuedTransfers > 0 ? queuedTransfers : selected);
     }
 
     private String fillLabel() {
@@ -279,13 +300,41 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             }
         }
         filters.addWidget(center(10, 181, 290, 12, () -> tr("multi_filter_rule")));
-        filters.addWidget(center(10, 196, 290, 12, () -> tr("filter_hint")));
+        var missing=button(10,194,140,16,()->tr(settings.onlyMissing?"only_on":"only_off"),
+                ()->send(ONLY_MISSING,b->b.writeVarInt(revision)));
+        missing.setId("pattern_generator.only_missing");
+        missing.setHoverTooltips(List.of(Component.translatable(PREFIX+"only_help")));
+        filters.addWidget(missing);configuration.add(missing);
+        var choose=button(160,194,140,16,()->tr("network_preview",settings.onlyMissing?review.stateLabel().getString():tr("network_choose")),
+                ()->show(network));
+        choose.setId("pattern_generator.network"); filters.addWidget(choose);
         var clear = footerButton(10, 140, () -> tr("clear_filters"), null, this::clearFilters);
         configuration.add(clear); filters.addWidget(clear);
         filters.addWidget(footerButton(160, 140, () -> tr("view_matches", count), () -> tr("view_matches_compact", count),
                 () -> { flushWhite(); show(previews); }));
         // Popups are last so covered slots and buttons cannot steal their input.
         for (var tags : tagSelectors) filters.addWidget(tags);
+    }
+
+    private void buildNetwork() {
+        network.addWidget(label(10,28,"network_title"));
+        network.addWidget(button(214,24,86,18,()->tr("back_main"),()->show(main)));
+        var details=new ImageWidget(10,46,290,114,GuiTextures.BACKGROUND);
+        details.setClientSideWidget(); network.addWidget(details);
+        network.addWidget(text(16,50,278,14,()->review.label().getString()));
+        network.addWidget(text(16,68,278,13,()->review.stateLabel().getString()));
+        network.addWidget(text(16,86,278,13,()->settings.onlyMissing ? review.summary() : tr("only_off")));
+        network.addWidget(text(16,104,278,13,()->settings.onlyMissing ? review.excluded() : ""));
+        network.addWidget(text(16,124,278,13,()->tr("network_bind")));
+        network.addWidget(text(16,141,278,13,()->tr("network_pause")));
+        var cycle=button(10,166,140,18,()->tr("network_next"),()->send(SWITCH_GRID,b->b.writeVarInt(revision)));
+        cycle.setId("pattern_generator.switch");network.addWidget(cycle);
+        var check=button(160,166,140,18,()->tr(hasQueue()?"network_resume":"network_refresh"),
+                ()->send(RECHECK_GRID,b->b.writeVarInt(revision)));
+        check.setId("pattern_generator.recheck");network.addWidget(check);
+        network.addWidget(text(10,189,290,18,()->feedback.getString()));
+        network.addWidget(footerButton(10,140,()->tr("filters_optional"),null,()->show(filters)));
+        network.addWidget(footerButton(160,140,()->tr("view_matches",count),null,()->{ flushWhite();show(previews); }));
     }
 
     private List<String> filterLabels(boolean input, boolean exclude, int slot) {
@@ -303,8 +352,9 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     private void buildCircuits() {
         circuits.addWidget(label(10, 28, "choose_circuit"));
         circuits.addWidget(button(214, 24, 86, 18, () -> tr("back_main"), () -> show(main)));
-        circuits.addWidget(button(10, 46, 140, 18, () -> tr("circuit_any"), () -> circuit(PatternGeneratorFilter.ANY_CIRCUIT)));
-        circuits.addWidget(button(160, 46, 140, 18, () -> tr("circuit_none"), () -> circuit(0)));
+        circuits.addWidget(button(10, 46, 110, 18, () -> tr("circuit_any"), () -> circuit(PatternGeneratorFilter.ANY_CIRCUIT)));
+        circuits.addWidget(button(125, 46, 110, 18, () -> tr("circuit_none"), () -> circuit(PatternGeneratorFilter.NO_CIRCUIT)));
+        circuits.addWidget(button(240, 46, 60, 18, () -> settings.circuit==0?"[0]":"0", () -> circuit(0)));
         for (int value = 1; value <= 32; value++) {
             int chosen = value;
             var choice = button(10 + ((value - 1) % 8) * 37, 70 + ((value - 1) / 8) * 19, 31, 18,
@@ -338,7 +388,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         image.setClientSideWidget(); return image;
     }
     private static ImageWidget panel(int x, int y, int width, int height) {
-        var image = new ImageWidget(x, y, width, height, GuiTextures.BACKGROUND_INVERSE); image.setClientSideWidget(); return image;
+        var image = new ImageWidget(x, y, width, height, GuiTextures.BACKGROUND); image.setClientSideWidget(); return image;
     }
     private ButtonWidget button(int x, int y, int width, int height, Supplier<String> title, Runnable clicked) {
         var button = new ButtonWidget(x, y, width, height, new GuiTextureGroup(GuiTextures.VANILLA_BUTTON,
@@ -427,8 +477,12 @@ public final class PatternGeneratorWidget extends WidgetGroup {
     }
     private static String tr(String suffix, Object... arguments) { return Component.translatable(PREFIX + suffix, arguments).getString(); }
     private void show(WidgetGroup view) {
-        for (WidgetGroup group : List.of(main, filters, circuits, previews, presets, savePreset)) group.setVisible(group == view);
-        inventory.setVisible(view != previews && view != presets && view != filters);
+        if (holder.isRemote() && watchingNetwork!=(view==network)) {
+            watchingNetwork=view==network;
+            send(WATCH_GRID,b->b.writeBoolean(watchingNetwork));
+        }
+        for (WidgetGroup group : List.of(main, filters, circuits, previews, presets, savePreset,network)) group.setVisible(group == view);
+        inventory.setVisible(view != previews && view != presets && view != filters && view!=network);
     }
     private List<String> typeLabels() {
         return types.stream().map(type -> Component.translatable(PatternGeneratorRecipes.typeTranslation(type)).getString()
@@ -438,7 +492,8 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         for (int index = 0; index < types.size(); index++) if (types.get(index).registryName.toString().equals(settings.recipeType)) return typeLabels().get(index);
         return tr(settings.machine.isEmpty() ? "type_wait_machine" : "type_unavailable");
     }
-    private String circuitLabel() { return settings.circuit < 0 ? tr("circuit_any") : settings.circuit == 0 ? tr("circuit_none") : tr("circuit_value", settings.circuit); }
+    private String circuitLabel() { return settings.circuit == PatternGeneratorFilter.ANY_CIRCUIT ? tr("circuit_any") :
+            settings.circuit == PatternGeneratorFilter.NO_CIRCUIT ? tr("circuit_none") : tr("circuit_value", settings.circuit); }
     private String compactGenerationLabel() {
         if (running) return tr("generating_compact", pendingCount);
         if (pendingCount > 0) return tr("resume_compact", pendingCount);
@@ -469,15 +524,21 @@ public final class PatternGeneratorWidget extends WidgetGroup {
 
     private void updateControls() {
         boolean editable = !hasQueue();
+        defaultPreview.setVisible(!settings.onlyMissing);
+        networkSummary.setVisible(settings.onlyMissing);
+        if (settings.onlyMissing) networkSummary.setHoverTooltips(List.of(review.label(),Component.literal(review.summary()),
+                Component.literal(review.excluded()),Component.translatable(PREFIX+"selected_total",selected,count)));
+        boolean verified=!settings.onlyMissing || review.ready() && (editable || settings.queueNetwork==review.ticket());
         machineSlot.setActive(editable);
         for (Widget widget : configuration) widget.setActive(editable);
+        typeSelector.setVisible(editable); queuedType.setVisible(!editable);
         typeSelector.setActive(editable && !types.isEmpty());
-        generationButton.setActive(!types.isEmpty() && !running && queuedTransfers == 0 && ready && !whiteDirty && (selected > 0 || pendingCount > 0));
+        generationButton.setActive(verified && !types.isEmpty() && !running && queuedTransfers == 0 && ready && !whiteDirty && (selected > 0 || pendingCount > 0));
         selectAllButton.setActive(editable && ready && count > 0);
         previousButton.setActive(ready && page > 0);
         nextButton.setActive(ready && page + 1 < PatternGeneratorLayout.pages(count, settings.previewColumns));
         cancelButton.setVisible(!editable); cancelButton.setActive(!editable);
-        boolean canFill = !orphanedQueue() && !running && pendingCount == 0 && ready && !whiteDirty && (availablePatterns > 0 || selected > 0 || queuedTransfers > 0);
+        boolean canFill = verified && !orphanedQueue() && !running && pendingCount == 0 && ready && !whiteDirty && fillCount()>0;
         fillButton.setActive(canFill); mainFillButton.setActive(canFill);
         previewButton.setActive(!types.isEmpty() || !editable);
         applyPresetButton.setActive(editable && chosenPreset != null && inspectedAvailable > 0);
@@ -486,7 +547,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
 
     private List<Component> previewDetails(Preview value) {
         var lines = new ArrayList<Component>();
-        lines.add(Component.translatable(PREFIX + "preview_info", value.tier(), value.eut(), value.circuit() == 0 ? tr("circuit_none") : tr("circuit_value", value.circuit())));
+        lines.add(Component.translatable(PREFIX + "preview_info", value.tier(), value.eut(), value.circuit() == PatternGeneratorFilter.NO_CIRCUIT ? tr("circuit_none") : tr("circuit_value", value.circuit())));
         lines.add(Component.translatable(PREFIX + "preview_inputs"));
         for (var stack : value.inputs()) lines.add(stack.what().getDisplayName().copy().append(" × " + stack.amount()));
         lines.add(Component.translatable(PREFIX + "preview_outputs"));
@@ -507,7 +568,8 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             cell.setId("pattern_generator.recipe." + i); grid.addWidget(cell);
         }
         if (previewPage.isEmpty()) grid.addWidget(center(8, 40, 270, 34,
-                () -> tr(orphanedQueue() ? "type_unavailable" : !ready ? "filtering" : "no_matches")));
+                () -> settings.onlyMissing && !review.ready() ? review.summary() :
+                        tr(orphanedQueue() ? "type_unavailable" : !ready ? "filtering" : "no_matches")));
         int contentHeight = 1 + Math.min(PatternGeneratorLayout.ROWS, previewPage.size()) * 18;
         grid.setScrollYOffset(Math.min(scroll, Math.max(0, contentHeight - grid.getSize().height)));
     }
@@ -638,9 +700,9 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         }
         if (holder.getPlayer() instanceof ServerPlayer player) {
             typeCounts.clear();
-            for (GTRecipeType type : types) typeCounts.put(type.registryName.toString(), player.server.getRecipeManager().getAllRecipesFor(type).size());
+            for (GTRecipeType type : types) typeCounts.put(type.registryName.toString(), PatternGeneratorRecipes.candidates(player,type,settings.onlyMissing).size());
             GTRecipeType type = types.stream().filter(candidate -> candidate.registryName.toString().equals(settings.recipeType)).findFirst().orElse(null);
-            all = type == null ? List.of() : PatternGeneratorRecipes.recipes(player, type);
+            all = type == null ? List.of() : PatternGeneratorRecipes.recipes(player,type,settings.onlyMissing);
         }
     }
 
@@ -663,13 +725,19 @@ public final class PatternGeneratorWidget extends WidgetGroup {
 
     private void rebuild(boolean resetSelection) {
         matching = ready ? all.stream().filter(entry -> entry.matches(settings)).toList() : List.of();
+        review.reset(settings.onlyMissing ? matching : List.of());
+        if (settings.onlyMissing) matching=List.of();
+        applyMatching(resetSelection);
+    }
+
+    private void applyMatching(boolean resetSelection) {
         if (resetSelection) unchecked.clear();
         if (!settings.pending.isEmpty()) {
             Set<String> queued = Set.copyOf(settings.pending);
             unchecked.clear();
             for (var entry : matching) if (!queued.contains(entry.id())) unchecked.add(entry.id());
         }
-        if (ready && restoredSelection != null) {
+        if (ready && (!settings.onlyMissing || review.ready()) && restoredSelection != null) {
             unchecked.clear();
             for (var entry : matching) if (!restoredSelection.contains(entry.id())) unchecked.add(entry.id());
             restoredSelection = null;
@@ -731,6 +799,14 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         super.detectAndSendChanges();
         if (running && !holder.isInvalid()) generateBatch();
         if (!holder.isInvalid() && holder.getPlayer() instanceof ServerPlayer player) {
+            if (watchingNetwork && !settings.onlyMissing && review.poll(player,false)) push();
+            if (!running && settings.onlyMissing && ready && review.poll(player,false)) {
+                matching=review.matches();
+                Component prior=feedback;
+                applyMatching(false);
+                feedback=prior;
+                push();
+            }
             long tick = player.serverLevel().getGameTime();
             if (lastAvailableCheck < 0 || tick - lastAvailableCheck >= 20) {
                 lastAvailableCheck = tick;
@@ -754,6 +830,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         tag.remove("transferRecipes"); tag.remove("transferConfiguration");
         tag.putInt("transferCount", queuedTransfers);
         buffer.writeNbt(tag);
+        review.write(buffer);
         buffer.writeVarInt(revision); buffer.writeVarInt(page); buffer.writeVarInt(count); buffer.writeVarInt(selected);
         buffer.writeVarInt(pendingCount); buffer.writeVarInt(generated); buffer.writeBoolean(running); buffer.writeBoolean(ready);
         buffer.writeVarInt(availablePatterns);
@@ -768,6 +845,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         String oldInput = settings.inputWhite, oldOutput = settings.outputWhite;
         var tag = buffer.readNbt();
         if (tag != null) settings.read(tag);
+        review.read(buffer);
         queuedTransfers = tag == null ? 0 : tag.getInt("transferCount");
         if (!whiteDirty && (!oldInput.equals(settings.inputWhite) || !oldOutput.equals(settings.outputWhite))) {
             inputDraft = settings.inputWhite; outputDraft = settings.outputWhite;
@@ -825,8 +903,28 @@ public final class PatternGeneratorWidget extends WidgetGroup {
 
     @Override
     public void handleClientAction(int id, FriendlyByteBuf buffer) {
-        if (id < TYPE || id > INSPECT_PRESET) { super.handleClientAction(id, buffer); return; }
+        if (id==WATCH_GRID) {
+            if (holder.getPlayer() instanceof ServerPlayer) watchingNetwork=buffer.readBoolean();
+            return;
+        }
+        if (id < TYPE || id > RECHECK_GRID) { super.handleClientAction(id, buffer); return; }
         if (holder.isRemote() || holder.isInvalid()) return;
+        if (id>=ONLY_MISSING) {
+            if (!(holder.getPlayer() instanceof ServerPlayer player) || buffer.readVarInt()!=revision || running) { push();return; }
+            if (id==ONLY_MISSING) {
+                if (hasQueue()) { push();return; }
+                settings.onlyMissing=!settings.onlyMissing;page=0;refreshMachine();rebuild(false);
+            } else if (id==RECHECK_GRID && settings.onlyMissing && hasQueue()) {
+                if (review.confirm(player)) {
+                    settings.queueNetwork=review.ticket();
+                    feedback=Component.translatable(PREFIX+"network_confirmed");revision++;
+                } else feedback=Component.translatable(PREFIX+"network_wait");
+                save();push();return;
+            } else if (id==RECHECK_GRID) rebuild(false);
+            if (id!=ONLY_MISSING || settings.onlyMissing) review.poll(player,id==SWITCH_GRID);
+            if (settings.onlyMissing) { matching=review.matches();applyMatching(false); }
+            save();push();return;
+        }
         if (id == EXPORT_PRESET) { exportPreset(buffer); return; }
         if (id == APPLY_PRESET || id == INSPECT_PRESET) { importPreset(id, buffer); return; }
         if (id == COLUMNS) {
@@ -837,6 +935,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         if (id == FILL) {
             int expected = buffer.readVarInt();
             if (running || pendingCount > 0 || expected != revision || !ready || !(holder.getPlayer() instanceof ServerPlayer player)) { push(); return; }
+            if (!confirmNetwork(player)) return;
             if (settings.transferRecipes.isEmpty() && selected > 0) {
                 var chosen = matching.stream().filter(entry -> !unchecked.contains(entry.id())).toList();
                 if (chosen.size() > PatternGeneratorPresetFiles.MAX_RECIPES) {
@@ -848,14 +947,16 @@ public final class PatternGeneratorWidget extends WidgetGroup {
                 queuedTransfers = settings.transferRecipes.size(); selected = 0;
             }
             availablePatterns = PatternGeneratorTransfer.available(player, settings.generatorId);
-            if (availablePatterns == 0 && queuedTransfers == 0) { push(); return; }
+            if ((settings.onlyMissing || availablePatterns == 0) && queuedTransfers == 0) { push(); return; }
             settings.transferArmed = true;
+            revision++;
             save();
             player.closeContainer();
             player.displayClientMessage(Component.translatable(PREFIX + "fill_hint"), true);
             return;
         }
         if (id == CANCEL) {
+            settings.queueNetwork=0; revision++;
             settings.pending.clear(); pendingCount = 0; running = false;
             settings.transferRecipes.clear(); settings.transferConfiguration = new CompoundTag(); queuedTransfers = 0;
             settings.transferArmed = false;
@@ -879,11 +980,12 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         if (id == GENERATE) {
             int expected = buffer.readVarInt();
             if (running || queuedTransfers > 0 || expected != revision || !ready) { push(); return; }
+            if (!(holder.getPlayer() instanceof ServerPlayer player) || !confirmNetwork(player)) return;
             if (settings.pending.isEmpty()) {
                 for (var entry : matching) if (!unchecked.contains(entry.id())) settings.pending.add(entry.id());
             }
             if (!settings.pending.isEmpty()) {
-                generated = failed = 0; running = true; pendingCount = settings.pending.size();
+                generated = failed = skipped = 0; running = true; pendingCount = settings.pending.size();revision++;
                 feedback = Component.empty(); save(); push();
             }
             return;
@@ -910,7 +1012,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
             }
         } else if (id == CIRCUIT) {
             int chosen = buffer.readVarInt();
-            if (chosen >= PatternGeneratorFilter.ANY_CIRCUIT && chosen <= 32) {
+            if (chosen >= PatternGeneratorFilter.NO_CIRCUIT && chosen <= 32) {
                 settings.circuit = chosen; page = 0; rebuild(true); save();
             }
         } else if (id == CLEAR) {
@@ -996,7 +1098,7 @@ public final class PatternGeneratorWidget extends WidgetGroup {
                     .orElseThrow(() -> new IllegalArgumentException("Unsupported machine/mode in preset"));
             if (!(holder.getPlayer() instanceof ServerPlayer player)) return;
             Set<String> wanted = Set.copyOf(ids);
-            List<PatternGeneratorRecipes.Entry> available = PatternGeneratorRecipes.recipes(player, type).stream()
+            List<PatternGeneratorRecipes.Entry> available = PatternGeneratorRecipes.recipes(player,type,candidate.onlyMissing).stream()
                     .filter(entry -> wanted.contains(entry.id())).toList();
             if (action == INSPECT_PRESET) {
                 int token = request;
@@ -1051,17 +1153,43 @@ public final class PatternGeneratorWidget extends WidgetGroup {
 
     private static void copyBits(BitSet target, BitSet source) { target.clear(); target.or(source); }
 
+    private boolean confirmNetwork(ServerPlayer player) {
+        if (!settings.onlyMissing) return true;
+        if (hasQueue() && settings.queueNetwork!=review.ticket() || !review.confirm(player)) {
+            feedback=Component.translatable(PREFIX+"network_wait");
+            push();return false;
+        }
+        settings.queueNetwork=review.ticket();
+        return true;
+    }
+
     private void generateBatch() {
         if (!(holder.getPlayer() instanceof ServerPlayer player)) return;
+        var view=settings.onlyMissing ? PatternLookup.open(player,false) : null;
+        if (view!=null && !view.writable(settings.queueNetwork)) {
+            if (view.network().ticket()==settings.queueNetwork && view.state()==PatternQuery.Status.SCANNING) return;
+            running=false;
+            feedback=Component.translatable(PREFIX+"network_wait");
+            save();push();return;
+        }
         for (int index = 0; index < BATCH_PER_TICK && !settings.pending.isEmpty(); index++) {
             String id = settings.pending.getFirst();
-            var entry = matching.stream().filter(candidate -> candidate.id().equals(id)).findFirst().orElse(null);
-            if (entry == null || player.server.getRecipeManager().byKey(new ResourceLocation(id)).orElse(null) != entry.recipe()) {
+            var entry = (view==null?matching:all).stream().filter(candidate -> candidate.id().equals(id)).findFirst().orElse(null);
+            if (entry == null || PatternLookup.resolve(player,settings.recipeType,id) != entry.recipe()) {
                 running = false;
                 feedback = Component.translatable(PREFIX + "recipes_changed");
                 break;
             }
             try {
+                if (view!=null) {
+                    var state=view.check(entry.recipe()).status();
+                    if (state==PatternQuery.Status.PRESENT || state==PatternQuery.Status.STORED) {
+                        settings.pending.removeFirst();unchecked.add(id);skipped++;continue;
+                    }
+                    if (state!=PatternQuery.Status.ABSENT || !entry.matches(settings)) {
+                        running=false;feedback=Component.translatable(PREFIX+"network_wait");break;
+                    }
+                }
                 if (types.stream().noneMatch(type -> type == entry.recipe().recipeType)
                         || !entry.recipe().recipeType.registryName.toString().equals(settings.recipeType))
                     throw new IllegalArgumentException("Recipe no longer belongs to the selected machine mode");
@@ -1083,7 +1211,9 @@ public final class PatternGeneratorWidget extends WidgetGroup {
         refreshPreview();
         if (settings.pending.isEmpty()) {
             running = false;
-            feedback = Component.translatable(PREFIX + (failed == 0 ? "result" : "result_failed"), generated, failed);
+            settings.queueNetwork=0;
+            feedback = settings.onlyMissing ? Component.translatable(PREFIX+"network_result",generated,skipped,failed)
+                    : Component.translatable(PREFIX + (failed == 0 ? "result" : "result_failed"), generated, failed);
             player.displayClientMessage(feedback, true);
         }
         save(); push();

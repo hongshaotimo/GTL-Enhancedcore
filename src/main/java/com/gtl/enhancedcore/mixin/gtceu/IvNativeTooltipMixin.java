@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.mixin.gtceu;
 
 import com.gregtechceu.gtceu.api.machine.MachineDefinition;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
+import com.gtl.enhancedcore.common.machine.LargeGasCollectorMachine;
 import com.gtl.enhancedcore.common.recipe.iv.IvMachineScope;
 import com.gtl.enhancedcore.common.structure.MegastructureMaintenancePolicy;
 import com.gtl.enhancedcore.common.structure.SpaceElevatorMaintenance;
@@ -21,6 +22,11 @@ public abstract class IvNativeTooltipMixin {
         var definition = (MachineDefinition)(Object)this;
         var id = definition.getId();
         if (id == null) return upstream;
+        if (id.getNamespace().equals("gtceu") && id.getPath().equals("large_gas_collector")) {
+            return MachineTooltips.modify(upstream, "large_gas_collector",
+                    java.util.Map.of("tooltip.gtl_enhancedcore.large_gas_collector.threads",
+                            new Object[]{LargeGasCollectorMachine.CROSS_RECIPE_THREADS}));
+        }
         if (id.getNamespace().equals("gtceu") && id.getPath().equals("wood_distillation")) {
             String threadLine = "tooltip.gtl_enhancedcore.wood_distillation.threads";
             upstream = MachineTooltips.modify(upstream, "wood_distillation",

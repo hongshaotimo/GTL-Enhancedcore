@@ -16,22 +16,49 @@ import net.minecraftforge.items.IItemHandler;
 import appeng.api.config.Actionable;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
-import appeng.api.storage.MEStorage;
+
 
 interface BuilderSupply {
     enum Kind { NONE, WIRELESS, ME, CONTAINER }
     Kind kind();
-    int extract(Item item, int count, boolean simulate);
+    int raw(AEItemKey material, int count, boolean simulate);
+
+    /** Only vanilla-equivalent, same-colour bare lamps may substitute for the tagged default.
+     * Distinct crafted configurations are not currencies for one another. Track the actual
+     * source key so a canceled flight can return the exact lamp that was taken. */
+    static AEItemKey bareEquivalent(AEItemKey material) {
+        if (material.getTag() == null || !(material.getItem() instanceof net.minecraft.world.item.BlockItem item)
+                || !(item.getBlock() instanceof com.gregtechceu.gtceu.common.block.LampBlock lamp)
+                || !material.getTag().equals(lamp.getTagFromState(lamp.defaultBlockState()))) return null;
+        return AEItemKey.of(material.getItem());
+    }
+
+    default int extract(AEItemKey material, int count, boolean simulate) {
+        return extract(material, count, simulate, null);
+    }
+
+    default int extract(AEItemKey material, int count, boolean simulate,
+                        java.util.function.ObjIntConsumer<AEItemKey> escrow) {
+        int exact = raw(material, count, simulate);
+        if (!simulate && escrow != null && exact > 0) escrow.accept(material, exact);
+        if (exact >= count) return exact;
+        var bare = bareEquivalent(material);
+        if (bare == null) return exact;
+        int more = raw(bare, count - exact, simulate);
+        if (!simulate && escrow != null && more > 0) escrow.accept(bare, more);
+        return exact + more;
+    }
+
 
     static BuilderSupply select(BuilderBlockEntity builder, ServerPlayer player) {
         var id = builder.wireless();
         if (id != null && BuilderWireless.accessible(player, id)) {
             var remote = BuilderWireless.bridge(player, id);
-            if (remote != null) return new Network(Kind.WIRELESS, remote.getGrid().getStorageService().getInventory(), IActionSource.ofPlayer(player));
+            if (remote != null) return new Network(Kind.WIRELESS, remote, remote.getGrid(), "wireless/"+id, IActionSource.ofPlayer(player));
         }
         var node = builder.node();
         if (node.isOnline() && node.isActive())
-            return new Network(Kind.ME, node.getGrid().getStorageService().getInventory(), IActionSource.ofPlayer(player, builder));
+            return new Network(Kind.ME, node.getNode(), node.getGrid(), "wired/"+builder.getBlockPos().asLong(), IActionSource.ofPlayer(player, builder));
         var level = player.serverLevel();
         var pos = builder.container();
         if (pos != null && allowed(level, player, pos, false)) {
@@ -40,7 +67,7 @@ interface BuilderSupply {
         }
         return new BuilderSupply() {
             @Override public Kind kind() { return Kind.NONE; }
-            @Override public int extract(Item item, int count, boolean simulate) { return 0; }
+            @Override public int raw(AEItemKey item, int count, boolean simulate) { return 0; }
         };
     }
 
@@ -56,19 +83,19 @@ interface BuilderSupply {
                 place ? Protection.EDIT_BLOCK : Protection.INTERACT_BLOCK, null));
     }
 
-    record Network(Kind kind, MEStorage inventory, IActionSource actor) implements BuilderSupply {
-        @Override public int extract(Item item, int count, boolean simulate) {
-            return (int) inventory.extract(AEItemKey.of(item), count, simulate ? Actionable.SIMULATE : Actionable.MODULATE, actor);
+    record Network(Kind kind, appeng.api.networking.IGridNode node, appeng.api.networking.IGrid grid, String identity, IActionSource actor) implements BuilderSupply {
+        @Override public int raw(AEItemKey item, int count, boolean simulate) {
+            return (int) grid.getStorageService().getInventory().extract(item, count, simulate ? Actionable.SIMULATE : Actionable.MODULATE, actor);
         }
     }
 
     record Container(IItemHandler inventory) implements BuilderSupply {
         @Override public Kind kind() { return Kind.CONTAINER; }
-        @Override public int extract(Item item, int count, boolean simulate) {
+        @Override public int raw(AEItemKey item, int count, boolean simulate) {
             int total = 0;
             for (int slot = 0; slot < inventory.getSlots() && total < count; slot++) {
                 var stack = inventory.getStackInSlot(slot);
-                if (!stack.is(item) || stack.hasTag()) continue;
+                if (!item.matches(stack)) continue;
                 int request = count - total;
                 ItemStack taken = inventory.extractItem(slot, request, simulate);
                 total += taken.getCount();

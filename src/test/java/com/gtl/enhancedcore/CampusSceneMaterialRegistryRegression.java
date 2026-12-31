@@ -2,6 +2,11 @@ package com.gtl.enhancedcore;
 
 import com.google.gson.GsonBuilder;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
+import com.gtl.enhancedcore.common.world.campus.CampusGardenBlocks;
+import com.gtl.enhancedcore.common.world.campus.HarborGardenBlock;
+import com.gtl.enhancedcore.common.world.campus.WinterGardenBlock;
+import com.gtl.enhancedcore.common.world.campus.StarGardenBlock;
+import com.gtl.enhancedcore.common.world.campus.MapleCanopyBlock;
 import com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry;
 import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotChunkGenerator;
@@ -19,18 +24,23 @@ import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
+import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeGenerationSettings;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
 import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.ForgeRegistry;
 
 /** Separate registry bootstrap JVM; never invoked by the lightweight RegressionSuite or a game client. */
 public final class CampusSceneMaterialRegistryRegression {
@@ -39,6 +49,35 @@ public final class CampusSceneMaterialRegistryRegression {
     public static void main(String[] args) throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
+        int vanillaBlocks = BuiltInRegistries.BLOCK.size();
+        // This standalone JVM has no Registrate event bus. Use Forge's own
+        // registry and the production block factories before baking the states.
+        var maple = new ResourceLocation("gtl_enhancedcore", MapleCanopyBlock.ID);
+        if (!BuiltInRegistries.BLOCK.containsKey(maple)) {
+            var registry = (MappedRegistry<?>) BuiltInRegistries.BLOCK;
+            var blocks = (ForgeRegistry<?>) ForgeRegistries.BLOCKS;
+            boolean locked = blocks.isLocked();
+            if (locked) blocks.unfreeze();
+            registry.unfreeze();
+            try {
+                ForgeRegistries.BLOCKS.register(maple, new MapleCanopyBlock(BlockBehaviour.Properties.of()));
+                ForgeRegistries.BLOCKS.register(new ResourceLocation("gtl_enhancedcore", CampusGardenBlocks.LOTUS),
+                        CampusGardenBlocks.lotus(BlockBehaviour.Properties.of()));
+                ForgeRegistries.BLOCKS.register(new ResourceLocation("gtl_enhancedcore", CampusGardenBlocks.LITTER),
+                        CampusGardenBlocks.litter(BlockBehaviour.Properties.of()));
+                for (var piece : HarborGardenBlock.Piece.values())
+                    ForgeRegistries.BLOCKS.register(new ResourceLocation("gtl_enhancedcore", piece.id),
+                            piece.block(BlockBehaviour.Properties.of()));
+                for (var piece : WinterGardenBlock.Piece.values())
+                    ForgeRegistries.BLOCKS.register(piece.key(), piece.create());
+                for (var piece : StarGardenBlock.Piece.values())
+                    ForgeRegistries.BLOCKS.register(new ResourceLocation("gtl_enhancedcore", piece.id),
+                            piece.block(BlockBehaviour.Properties.of()));
+            } finally {
+                if (locked) blocks.freeze();
+                registry.freeze();
+            }
+        }
         // Forge's normal GameData.BlockCallbacks.onBake initializes every state's fluid/tick/shape cache.
         // This standalone bootstrap has no registry bake event, so reproduce that exact state lifecycle here.
         int initializedStateCaches = 0;
@@ -97,13 +136,15 @@ public final class CampusSceneMaterialRegistryRegression {
             generators.add(construction);
         }
         positive(campusResolver, "minecraft:water[level=0]", controls, failures);
+        positive(campusResolver, maple + "[shade=4]", controls, failures);
+        negative(campusResolver, maple + "[shade=5]", "Invalid authored campus material", controls, failures);
         positive(campusResolver, "minecraft:cherry_leaves[persistent=true,distance=1]", controls, failures);
         negative(campusResolver, "minecraft:oak_leaves[distance=8]", "Invalid authored campus material", controls, failures);
         if (definitions == 0 || materials.isEmpty()) failures.add("No file-campus definitions or materials were validated");
         var report = new LinkedHashMap<String, Object>();
         report.put("status", failures.isEmpty() ? "PASS" : "FAIL");
         report.put("minecraftVersion", SharedConstants.getCurrentVersion().getName());
-        report.put("registeredVanillaBlocks", BuiltInRegistries.BLOCK.size());
+        report.put("registeredVanillaBlocks", vanillaBlocks);
         report.put("initializedBlockStateCaches", initializedStateCaches);
         report.put("definitions", definitions);
         report.put("materialChecks", materials.size());

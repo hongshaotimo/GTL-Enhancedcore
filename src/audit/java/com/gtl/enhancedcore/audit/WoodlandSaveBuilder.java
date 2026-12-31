@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.audit;
 
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParser;
+import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gtladd.gtladditions.api.machine.feature.IStructureTierMachine;
@@ -52,13 +53,16 @@ import net.minecraftforge.fml.common.Mod;
 /** Builds a standalone populated world; never installed in the delivered save or development instance. */
 @Mod("enhancedcore_audit")
 public final class WoodlandSaveBuilder {
-    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v11");
+    private static final String PRESET = System.getProperty("gtl.enhancedcore.woodlandPreset", "natural_woodland_v13");
     private static final boolean INSPECT = Boolean.getBoolean("gtl.enhancedcore.woodlandInspect");
     private static final String WORLD = "Natural-Woodland-Machines" + (INSPECT && !Boolean.getBoolean("gtl.enhancedcore.woodlandReopen")
             ? "-" + Long.getLong("gtl.enhancedcore.woodlandTake", 0) : "");
     private static final int VIEW_DISTANCE = Integer.getInteger("gtl.enhancedcore.woodlandViewDistance", 16);
     private static final boolean REOPEN = Boolean.getBoolean("gtl.enhancedcore.woodlandReopen");
     private static final boolean SAMPLES = Boolean.getBoolean("gtl.enhancedcore.woodlandSamples");
+    private static final boolean CHECK_ALL_MARKERS = Boolean.getBoolean("gtl.enhancedcore.woodlandCheckAllMarkers");
+    private static final boolean UPGRADE = SAMPLES && Boolean.getBoolean("gtl.enhancedcore.woodlandUpgrade");
+    private final List<Map<String, Object>> tierSpace = new ArrayList<>();
     private static final PlotSettings SETTINGS = PlotSettings.fileCampus(PRESET);
     private record Site(String id, BlockPos at, Direction front, Direction up, boolean module) {}
     private record Result(String id, String at, boolean module, boolean formed, String detail) {}
@@ -73,6 +77,7 @@ public final class WoodlandSaveBuilder {
     private Path root;
     private View[] views = {};
     private int viewIndex, viewTicks, renderedTicks, atlasTicks;
+    private boolean surveyed;
     private volatile boolean viewing;
     private int index, delay;
     private Plant[] plants = {};
@@ -125,9 +130,11 @@ public final class WoodlandSaveBuilder {
                         var p = marker.plot();
                         boolean module = !marker.host().isEmpty();
                         String key = (module ? marker.host() + "/slot-" : p.id() + "#") + (p.slotIndex() + 1);
-                        if (!requested.remove(key)) continue;
+                        boolean build = requested.remove(key);
+                        if (!build && !CHECK_ALL_MARKERS) continue;
                         var pos = new BlockPos(p.controllerX(), SETTINGS.surfaceY() + p.controllerY(), p.controllerZ());
                         if (samples.put(pos, marker) != null) throw new IllegalArgumentException("Overlapping sample " + key);
+                        if (!build) continue;
                         sites.add(new Site(p.id(), pos, Direction.byName(marker.frontFacing()),
                                 Direction.byName(marker.upwardsFacing()), module));
                     }
@@ -159,6 +166,14 @@ public final class WoodlandSaveBuilder {
     private void photograph(Minecraft mc) {
         if (mc.level == null || mc.player == null || mc.screen != null && !(mc.screen instanceof CampusPlanScreen)
                 || mc.getSingleplayerServer() == null) return;
+        if (!surveyed && INSPECT && !REOPEN && Boolean.getBoolean("gtl.enhancedcore.woodlandLiveSurvey")) {
+            surveyed = true;
+            try {
+                NaturalWoodlandSurveyProbe.capture(root);
+            } catch (java.io.IOException failure) {
+                throw new IllegalStateException("Cannot capture installed geometry", failure);
+            }
+        }
         if (viewIndex == views.length) {
             if (INSPECT) try {
                 if (!mc.getSingleplayerServer().overworld().isFlat()) throw new IllegalStateException("Campus horizon");
@@ -198,7 +213,7 @@ public final class WoodlandSaveBuilder {
                 || !mc.level.hasChunk((int) Math.floor(view.targetX) >> 4, (int) Math.floor(view.targetZ) >> 4)) return;
         renderedTicks = mc.levelRenderer.hasRenderedAllChunks() && mc.levelRenderer.countRenderedChunks() > 16 ? renderedTicks + 1 : 0;
         if (renderedTicks < 6 && (viewTicks < 360 || mc.levelRenderer.countRenderedChunks() <= 16)) return;
-        if (view.atlas != null && atlasTicks++ < 50) {
+        if (view.atlas != null && (atlasTicks++ < 60 || !atlasReady(mc))) {
             if (atlasTicks == 1) {
                 var screen = new CampusPlanScreen(null, SETTINGS);
                 mc.setScreen(screen);
@@ -213,6 +228,17 @@ public final class WoodlandSaveBuilder {
         if (view.atlas != null) mc.setScreen(null);
         viewIndex++;
         viewTicks = renderedTicks = atlasTicks = 0;
+    }
+
+    private static boolean atlasReady(Minecraft mc) {
+        if (!(mc.screen instanceof CampusPlanScreen screen)) return false;
+        try {
+            var field = CampusPlanScreen.class.getDeclaredField("map");
+            field.setAccessible(true);
+            return ((com.gtl.enhancedcore.client.plot.PlotPreviewRenderer.AtlasCached) field.get(screen)).ready();
+        } catch (ReflectiveOperationException failure) {
+            throw new IllegalStateException("Cannot check the campus map", failure);
+        }
     }
 
     private void plan() throws Exception {
@@ -279,6 +305,69 @@ public final class WoodlandSaveBuilder {
         return valid;
     }
 
+    // Inspect every authored tier cell in the untouched terrain before a fixture can clear air.
+    // Only the generated controller marker itself is allowed to occupy a required cell.
+    private void measureTiers(ServerLevel level, Site site) {
+        var def = (MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation(site.id));
+        var entity = def.getBlockEntityType().create(site.at, def.defaultBlockState());
+        if (!(entity instanceof IMachineBlockEntity be)
+                || !(be.getMetaMachine() instanceof IStructureTierMachine series)) return;
+        var layout = series.getStructureTierTrait().getLayout();
+        var plot = samples.get(site.at).plot();
+        for (int tier = 0; tier <= layout.getMaxTier(); tier++) {
+            int cells = 0, blocked = 0;
+            BlockPos first = null;
+            for (int cell : layout.cells(tier)) {
+                cells++;
+                var pos = site.at.offset(layout.offset(cell, site.front, site.up, false));
+                if (!plot.contains(pos.getX(), pos.getZ()) || level.isOutsideBuildHeight(pos)
+                        || !pos.equals(site.at) && !level.isEmptyBlock(pos)) {
+                    blocked++;
+                    if (first == null) first = pos;
+                }
+            }
+            var row = new LinkedHashMap<String, Object>();
+            row.put("id", site.id);
+            row.put("tier", tier);
+            row.put("requiredCells", cells);
+            row.put("blocked", blocked);
+            row.put("clear", blocked == 0);
+            if (first != null) row.put("first", first.toShortString());
+            tierSpace.add(row);
+        }
+    }
+
+    // Replace the preview's low-voltage hatches only after building each extension.
+    // Both reactors retain their original energy checks and activation rules.
+    private static boolean changeFusionHatches(ServerLevel level, MultiblockControllerMachine machine, int voltage) {
+        var allowed = PartAbility.INPUT_ENERGY.getBlockRange(voltage, voltage);
+        var replacement = allowed.stream().min(Comparator.comparingInt((Block item) ->
+                blockId(item).equals("gtceu:" + GTValues.VN[voltage].toLowerCase(Locale.ROOT)
+                        + "_energy_input_hatch") ? 0 : 1).thenComparing(WoodlandSaveBuilder::blockId)).orElseThrow();
+        var old = new HashSet<>(PartAbility.INPUT_ENERGY.getBlockRange(GTValues.LuV, GTValues.MAX));
+        old.addAll(PartAbility.INPUT_LASER.getBlockRange(GTValues.LuV, GTValues.MAX));
+        var layout = ((IStructureTierMachine) machine).getStructureTierTrait().getLayout();
+        int count = 0, found = 0;
+        for (int cell : layout.cells(0)) {
+            var pos = layout.position(cell, machine, machine.isFlipped());
+            var original = level.getBlockState(pos);
+            if (!old.contains(original.getBlock())) continue;
+            found++;
+            if (original.is(replacement)) continue;
+            var next = replacement.defaultBlockState();
+            if (original.getBlock().getStateDefinition().getProperty("facing") instanceof DirectionProperty from
+                    && replacement.getStateDefinition().getProperty("facing") instanceof DirectionProperty to
+                    && to.getPossibleValues().contains(original.getValue(from))) {
+                next = next.setValue(to, original.getValue(from));
+            }
+            level.setBlock(pos, next, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            count++;
+        }
+        if (found == 0) throw new IllegalStateException("Cannot locate the fusion preview energy sockets");
+        if (count > 0) System.out.println("Woodland fusion upgrade " + count + " x " + blockId(replacement));
+        return count > 0;
+    }
+
     private void server(TickEvent.ServerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || done || viewing || !started || sites.isEmpty() || !event.getServer().isSingleplayer()) return;
         var server = event.getServer();
@@ -287,6 +376,13 @@ public final class WoodlandSaveBuilder {
         if (!planted) {
             if (SAMPLES) try {
                 if (!verifyMarkers(level)) throw new IllegalStateException("Invalid sample markers; see woodland-markers.json");
+                if (UPGRADE) {
+                    for (Site site : sites) measureTiers(level, site);
+                    Files.writeString(root.resolve("woodland-upgrade-space.json"),
+                            new GsonBuilder().setPrettyPrinting().create().toJson(tierSpace));
+                    if (tierSpace.stream().anyMatch(r -> !Boolean.TRUE.equals(r.get("clear"))))
+                        throw new IllegalStateException("Building space obstructed before sample construction");
+                }
             } catch (Exception failure) {
                 failure.printStackTrace();
                 done = true;
@@ -321,30 +417,78 @@ public final class WoodlandSaveBuilder {
                 repairAttempted = false;
             }
             if (++delay <= 2) return;
-            if (!current.isFormed() || current.getMultiblockState().hasError()) {
-                var lock = current.getPatternLock();
-                lock.lock();
-                try {
-                    ((StructureSearchFormationInvoker) current).enhancedcore$updateStructure(level, false, "formation");
-                } finally { lock.unlock(); }
-            }
-            if (SAMPLES && !site.module && !repairAttempted && delay >= 5
-                    && (!current.isFormed() || current.getMultiblockState().hasError())) {
-                repairAttempted = true;
-                correctSample(level, site, current);
+            // An async pattern check can hold this lock while it waits for a server chunk.
+            // Let the server service the chunk request before retrying the same inspection.
+            var lock = current.getPatternLock();
+            if (!lock.tryLock()) {
+                --delay;
                 return;
             }
-            if (!SAMPLES && REPAIR && !repairAttempted && delay >= 5) {
-                repairAttempted = true;
-                if (site.id.endsWith(":distillation_tower") || site.id.endsWith(":evaporation_plant")
-                        || site.id.endsWith(":large_distillery") || site.id.endsWith(":dimension_focus_infinity_crafting_array")) {
-                    repair(level, site, current);
+            boolean formed;
+            try {
+                if (!current.isFormed() || current.getMultiblockState().hasError()) {
+                    ((StructureSearchFormationInvoker) current).enhancedcore$updateStructure(level, false, "formation");
+                }
+                if (SAMPLES && !site.module && !repairAttempted && delay >= 5
+                        && (!current.isFormed() || current.getMultiblockState().hasError())) {
+                    repairAttempted = true;
+                    correctSample(level, site, current);
                     return;
                 }
+                if (!SAMPLES && REPAIR && !repairAttempted && delay >= 5) {
+                    repairAttempted = true;
+                    if (site.id.endsWith(":distillation_tower") || site.id.endsWith(":evaporation_plant")
+                            || site.id.endsWith(":large_distillery") || site.id.endsWith(":dimension_focus_infinity_crafting_array")) {
+                        repair(level, site, current);
+                        return;
+                    }
+                }
+                formed = current.isFormed() && !current.getMultiblockState().hasError()
+                        && (!REOPEN || current.checkPatternWithLock());
+            } finally {
+                lock.unlock();
             }
-            if (current.isFormed() && !current.getMultiblockState().hasError()
-                    && (!REOPEN || current.checkPatternWithLock())) {
+            if (formed) {
                 var tier = current instanceof IStructureTierMachine m ? m.getStructureTierTrait() : null;
+                if (UPGRADE && tier != null && tier.getStructureTier() < tier.getLayout().getMaxTier()) {
+                    var player = server.getPlayerList().getPlayers().getFirst();
+                    // These controllers require an actual nearby player even in creative mode.
+                    var approach = site.at.relative(site.front, 3);
+                    if (player.distanceToSqr(site.at.getCenter()) > 36) {
+                        player.getAbilities().flying = true;
+                        player.onUpdateAbilities();
+                        player.teleportTo(level, approach.getX() + .5, approach.getY(), approach.getZ() + .5,
+                                site.front.getOpposite().toYRot(), 0);
+                        return;
+                    }
+                    int previous = tier.getStructureTier();
+                    if (tier.getUnlockedTier() <= previous) {
+                        var reply = tier.unlock(player);
+                        if (tier.getUnlockedTier() <= previous)
+                            throw new IllegalStateException("Creative unlock stopped at " + previous + " "
+                                    + reply.stream().map(m -> m.getString()).toList());
+                    }
+                    var settings = new org.gtlcore.gtlcore.common.item.UltimateTerminalBehavior.AutoBuildSetting();
+                    settings.setNoHatchMode(false);
+                    tier.autoBuild(player, settings);
+                    if (site.id.equals("gtl_enhancedcore:fusion_reactor_series")
+                            || site.id.equals("gtl_enhancedcore:compressed_fusion_reactor_series")) {
+                        if ((previous == 2 || previous == 3)
+                                && changeFusionHatches(level, current, previous == 2 ? GTValues.UV : GTValues.UEV)) {
+                            // The stage 3 and 4 energy ranges of the regular reactor do not intersect.
+                            // After the last hatch swap let GT re-form from the whole unlocked structure.
+                            delay = -6;
+                            return;
+                        }
+                    }
+                    var activated = tier.activate(player.blockPosition());
+                    if (tier.getStructureTier() <= previous)
+                        throw new IllegalStateException("Creative activation stopped at " + previous
+                                + ", missing cells=" + activated.getCells().size() + ", chunks=" + activated.getChunks().size()
+                                + ", " + activated.getMessages().stream().map(m -> m.getString()).toList());
+                    delay = 0;
+                    return;
+                }
                 record(level, site, true, tier == null ? "native" : "native tier=" + tier.getStructureTier() + "/" + tier.getUnlockedTier());
             } else if (delay >= 18) {
                 var state = current.getMultiblockState();
@@ -558,8 +702,7 @@ public final class WoodlandSaveBuilder {
         var pattern = definition.getPatternFactory().get();
         var initial = definition.defaultBlockState();
         var facingProperty = (DirectionProperty) initial.getBlock().getStateDefinition().getProperty("facing");
-        Direction front = site.id.endsWith(":taixu_turbid_array") && site.front.getAxis().isHorizontal()
-                ? Direction.DOWN : site.front;
+        Direction front = site.front;
         if (facingProperty != null && !facingProperty.getPossibleValues().contains(front)) front = initial.getValue(facingProperty);
         Direction up = site.up.getAxis() == front.getAxis() ? Direction.NORTH : site.up;
         Direction machineUp = up == Direction.UP ? Direction.NORTH : up;
@@ -624,7 +767,7 @@ public final class WoodlandSaveBuilder {
                 level.setBlock(at, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         var machine = (MultiblockControllerMachine) MetaMachine.getMachine(level, site.at);
-        if (machine instanceof IStructureTierMachine tiered) {
+        if (!UPGRADE && machine instanceof IStructureTierMachine tiered) {
             var tier = tiered.getStructureTierTrait();
             var player = level.getServer().getPlayerList().getPlayers().getFirst();
             while (tier.getUnlockedTier() < tier.getLayout().getMaxTier()) {

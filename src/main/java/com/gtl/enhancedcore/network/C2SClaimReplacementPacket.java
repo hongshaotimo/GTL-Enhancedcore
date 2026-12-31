@@ -19,6 +19,7 @@ public class C2SClaimReplacementPacket {
     public static final int MODE_REPLACE = 1;
     public static final int MODE_TOGGLE_AE = 2;
     public static final int MODE_STOP = 3;
+    public static final int MODE_COILS = 4;
 
     private final int mode;
     private final BlockPos machinePos;
@@ -41,7 +42,7 @@ public class C2SClaimReplacementPacket {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
             if (!MachinePacketAccess.canUse(player, msg.machinePos)
-                    || msg.mode < MODE_DETECT || msg.mode > MODE_STOP) {
+                    || msg.mode < MODE_DETECT || msg.mode > MODE_COILS) {
                 return;
             }
             if (!(player.level() instanceof ServerLevel serverLevel)) {
@@ -63,6 +64,8 @@ public class C2SClaimReplacementPacket {
                 machine.toggleAeMode(player);
             } else if (msg.mode == MODE_STOP) {
                 machine.stopClicked(player);
+            } else if (msg.mode == MODE_COILS) {
+                com.gtl.enhancedcore.common.builddesk.BuildDesk.coils(player, machine);
             }
         });
         ctx.get().setPacketHandled(true);

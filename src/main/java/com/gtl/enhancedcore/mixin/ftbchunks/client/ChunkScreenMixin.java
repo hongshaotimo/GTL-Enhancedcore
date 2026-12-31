@@ -36,6 +36,7 @@ public abstract class ChunkScreenMixin {
     private void gtlEnhancedcore$configureLayout(CallbackInfo ci) {
         ChunkScreen self = (ChunkScreen) (Object) this;
         ChunkMapLayout.configure(self.getWidth(), self.getHeight());
+        com.gtl.enhancedcore.common.chunk.MachineChunkMap.request();
     }
 
     @Inject(method = "addWidgets", at = @At("RETURN"))

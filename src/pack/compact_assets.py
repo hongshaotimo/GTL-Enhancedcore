@@ -230,7 +230,7 @@ def plan(jar, cache):
             raise ValueError('Invalid grade-1 cache entry for ' + name)
         if not blob:
             continue
-        codec = 'png' if original == blob else 'rle' if blob.startswith(b'RLE1') else 'webp'
+        codec = 'png' if original == blob else 'rle' if blob.startswith(b'RLE2') else 'webp'
         if ((codec == 'webp' and blob[12:16] != b'VP8L') or
                 (codec != 'png' and len(blob) >= len(original))):
             raise ValueError('Invalid cache entry for ' + name)
@@ -313,7 +313,7 @@ def main():
     if not args.cache_only and (not args.classpath or not args.output):
         parser.error('Provide --output and --classpath for verified packing')
     cache = encode_cache(args.source, args.cache, args.workers)
-    runs = encode_cache(args.source, args.cache / 'runs', args.workers, 'rle-1', material_runs.encode)
+    runs = encode_cache(args.source, args.cache / 'runs', args.workers, 'rle-2', material_runs.encode)
     print('Cache segments:', len(cache), 'run-length segments:', len(runs), flush=True)
     if not args.cache_only:
         rewrite(args.source, args.output, cache, args.java, args.classpath,

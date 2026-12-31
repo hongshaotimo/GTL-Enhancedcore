@@ -5,6 +5,8 @@ import appeng.api.stacks.KeyCounter;
 import com.gregtechceu.gtceu.api.capability.recipe.IO;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gtl.enhancedcore.common.recipe.iv.*;
+import it.unimi.dsi.fastutil.ints.IntArrays;
+import com.gtl.enhancedcore.common.performance.PatternBufferAccess;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 import net.minecraft.nbt.CompoundTag;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachineBase;
@@ -17,6 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.*;
 @Mixin(value = MEPatternBufferPartMachineBase.class, remap = false)
 public abstract class IvBufferLifecycleMixin extends MEIOPartMachine implements IvBufferAccess {
     @Unique private IvBufferState iv$state;
+    @Unique private boolean iv$restoreTrace;
     @Unique @com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced private boolean iv$dedicatedDisplay;
 
     protected IvBufferLifecycleMixin(IMachineBlockEntity holder, IO io) { super(holder, io); }
@@ -54,10 +57,22 @@ public abstract class IvBufferLifecycleMixin extends MEIOPartMachine implements 
         if ((Object)this instanceof MEPatternBufferPartMachine buffer && IvBuffers.isolated(buffer))
             cir.setReturnValue(IvBuffers.push(buffer, pattern, input));
     }
-    @Inject(method = {"getActiveSlots", "getActiveAndUnCachedSlots"}, at = @At("HEAD"), cancellable = true)
-    private void iv$hidePrivateInputs(CallbackInfoReturnable<int[]> cir) {
-        if (IvBuffers.isolated((MEPatternBufferPartMachineBase)(Object)this)) cir.setReturnValue(new int[0]);
+    @Inject(method = "getActiveSlots", at = @At("HEAD"), cancellable = true, require = 1)
+    private void iv$activeInputs(CallbackInfoReturnable<int[]> cir) {
+        iv$selectInputs(false, cir);
     }
+
+    @Inject(method = "getActiveAndUnCachedSlots", at = @At("HEAD"), cancellable = true, require = 1)
+    private void iv$uncachedInputs(CallbackInfoReturnable<int[]> cir) {
+        iv$selectInputs(true, cir);
+    }
+
+    @Unique
+    private void iv$selectInputs(boolean uncached, CallbackInfoReturnable<int[]> cir) {
+        if (IvBuffers.isolated((MEPatternBufferPartMachineBase)(Object)this)) cir.setReturnValue(IntArrays.EMPTY_ARRAY);
+        else if (this instanceof PatternBufferAccess buffer) cir.setReturnValue(buffer.enhancedcore$activeSlots(uncached));
+    }
+
     @Inject(method = "saveCustomPersistedData", at = @At("TAIL"))
     private void iv$save(CompoundTag tag, boolean forDrop, CallbackInfo ci) {
         IvBufferState state = IvBuffers.state(this);
@@ -71,6 +86,7 @@ public abstract class IvBufferLifecycleMixin extends MEIOPartMachine implements 
         IvBufferState state = IvBuffers.state(this);
         if (state != null && tag.contains(IvBuffers.SAVE_KEY)) {
             state.load(tag.getCompound(IvBuffers.SAVE_KEY));
+            iv$restoreTrace = state.healthy() && !state.jobs.isEmpty();
             ((IvBufferAccess)this).iv$syncDedicated(state.dedicated());
             IvTaskLog.event((MEPatternBufferPartMachineBase)(Object)this, null, "LOAD", state.healthy() ? "OK" : "QUARANTINED", "tasks", state.jobs.size(), "message", state.message);
             for (IvJob job : state.jobs) IvTaskLog.event((MEPatternBufferPartMachineBase)(Object)this, job, "RESTORE_TASK", "OK", "remaining", job.remaining,
@@ -81,19 +97,15 @@ public abstract class IvBufferLifecycleMixin extends MEIOPartMachine implements 
     }
     @Inject(method = "update", at = @At("HEAD"))
     private void iv$refresh(CallbackInfo ci) {
+        if (iv$restoreTrace && (Object)this instanceof MEPatternBufferPartMachine buffer
+                && buffer.getLevel() instanceof net.minecraft.server.level.ServerLevel level && level.getServer().isSameThread()) {
+            iv$restoreTrace = false;
+            com.gtl.enhancedcore.common.ordertrace.DispatchBook.restore(buffer);
+        }
         IvBuffers.refresh((MEPatternBufferPartMachineBase)(Object)this);
         IvCancellation.returnStock((MEPatternBufferPartMachineBase)(Object)this);
         if(IvBuffers.compatible(this) && (Object)this instanceof IvBufferAccess access
                 && !((MEPatternBufferPartMachineBase)(Object)this).isRemote())
             access.iv$syncDedicated(IvBuffers.isolated((MEPatternBufferPartMachineBase)(Object)this));
-    }
-    @Inject(method = "refundAll", at = @At("HEAD"), cancellable = true)
-    private void iv$protectRefund(com.lowdragmc.lowdraglib.gui.util.ClickData click, CallbackInfo ci) {
-        var buffer = (MEPatternBufferPartMachineBase)(Object)this;
-        IvBufferState state = IvBuffers.state(buffer);
-        if (state != null && (!state.jobs.isEmpty() || !state.healthy())) {
-            if(!click.isRemote)IvCancellation.cancel(buffer,-1);
-            ci.cancel();
-        }
     }
 }

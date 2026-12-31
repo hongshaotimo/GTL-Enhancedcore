@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.jade;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gtl.enhancedcore.common.recipe.HarmonyAddRecipes;
 import net.minecraft.nbt.CompoundTag;
@@ -20,6 +22,6 @@ public abstract class HarmonyAddParallelProviderMixin {
                 || !(entity.getMetaMachine() instanceof HarmonyMachine machine)
                 || !HarmonyAddRecipes.enabled(machine) || !machine.isFormed()) return;
         data.putLong("parallel", 1L);
-        data.putLong("threads", HarmonyAddRecipes.THREADS);
+        data.putLong("threads", ThreadHatches.add(machine, HarmonyAddRecipes.THREADS));
     }
 }

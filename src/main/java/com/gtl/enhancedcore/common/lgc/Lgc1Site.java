@@ -4,6 +4,7 @@ import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.structure.DraconicModel.Placement;
+import com.gtl.enhancedcore.common.structure.FormedFacing;
 import com.gtl.enhancedcore.common.structure.HollowStructureResources;
 import com.gtl.enhancedcore.common.structure.MachineViewRange;
 import com.gtl.enhancedcore.common.structure.Lgc1Contacts;
@@ -54,7 +55,7 @@ public final class Lgc1Site {
         return c.length>=3 && c[0]==11 && c[1]==2 && c[2]==12 && cells.length==13 && cells[0].length==14 && cells[0][0].length==23;
     }
     public static Placement placement(MultiblockControllerMachine m) {
-        return Lgc1Contacts.placement(m,m.hasFrontFacing()?m.getFrontFacing():Direction.SOUTH,m.getUpwardsFacing(),m.isFlipped());
+        return Lgc1Contacts.placement(m,FormedFacing.of(m),m.getUpwardsFacing(),m.isFlipped());
     }
     /** Corners are the real full structure including half-cell skin, not just the controller. */
     public static AABB bounds(Placement p) {
@@ -120,7 +121,7 @@ public final class Lgc1Site {
             boolean form=w.isFormed() && enabled();
             if(form){var p=w.getPattern();if(p!=e.pattern){e.pattern=p;e.exact=matches(w);}form=e.exact;}
             if(!form){if(e.formed){publish(l,e,false);e.clock=Lgc1Clock.idle(now);e.paid=Long.MIN_VALUE;e.formed=false;e.observedProgress=-1;e.observedContinuous=Long.MIN_VALUE;}continue;}
-            Direction front=w.hasFrontFacing()?w.getFrontFacing():Direction.SOUTH, up=w.getUpwardsFacing();boolean flip=w.isFlipped();
+            Direction front=FormedFacing.of(w), up=w.getUpwardsFacing();boolean flip=w.isFlipped();
             boolean changed=!e.formed || e.front!=front || e.up!=up || e.flip!=flip;
             if(changed){e.pose=Lgc1Contacts.placement(w,front,up,flip);e.box=bounds(e.pose);e.front=front;e.up=up;e.flip=flip;}
             boolean fx=!IGTLRenderDisabled.isRenderDisabled(w);

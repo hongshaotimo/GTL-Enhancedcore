@@ -14,6 +14,7 @@
     "infinity_singularity_compressor",
     "large_furnace",
     "me_drive",
+    "me_passive_production_hatch",
     "overlimit_crafting_storage",
     "neutron_array_hatch",
     "neutron_control_factory",
@@ -60,6 +61,7 @@
     "OpV",
     "MAX"
   ],
+  "thread_hatch_tiers": ["EV", "IV", "LuV", "ZPM", "UV", "UHV", "UEV", "UIV", "UXV", "OpV", "MAX"],
   "charger_tiers": [
     "LV",
     "MV"

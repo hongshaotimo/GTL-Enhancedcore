@@ -34,7 +34,7 @@ GregTech Leisure Enhanced 整合包专用核心模组，扩展工业机器、仓
 
 ## 构建
 
-需要 JDK 21 和 Python 3.12。首次构建前用 `python -m pip install -r src/pack/requirements.txt` 安装打包工具。按 `gradle/local-dependencies.json` 将游戏模组依赖放入 `libs/`。Oculus 只用于编译光影适配。Windows 构建命令如下。
+需要 JDK 21 和 Python 3.12。首次构建前用 `python -m pip install -r src/pack/requirements.txt` 安装打包工具。按 `gradle/local-dependencies.json` 将游戏模组依赖放入 `libs/`。Oculus 只用于编译光影适配。本版另外需要 MixinSquared Forge 0.3.6-beta.1。请从已合法取得的 4.4 / 7.8.24 核心 JAR 的 `META-INF/jarjar/` 取出 `mixinsquared-forge-0.3.6-beta.1.jar` 放入 `gradle/embedded/`，或放到 `libs/`。构建时校验 SHA-256：`778bb6ed23de986e295f14f9044609baf321961a54970fc9ed7f2d2d096aab3c`。本 PR 不分发该第三方 JAR。 高级仓 fix11-Enhanced 只在开发构建中作为编译兼容依赖，请将 4.4 实例随附的同名文件按清单放入 `libs/`；不会使高级仓成为玩家端的必装依赖。CGSE 直接取自固定版本 GTLCore 中的嵌套库，不另行下载。涉及开发实例的审计脚本请显式传入实例路径，不应直接操作正式存档。Windows 构建命令如下。
 
 ```powershell
 .\build.bat --no-pause --offline --deploy

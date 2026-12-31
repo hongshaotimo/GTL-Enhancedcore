@@ -16,11 +16,35 @@ import com.gtl.enhancedcore.common.machine.hatch.QuantumDataAccessHatchMachine;
 import com.gtl.enhancedcore.common.machine.hatch.CircuitEncoderHatchMachine;
 import com.gtl.enhancedcore.common.machine.hatch.CreativeComputationReceiverHatchMachine;
 import com.gtl.enhancedcore.common.util.MachineTooltips;
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatchMachine;
+import java.util.Locale;
 import java.util.Map;
 
 /** Machine builders, invoked only during the GTCEu registration event. */
 public final class PartMachineRegistration {
     private PartMachineRegistration() {}
+
+    public static MachineDefinition[] registerThreadHatches() {
+        var definitions = new MachineDefinition[GTValues.TIER_COUNT];
+        for (int i = GTValues.EV; i <= GTValues.MAX; i++) {
+            final int tier = i;
+            String id = GTValues.VN[tier].toLowerCase(Locale.ROOT) + "_thread_hatch";
+            definitions[tier] = GTLEnhancedcore.REGISTRATE
+                    .machine(id, MachineDefinition::createDefinition, holder -> new ThreadHatchMachine(holder, tier),
+                            MetaMachineBlock::new, (block, properties) -> new ThreadHatchMachine.ThreadItem(block, properties, tier),
+                            MetaMachineBlockEntity::createBlockEntity)
+                    .langValue(GTValues.VN[tier] + " Thread Hatch")
+                    .rotationState(RotationState.ALL).tier(tier)
+                    .abilities(ThreadHatchMachine.THREAD_HATCH)
+                    .renderer(() -> new OverlayTieredActiveMachineRenderer(tier,
+                            GTLEnhancedcore.id("block/machine/part/thread_hatch"),
+                            GTLEnhancedcore.id("block/machine/part/thread_hatch_active")))
+                    .tooltipBuilder(MachineTooltips.create("thread_hatch", Map.of(
+                            "tooltip.gtl_enhancedcore.thread_hatch.intro", new Object[]{ThreadHatchMachine.bonus(tier)})))
+                    .register();
+        }
+        return definitions;
+    }
 
     public static MachineDefinition registerNeutronArrayHatch() {
         var tooltips = MachineTooltips.create("neutron_array_hatch");

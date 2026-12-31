@@ -50,6 +50,10 @@ final class CampusTreeShapes {
      * Sampling evaluates a few local predicates, never scans a tree or reads a world.
      */
     static String above(int dx, int y, int dz, int seed, boolean woodland) {
+        return above(dx, y, dz, seed, woodland, null);
+    }
+
+    static String above(int dx, int y, int dz, int seed, boolean woodland, String[] canopy) {
         int limit = radius(woodland);
         if (y <= 0 || y > maxHeight() || dx < -limit || dx > limit || dz < -limit || dz > limit)
             return null;
@@ -77,7 +81,7 @@ final class CampusTreeShapes {
             default -> cherry(x, y, z, h, spread);
         };
         if (block == EMPTY) return null;
-        if (block == FOLIAGE) return LEAVES[kind];
+        if (block == FOLIAGE) return canopy == null ? LEAVES[kind] : canopy[kind];
         int axis = block - STEM;
         if ((turn & 1) != 0 && axis != 0) axis = 3 - axis;
         return LOGS[kind][axis];

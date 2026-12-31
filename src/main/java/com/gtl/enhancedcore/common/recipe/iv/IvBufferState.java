@@ -11,6 +11,11 @@ public final class IvBufferState {
     /** Runtime index for cancellation refunds; ordinary active queues never scan for returnable stock. */
     final Set<IvJob> cancelledJobs = Collections.newSetFromMap(new IdentityHashMap<>());
     public String message = "";
+    // Last refusal only. This is transient diagnostic context, never a route or an order.
+    private int refusedSlot = -1;
+    private String refusal = "";
+    void recordRefusal(int slot) { refusedSlot = slot; refusal = message; }
+    public int refusedSlot() { return !message.isEmpty() && message.equals(refusal) ? refusedSlot : -1; }
     public boolean refreshNeeded;
     public boolean accepting = true;
     /** Runtime-only cursor so a full/filtered ME cannot starve other recoverable stock. */
@@ -20,15 +25,23 @@ public final class IvBufferState {
     public boolean healthy() { return unreadable == null; }
     public boolean occupied(int slot) { return jobs.stream().anyMatch(job -> job.slot == slot); }
     /** Caller already owns this job through the queue or the decoded snapshot. */
-    void trackCancelled(IvJob job) {
-        if (job.cancelled) cancelledJobs.add(job);
+    public void trackCancelled(IvJob job) {
+        if (job.cancelled && cancelledJobs.add(job))
+            com.gtl.enhancedcore.common.faulthistory.FaultSignals.cancelled(job);
     }
     boolean removeJob(IvJob job) {
         cancelledJobs.remove(job);
-        return jobs.remove(job);
+        boolean removed = jobs.remove(job);
+        if (removed && job.trace != null) job.trace.retired(job.cancelled);
+        if (removed) com.gtl.enhancedcore.common.materialtrace.MaterialEvents.retired(job);
+        return removed;
     }
     /** Compact the primary queue once when a cancellation drains many tickets together. */
     void retireCancelled(Set<IvJob> drained) {
+        for (var job : drained) {
+            if (job.trace != null) job.trace.retired(true);
+            com.gtl.enhancedcore.common.materialtrace.MaterialEvents.retired(job);
+        }
         jobs.removeIf(drained::contains);
         cancelledJobs.removeAll(drained);
     }
@@ -38,8 +51,10 @@ public final class IvBufferState {
         while (iterator.hasNext()) {
             IvJob job = iterator.next();
             if (retired.test(job)) {
+                if (job.trace != null) job.trace.retired(job.cancelled);
                 cancelledJobs.remove(job);
                 iterator.remove();
+                com.gtl.enhancedcore.common.materialtrace.MaterialEvents.retired(job);
                 changed = true;
             }
         }
@@ -47,7 +62,11 @@ public final class IvBufferState {
     }
     /** Only called by the player's explicit Shift-break operation. */
     public void discardTasks() {
-        jobs.clear();cancelledJobs.clear();unreadable=null;accepting=false;message="";
+        for (var job : jobs) {
+            com.gtl.enhancedcore.common.faulthistory.FaultSignals.removed(job, false);
+            com.gtl.enhancedcore.common.materialtrace.MaterialEvents.retired(job);
+        }
+        jobs.clear();cancelledJobs.clear();unreadable=null;accepting=false;message="";recordRefusal(-1);
     }
     public CompoundTag save() {
         if (unreadable != null) return unreadable.copy();
@@ -58,7 +77,11 @@ public final class IvBufferState {
     }
     public void load(CompoundTag tag) {
         // Never silently drop an entry if a mod, ingredient or recipe codec changed.
-        unreadable = tag.copy(); jobs.clear(); cancelledJobs.clear();
+        for (var job : jobs) {
+            com.gtl.enhancedcore.common.faulthistory.FaultSignals.removed(job, true);
+            com.gtl.enhancedcore.common.materialtrace.MaterialEvents.retired(job);
+        }
+        unreadable = tag.copy(); jobs.clear(); cancelledJobs.clear();recordRefusal(-1);
         try { readChecked(tag); }
         catch (RuntimeException failure) {
             message = "gtl_enhancedcore.diagnostic.iv_unreadable";

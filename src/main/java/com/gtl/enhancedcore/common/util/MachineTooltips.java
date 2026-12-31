@@ -123,9 +123,14 @@ public final class MachineTooltips {
                                               BiConsumer<ItemStack, List<Component>> original,
                                               ItemStack stack, List<Component> lines) {
         int start = lines.size();
+        boolean replaced = StructurePatterns.usesReplacement(definition);
+        var id = definition.getId();
+        if (replaced && id.getNamespace().equals("gtceu") && id.getPath().equals("dimensionally_transcendent_plasma_forge")) {
+            original = modifyWithRecipes(original, "dt3", definition.getRecipeTypes());
+        }
         appendGalaxyCapability(original, stack, lines, GalaxyConnectionConfig.allows(definition.getId()),
                 () -> GalaxyEngineSupport.supports(definition));
-        if (StructurePatterns.usesReplacement(definition)) reconcileStructureSource(lines, start);
+        if (replaced) reconcileStructureSource(lines, start);
     }
 
     // The upstream language key owns the label, punctuation and colour. Replace only its argument.
@@ -254,12 +259,13 @@ public final class MachineTooltips {
      */
     public static ChatFormatting rowColor(String key) {
         if (key.endsWith(".flavor")) return ChatFormatting.LIGHT_PURPLE;
-        if (key.endsWith(".cleanroom_absolute") || key.endsWith(".cleanroom_standard")
-                || key.endsWith(".cleanroom_sterile") || key.endsWith(".gravity")) {
+        if (key.endsWith(".cleanroom_standard") || key.endsWith(".gravity")) {
             return ChatFormatting.GREEN;
         }
-        if (key.startsWith("tooltip.gtl_enhancedcore.adaptive_maintenance_hatch.")) return ChatFormatting.WHITE;
-        if (key.equals(TooltipPolicy.JOINT_FACTORY_FLAVOR)) return ChatFormatting.LIGHT_PURPLE;
+        if (key.equals(TooltipPolicy.JOINT_FACTORY_FLAVOR)) return ChatFormatting.WHITE;
+        if (key.equals("tooltip.gtl_enhancedcore.quantum_data_access_hatch.0")
+                || key.equals("tooltip.gtl_enhancedcore.overlimit_crafting_storage.capacity")
+                || key.equals("gui.gtl_enhancedcore.ore_center.tip.0")) return ChatFormatting.DARK_AQUA;
         if (key.endsWith(".intro") || key.endsWith(".summary") || key.endsWith(".tips") || key.endsWith(".efficient")) {
             return ChatFormatting.DARK_AQUA;
         }
@@ -271,7 +277,7 @@ public final class MachineTooltips {
     }
 
     private static Component hint() {
-        return Component.translatable(TooltipPolicy.SHIFT_HINT).withStyle(ChatFormatting.DARK_GRAY);
+        return Component.translatable(TooltipPolicy.SHIFT_HINT).withStyle(ChatFormatting.GRAY);
     }
 
     private static boolean containsAny(Component line, Set<String> keys) {

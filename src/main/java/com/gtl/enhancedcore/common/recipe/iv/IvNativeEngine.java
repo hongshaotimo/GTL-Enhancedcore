@@ -1,5 +1,12 @@
 package com.gtl.enhancedcore.common.recipe.iv;
 
+import com.gtl.enhancedcore.common.parallelcheck.ParallelSignals;
+import com.gtl.enhancedcore.common.parallelcheck.ParallelEvents;
+
+import com.gtl.enhancedcore.common.production.ProductionMeter;
+import com.gtl.enhancedcore.common.production.StockControl;
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.*;
 import com.gregtechceu.gtceu.api.capability.IEnergyContainer;
@@ -16,6 +23,9 @@ import com.gregtechceu.gtceu.api.recipe.ingredient.FluidIngredient;
 import com.gregtechceu.gtceu.api.recipe.logic.*;
 import com.gregtechceu.gtceu.common.recipe.condition.ResearchCondition;
 import com.gtl.enhancedcore.common.recipe.GridEnergyInputs;
+import com.gtl.enhancedcore.common.machine.dt3.Dt3Machine;
+import com.gtl.enhancedcore.common.machine.dt3.Dt3Logic;
+import org.gtlcore.gtlcore.api.machine.ISuspendableMachine;
 import com.gtl.enhancedcore.common.recipe.MachineDiagnostics;
 import com.gtladd.gtladditions.api.machine.IWirelessElectricMultiblockMachine;
 import com.gtladd.gtladditions.api.machine.logic.chemical.ExoticChemicalUnitLogic;
@@ -47,8 +57,10 @@ public final class IvNativeEngine {
     private final ExoticChemicalUnitLogic chemical;
     private final IRecipeLogicMachine recipeMachine;
     private final IvOrderSelector<Ref> selector = new IvOrderSelector<>();
+    private final List<IvOrderSelector<Ref>> furnaces;
     private final IvOrderSelector<Ref> runningSelector = new IvOrderSelector<>();
     private final IvOrderSelector<Ref> deliverySelector = new IvOrderSelector<>();
+    private ParallelSignals checks = ParallelSignals.NONE;
     private record Ref(MEPatternBufferPartMachine buffer, IvJob job) {}
     private long currentEUt;
     private BigInteger currentGridEUt = BigInteger.ZERO;
@@ -65,6 +77,7 @@ public final class IvNativeEngine {
     public IvNativeEngine(WorkableMultiblockMachine machine, RecipeLogic logic, IvNativeAccess access) {
         this.machine = machine; this.logic = logic; this.access = access;
         chemical = logic instanceof ExoticChemicalUnitLogic unit ? unit : null;
+        furnaces = logic instanceof Dt3Logic ? List.of(new IvOrderSelector<>(), new IvOrderSelector<>(), new IvOrderSelector<>()) : List.of();
         recipeMachine = chemical == null ? machine : chemical.getUnitMachine();
         if (!IvMachineScope.nativeTarget(machine))
             throw new IllegalArgumentException("Not an isolated native machine");
@@ -72,6 +85,7 @@ public final class IvNativeEngine {
     public void tick() {
         advanced = false;
         if (machine.isRemote() || IvMachineScope.addConcurrent(logic)) return;
+        if (logic instanceof Dt3Logic dt3) dt3.beginIvTick();
         if (!recipeMachine.isRecipeLogicAvailable() || !recipeMachine.hasProxies()) {
             invalidateRuntime();
             var summary = access.iv$summary();
@@ -95,7 +109,7 @@ public final class IvNativeEngine {
             storeReasons(summary, List.of(nativeDetail("fault", failure.getClass().getSimpleName())));
             access.iv$publish(summary, "gtl_enhancedcore.diagnostic.iv_failure", null, 0, 0, RecipeLogic.Status.SUSPEND);
             machine.markDirty(); IvTaskLog.error(null, null, "NATIVE_MACHINE_TICK", failure);
-        }
+        } finally { checks = ParallelSignals.NONE; }
     }
     public void invalidateRuntime() {
         idlePolling.reset();
@@ -195,6 +209,7 @@ public final class IvNativeEngine {
         return machine instanceof WorkableElectricMultiblockMachine electric ? electric.getOverclockVoltage() : 0;
     }
     private long inputPower() {
+        if (logic instanceof Dt3Logic dt3) return dt3.inputRate();
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return 0;
         if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active((WorkableElectricMultiblockMachine) machine)) return Long.MAX_VALUE;
         if (GridEnergyInputs.find((WorkableElectricMultiblockMachine) machine) != null) return Long.MAX_VALUE;
@@ -205,13 +220,30 @@ public final class IvNativeEngine {
         return IvNativeRecoveryState.inputPower(sources);
     }
     private boolean powerReady(Ref ref, BigInteger payment, IWirelessNetworkEnergyHandler wireless, long availablePower) {
+        if (logic instanceof Dt3Logic dt3 && wireless == null) {
+            checks.supply(ref.job, payment, null, availablePower, -1, "furnace");
+            if (dt3.canPayIv(ref.job.recipe, payment.longValueExact())) return true;
+            waiting(ref, "gtl_enhancedcore.diagnostic.power");
+            return false;
+        }
         if (!(machine instanceof WorkableElectricMultiblockMachine)) return payment.signum() == 0;
+        checks.beforeGuard();
+        boolean permitted = GridGuard.ready(machine, wireless, payment);
+        checks.guard(ref.job);
+        if (!permitted) {
+            checks.supply(ref.job, payment, null, -1, -1, wireless == null ? "grid" : "wireless");
+            checks.special(ref.job, "reserve");
+            waiting(ref, "gtl_enhancedcore.diagnostic.power");
+            return false;
+        }
         if (wireless != null) {
             if (!wireless.isOnline()) {
+                checks.special(ref.job, "offline");
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", nativeDetail("wireless_offline"));
                 return false;
             }
             var available = wireless.getMaxAvailableEnergy();
+            checks.supply(ref.job, payment, available, -1, -1, "wireless");
             if (available.compareTo(payment) < 0) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", nativeDetail("wireless_energy", payment.toString(), available.toString()));
                 return false;
@@ -219,11 +251,14 @@ public final class IvNativeEngine {
         } else {
             var grid = GridEnergyInputs.find((WorkableElectricMultiblockMachine) machine);
             if (grid != null && grid.gridEnergyUnboundedPower()) {
-                if (grid.gridEnergyAvailable().compareTo(payment) >= 0) return true;
+                var available = grid.gridEnergyAvailable();
+                checks.supply(ref.job, payment, available, -1, -1, "grid");
+                if (available.compareTo(payment) >= 0) return true;
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", MachineDiagnostics.power((WorkableElectricMultiblockMachine) machine, payment.longValueExact()));
                 return false;
             }
             long stored = GridEnergyInputs.stored((WorkableElectricMultiblockMachine) machine);
+            checks.supply(ref.job, payment, null, availablePower, stored, "local");
             if (!IvNativeRecoveryState.canPay(payment, availablePower, stored)) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", GridEnergyInputs.find((WorkableElectricMultiblockMachine) machine) == null
                         ? nativeDetail("power", payment.toString(), availablePower, stored)
@@ -250,6 +285,7 @@ public final class IvNativeEngine {
         List<Ref> pending = new ArrayList<>();
         int buffers = 0;
         var unitBuffers = chemical == null ? IvBuffers.collect(machine) : IvExoticChemical.buffers(chemical);
+        checks = ParallelSignals.begin(machine, true, logic instanceof Dt3Logic, chemical != null, true);
         for (var buffer : unitBuffers) {
             buffers++;
             if (!IvBuffers.bind(buffer, machine)) {
@@ -262,6 +298,9 @@ public final class IvNativeEngine {
             var jobs = IvBuffers.jobs(buffer);
             all.ensureCapacity(all.size() + jobs.size());
             for (var job : jobs) {
+                if (checks == ParallelSignals.NONE)
+                    checks = ParallelSignals.begin(machine, true, logic instanceof Dt3Logic, chemical != null, false);
+                checks.track(buffer, job);
                 var ref = new Ref(buffer, job);
                 if (!job.halted && (job.active() || !job.nativeAccountingChecked)) validateOrHalt(ref);
                 if (!job.halted) {
@@ -280,6 +319,8 @@ public final class IvNativeEngine {
         }
         all.removeIf(ref -> {
             if (ref.job.halted || !ref.job.done() || !validateOrHalt(ref)) return false;
+            ParallelEvents.retired(machine, ref.job);
+            checks.retired(ref.job);
             IvBuffers.state(ref.buffer).removeJob(ref.job); ref.buffer.markDirty();
             IvTaskLog.event(ref.buffer, ref.job, "RETIRE", "FULLY_DELIVERED",
                     "totalOperations", ref.job.totalOperations, "deliveredOperations", ref.job.deliveredOperations,
@@ -287,16 +328,21 @@ public final class IvNativeEngine {
             return true;
         });
         if (logic.isWorkingEnabled()) {
-            boolean stopAfterBatch = chemical != null && chemical.getSuspendAfterFinish();
+            var stop = logic instanceof Dt3Logic && machine instanceof ISuspendableMachine s ? s : null;
+            boolean stopAfterBatch = chemical != null && chemical.getSuspendAfterFinish()
+                    || stop != null && stop.gtlcore$isSuspendAfterFinish();
             if (!stopAfterBatch) start(all);
             advance(all);
             if (stopAfterBatch && all.stream().noneMatch(ref -> ref.job.active() && !ref.job.halted)) {
-                chemical.setSuspendAfterFinish(false);
+                if (stop != null) stop.gtlcore$setSuspendAfterFinish(false);
+                else chemical.setSuspendAfterFinish(false);
                 logic.setWorkingEnabled(false);
             }
         }
         if (all.stream().noneMatch(ref -> !ref.job.halted && (ref.job.active() || ref.job.remaining > 0)))
             ComputationNetwork.forget(machine);
+        ParallelEvents.cycle(machine, all.size(), logic.isWorkingEnabled());
+        checks.publishing(all.size(), logic.isWorkingEnabled(), currentGridEUt);
         publish(all);
     }
     private boolean validateOrHalt(Ref ref) {
@@ -336,11 +382,16 @@ public final class IvNativeEngine {
             return false;
         }
         if (!lockAllows(ref)) return false;
+        if (machine instanceof Dt3Machine forge && !forge.beforeWorking(job.recipe)) {
+            waiting(ref, "gtl_enhancedcore.dt3.temperature",
+                    nativeDetail("temperature", job.recipe.data.getInt("ebf_temp"), forge.maximumHeat()));
+            return false;
+        }
         if (chemical != null) {
             var reason = IvExoticChemical.rejection(chemical, job);
             if (reason != null) { waiting(ref, "gtl_enhancedcore.diagnostic.conditions", reason); return false; }
         }
-        if (chemical == null && machine instanceof WorkableElectricMultiblockMachine && IGTRecipe.of(job.recipe).getEuTier() > ((WorkableElectricMultiblockMachine) machine).getTier()) {
+        if (chemical == null && !(logic instanceof Dt3Logic) && machine instanceof WorkableElectricMultiblockMachine && IGTRecipe.of(job.recipe).getEuTier() > ((WorkableElectricMultiblockMachine) machine).getTier()) {
             waiting(ref, "gtl_enhancedcore.diagnostic.voltage", nativeDetail("voltage", IGTRecipe.of(job.recipe).getEuTier(), ((WorkableElectricMultiblockMachine) machine).getTier()));
             return false;
         }
@@ -377,13 +428,56 @@ public final class IvNativeEngine {
         }
         return true;
     }
+    /** One live IV order per recipe type. Keep the hatch's P-1 extra shares in one common pool. */
+    private void startFurnaces(List<Ref> all, Dt3Logic dt3) {
+        if (all.isEmpty()) return;
+        int extras = IvMachineScope.parallel(machine) - 1;
+        long forgePool = 3L + extras;
+        int occupied = 0;
+        for (var ref : all) {
+            var job = ref.job;
+            if (!job.active()) continue;
+            int lane = Dt3Machine.laneFor(job.recipe);
+            if (lane >= 0) occupied |= 1 << lane;
+            extras = (int) Math.max(0, extras - Math.max(0, job.nativeCapacity - 1));
+        }
+        int freeLanes = 3 - Integer.bitCount(occupied);
+        checks.limits(forgePool, 3, freeLanes + (long) extras, freeLanes, forgePool - freeLanes - extras);
+        if (occupied == 7) return;
+        var candidates = new ArrayList<Ref>();
+        int first = dt3.firstFurnace();
+        for (int n = 0; n < 3; n++) {
+            int lane = (first + n) % 3;
+            if ((occupied & 1 << lane) != 0) continue;
+            candidates.clear();
+            for (var ref : all) {
+                var job = ref.job;
+                if (!job.halted && !job.active() && job.remaining > 0 && job.pending.isEmpty()
+                        && Dt3Machine.laneFor(job.recipe) == lane && allowed(ref)) candidates.add(ref);
+            }
+            if (candidates.isEmpty()) continue;
+            var ref = furnaces.get(lane).select(candidates, 1, r -> r.job.id).iterator().next();
+            checks.furnace(ref.job, lane, 1L + extras);
+            prepare(ref, 1L + extras, 0, ref.job.id.toString());
+            if (ref.job.active()) extras -= Math.toIntExact(ref.job.nativeCapacity - 1);
+        }
+    }
+
     private void start(List<Ref> all) {
+        if (logic instanceof Dt3Logic dt3) {
+            startFurnaces(all, dt3);
+            return;
+        }
         long budget = parallelBudget();
         int slots = IvMachineScope.activeThreads(machine);
+        int totalSlots = slots;
+        long pool = budget, occupied = 0;
         for (var ref : all) if (ref.job.active() && !ref.job.halted) {
             budget = Math.max(0, budget - ref.job.nativeCapacity);
+            occupied = checks.occupied(occupied, ref.job.nativeCapacity);
             slots--;
         }
+        checks.limits(pool, totalSlots, budget, slots, occupied);
         if (slots <= 0) {
             int threads = IvMachineScope.threads(machine);
             var detail = nativeDetail("threads", threads - slots, threads);
@@ -394,11 +488,14 @@ public final class IvNativeEngine {
         var ready = new ArrayList<Ref>();
         for (var ref : all) {
             var job = ref.job;
-            if (!job.halted && !job.active() && job.pending.isEmpty() && job.remaining > 0
-                    && allowed(ref)) {
-                ready.add(ref);
+            if (!job.halted && !job.active() && job.pending.isEmpty() && job.remaining > 0) {
+                checks.candidate(job);
+                if (allowed(ref)) ready.add(ref);
             }
         }
+        // Background requests enter only after all runnable player orders have first choice.
+        if (ready.stream().anyMatch(r -> r.job.producer == null)) ready.removeIf(r -> checks.filter(r.job, r.job.producer != null, true));
+        ready.removeIf(r -> checks.filter(r.job, !StockControl.allowStart(r.buffer, r.job), false));
         if (ready.isEmpty()) return;
         var selected = selector.select(ready, slots, ref -> ref.job.id);
         var chosen = new ArrayList<>(selected);
@@ -414,11 +511,17 @@ public final class IvNativeEngine {
             var virtual = IvBuffers.availableVirtual(ref.buffer, ref.job);
             if (chemical != null ? IvExoticChemical.unmetered(chemical, ref.job.recipe)
                     : IvMachineScope.unmeteredBatch(machine, ref.job.recipe)) {
-                freeParallel[i] = IvRecipeInputs.maxParallel(ref.job.recipe, ref.job.inventory, virtual, ref.job.remaining);
+                freeParallel[i] = IvRecipeInputs.maxParallel(ref.job.recipe.inputs, ref.job.inventory, virtual, ref.job.remaining,
+                        checks.matching(ref.job, ref.job.remaining, true));
+                checks.matched(ref.job, freeParallel[i], true);
             } else {
-                long limit = Math.min(chemical == null
-                        ? IvNativeCapacity.candidateCapacity(machine, ref.job.recipe, budget) : budget, ref.job.remaining);
-                wants[i] = IvRecipeInputs.maxParallel(ref.job.recipe, ref.job.inventory, virtual, limit);
+                long cap = chemical != null ? budget : checks == ParallelSignals.NONE
+                        ? IvNativeCapacity.candidateCapacity(machine, ref.job.recipe, budget)
+                        : IvNativeCapacity.candidateCapacity(machine, ref.job.recipe, budget, checks, ref.job);
+                long limit = Math.min(cap, ref.job.remaining);
+                wants[i] = IvRecipeInputs.maxParallel(ref.job.recipe.inputs, ref.job.inventory, virtual, limit,
+                        checks.matching(ref.job, limit, false));
+                checks.matched(ref.job, wants[i], false);
             }
             if (wants[i] == 0 && freeParallel[i] == 0)
                 waiting(ref, budget == 0 ? "gtl_enhancedcore.diagnostic.iv_parallel" : "gtl_enhancedcore.diagnostic.iv_catalyst");
@@ -427,6 +530,7 @@ public final class IvNativeEngine {
         String cycle = UUID.randomUUID().toString();
         for (int i = 0; i < grants.length; i++) {
             var ref = chosen.get(i);
+            checks.allocation(ref.job, wants[i], grants[i], freeParallel[i]);
             if (!lockAllows(ref)) continue;
             if (freeParallel[i] > 0) prepare(ref, freeParallel[i], 0, cycle);
             else if (grants[i] > 0) prepare(ref, grants[i], grants[i], cycle);
@@ -454,11 +558,13 @@ public final class IvNativeEngine {
     private void prepare(Ref ref, long granted, long capacity, String cycle) {
         var job = ref.job;
         try {
+            checks.preparing(job);
             var virtual = IvBuffers.availableVirtual(ref.buffer, job);
             GTRecipe scaled;
             GTRecipe timing;
             var wireless = wireless();
             if (wireless != null && !wireless.isOnline()) {
+                checks.special(job, "offline");
                 waiting(ref, "gtl_enhancedcore.diagnostic.power", nativeDetail("wireless_offline"));
                 return;
             }
@@ -466,7 +572,18 @@ public final class IvNativeEngine {
             BigInteger wirelessTotal = null;
             long parallel;
             // Research duration is paid work, not a fixed-energy batch window.
-            if ((chemical != null || IvMachineScope.batching(machine)) && !job.recipe.data.getBoolean("duration_is_total_cwu")) {
+            if (logic instanceof Dt3Logic dt3) {
+                var plan = dt3.prepareIv(job, virtual, Math.toIntExact(granted - 1), wireless);
+                if (plan == null) {
+                    waiting(ref, IvRecipeInputs.plan(job.recipe, job.inventory, virtual, 1) == null
+                            ? "gtl_enhancedcore.diagnostic.iv_catalyst" : "gtl_enhancedcore.diagnostic.power");
+                    return;
+                }
+                timing = scaled = plan.recipe();
+                if (wireless != null) wirelessEUt = BigInteger.valueOf(plan.eut());
+                parallel = plan.copies();
+                capacity = plan.shares();
+            } else if ((chemical != null || IvMachineScope.batching(machine)) && !job.recipe.data.getBoolean("duration_is_total_cwu")) {
                 parallel = granted;
                 GTRecipe scaleSource = job.recipe;
                 if (wireless != null) {
@@ -481,6 +598,7 @@ public final class IvNativeEngine {
                         parallel = new BigDecimal(powerLimit).divide(operationCost, 0, RoundingMode.FLOOR)
                                 .min(BigDecimal.valueOf(parallel)).longValueExact();
                         if (parallel < 1) { waiting(ref, "gtl_enhancedcore.diagnostic.power"); return; }
+                        if (parallel < granted) checks.clipped(job, false);
                         if (capacity != 0) capacity = parallel;
                     }
                     BigInteger cost = operationCost.multiply(BigDecimal.valueOf(parallel)).toBigInteger();
@@ -513,6 +631,7 @@ public final class IvNativeEngine {
                                 .divide(BigDecimal.valueOf(operationCost), 0, RoundingMode.FLOOR)
                                 .min(BigDecimal.valueOf(Long.MAX_VALUE)).longValueExact();
                         parallel = Math.min(parallel, representable);
+                        if (parallel < granted) checks.clipped(job, true);
                         if (parallel == 0) { waiting(ref, "gtl_enhancedcore.diagnostic.power"); return; }
                         if (capacity != 0) capacity = parallel;
                     }
@@ -524,6 +643,7 @@ public final class IvNativeEngine {
                 var context = new IvNativeMatchContext(machine, job.inventory, virtual, job.remaining, granted);
                 scaled = context.prepare(job.recipe);
                 if (scaled == null) {
+                    checks.special(job, "modifier");
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions",
                             context.rejection() == null ? modifierDetail(job.recipe) : context.rejection());
                     return;
@@ -569,6 +689,7 @@ public final class IvNativeEngine {
                     }
                 }
             }
+            checks.modified(job, parallel, capacity);
             if (IvRecipeInputs.plan(scaled, job.inventory, virtual, 1) == null) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.iv_catalyst"); return;
             }
@@ -601,6 +722,7 @@ public final class IvNativeEngine {
             GTRecipeSerializer.CODEC.encodeStart(NbtOps.INSTANCE, committed).getOrThrow(false, ignored -> {});
             try (var callback = access.iv$recipeContext(scaled, job.recipe, 0, timing.duration)) {
                 if (!recipeMachine.beforeWorking(scaled)) {
+                    checks.special(job, "start");
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions", nativeDetail("startup", job.recipe.id.toString()));
                     return;
                 }
@@ -619,7 +741,11 @@ public final class IvNativeEngine {
             BigInteger totalEnergy = research ? firstPayment : wirelessTotal != null ? wirelessTotal
                     : firstPayment.multiply(BigInteger.valueOf(timing.duration));
             IvRecipeInputs.subtract(job.inventory, consumed);
+            checks.paidInputs(job);
+            ProductionMeter.consumed(machine, job, consumed);
             job.completion.putAll(produced); job.remaining -= parallel; job.parallel = parallel;
+            if (job.trace != null) job.trace.started();
+            job.waitingDetail = null;
             job.nativeRecipe = committed; job.nativeWireless = wireless != null; job.nativeWirelessEUt = wirelessEUt;
             job.nativeCapacity = capacity;
             job.nativeComputation.reset();
@@ -627,6 +753,8 @@ public final class IvNativeEngine {
             job.energyTotal = totalEnergy;
             job.energyLeft = job.energyTotal; job.supplyPower = Math.max(0, overclockVoltage());
             job.cycle = cycle; job.error = ""; job.validateAccounting();
+            checks.started(job);
+            ParallelEvents.started(machine, job);
             ref.buffer.markDirty();
             IvTaskLog.event(ref.buffer, job, "NATIVE_START", "COMMITTED",
                     "parallel", parallel, "capacity", capacity, "remaining", job.remaining, "eut", eut, "duration", job.duration,
@@ -634,6 +762,8 @@ public final class IvNativeEngine {
                     "consumed", IvTaskLog.stockField(consumed), "completion", IvTaskLog.stockField(produced));
         } catch (RuntimeException failure) {
             job.halted = true; job.error = "gtl_enhancedcore.diagnostic.iv_failure"; ref.buffer.markDirty();
+            checks.rejected(job, job.error);
+            ParallelEvents.waiting(machine, job, job.error, null, ref.buffer);
             rejectionDetails.put(job.id, nativeDetail("fault", failure.getClass().getSimpleName()));
             IvTaskLog.error(ref.buffer, job, "NATIVE_PREPARE", failure);
         }
@@ -650,6 +780,7 @@ public final class IvNativeEngine {
     private void advance(List<Ref> all) {
         long parallelBudget = parallelBudget();
         long powerBudget = inputPower();
+        long installedPower = powerBudget;
         var running = new ArrayList<>(runningSelector.select(all.stream().filter(ref -> ref.job.active() && !ref.job.halted).toList(),
                 IvMachineScope.activeThreads(machine), ref -> ref.job.id));
         if (!running.isEmpty()) Collections.rotate(running, Math.floorMod(powerRotation++, running.size()));
@@ -666,10 +797,22 @@ public final class IvNativeEngine {
                 waiting(ref, "gtl_enhancedcore.diagnostic.conditions", resultDetail(conditions, "gtl_enhancedcore.diagnostic.conditions"));
                 continue;
             }
+            // Earlier DT-3 wireless batches retained a positive-EU native snapshot but a zero ledger.
+            // Keep committed materials/progress; bill only future working ticks, never past progress.
+            if (logic instanceof Dt3Logic && job.nativeWireless && job.nativeWirelessEUt.signum() == 0
+                    && job.energyLeft.signum() == 0 && job.energyTotal.signum() == 0) {
+                long cost = RecipeHelper.getInputEUt(job.nativeRecipe);
+                if (cost > 0) {
+                    job.nativeWirelessEUt = BigInteger.valueOf(cost);
+                    job.energyTotal = job.energyLeft = job.nativeWirelessEUt.multiply(BigInteger.valueOf(job.duration - job.elapsed));
+                    ref.buffer.markDirty();
+                }
+            }
             BigInteger payment = (job.nativeWireless ? job.nativeWirelessEUt : BigInteger.valueOf(job.eut)).min(job.energyLeft);
             var wireless = wireless();
             if (job.nativeWireless) {
                 if (wireless == null) {
+                    checks.special(job, "offline");
                     waiting(ref, "gtl_enhancedcore.diagnostic.power", nativeDetail("wireless_offline"));
                     continue;
                 }
@@ -685,6 +828,7 @@ public final class IvNativeEngine {
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions", resultDetail(tickMatch, "gtl_enhancedcore.diagnostic.conditions"));
                     continue;
                 }
+                if (!job.nativeWireless) checks.sharedPower(job, installedPower, null);
                 if (!powerReady(ref, payment, job.nativeWireless ? wireless : null, powerBudget)) continue;
                 if (!callbacks) {
                     if (!access.iv$onWorking() || !logic.isWorkingEnabled()) {
@@ -697,6 +841,7 @@ public final class IvNativeEngine {
                 nextTick = research ? null : IvNativeRecoveryState.paid(job.energyLeft, payment, job.elapsed, job.duration);
                 var tickResult = logic.handleTickRecipe(tick);
                 if (!tickResult.isSuccess() || scope.failed()) {
+                    if (research && tickResult.isSuccess()) checks.special(job, "compute");
                     waiting(ref, "gtl_enhancedcore.diagnostic.conditions", resultDetail(tickResult, "gtl_enhancedcore.diagnostic.conditions"));
                     continue;
                 }
@@ -705,11 +850,18 @@ public final class IvNativeEngine {
                         waiting(ref, "gtl_enhancedcore.diagnostic.power", nativeDetail("wireless_energy", payment.toString(), wireless.getMaxAvailableEnergy().toString()));
                         continue;
                     }
+                } else if (logic instanceof Dt3Logic dt3) {
+                    if (!dt3.payIv(payment.longValueExact())) {
+                        waiting(ref, "gtl_enhancedcore.diagnostic.power");
+                        continue;
+                    }
                 } else if (payment.signum() > 0) {
                     long paid = payment.longValueExact();
                     var energy = ((WorkableElectricMultiblockMachine) machine).getEnergyContainer();
                     var grid = GridEnergyInputs.find((WorkableElectricMultiblockMachine) machine);
-                    long removed = GridEnergyInputs.remove(energy, grid, paid);
+                    var receipt = new GridFlow.Receipt();
+                    long removed = grid == null ? GridEnergyInputs.remove(energy, null, paid)
+                            : receipt.pay(() -> grid.gridEnergyPay(paid)) ? paid : 0;
                     if (removed != paid) {
                         if (removed < 0 || removed > paid || removed > 0 && GridEnergyInputs.refund(energy, grid, removed) != removed)
                             throw new IllegalStateException("Invalid native energy refund");
@@ -719,13 +871,15 @@ public final class IvNativeEngine {
                         continue;
                     }
                     if (paid > 0) ComputationRecipes.undoOnFailure(() -> {
-                        if (GridEnergyInputs.refund(energy, grid, paid) != paid)
+                        if (grid == null ? GridEnergyInputs.refund(energy, null, paid) != paid
+                                : !receipt.refund(() -> grid.gridEnergyTransfer(BigInteger.valueOf(paid))))
                             throw new IllegalStateException("Native energy refund was incomplete");
                     });
                 }
                 scope.commit(true);
                 if (research) {
                     long total = ComputationAmounts.total(job.nativeRecipe);
+                    checks.research(job, total);
                     boolean complete = job.nativeComputation.completed(total) == total;
                     // Research pays per actual working tick; retain just the next tick's payment.
                     BigInteger nextPayment = complete ? BigInteger.ZERO
@@ -742,13 +896,21 @@ public final class IvNativeEngine {
                     currentEUt = com.gtl.enhancedcore.common.recipe.GridRecipePayment.availableAsLong(currentGridEUt);
                 }
             }
+            ProductionMeter.advanced(machine, job.id, job.parallel, 1, payment);
+            if (job.trace != null) job.trace.advanced();
+            job.waitingDetail = null;
             job.energyLeft = nextTick.energyLeft(); job.elapsed = nextTick.elapsed(); job.error = "";
+            checks.advanced(job, payment);
+            ParallelEvents.advanced(machine, job);
+            if (logic instanceof Dt3Logic dt3) dt3.advancedIv(job, nextTick.complete(), payment.longValueExact());
             rejectionDetails.remove(job.id); advanced = true;
             if (IvTaskLog.TRACE_TICKS) IvTaskLog.event(ref.buffer, job, "NATIVE_ADVANCE", "PAID",
                     "paidEU", payment.toString(), "energyLeft", job.energyLeft.toString(), "elapsed", job.elapsed, "duration", job.duration);
             if (nextTick.complete()) {
                 GTRecipe completedRecipe = job.nativeRecipe;
+                ProductionMeter.completed(machine, job.id, job.completion);
                 job.completeBatch();
+                checks.complete(job);
                 job.nativeRecipe = null; job.nativeWireless = false; job.nativeWirelessEUt = BigInteger.ZERO;
                 job.nativeCapacity = 0;
                 job.validateAccounting();
@@ -767,6 +929,9 @@ public final class IvNativeEngine {
     private void flush(Ref ref) {
         var job = ref.job;
         boolean hadPending = !job.pending.isEmpty();
+        if (!StockControl.sameNetwork(ref.buffer, job)) {
+            waiting(ref, "gtl_enhancedcore.diagnostic.iv_ae"); return;
+        }
         var grid = hadPending ? ref.buffer.getGrid() : null;
         if (hadPending && (grid == null || !ref.buffer.getMainNode().isActive())) {
             job.clearOutputRetry(); waiting(ref, "gtl_enhancedcore.diagnostic.iv_ae"); return;
@@ -783,7 +948,9 @@ public final class IvNativeEngine {
                 var entry = iterator.next(); long offered = entry.getValue();
                 var transfer = IvOutputTransfer.transfer(grid.getEnergyService(), grid.getStorageService().getInventory(),
                         entry.getKey(), offered, IActionSource.ofMachine(ref.buffer));
+                ParallelEvents.transfer(machine, job, entry.getKey(), transfer, ref.buffer);
                 long inserted = transfer.inserted();
+                if (inserted > 0) ProductionMeter.delivered(machine, job.id, entry.getKey(), job.deliveredProduct(entry.getKey(), inserted));
                 if (inserted > 0) madeProgress = true;
                 if (transfer.remaining() > 0 && outputDetail == null) {
                     outputDetail = transfer.detail(entry.getKey());
@@ -815,6 +982,7 @@ public final class IvNativeEngine {
         if (job.pending.isEmpty() && job.pendingOperations > 0) {
             job.deliveredOperations = Math.addExact(job.deliveredOperations, job.pendingOperations); job.pendingOperations = 0;
             job.validateAccounting(); ref.buffer.markDirty();
+            checks.delivered(job);
             IvTaskLog.event(ref.buffer, job, "BATCH_DELIVERED", "OK", "deliveredOperations", job.deliveredOperations);
         }
     }
@@ -825,6 +993,9 @@ public final class IvNativeEngine {
         if (!reason.equals(ref.job.error)) IvTaskLog.event(ref.buffer, ref.job, "WAIT", "PAUSED",
                 "reason", reason, "remaining", ref.job.remaining, "inventory", IvTaskLog.stockField(ref.job.inventory));
         ref.job.error = reason;
+        ref.job.waitingDetail = detail;
+        checks.rejected(ref.job, reason);
+        ParallelEvents.waiting(machine, ref.job, reason, detail, ref.buffer);
         rejectionDetails.put(ref.job.id, detail);
     }
     /** UI totals may exceed long; even halted records with invalid signed values retain their exact sum. */
@@ -858,6 +1029,8 @@ public final class IvNativeEngine {
         Map<AEKey, Long> products = new LinkedHashMap<>();
         for (var ref : all) {
             var job = ref.job;
+            checks.publish(job, job.halted && !(logic instanceof Dt3Logic) ? 0 : job.nativeCapacity);
+            if (logic instanceof Dt3Logic dt3) dt3.observeIv(job);
             remaining.add(job.remaining);
             running.add(job.parallel);
             if (job.active()) {
@@ -898,6 +1071,7 @@ public final class IvNativeEngine {
         summary.put("orders", rows); summary.putInt("count", all.size()); summary.putInt("active", active);
         summary.putInt("outputWaiting", outputWaiting); summary.putString("remaining", remaining.decimal()); summary.putString("running", running.decimal());
         summary.putLong("parallelHatch", IvMachineScope.parallel(machine, null)); summary.putInt("threads", IvMachineScope.threads(machine));
+        checks.published(summary.getLong("parallelHatch"), summary.getInt("threads"));
         summary.putBoolean("unlimited", IvMachineScope.unlimitedParallel(machine));
         summary.putBoolean("unlimitedThreads", IvMachineScope.unlimitedThreads(machine));
         // 显示容量 = 并行 × 线程（与上方 threads 同行同源），避免未装总成时出现「线程 N 但总容量 1」。

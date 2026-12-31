@@ -12,7 +12,6 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -20,14 +19,8 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.ChunkStatus;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -50,7 +43,6 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public final class CampusTeleportNetwork {
     private static final String PROTOCOL = "6";
     private static final long SESSION_TICKS = 20 * 120, REQUEST_COOLDOWN = 20, OPEN_COOLDOWN = 10;
-    private static final int SAFE_RADIUS = 8;
     private static final int MAX_LAYOUT_IDENTITY_LENGTH = 1024;
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GTLEnhancedcore.MOD_ID, "campus_teleport"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
@@ -227,8 +219,10 @@ public final class CampusTeleportNetwork {
         if (packet.index < 0 || packet.index >= plan.targets().size()) { reply(player, packet.id, Result.INVALID_TARGET); return; }
         CampusPlanAccess.Target target = plan.targets().get(packet.index);
         ServerLevel level = player.serverLevel();
-        BlockPos feet = safePosition(level, player, generator.settings(), plan, target);
-        if (feet == null) { reply(player, packet.id, Result.UNSAFE); return; }
+        var landing = new CampusLanding(level, player, generator.settings(), plan, target);
+        var spot = landing.find();
+        if (spot == null) { reply(player, packet.id, Result.UNSAFE); return; }
+        BlockPos feet = spot.feet();
         double x = feet.getX() + .5, y = feet.getY(), z = feet.getZ() + .5;
         // Same-dimension ServerPlayer.teleportTo does not post a Forge teleport event itself.
         var event = new EntityTeleportEvent.TeleportCommand(player, x, y, z);
@@ -236,58 +230,21 @@ public final class CampusTeleportNetwork {
             reply(player, packet.id, Result.CANCELLED); return;
         }
         // A protection listener may have changed the device or destination while handling the event.
-        if (validateDevice(player, session.origin, session) == null || !safeAt(level, player, plan, feet, target.arrivalX() >> 4, target.arrivalZ() >> 4)) {
+        if (validateDevice(player, session.origin, session) == null || blocked(player) || !landing.stillSafe(spot)) {
             reply(player, packet.id, Result.UNSAFE); return;
         }
-        player.teleportTo(level, x, y, z, player.getYRot(), player.getXRot());
+        player.teleportTo(level, x, y, z, spot.yaw(player), spot.pitch(player));
         if (player.level() != level || player.distanceToSqr(x, y, z) > .01) { reply(player, packet.id, Result.CANCELLED); return; }
         player.fallDistance = 0; player.setDeltaMovement(0, 0, 0);
+        if (spot.hover()) {
+            player.setOnGround(false);
+            player.getAbilities().flying = true;
+            player.onUpdateAbilities();
+        }
         state.sessions.remove(player.getUUID());
-        var plot = target.plot();
-        int surfaceY = generator.settings().surfaceY();
-        BlockPos controller = plot == null ? null : new BlockPos(plot.controllerX(), surfaceY + plot.controllerY(), plot.controllerZ());
         CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new ArrivalMarker(level.dimension().location(), surfaceY + 1, controller));
+                new ArrivalMarker(level.dimension().location(), feet.getY(), spot.controller()));
         reply(player, packet.id, Result.SUCCESS);
-    }
-
-    private static BlockPos safePosition(ServerLevel level, ServerPlayer player, PlotSettings settings,
-                                         CampusPlanAccess.Plan plan, CampusPlanAccess.Target target) {
-        int cx = target.arrivalX() >> 4, cz = target.arrivalZ() >> 4;
-        // Load exactly the chosen forecourt chunk, never the full atlas or a heightmap over machines.
-        level.getChunkSource().getChunk(cx, cz, ChunkStatus.FULL, true);
-        for (int radius = 0; radius <= SAFE_RADIUS; radius++) for (int dx = -radius; dx <= radius; dx++) for (int dz = -radius; dz <= radius; dz++) {
-            if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) continue;
-            BlockPos feet = new BlockPos(target.arrivalX() + dx, settings.surfaceY() + 1, target.arrivalZ() + dz);
-            if (safeAt(level, player, plan, feet, cx, cz)) return feet;
-        }
-        return null;
-    }
-    private static boolean safeAt(ServerLevel level, ServerPlayer player, CampusPlanAccess.Plan plan, BlockPos feet, int cx, int cz) {
-        if (feet.getY() <= level.getMinBuildHeight() || feet.getY() > level.getMaxBuildHeight()
-                || (feet.getX() >> 4) != cx || (feet.getZ() >> 4) != cz || !level.hasChunkAt(feet)
-                || !plan.bounds().contains(feet.getX(), feet.getZ())) return false;
-        AABB box = player.getDimensions(Pose.STANDING).makeBoundingBox(feet.getX() + .5, feet.getY(), feet.getZ() + .5);
-        var border = level.getWorldBorder();
-        if (box.minX < border.getMinX() || box.maxX > border.getMaxX() || box.minZ < border.getMinZ() || box.maxZ > border.getMaxZ()
-                || box.minX < cx * 16 || box.maxX > cx * 16 + 16 || box.minZ < cz * 16 || box.maxZ > cz * 16 + 16) return false;
-        for (int x = Mth.floor(box.minX); x <= Mth.floor(box.maxX - 1.0E-7); x++) for (int z = Mth.floor(box.minZ); z <= Mth.floor(box.maxZ - 1.0E-7); z++) {
-            for (var plot : plan.plots()) if (plot.contains(x, z)) return false;
-            BlockPos support = new BlockPos(x, feet.getY() - 1, z);
-            BlockState floor = level.getBlockState(support);
-            if (!floor.isFaceSturdy(level, support, Direction.UP) || !floor.getFluidState().isEmpty() || hazard(floor)) return false;
-            for (int y = feet.getY(); y <= Mth.floor(box.maxY - 1.0E-7); y++) {
-                BlockState state = level.getBlockState(new BlockPos(x, y, z));
-                if (!state.getFluidState().isEmpty() || hazard(state)) return false;
-            }
-        }
-        return level.noCollision(player, box);
-    }
-    private static boolean hazard(BlockState state) {
-        return state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.CAMPFIRE) || state.is(Blocks.SOUL_CAMPFIRE)
-                || state.is(Blocks.CACTUS) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.WITHER_ROSE)
-                || state.is(Blocks.POWDER_SNOW) || state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)
-                || state.is(Blocks.END_PORTAL) || state.is(Blocks.NETHER_PORTAL) || state.is(Blocks.END_GATEWAY);
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {

@@ -39,7 +39,7 @@ public abstract class IvPatternBufferMixin implements IvBufferMethods {
         var controller = IvBuffers.controller(buffer);
         var state = IvBuffers.state(buffer);
         if (controller == null || state == null || !state.healthy() || !state.accepting) { cir.setReturnValue(java.util.List.of()); return; }
-        var types = java.util.Arrays.stream(controller.getDefinition().getRecipeTypes()).map(type -> type.registryName).collect(java.util.stream.Collectors.toSet());
+        var types = IvExoticPatternTypes.published(controller, buffer);
         cir.setReturnValue(cir.getReturnValue().stream().filter(pattern -> {
             var tag = pattern.getDefinition().getTag();
             if (tag == null || !tag.contains(IvBuffers.ROUTE_KEY)) return false;
@@ -50,14 +50,7 @@ public abstract class IvPatternBufferMixin implements IvBufferMethods {
     }
     @Inject(method = "onPatternChange", at = @At("HEAD"))
     private void iv$protectPattern(int slot, CallbackInfo ci) {
-        var buffer = (MEPatternBufferPartMachine)(Object)this;
-        IvBufferState state = IvBuffers.state(buffer);
-        if (state == null) return;
-        for (IvJob job : state.jobs) if (job.slot == slot && !job.pattern.equals(buffer.getPatternInventory().getStackInSlot(slot).save(new CompoundTag()))) {
-            state.message = "gtl_enhancedcore.diagnostic.iv_pattern_snapshot";
-            IvTaskLog.event(buffer, job, "EDIT_PATTERN", "SNAPSHOT_RETAINED", "reason", state.message);
-            buffer.markDirty();
-        }
+        IvBufferTransfer.beforePatternChange((MEPatternBufferPartMachine)(Object)this, slot);
     }
     @Inject(method = "cutToTag", at = @At("HEAD"), cancellable = true)
     private void iv$protectCut(CompoundTag tag, CallbackInfoReturnable<CompoundTag> cir) {

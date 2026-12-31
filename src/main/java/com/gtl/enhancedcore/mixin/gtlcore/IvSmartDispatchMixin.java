@@ -54,12 +54,12 @@ public abstract class IvSmartDispatchMixin {
     @WrapMethod(method = "executeCrafting(ILappeng/me/service/CraftingService;Lappeng/api/networking/energy/IEnergyService;Lnet/minecraft/world/level/Level;)I", require = 1)
     private int iv$withDispatchScope(int budget, CraftingService service, IEnergyService energy, Level level,
             Operation<Integer> original) {
-        IvDispatchContext.clear();
+        var previous = IvDispatchContext.suspend();
         try {
             return original.call(budget, service, energy, level);
         } finally {
             // Extraction or power checks can exit before the provider dispatch hook.
-            IvDispatchContext.clear();
+            IvDispatchContext.restore(previous);
         }
     }
 
@@ -70,8 +70,7 @@ public abstract class IvSmartDispatchMixin {
         if (processing && provider instanceof MEPatternBufferPartMachine && !iv$initialInputs.isEmpty())
             iv$initialInputs.replenish(pattern, operations, inventory, cluster.getGrid(), cluster.getSrc(), cluster::markDirty);
         if (processing) operations = Math.max(1, ProcessingDispatchBatch.limit(pattern, operations, inventory, this::iv$waiting));
-        if (provider instanceof MEPatternBufferPartMachine buffer && IvBuffers.isolated(buffer))
-            IvDispatchContext.set(provider, pattern, operations);
+        IvDispatchContext.set(provider, pattern, CraftingPatternAutoExpand.canAutoExpand(processing, provider) ? operations : 1);
         return operations;
     }
     @Redirect(method = "executeCrafting", at = @At(value = "INVOKE", target = "Lorg/gtlcore/gtlcore/integration/ae2/AEUtils;extractForProcessingPattern(Lappeng/api/crafting/IPatternDetails;Lappeng/crafting/inv/ICraftingInventory;Lappeng/api/stacks/KeyCounter;J)[Lappeng/api/stacks/KeyCounter;"), require = 1, allow = 1)
@@ -84,7 +83,10 @@ public abstract class IvSmartDispatchMixin {
     }
     @Redirect(method = "executeCrafting", at = @At(value = "INVOKE", target = "Lappeng/api/networking/crafting/ICraftingProvider;pushPattern(Lappeng/api/crafting/IPatternDetails;[Lappeng/api/stacks/KeyCounter;)Z"))
     private boolean iv$dispatch(ICraftingProvider provider, IPatternDetails pattern, KeyCounter[] input) {
-        try { return provider.pushPattern(pattern, input); }
-        finally { IvDispatchContext.clear(); }
+        try {
+            return com.gtl.enhancedcore.common.ordertrace.DispatchBook.push(((CraftingCpuLogic)(Object)this).getLastLink(),
+                    provider, pattern, input, IvDispatchContext.operations(provider, pattern), null,
+                    () -> provider.pushPattern(pattern, input));
+        } finally { IvDispatchContext.clear(); }
     }
 }

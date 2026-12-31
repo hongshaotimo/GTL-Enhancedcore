@@ -31,7 +31,7 @@ public final class SpaceCosmicProbeMutableMachine extends AddThreadMutableMachin
  public static final class ProbeLogic extends MutableRecipesLogic<MutableElectricMultiblockMachine>{
   private final SpaceCosmicProbeMutableMachine owner;
   ProbeLogic(SpaceCosmicProbeMutableMachine m){super(m);owner=m;}
-  @Override public int getMultipleThreads(){long n=(long)CROSS_RECIPE_THREADS+Math.max(0,owner.getAdditionalThread());int base=(int)Math.min(Integer.MAX_VALUE,n);return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active(owner)?com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner,base):base;}
+  @Override public int getMultipleThreads(){long n=(long)CROSS_RECIPE_THREADS+Math.max(0,owner.getAdditionalThread());int base=(int)Math.min(Integer.MAX_VALUE,n);return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner,base);}
   // ADD 3.6.12's wired powered-batch planner clamps only the first (input) value.
   // The second value is not consulted for positive EU recipes. A non-consumed probe therefore
   // otherwise bypasses the installed parallel hatch and can reserve all power in one lane.

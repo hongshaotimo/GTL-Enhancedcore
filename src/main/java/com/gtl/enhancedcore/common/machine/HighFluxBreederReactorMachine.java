@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.machine;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
@@ -52,7 +54,7 @@ public final class HighFluxBreederReactorMachine extends GTLAddWorkableElectricP
         @Override
         public int getMultipleThreads() {
             long total = (long) CROSS_RECIPE_THREADS + Math.max(0, getMachine().getAdditionalThread());
-            return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, total));
+            return ThreadHatches.add(getMachine(), (int) Math.max(1L, Math.min(Integer.MAX_VALUE, total)));
         }
     }
 

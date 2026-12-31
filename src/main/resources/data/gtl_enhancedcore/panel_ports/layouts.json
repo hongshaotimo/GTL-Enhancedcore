@@ -1,0 +1,2270 @@
+{
+  "gtceu:a_mass_fabricator": {
+    "size": [
+      315,
+      275,
+      147
+    ],
+    "anchor": [
+      157,
+      193,
+      146
+    ],
+    "samples": [
+      [
+        149,
+        191,
+        146
+      ]
+    ],
+    "casings": [
+      "gtceu:uxv_machine_casing"
+    ],
+    "sites": 6363
+  },
+  "gtceu:advanced_assembly_line": {
+    "size": [
+      41,
+      43,
+      105
+    ],
+    "anchor": [
+      40,
+      3,
+      35
+    ],
+    "samples": [
+      [
+        37,
+        2,
+        51
+      ],
+      [
+        5,
+        3,
+        51
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing",
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 1443
+  },
+  "gtceu:advanced_integrated_ore_processor": {
+    "size": [
+      149,
+      86,
+      86
+    ],
+    "anchor": [
+      75,
+      5,
+      81
+    ],
+    "samples": [
+      [
+        68,
+        4,
+        81
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtceu:robust_machine_casing"
+    ],
+    "sites": 8192
+  },
+  "gtceu:advanced_neutron_activator": {
+    "size": [
+      111,
+      202,
+      69
+    ],
+    "anchor": [
+      55,
+      5,
+      65
+    ],
+    "samples": [
+      [
+        51,
+        4,
+        65
+      ]
+    ],
+    "casings": [
+      "gtlcore:sps_casing"
+    ],
+    "sites": 3848
+  },
+  "gtceu:advanced_rare_earth_centrifugal": {
+    "size": [
+      127,
+      101,
+      108
+    ],
+    "anchor": [
+      63,
+      5,
+      107
+    ],
+    "samples": [
+      [
+        25,
+        4,
+        107
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:sps_casing"
+    ],
+    "sites": 1405
+  },
+  "gtceu:advanced_sps_crafting": {
+    "size": [
+      87,
+      87,
+      99
+    ],
+    "anchor": [
+      43,
+      6,
+      96
+    ],
+    "samples": [
+      [
+        23,
+        6,
+        96
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing",
+      "gtlcore:sps_casing"
+    ],
+    "sites": 8
+  },
+  "gtceu:advanced_vacuum_drying_furnace": {
+    "size": [
+      103,
+      65,
+      40
+    ],
+    "anchor": [
+      59,
+      2,
+      39
+    ],
+    "samples": [
+      [
+        48,
+        1,
+        39
+      ]
+    ],
+    "casings": [
+      "gtceu:high_power_casing"
+    ],
+    "sites": 35
+  },
+  "gtceu:alloy_blast_smelter": {
+    "size": [
+      11,
+      8,
+      6
+    ],
+    "anchor": [
+      5,
+      1,
+      5
+    ],
+    "samples": [
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:high_temperature_smelting_casing"
+    ],
+    "sites": 15
+  },
+  "gtceu:assembly_line": {
+    "size": [
+      13,
+      18,
+      33
+    ],
+    "anchor": [
+      0,
+      4,
+      15
+    ],
+    "samples": [
+      [
+        0,
+        1,
+        15
+      ],
+      [
+        12,
+        3,
+        15
+      ]
+    ],
+    "casings": [
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 3
+  },
+  "gtceu:atomic_energy_excitation_plant": {
+    "size": [
+      173,
+      90,
+      61
+    ],
+    "anchor": [
+      86,
+      5,
+      57
+    ],
+    "samples": [
+      [
+        82,
+        4,
+        57
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimensionally_transcendent_casing"
+    ],
+    "sites": 277
+  },
+  "gtceu:chemical_distort": {
+    "size": [
+      80,
+      41,
+      31
+    ],
+    "anchor": [
+      41,
+      2,
+      30
+    ],
+    "samples": [
+      [
+        17,
+        2,
+        30
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing"
+    ],
+    "sites": 196
+  },
+  "gtceu:chemical_plant": {
+    "size": [
+      19,
+      14,
+      14
+    ],
+    "anchor": [
+      9,
+      1,
+      11
+    ],
+    "samples": [
+      [
+        12,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing"
+    ],
+    "sites": 48
+  },
+  "gtceu:circuit_assembly_line": {
+    "size": [
+      69,
+      28,
+      25
+    ],
+    "anchor": [
+      34,
+      2,
+      24
+    ],
+    "samples": [
+      [
+        8,
+        2,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:pikyonium_machine_casing"
+    ],
+    "sites": 221
+  },
+  "gtceu:component_assembly_line": {
+    "size": [
+      71,
+      45,
+      26
+    ],
+    "anchor": [
+      14,
+      2,
+      25
+    ],
+    "samples": [
+      [
+        5,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 66
+  },
+  "gtceu:cooling_tower": {
+    "size": [
+      103,
+      146,
+      107
+    ],
+    "anchor": [
+      51,
+      3,
+      106
+    ],
+    "samples": [
+      [
+        49,
+        1,
+        106
+      ]
+    ],
+    "casings": [
+      "gtceu:frostproof_machine_casing"
+    ],
+    "sites": 1647
+  },
+  "gtceu:crystalline_infinity": {
+    "size": [
+      105,
+      105,
+      105
+    ],
+    "anchor": [
+      52,
+      28,
+      104
+    ],
+    "samples": [
+      [
+        50,
+        26,
+        104
+      ]
+    ],
+    "casings": [
+      "gtlcore:extreme_strength_tritanium_casing"
+    ],
+    "sites": 4100
+  },
+  "gtceu:decay_hastener": {
+    "size": [
+      49,
+      29,
+      23
+    ],
+    "anchor": [
+      24,
+      2,
+      22
+    ],
+    "samples": [
+      [
+        4,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 8
+  },
+  "gtceu:desulfurizer": {
+    "size": [
+      13,
+      9,
+      7
+    ],
+    "anchor": [
+      6,
+      2,
+      1
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 20
+  },
+  "gtceu:dimensional_focus_engraving_array": {
+    "size": [
+      109,
+      109,
+      109
+    ],
+    "anchor": [
+      54,
+      76,
+      88
+    ],
+    "samples": [
+      [
+        52,
+        74,
+        88
+      ]
+    ],
+    "casings": [
+      "gtceu:laser_safe_engraving_casing"
+    ],
+    "sites": 24
+  },
+  "gtceu:dimensionally_transcendent_mixer": {
+    "size": [
+      177,
+      136,
+      92
+    ],
+    "anchor": [
+      88,
+      16,
+      55
+    ],
+    "samples": [
+      [
+        86,
+        14,
+        55
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimensionally_transcendent_casing"
+    ],
+    "sites": 5850
+  },
+  "gtceu:dimensionally_transcendent_steam_boiler": {
+    "size": [
+      85,
+      64,
+      69
+    ],
+    "anchor": [
+      42,
+      1,
+      68
+    ],
+    "samples": [
+      [
+        20,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing"
+    ],
+    "sites": 122
+  },
+  "gtceu:door_of_create": {
+    "size": [
+      285,
+      241,
+      145
+    ],
+    "anchor": [
+      142,
+      33,
+      72
+    ],
+    "samples": [
+      [
+        130,
+        33,
+        72
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimension_injection_casing"
+    ],
+    "sites": 4
+  },
+  "gtceu:electric_implosion_compressor": {
+    "size": [
+      43,
+      35,
+      25
+    ],
+    "anchor": [
+      21,
+      2,
+      24
+    ],
+    "samples": [
+      [
+        4,
+        1,
+        24
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing"
+    ],
+    "sites": 1009
+  },
+  "gtceu:element_copying": {
+    "size": [
+      69,
+      41,
+      29
+    ],
+    "anchor": [
+      34,
+      6,
+      28
+    ],
+    "samples": [
+      [
+        30,
+        4,
+        28
+      ]
+    ],
+    "casings": [
+      "gtlcore:molecular_casing"
+    ],
+    "sites": 558
+  },
+  "gtceu:engraving_laser_plant": {
+    "size": [
+      131,
+      84,
+      113
+    ],
+    "anchor": [
+      65,
+      9,
+      112
+    ],
+    "samples": [
+      [
+        40,
+        6,
+        112
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing",
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 1413
+  },
+  "gtceu:eye_of_harmony": {
+    "size": [
+      225,
+      225,
+      225
+    ],
+    "anchor": [
+      112,
+      1,
+      224
+    ],
+    "samples": [
+      [
+        81,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimensionally_transcendent_casing"
+    ],
+    "sites": 48
+  },
+  "gtceu:field_extruder_factory": {
+    "size": [
+      109,
+      85,
+      77
+    ],
+    "anchor": [
+      39,
+      3,
+      74
+    ],
+    "samples": [
+      [
+        19,
+        3,
+        76
+      ]
+    ],
+    "casings": [
+      "gtceu:stress_proof_casing",
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 2427
+  },
+  "gtceu:fishing_ground": {
+    "size": [
+      11,
+      6,
+      11
+    ],
+    "anchor": [
+      5,
+      1,
+      10
+    ],
+    "samples": [
+      [
+        4,
+        0,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:aluminium_bronze_casing"
+    ],
+    "sites": 11
+  },
+  "gtceu:fission_reactor": {
+    "size": [
+      17,
+      14,
+      13
+    ],
+    "anchor": [
+      8,
+      1,
+      10
+    ],
+    "samples": [
+      [
+        2,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:fission_reactor_casing"
+    ],
+    "sites": 29
+  },
+  "gtceu:holy_separator": {
+    "size": [
+      113,
+      105,
+      53
+    ],
+    "anchor": [
+      56,
+      22,
+      39
+    ],
+    "samples": [
+      [
+        54,
+        20,
+        39
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 5541
+  },
+  "gtceu:huge_incubator": {
+    "size": [
+      109,
+      98,
+      79
+    ],
+    "anchor": [
+      54,
+      12,
+      77
+    ],
+    "samples": [
+      [
+        44,
+        11,
+        77
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing"
+    ],
+    "sites": 2542
+  },
+  "gtceu:integrated_ore_processor": {
+    "size": [
+      79,
+      45,
+      47
+    ],
+    "anchor": [
+      41,
+      2,
+      40
+    ],
+    "samples": [
+      [
+        27,
+        2,
+        39
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 448
+  },
+  "gtceu:large_chemical_plant": {
+    "size": [
+      61,
+      36,
+      25
+    ],
+    "anchor": [
+      30,
+      3,
+      24
+    ],
+    "samples": [
+      [
+        4,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing"
+    ],
+    "sites": 111
+  },
+  "gtceu:large_cracker": {
+    "size": [
+      21,
+      10,
+      9
+    ],
+    "anchor": [
+      10,
+      2,
+      0
+    ],
+    "samples": [
+      [
+        8,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 12
+  },
+  "gtceu:large_gas_collector": {
+    "size": [
+      23,
+      14,
+      13
+    ],
+    "anchor": [
+      11,
+      2,
+      12
+    ],
+    "samples": [
+      [
+        7,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 11
+  },
+  "gtceu:large_greenhouse": {
+    "size": [
+      17,
+      10,
+      16
+    ],
+    "anchor": [
+      8,
+      1,
+      12
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 17
+  },
+  "gtceu:large_incubator": {
+    "size": [
+      45,
+      27,
+      26
+    ],
+    "anchor": [
+      22,
+      2,
+      25
+    ],
+    "samples": [
+      [
+        6,
+        1,
+        25
+      ]
+    ],
+    "casings": [
+      "gtceu:plascrete"
+    ],
+    "sites": 954
+  },
+  "gtceu:mage_assembler": {
+    "size": [
+      65,
+      41,
+      41
+    ],
+    "anchor": [
+      32,
+      2,
+      40
+    ],
+    "samples": [
+      [
+        32,
+        38,
+        12
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 987
+  },
+  "gtceu:mega_alloy_blast_smelter": {
+    "size": [
+      65,
+      39,
+      44
+    ],
+    "anchor": [
+      32,
+      2,
+      43
+    ],
+    "samples": [
+      [
+        11,
+        2,
+        41
+      ]
+    ],
+    "casings": [
+      "gtceu:high_temperature_smelting_casing"
+    ],
+    "sites": 1631
+  },
+  "gtceu:mega_blast_furnace": {
+    "size": [
+      43,
+      34,
+      39
+    ],
+    "anchor": [
+      21,
+      2,
+      37
+    ],
+    "samples": [
+      [
+        6,
+        2,
+        1
+      ]
+    ],
+    "casings": [
+      "gtceu:high_temperature_smelting_casing"
+    ],
+    "sites": 273
+  },
+  "gtceu:mega_canner": {
+    "size": [
+      82,
+      81,
+      86
+    ],
+    "anchor": [
+      42,
+      2,
+      85
+    ],
+    "samples": [
+      [
+        37,
+        1,
+        85
+      ]
+    ],
+    "casings": [
+      "gtlcore:lafium_mechanical_casing"
+    ],
+    "sites": 1489
+  },
+  "gtceu:mega_distillery": {
+    "size": [
+      119,
+      182,
+      82
+    ],
+    "anchor": [
+      59,
+      4,
+      81
+    ],
+    "samples": [
+      [
+        16,
+        4,
+        74
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing",
+      "gtceu:secure_maceration_casing"
+    ],
+    "sites": 743
+  },
+  "gtceu:mega_extractor": {
+    "size": [
+      137,
+      94,
+      77
+    ],
+    "anchor": [
+      68,
+      2,
+      76
+    ],
+    "samples": [
+      [
+        38,
+        1,
+        76
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing",
+      "gtceu:stress_proof_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 11184
+  },
+  "gtceu:mega_fluid_heater": {
+    "size": [
+      99,
+      54,
+      39
+    ],
+    "anchor": [
+      49,
+      4,
+      36
+    ],
+    "samples": [
+      [
+        44,
+        3,
+        36
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 686
+  },
+  "gtceu:mega_presser": {
+    "size": [
+      149,
+      93,
+      75
+    ],
+    "anchor": [
+      74,
+      5,
+      74
+    ],
+    "samples": [
+      [
+        67,
+        4,
+        74
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:molecular_casing"
+    ],
+    "sites": 2462
+  },
+  "gtceu:mega_wiremill": {
+    "size": [
+      140,
+      74,
+      76
+    ],
+    "anchor": [
+      70,
+      5,
+      75
+    ],
+    "samples": [
+      [
+        63,
+        4,
+        75
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing"
+    ],
+    "sites": 1506
+  },
+  "gtceu:neutron_activator": {
+    "size": [
+      9,
+      7,
+      7
+    ],
+    "anchor": [
+      4,
+      0,
+      1
+    ],
+    "samples": [
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 22
+  },
+  "gtceu:pcb_factory": {
+    "size": [
+      69,
+      30,
+      35
+    ],
+    "anchor": [
+      34,
+      2,
+      34
+    ],
+    "samples": [
+      [
+        27,
+        1,
+        34
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing",
+      "gtceu:watertight_casing"
+    ],
+    "sites": 470
+  },
+  "gtceu:petrochemical_plant": {
+    "size": [
+      49,
+      48,
+      31
+    ],
+    "anchor": [
+      24,
+      2,
+      30
+    ],
+    "samples": [
+      [
+        7,
+        2,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:clean_machine_casing"
+    ],
+    "sites": 1162
+  },
+  "gtceu:qft": {
+    "size": [
+      161,
+      161,
+      161
+    ],
+    "anchor": [
+      80,
+      13,
+      157
+    ],
+    "samples": [
+      [
+        72,
+        10,
+        157
+      ]
+    ],
+    "casings": [
+      "gtlcore:manipulator"
+    ],
+    "sites": 148
+  },
+  "gtceu:space_elevator": {
+    "size": [
+      99,
+      128,
+      88
+    ],
+    "anchor": [
+      49,
+      5,
+      46
+    ],
+    "samples": [
+      [
+        48,
+        4,
+        40
+      ]
+    ],
+    "casings": [
+      "gtlcore:space_elevator_mechanical_casing"
+    ],
+    "sites": 3550
+  },
+  "gtceu:star_ultimate_material_forge_factory": {
+    "size": [
+      317,
+      200,
+      131
+    ],
+    "anchor": [
+      65,
+      61,
+      130
+    ],
+    "samples": [
+      [
+        57,
+        59,
+        130
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:molecular_casing"
+    ],
+    "sites": 1225
+  },
+  "gtceu:stellar_forge": {
+    "size": [
+      113,
+      115,
+      95
+    ],
+    "anchor": [
+      56,
+      5,
+      94
+    ],
+    "samples": [
+      [
+        41,
+        3,
+        94
+      ]
+    ],
+    "casings": [
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 48
+  },
+  "gtceu:super_blast_smelter": {
+    "size": [
+      100,
+      90,
+      88
+    ],
+    "anchor": [
+      52,
+      2,
+      87
+    ],
+    "samples": [
+      [
+        52,
+        77,
+        28
+      ]
+    ],
+    "casings": [
+      "gtceu:high_temperature_smelting_casing"
+    ],
+    "sites": 11543
+  },
+  "gtceu:super_particle_collider": {
+    "size": [
+      299,
+      180,
+      207
+    ],
+    "anchor": [
+      149,
+      5,
+      203
+    ],
+    "samples": [
+      [
+        101,
+        4,
+        203
+      ]
+    ],
+    "casings": [
+      "gtlcore:lafium_mechanical_casing"
+    ],
+    "sites": 78
+  },
+  "gtceu:superconducting_electromagnetism": {
+    "size": [
+      135,
+      141,
+      107
+    ],
+    "anchor": [
+      91,
+      34,
+      100
+    ],
+    "samples": [
+      [
+        89,
+        32,
+        100
+      ]
+    ],
+    "casings": [
+      "gtlcore:lafium_mechanical_casing"
+    ],
+    "sites": 101
+  },
+  "gtceu:suprachronal_assembly_line": {
+    "size": [
+      71,
+      71,
+      157
+    ],
+    "anchor": [
+      35,
+      35,
+      156
+    ],
+    "samples": [
+      [
+        32,
+        20,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:molecular_casing"
+    ],
+    "sites": 1081
+  },
+  "gtceu:wood_distillation": {
+    "size": [
+      45,
+      42,
+      43
+    ],
+    "anchor": [
+      22,
+      2,
+      40
+    ],
+    "samples": [
+      [
+        4,
+        2,
+        1
+      ]
+    ],
+    "casings": [
+      "gtceu:heatproof_machine_casing"
+    ],
+    "sites": 121
+  },
+  "gtl_enhancedcore:causality_terminal": {
+    "size": [
+      209,
+      185,
+      191
+    ],
+    "anchor": [
+      104,
+      5,
+      190
+    ],
+    "samples": [
+      [
+        93,
+        4,
+        190
+      ]
+    ],
+    "casings": [
+      "gtceu:high_power_casing"
+    ],
+    "sites": 176
+  },
+  "gtl_enhancedcore:compressed_fusion_reactor_series": {
+    "size": [
+      75,
+      53,
+      66
+    ],
+    "anchor": [
+      37,
+      2,
+      59
+    ],
+    "samples": [
+      [
+        29,
+        2,
+        11
+      ]
+    ],
+    "casings": [
+      "gtceu:fusion_casing",
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 178
+  },
+  "gtl_enhancedcore:extreme_reactor": {
+    "size": [
+      41,
+      41,
+      41
+    ],
+    "anchor": [
+      20,
+      20,
+      40
+    ],
+    "samples": [
+      [
+        18,
+        18,
+        40
+      ]
+    ],
+    "casings": [
+      "gtlcore:supercritical_turbine_casing"
+    ],
+    "sites": 20
+  },
+  "gtl_enhancedcore:hadron_catalytic_refinery": {
+    "size": [
+      17,
+      25,
+      17
+    ],
+    "anchor": [
+      8,
+      2,
+      16
+    ],
+    "samples": [
+      [
+        5,
+        0,
+        16
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing"
+    ],
+    "sites": 4
+  },
+  "gtl_enhancedcore:high_flux_breeder_reactor": {
+    "size": [
+      55,
+      58,
+      49
+    ],
+    "anchor": [
+      27,
+      2,
+      48
+    ],
+    "samples": [
+      [
+        9,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing",
+      "gtlcore:supercritical_turbine_casing"
+    ],
+    "sites": 2833
+  },
+  "gtl_enhancedcore:hydrothermal_leaching_complex": {
+    "size": [
+      146,
+      98,
+      84
+    ],
+    "anchor": [
+      69,
+      8,
+      83
+    ],
+    "samples": [
+      [
+        64,
+        7,
+        83
+      ]
+    ],
+    "casings": [
+      "gtlcore:hyper_mechanical_casing",
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 500
+  },
+  "gtl_enhancedcore:lanthanide_refining_hub": {
+    "size": [
+      57,
+      47,
+      71
+    ],
+    "anchor": [
+      28,
+      7,
+      69
+    ],
+    "samples": [
+      [
+        25,
+        4,
+        69
+      ]
+    ],
+    "casings": [
+      "gtceu:computer_casing"
+    ],
+    "sites": 32
+  },
+  "gtl_enhancedcore:me_ore_processing_center": {
+    "size": [
+      129,
+      69,
+      133
+    ],
+    "anchor": [
+      64,
+      1,
+      132
+    ],
+    "samples": [
+      [
+        61,
+        1,
+        132
+      ]
+    ],
+    "casings": [
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 6
+  },
+  "gtl_enhancedcore:mineral_liberation_flotation_complex": {
+    "size": [
+      77,
+      55,
+      81
+    ],
+    "anchor": [
+      38,
+      2,
+      80
+    ],
+    "samples": [
+      [
+        22,
+        1,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:pikyonium_machine_casing"
+    ],
+    "sites": 2717
+  },
+  "gtl_enhancedcore:neutron_control_factory": {
+    "size": [
+      23,
+      21,
+      21
+    ],
+    "anchor": [
+      11,
+      1,
+      20
+    ],
+    "samples": [
+      [
+        3,
+        1,
+        20
+      ]
+    ],
+    "casings": [
+      "gtlcore:process_machine_casing"
+    ],
+    "sites": 18
+  },
+  "gtl_enhancedcore:platinum_refining_matrix": {
+    "size": [
+      29,
+      19,
+      33
+    ],
+    "anchor": [
+      14,
+      3,
+      32
+    ],
+    "samples": [
+      [
+        10,
+        1,
+        32
+      ]
+    ],
+    "casings": [
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 10
+  },
+  "gtl_enhancedcore:stellar_confinement_fusion_reactor": {
+    "size": [
+      211,
+      100,
+      125
+    ],
+    "anchor": [
+      105,
+      10,
+      124
+    ],
+    "samples": [
+      [
+        96,
+        8,
+        124
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 55
+  },
+  "gtl_enhancedcore:stellar_vortex_space_station": {
+    "size": [
+      451,
+      219,
+      219
+    ],
+    "anchor": [
+      225,
+      69,
+      151
+    ],
+    "samples": [
+      [
+        221,
+        68,
+        151
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimensionally_transcendent_casing"
+    ],
+    "sites": 6
+  },
+  "gtl_enhancedcore:superconducting_fusion_assembler": {
+    "size": [
+      21,
+      14,
+      21
+    ],
+    "anchor": [
+      10,
+      2,
+      20
+    ],
+    "samples": [
+      [
+        7,
+        0,
+        20
+      ]
+    ],
+    "casings": [
+      "gtceu:robust_machine_casing"
+    ],
+    "sites": 8
+  },
+  "gtl_enhancedcore:universal_joint_factory": {
+    "size": [
+      107,
+      65,
+      40
+    ],
+    "anchor": [
+      93,
+      8,
+      39
+    ],
+    "samples": [
+      [
+        88,
+        2,
+        39
+      ]
+    ],
+    "casings": [
+      "gtceu:white_metal_sheet"
+    ],
+    "sites": 211
+  },
+  "gtl_enhancedcore:void_constrained_mining_field": {
+    "size": [
+      103,
+      61,
+      62
+    ],
+    "anchor": [
+      66,
+      2,
+      61
+    ],
+    "samples": [
+      [
+        54,
+        2,
+        61
+      ]
+    ],
+    "casings": [
+      "gtceu:solid_machine_casing"
+    ],
+    "sites": 3013
+  },
+  "gtl_enhancedcore:weather_anchor": {
+    "size": [
+      23,
+      29,
+      23
+    ],
+    "anchor": [
+      11,
+      2,
+      22
+    ],
+    "samples": [
+      [
+        11,
+        2,
+        0
+      ]
+    ],
+    "casings": [
+      "gtceu:high_power_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:antientropy_condensation_center": {
+    "size": [
+      123,
+      108,
+      69
+    ],
+    "anchor": [
+      61,
+      13,
+      68
+    ],
+    "samples": [
+      [
+        55,
+        12,
+        68
+      ]
+    ],
+    "casings": [
+      "gtceu:inert_machine_casing",
+      "gtlcore:antifreeze_heatproof_machine_casing"
+    ],
+    "sites": 4355
+  },
+  "gtladditions:arcane_cache_vault": {
+    "size": [
+      67,
+      59,
+      42
+    ],
+    "anchor": [
+      33,
+      2,
+      41
+    ],
+    "samples": [
+      [
+        33,
+        26,
+        2
+      ]
+    ],
+    "casings": [
+      "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing",
+      "gtlcore:pikyonium_machine_casing"
+    ],
+    "sites": 1713
+  },
+  "gtladditions:arcanic_astrograph": {
+    "size": [
+      321,
+      213,
+      191
+    ],
+    "anchor": [
+      160,
+      10,
+      190
+    ],
+    "samples": [
+      [
+        71,
+        4,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimension_injection_casing",
+      "gtlcore:dimensionally_transcendent_casing"
+    ],
+    "sites": 1736
+  },
+  "gtladditions:biological_simulation_laboratory": {
+    "size": [
+      41,
+      27,
+      33
+    ],
+    "anchor": [
+      20,
+      2,
+      32
+    ],
+    "samples": [
+      [
+        14,
+        2,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:naquadah_alloy_casing"
+    ],
+    "sites": 58
+  },
+  "gtladditions:draconic_collapse_core": {
+    "size": [
+      67,
+      81,
+      67
+    ],
+    "anchor": [
+      33,
+      40,
+      66
+    ],
+    "samples": [
+      [
+        32,
+        39,
+        0
+      ]
+    ],
+    "casings": [
+      "gtlcore:fusion_casing_mk5"
+    ],
+    "sites": 17
+  },
+  "gtladditions:forge_of_the_antichrist": {
+    "size": [
+      241,
+      181,
+      173
+    ],
+    "anchor": [
+      120,
+      1,
+      172
+    ],
+    "samples": [
+      [
+        100,
+        1,
+        172
+      ]
+    ],
+    "casings": [
+      "gtlcore:dragon_strength_tritanium_casing"
+    ],
+    "sites": 5
+  },
+  "gtladditions:fuxi_bagua_heaven_forging_furnace": {
+    "size": [
+      185,
+      158,
+      108
+    ],
+    "anchor": [
+      92,
+      27,
+      107
+    ],
+    "samples": [
+      [
+        78,
+        25,
+        107
+      ]
+    ],
+    "casings": [
+      "gtlcore:dimension_injection_casing"
+    ],
+    "sites": 42
+  },
+  "gtladditions:helioflare_power_forge": {
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        14
+      ]
+    ],
+    "casings": [
+      "gtladditions:god_forge_trim_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:heliofluix_melting_core": {
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        14
+      ]
+    ],
+    "casings": [
+      "gtladditions:god_forge_trim_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:heliofusion_exoticizer": {
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        14
+      ]
+    ],
+    "casings": [
+      "gtladditions:god_forge_trim_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:heliophase_leyline_crystallizer": {
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        14
+      ]
+    ],
+    "casings": [
+      "gtladditions:god_forge_trim_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:heliothermal_plasma_fabricator": {
+    "size": [
+      15,
+      17,
+      15
+    ],
+    "anchor": [
+      7,
+      0,
+      14
+    ],
+    "samples": [
+      [
+        1,
+        1,
+        14
+      ]
+    ],
+    "casings": [
+      "gtladditions:god_forge_trim_casing",
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 10
+  },
+  "gtladditions:inferno_cleft_smelting_vault": {
+    "size": [
+      67,
+      54,
+      84
+    ],
+    "anchor": [
+      33,
+      5,
+      83
+    ],
+    "samples": [
+      [
+        27,
+        4,
+        83
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 264
+  },
+  "gtladditions:lucid_etchdreamer": {
+    "size": [
+      213,
+      203,
+      128
+    ],
+    "anchor": [
+      106,
+      22,
+      127
+    ],
+    "samples": [
+      [
+        103,
+        17,
+        127
+      ]
+    ],
+    "casings": [
+      "gtlcore:iridium_casing"
+    ],
+    "sites": 4862
+  },
+  "gtladditions:macro_atomic_resonant_fragment_stripper": {
+    "size": [
+      189,
+      207,
+      88
+    ],
+    "anchor": [
+      94,
+      27,
+      87
+    ],
+    "samples": [
+      [
+        84,
+        24,
+        87
+      ]
+    ],
+    "casings": [
+      "gtlcore:hyper_mechanical_casing",
+      "gtlcore:sps_casing"
+    ],
+    "sites": 3216
+  },
+  "gtladditions:quantum_syphon_matrix": {
+    "size": [
+      121,
+      94,
+      109
+    ],
+    "anchor": [
+      60,
+      2,
+      107
+    ],
+    "samples": [
+      [
+        50,
+        1,
+        107
+      ]
+    ],
+    "casings": [
+      "gtceu:high_power_casing"
+    ],
+    "sites": 41
+  },
+  "gtladditions:skeleton_shift_rift_engine": {
+    "size": [
+      55,
+      57,
+      69
+    ],
+    "anchor": [
+      27,
+      2,
+      68
+    ],
+    "samples": [
+      [
+        21,
+        1,
+        68
+      ]
+    ],
+    "casings": [
+      "gtlcore:hyper_mechanical_casing"
+    ],
+    "sites": 5390
+  },
+  "gtladditions:space_elevator_mkii": {
+    "size": [
+      217,
+      237,
+      157
+    ],
+    "anchor": [
+      108,
+      5,
+      81
+    ],
+    "samples": [
+      [
+        107,
+        4,
+        75
+      ]
+    ],
+    "casings": [
+      "gtlcore:space_elevator_mechanical_casing"
+    ],
+    "sites": 50
+  },
+  "gtladditions:space_infinity_integrated_ore_processor": {
+    "size": [
+      275,
+      64,
+      134
+    ],
+    "anchor": [
+      137,
+      4,
+      133
+    ],
+    "samples": [
+      [
+        105,
+        2,
+        133
+      ]
+    ],
+    "casings": [
+      "gtlcore:space_elevator_mechanical_casing"
+    ],
+    "sites": 412
+  },
+  "gtladditions:space_scaling_instrument": {
+    "size": [
+      69,
+      55,
+      71
+    ],
+    "anchor": [
+      34,
+      8,
+      70
+    ],
+    "samples": [
+      [
+        29,
+        6,
+        70
+      ]
+    ],
+    "casings": [
+      "gtceu:stable_machine_casing",
+      "gtlcore:oxidation_resistant_hastelloy_n_mechanical_casing"
+    ],
+    "sites": 92
+  },
+  "gtladditions:taixu_turbid_array": {
+    "size": [
+      25,
+      19,
+      17
+    ],
+    "anchor": [
+      12,
+      2,
+      16
+    ],
+    "samples": [
+      [
+        7,
+        1,
+        16
+      ]
+    ],
+    "casings": [
+      "gtceu:uhv_machine_casing"
+    ],
+    "sites": 1
+  },
+  "gtladditions:titan_crip_earthbore": {
+    "size": [
+      125,
+      131,
+      100
+    ],
+    "anchor": [
+      102,
+      2,
+      98
+    ],
+    "samples": [
+      [
+        96,
+        1,
+        98
+      ]
+    ],
+    "casings": [
+      "gtlcore:echo_casing"
+    ],
+    "sites": 6114
+  }
+}

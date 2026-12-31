@@ -20,6 +20,10 @@ public abstract class Wfc2InventoryMixin {
     private static int wfc2$triangles(int previous){return 17160;}
     @Inject(method="<clinit>",at=@At("RETURN"),require=1)
     private static void wfc2$lights(CallbackInfo ci) {
-        SAMPLER_PROBES=new int[][][]{{{0,3,4}},{{0,8,6}},{{-4,4,3},{4,4,3}},{{0,10,4}}};
+        // The upper beam is below an opaque casing at (0,10,4). Sample air at
+        // its two front edges and underside in the controller's local frame.
+        SAMPLER_PROBES=new int[][][]{
+                {{0,3,4}}, {{0,8,6}}, {{-4,4,3},{4,4,3}}, {{-3,8,1},{3,8,1},{0,9,4}}
+        };
     }
 }

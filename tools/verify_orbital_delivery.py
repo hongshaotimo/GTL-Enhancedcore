@@ -5,6 +5,7 @@ import gzip
 import hashlib
 import io
 import json
+import math
 import re
 from pathlib import Path
 import struct
@@ -100,12 +101,68 @@ def approved_shaders(jar, baseline, path):
     return approved
 
 
+def check_six(jar):
+    """AW-6 is authored in this project. Check the shipped files and the actual tip vertices."""
+    source = Path(__file__).resolve().parents[1] / 'src/main/resources'
+    paths = ('models/formed/astral_wings.bin.gz', 'formed_metadata/astral_wings.timeline.json',
+             'formed_metadata/astral_wings.anchors.json', 'models/item/astral_wings.json',
+             'textures/item/astral_wings.png', 'textures/astral_wings.png', 'textures/astral_wings_field.png',
+             'textures/astral_wings_field.png.mcmeta', 'textures/astral_wings_trail.png',
+             'shaders/core/astral_wings.vsh', 'shaders/core/astral_wings.fsh', 'shaders/core/astral_wings.json')
+    entries = {ASSETS + path for path in paths}
+    for path in entries:
+        name = packed_name(jar, path)
+        need(jar.namelist().count(name) == 1 and matches_resource(path, jar.read(name), (source / path).read_bytes()),
+             'AW-6 resource mismatch: ' + path)
+    timeline, anchors = (json.loads(jar.read(ASSETS + p)) for p in paths[1:3])
+    need(timeline['revision'] == anchors['revision'] == 'AW-6' and timeline['id'] == 'gtl_enhancedcore:astral_wings',
+         'AW-6 model identity')
+    expected = [13, 1, 12, 83584]
+    blob = jar.read(ASSETS + paths[0])
+    model(blob, timeline, expected)
+    nodes = {n['name']: n for n in timeline['nodes'][1:]}
+    need({(n['name'], n['mode'], n['tag']) for n in nodes.values()} ==
+         {(f'{side}_P{i}_1', 1, 0 if i < 3 else 2) for side in 'LR' for i in range(6)}
+         and {n['mesh'] for n in nodes.values()} == set(range(1, 13)), 'AW-6 solid and luminous fans')
+    tips = anchors['tips']
+    need(len(tips) == 4 and {(a['side'], a['lane'], a['part'], a['quill']) for a in tips} ==
+         {(s, i, i+1, 0) for s in (-1, 1) for i in range(2)}, 'AW-6 trail assignments')
+    f = io.BytesIO(decode_shm(blob))
+    f.seek(10)
+    vertices = []
+    for i in range(expected[0]):
+        count, indices = struct.unpack('>II', f.read(8))
+        f.seek(24, 1)
+        vertices.append(f.read(28 * count))
+        f.seek(4 * indices, 1)
+    need(set(vertices[0][21::28]) == {0} and set(vertices[0][22::28]) == {0, 5}, 'AW-6 clasp and vanes')
+    for n in nodes.values():
+        fan = int(n['name'].split('_P')[1][0]) % 3
+        data = vertices[n['mesh']]
+        need(set(data[21::28]) == {fan+1}, 'AW-6 fan mismatch: ' + n['name'])
+        need(set(data[22::28]) == ({0} if n['tag'] else set(range(5))), 'AW-6 quill IDs: ' + n['name'])
+    for a in tips:
+        hand = 'L' if a['side'] < 0 else 'R'
+        mesh = nodes[f"{hand}_P{a['part']}_1"]['mesh']
+        points = (v[:3] for v in struct.iter_unpack('<3f10xBB4x', vertices[mesh]) if v[3] == a['quill'] and v[4] == 1)
+        need(min(math.dist(p, a['local']) for p in points) < .003, 'AW-6 disconnected tip')
+    uniforms = json.loads(jar.read(ASSETS + paths[-1]))['uniforms']
+    required = {'FlightL', 'FlightR', 'SparL', 'SparR', 'TailL', 'TailR', 'FlightState'}
+    need(required <= {u['name'] for u in uniforms if u['count'] == 4 and u['type'] == 'float'}, 'AW-6 bend inputs')
+    return entries, dict(revision='AW-6', runtime=len(entries), meshes=expected[0], triangles=expected[3])
+
+
 def check(jar, root, approved=None):
     # Batch runtime.sha256 predates the individual remakes. The new ZIP deliveries
     # list JAR paths in resources, whereas runtime uses the offline file layout.
     used, result = set(), {}
     manifest = json.loads(jar.read(DATA + 'structures/hollow/manifest.json'))['resources']
     for name, profile in PROFILES.items():
+        if name == 'astral_wings' and json.loads(jar.read(ASSETS + 'formed_metadata/astral_wings.timeline.json')).get('revision') == 'AW-6':
+            entries, result[name] = check_six(jar)
+            need(not used.intersection(entries), 'Duplicate AW-6 resources')
+            used.update(entries)
+            continue
         folder = root / name
         final = obj(folder / 'checks/final.json')
         revision, *expected = INVENTORIES[name]
@@ -187,7 +244,8 @@ def check(jar, root, approved=None):
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--jar', type=Path, required=True)
-    p.add_argument('--delivery', type=Path, required=True)
+    p.add_argument('--delivery', type=Path)
+    p.add_argument('--wings-only', action='store_true', help='Verify the in-tree AW-6 release without external machines')
     p.add_argument('--material-revisions', type=Path, help='Approved exact shader changes; default is original delivery')
     p.add_argument('--baseline-jar', type=Path, help='Before the material edits, with original delivery shaders')
     args = p.parse_args()
@@ -198,5 +256,7 @@ if __name__ == '__main__':
         if args.material_revisions:
             with zipfile.ZipFile(args.baseline_jar) as baseline:
                 approved = approved_shaders(jar, baseline, args.material_revisions)
-        receipt = check(jar, args.delivery, approved)
+        if not args.wings_only and args.delivery is None:
+            p.error('--delivery is required for the full inventory')
+        receipt = {'astral_wings': check_six(jar)[1]} if args.wings_only else check(jar, args.delivery, approved)
     print(json.dumps({'status':'PASS', 'jarSha256':sha(args.jar.read_bytes()), 'machines':receipt, 'approvedShaders':sorted(approved or {})}, indent=2))

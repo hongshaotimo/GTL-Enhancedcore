@@ -91,6 +91,26 @@ public final class AssemblyManagerIndex extends SavedData {
         return cachedSnapshot;
     }
 
+    /** Resolve relationships only for indexed positions and loaded, permitted parts. */
+    List<AssemblyManagerNetwork.Target> visible(net.minecraft.server.level.ServerPlayer player) {
+        var level = player.serverLevel();
+        var result = new ArrayList<AssemblyManagerNetwork.Target>();
+        for (var target : snapshot(level)) {
+            if (!com.gtl.enhancedcore.common.grid.GridAccess.visible(player, level, target.pos())) continue;
+            var part = com.gtl.enhancedcore.common.grid.GridAccess.at(level, target.pos());
+            if (part != null && !isTarget(part)) continue;
+            if (part == null) {
+                if (level.getChunkSource().getChunkNow(target.pos().getX() >> 4, target.pos().getZ() >> 4) == null)
+                    result.add(target);
+                continue;
+            }
+            if (!appeng.util.Platform.hasPermissions(new appeng.api.util.DimensionalBlockPos(level, target.pos()), player)) continue;
+            var owners = AssemblyOwner.of(player, part);
+            result.add(new AssemblyManagerNetwork.Target(target.pos(), AssemblyOwner.display(target.name(), owners), owners));
+        }
+        return List.copyOf(result);
+    }
+
     public boolean contains(BlockPos pos) {
         var entries = byChunk.get(ChunkPos.asLong(pos));
         return entries != null && entries.containsKey(pos);

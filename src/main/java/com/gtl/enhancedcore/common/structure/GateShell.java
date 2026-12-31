@@ -31,7 +31,7 @@ public final class GateShell {
     GateShell(WorkableMultiblockMachine machine) { this.machine=machine; }
 
     public static DraconicModel.Placement placement(MultiblockControllerMachine m) {
-        return DraconicModel.Placement.at(m,m.getFrontFacing(),m.getUpwardsFacing(),m.isFlipped(),87,0);
+        return DraconicModel.Placement.at(m,FormedFacing.of(m),m.getUpwardsFacing(),m.isFlipped(),87,0);
     }
     public static AABB bounds(DraconicModel.Placement p) {
         var lo=new Vector3f(); var hi=new Vector3f();
@@ -86,20 +86,14 @@ public final class GateShell {
         var v=volume;
         var p=placement(machine);
         var l=v!=null && v.layout.placement.equals(p) ? v.layout : place(p);
+        if (v != null && l != v.layout) passage = null;
         long time=machine.getLevel().getGameTime();
         volume=new Collision(l,rig,rig.instances(GateFrame.seconds(time,0),frame(time).charge()/(float)GateFrame.FULL));
     }
     private Layout place(DraconicModel.Placement p) {
         var basis=p.basis();
-        var v=new Vector3f();
-        int[] masks=new int[256];
-        for (int i=0; i<8; ++i) {
-            basis.transformDirection(2*(i&1)-1,(i&2)-1,(i>>2)*2-1,v);
-            masks[1<<i]=1<<((v.x>0 ? 1:0) | (v.y>0 ? 2:0) | (v.z>0 ? 4:0));
-        }
-        for (int i=3; i<256; ++i) masks[i]=masks[i&(i-1)] | masks[Integer.lowestOneBit(i)];
         basis.scale(-1,1,-1);
-        return new Layout(p, basis, bounds(p), masks);
+        return new Layout(p, basis, bounds(p), p.halfCellRotation());
     }
     boolean intersects(AABB box) {
         var v=volume;

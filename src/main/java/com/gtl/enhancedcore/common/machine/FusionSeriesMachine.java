@@ -17,6 +17,7 @@ import com.gtladd.gtladditions.api.machine.feature.TierRequirement;
 import com.gtladd.gtladditions.api.machine.gui.StructureTierPage;
 import com.gtladd.gtladditions.common.machine.trait.StructureTierTrait;
 import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
+import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 import java.util.List;
 import java.util.Set;
@@ -41,6 +42,8 @@ public final class FusionSeriesMachine extends FusionReactorMachine
                             FusionDirectBudget.itemCosts(false, stage),
                             List.of(new PreviousStage(stage - 1)))).toList());
 
+    @Persisted
+    @DescSynced
     private final StructureTierTrait tiers;
     private int energyInputs;
     private boolean operational;

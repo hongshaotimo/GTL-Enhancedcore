@@ -1,13 +1,13 @@
 {
   "revision": "DT-3",
   "machine": "gtceu:dimensionally_transcendent_plasma_forge",
-  "requires": "dedicated three-lane controller and scoped predicates",
+  "requires": "one shared inventory and three autonomous furnaces",
   "size": [
     173,
     126,
     100
   ],
-  "sha256": "41cc728ca33820c19a53527c3bc318892de189dfdc7238c19ded47a2c50df108",
+  "sha256": "ca989e0c73738b9163aaa3aa88af0e77a1360e87c837f29231a8e1c61fde30c6",
   "controller": "@",
   "sourceController": [
     86,
@@ -102,7 +102,7 @@
       ]
     },
     "#": {
-      "mode": "scoped_ports",
+      "mode": "shared_ports",
       "sample": [
         3,
         0,
@@ -170,9 +170,9 @@
     "T": 1494,
     "X": 704,
     "Y": 704,
-    "#": 76,
-    "I": 24,
+    "#": 94,
     "@": 1,
+    "I": 6,
     "F": 22,
     "C": 22
   },
@@ -181,25 +181,25 @@
       "file": "dimensionally_transcendent_plasma_forge_cold.schem",
       "material": "gtceu:heatproof_machine_casing",
       "count": 704,
-      "sha256": "882515c2eca536404d597e200d51ce63a86ee6281f0f6279d785992650464235"
+      "sha256": "ca738237b9141d5387f8828bb07cf6ab6e017368b1967c49107fd58476fd9739"
     },
     "36000": {
       "file": "dimensionally_transcendent_plasma_forge.schem",
       "material": "kubejs:infinity_coil_block",
       "count": 704,
-      "sha256": "cfd8d264b09847b37325ca2f90cc51973d62af1a3f16fcf6f8c62773dacc3738"
+      "sha256": "ad76d9883c05b70b56938e8f69144a50b695f8332c6da3d7298e5217eee7bd58"
     },
     "62000": {
       "file": "dimensionally_transcendent_plasma_forge_62000.schem",
       "material": "kubejs:hypogen_coil_block",
       "count": 704,
-      "sha256": "1af438438a3009fa4c3e29ccc727238bfb15694daac88a28a7b43f4cc5838b27"
+      "sha256": "60bd7d8f53d7ea60ed4d55c4e2ea8b2de7191ed7f46e2cbb5155d0491353f698"
     },
     "96000": {
       "file": "dimensionally_transcendent_plasma_forge_96000.schem",
       "material": "kubejs:eternity_coil_block",
       "count": 704,
-      "sha256": "c02af6a4aaa7d3386578775d14283619177d9ada93d1af3ac08468380a647af0"
+      "sha256": "d0dec7caf3f7f0d51c1835597a8fe6c672f4b02e360c5b4088d85bac49f9be38"
     }
   },
   "ports": [
@@ -581,6 +581,102 @@
       ],
       "gt": [
         41,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A25",
+      "group": "A",
+      "source": [
+        140,
+        4,
+        0
+      ],
+      "gt": [
+        32,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A26",
+      "group": "A",
+      "source": [
+        138,
+        4,
+        0
+      ],
+      "gt": [
+        34,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A27",
+      "group": "A",
+      "source": [
+        140,
+        3,
+        0
+      ],
+      "gt": [
+        32,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A28",
+      "group": "A",
+      "source": [
+        138,
+        3,
+        0
+      ],
+      "gt": [
+        34,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A29",
+      "group": "A",
+      "source": [
+        140,
+        2,
+        0
+      ],
+      "gt": [
+        32,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "A30",
+      "group": "A",
+      "source": [
+        138,
+        2,
+        0
+      ],
+      "gt": [
+        34,
         2,
         99
       ],
@@ -972,6 +1068,102 @@
       "hot": "K"
     },
     {
+      "label": "C25",
+      "group": "C",
+      "source": [
+        87,
+        4,
+        0
+      ],
+      "gt": [
+        85,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C26",
+      "group": "C",
+      "source": [
+        85,
+        4,
+        0
+      ],
+      "gt": [
+        87,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C27",
+      "group": "C",
+      "source": [
+        87,
+        3,
+        0
+      ],
+      "gt": [
+        85,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C28",
+      "group": "C",
+      "source": [
+        85,
+        3,
+        0
+      ],
+      "gt": [
+        87,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C29",
+      "group": "C",
+      "source": [
+        87,
+        2,
+        0
+      ],
+      "gt": [
+        85,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "C30",
+      "group": "C",
+      "source": [
+        85,
+        2,
+        0
+      ],
+      "gt": [
+        87,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
       "label": "B01",
       "group": "B",
       "source": [
@@ -1356,6 +1548,102 @@
       "hot": "K"
     },
     {
+      "label": "B25",
+      "group": "B",
+      "source": [
+        34,
+        4,
+        0
+      ],
+      "gt": [
+        138,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B26",
+      "group": "B",
+      "source": [
+        32,
+        4,
+        0
+      ],
+      "gt": [
+        140,
+        4,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B27",
+      "group": "B",
+      "source": [
+        34,
+        3,
+        0
+      ],
+      "gt": [
+        138,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B28",
+      "group": "B",
+      "source": [
+        32,
+        3,
+        0
+      ],
+      "gt": [
+        140,
+        3,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B29",
+      "group": "B",
+      "source": [
+        34,
+        2,
+        0
+      ],
+      "gt": [
+        138,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
+      "label": "B30",
+      "group": "B",
+      "source": [
+        32,
+        2,
+        0
+      ],
+      "gt": [
+        140,
+        2,
+        99
+      ],
+      "cold": "K",
+      "hot": "K"
+    },
+    {
       "label": "P1",
       "group": "common",
       "source": [
@@ -1432,7 +1720,7 @@
       "maxK": 32000
     },
     "C": {
-      "map": "gtceu:dimensionally_transcendent_plasma_forge",
+      "map": "gtl_enhancedcore:high_temperature_dimensional_smelting",
       "minK": 32001,
       "maxK": "actualCoilK"
     }
@@ -1440,7 +1728,26 @@
   "shared": {
     "energyMax": 2,
     "laserMax": 1,
-    "parallelMax": 1
+    "parallelMax": 1,
+    "materialSlots": 90,
+    "universalSlots": [
+      "C25",
+      "C26",
+      "C27",
+      "C28",
+      "C29",
+      "C30"
+    ],
+    "groupMeans": "position only",
+    "symbols": {
+      "a": "material",
+      "b": "material",
+      "c": "material",
+      "u": "material/energy/laser/parallel",
+      "p": "energy",
+      "l": "laser",
+      "q": "parallel"
+    }
   },
   "portExamples": {
     "i": "gtceu:uv_input_bus",

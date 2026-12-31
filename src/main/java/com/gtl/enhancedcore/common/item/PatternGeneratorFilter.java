@@ -9,6 +9,7 @@ import java.util.Set;
 /** Small, dependency-free predicates shared by the recipe preview and generation queue. */
 public final class PatternGeneratorFilter {
     public static final int ANY_CIRCUIT = -1;
+    public static final int NO_CIRCUIT = -2;
 
     public record Material(String id, boolean fluid, int registryIndex) {}
 

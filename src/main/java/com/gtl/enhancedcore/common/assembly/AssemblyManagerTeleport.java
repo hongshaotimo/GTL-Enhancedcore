@@ -6,14 +6,56 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.phys.Vec3;
 
 /** Collision, fluid and hazard checks for an assembly-manager destination. */
-final class AssemblyManagerTeleport {
+public final class AssemblyManagerTeleport {
     private static final int RADIUS = 4;
     private AssemblyManagerTeleport() {}
+
+    /** An order is never a chunk ticket. A walking player needs a real floor within reach of the target. */
+    public static boolean safeForOrder(ServerLevel level, ServerPlayer player, BlockPos feet, BlockPos target) {
+        if (feet.getY() <= level.getMinBuildHeight() || !safeAt(level, player, feet)
+                || feet.getCenter().add(0, 1, 0).distanceToSqr(target.getCenter()) > 20) return false;
+        var floor = feet.below();
+        var state = level.getBlockState(floor);
+        if (!state.getFluidState().isEmpty() || state.is(Blocks.POINTED_DRIPSTONE)) return false;
+        if (!(player.getAbilities().mayfly && player.getAbilities().flying) && !state.isFaceSturdy(level, floor, Direction.UP)) return false;
+        // Only trace a ray through already resident chunks. Aiming through the casing above a controller
+        // makes a seemingly close landing unusable.
+        for (int x = Math.min(feet.getX(), target.getX()) >> 4; x <= Math.max(feet.getX(), target.getX()) >> 4; x++)
+            for (int z = Math.min(feet.getZ(), target.getZ()) >> 4; z <= Math.max(feet.getZ(), target.getZ()) >> 4; z++)
+                if (level.getChunkSource().getChunkNow(x, z) == null) return false;
+        var from = Vec3.atBottomCenterOf(feet).add(0, player.getEyeHeight(), 0);
+        var hit = level.clip(new ClipContext(from, aim(feet, target), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        return hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK && target.equals(hit.getBlockPos());
+    }
+
+    public static Vec3 aim(BlockPos feet, BlockPos target) {
+        var outward = feet.getCenter().subtract(target.getCenter()).normalize();
+        return target.getCenter().add(outward.scale(.45));
+    }
+
+    public static BlockPos forOrder(ServerLevel level, ServerPlayer player, BlockPos target, Direction front,
+                                    java.util.function.Predicate<BlockPos> allowed) {
+        for (int pass = 0; pass < 2; pass++) {
+            for (int r : new int[]{3, 2, 1, RADIUS}) {
+                for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
+                    if (pass == 0 && (dx != front.getStepX() * r || dz != front.getStepZ() * r)) continue;
+                    for (int dy : new int[]{0, -1, 1, -2, 2, -3, 3}) {
+                        var feet = target.offset(dx, dy, dz);
+                        if (safeForOrder(level, player, feet, target) && allowed.test(feet)) return feet;
+                    }
+                }
+            }
+        }
+        return null;
+    }
 
     static BlockPos find(ServerLevel level, ServerPlayer player, BlockPos target, Direction front) {
         // Only the selected target's immediate surroundings; these are ordinary loads, never forced tickets.

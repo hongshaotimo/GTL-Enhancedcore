@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.patterncut;
 import appeng.api.networking.crafting.ICraftingProvider;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
+import com.gtl.enhancedcore.common.performance.PatternBufferAccess;
 import com.gtl.enhancedcore.common.recipe.iv.IvBufferMethods;
 import com.gtl.enhancedcore.common.recipe.iv.IvBufferTransfer;
 import com.gtl.enhancedcore.common.recipe.iv.IvBuffers;
@@ -74,16 +75,11 @@ public final class PatternCutService {
                         && buffer.getControllers().stream().anyMatch(owner -> owner.self() == controller))
                 .sorted(Comparator.comparingLong(buffer -> buffer.getPos().asLong())).toList();
     }
-    private static int patternCount(MEPatternBufferPartMachine buffer) {
-        int count = 0;
-        for (int i = 0; i < buffer.getPatternInventory().getSlots(); i++)
-            if (!buffer.getPatternInventory().getStackInSlot(i).isEmpty()) count++;
-        return count;
-    }
     private static boolean idle(MEPatternBufferPartMachine buffer) {
         var state = IvBuffers.state(buffer);
         if (state != null && !state.healthy()) return false;
-        if (buffer.isBusy() || !buffer.getBuffer().isEmpty() || !IvBuffers.jobs(buffer).isEmpty()) return false;
+        if (buffer.isBusy() || PatternBufferAccess.hasPendingOutputs(buffer) || !IvBuffers.jobs(buffer).isEmpty()) return false;
+        // In-flight stock still protects the machine even when its slot is currently hidden.
         for (Object slot : buffer.getInternalInventory()) if (((IvSlotAccess) slot).iv$hasStock()) return false;
         return true;
     }
@@ -119,7 +115,7 @@ public final class PatternCutService {
         if (!holding(player, hand) || loaded(player, buffer.getPos()) != buffer || !nearby(player, buffer.getPos())
                 || !mayEdit(player, hand, buffer.getPos())) return view(player, hand, text("blocked"));
         // Empty cuts must not clear shared storage or publish a zero-pattern record.
-        if (patternCount(buffer) == 0) return view(player, hand, text("no_data"));
+        if (!PatternCutPaste.hasVisiblePattern(buffer)) return view(player, hand, text("no_data"));
         try {
             importHeldPayload(player, hand);
             if (!IvBufferTransfer.allowCut(buffer)) return view(player, hand, Component.translatable(IvBuffers.state(buffer).message));
@@ -151,8 +147,13 @@ public final class PatternCutService {
     }
     private static void refresh(MEPatternBufferPartMachine buffer) {
         var methods = (IvBufferMethods) buffer;
-        for (int i = 0; i < buffer.getPatternInventory().getSlots(); i++) methods.iv$patternChanged(i);
-        methods.iv$refreshPatterns(); ICraftingProvider.requestUpdate(buffer.getMainNode()); buffer.markDirty();
+        int usable = PatternBufferAccess.usableSlots(buffer);
+        PatternBufferAccess.run(buffer, () -> {
+            for (int i = 0; i < usable; i++) methods.iv$patternChanged(i);
+            methods.iv$refreshPatterns();
+        });
+        ICraftingProvider.requestUpdate(buffer.getMainNode());
+        buffer.markDirty();
     }
     private static void importHeldPayload(ServerPlayer player, InteractionHand hand) throws IOException {
         var stack = player.getItemInHand(hand);

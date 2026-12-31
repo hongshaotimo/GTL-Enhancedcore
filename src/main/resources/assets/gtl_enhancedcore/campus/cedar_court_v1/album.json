@@ -1,0 +1,12 @@
+[
+  {"key": "arrival", "built": false, "x": -75, "z": -155},
+  {"key": "north", "built": false, "x": 0, "z": -464},
+  {"key": "forge", "built": true, "x": 0, "z": -464},
+  {"key": "moonlit", "built": false, "x": 153, "z": 8},
+  {"key": "workshop", "built": true, "x": 325, "z": 42},
+  {"key": "south", "built": false, "x": 0, "z": 397},
+  {"key": "ore", "built": true, "x": 0, "z": 397},
+  {"key": "plaza", "built": false, "x": 0, "z": 0},
+  {"key": "factory", "built": true, "x": -1107, "z": 712},
+  {"key": "nano", "built": true, "x": 240, "z": -1118}
+]

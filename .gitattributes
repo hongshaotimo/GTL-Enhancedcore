@@ -14,3 +14,28 @@ src/main/resources/data/gtl_enhancedcore/worldgen/*_machines.json text eol=lf
 src/main/resources/data/gtl_enhancedcore/worldgen/natural_woodland_v11_*.json text eol=lf
 src/main/resources/data/gtl_enhancedcore/worldgen/planned_campus_machines_v[123].json text eol=crlf
 src/main/resources/data/gtl_enhancedcore/worldgen/natural_woodland_v1[23]_*.json text eol=lf
+
+# Campus identities derive from raw layout and architecture bytes.
+src/main/resources/data/gtl_enhancedcore/worldgen/cedar_court_v1_layout.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/cedar_court_v1_architecture.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/copper_canyon_v1_layout.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/copper_canyon_v1_architecture.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/danfeng_terraces_v1_layout.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/danfeng_terraces_v1_architecture.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/star_vault_v1_layout.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/star_vault_v1_architecture.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/tidal_harbor_v1_layout.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/tidal_harbor_v1_architecture.json text eol=lf
+src/main/resources/data/gtl_enhancedcore/worldgen/campus_presets.json text eol=lf
+
+# Retain the exact published bytes in legacy production resources with CRLF blobs.
+src/main/resources/assets/gtl_enhancedcore/models/formed/advanced_assembly_line.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/decay_hastener.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/dimensionally_transcendent_plasma_forge.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/element_copying.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/engraving_laser_plant.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/inferno_cleft_smelting_vault.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/models/formed/qft.timeline.json -text
+src/main/resources/assets/gtl_enhancedcore/shaders/core/large_fragment_world_collection_machine.fsh -text
+src/main/resources/assets/gtl_enhancedcore/shaders/core/large_fragment_world_collection_machine.json -text
+src/main/resources/data/gtl_enhancedcore/structures/acv1/coil-performance.json -text

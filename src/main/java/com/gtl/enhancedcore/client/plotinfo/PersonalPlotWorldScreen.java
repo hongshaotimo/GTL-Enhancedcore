@@ -109,10 +109,8 @@ public final class PersonalPlotWorldScreen extends Screen {
     private void primaryAction() {
         if (snapshot.state() == State.READY) request(PersonalPlotNetwork::requestTravel);
         else if (snapshot.state() == State.NONE && snapshot.canCreatePersonal()) {
-            if (snapshot.canCustomizePersonal()) {
-                minecraft.setScreen(new CreateWorldPlotScreen(this, PlotSettings.defaults(), tr("editor_title"),
-                        tr("create"), settings -> request(() -> PersonalPlotNetwork.requestCreate(settings))));
-            } else request(() -> PersonalPlotNetwork.requestCreate(snapshot.activeTemplateSettings()));
+            minecraft.setScreen(new CreateWorldPlotScreen(this, PlotSettings.defaults(), tr("editor_title"),
+                    tr("create"), settings -> request(() -> PersonalPlotNetwork.requestCreate(settings))));
         }
     }
 
@@ -131,8 +129,6 @@ public final class PersonalPlotWorldScreen extends Screen {
 
     private Component stateHint() {
         if (snapshot.state() == State.NONE && !snapshot.canCreatePersonal()) {
-            if (snapshot.dedicated() && !snapshot.templateReady())
-                return snapshot.templateSettings() != null ? templateStatus() : tr("needs_template");
             return tr("creation_denied");
         }
         return tr("hint." + snapshot.state().name().toLowerCase(Locale.ROOT) + (snapshot.dedicated() ? ".server" : ".single"));
@@ -176,7 +172,7 @@ public final class PersonalPlotWorldScreen extends Screen {
         for (var line : font.split(stateHint(), Math.max(20, sidebarWidth - 8))) {
             g.drawString(font, line, sidebarX + 3, textY, MUTED, false); textY += 12;
         }
-        if (snapshot.dedicated() && textY + 25 < helpBottom) {
+        if (snapshot.canEditTemplate() && textY + 25 < helpBottom) {
             textY += 10;
             Component templateStatus = templateStatus();
             for (var line : font.split(templateStatus, Math.max(20, sidebarWidth - 8))) {
@@ -225,7 +221,7 @@ public final class PersonalPlotWorldScreen extends Screen {
 
     private PlotSettings previewSettings() {
         if (snapshot.settings() != null) return snapshot.settings();
-        return snapshot.activeTemplateSettings() == null ? snapshot.templateSettings() : snapshot.activeTemplateSettings();
+        return snapshot.canCustomizePersonal() ? PlotSettings.defaults() : null;
     }
 
     private void preview(GuiGraphics g, PlotPreviewRenderer.Cached cache, PlotSettings settings,

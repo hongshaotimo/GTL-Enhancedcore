@@ -7,6 +7,7 @@ import com.gregtechceu.gtceu.api.pattern.MultiblockShapeInfo;
 import com.gtl.enhancedcore.common.structure.AddStructureOwnership;
 import com.gtl.enhancedcore.common.structure.AssemblyLineK1;
 import com.gtl.enhancedcore.common.structure.CreateAggregation;
+import com.gtl.enhancedcore.common.structure.Dt3Pattern;
 import com.gtl.enhancedcore.common.structure.EicV1Structure;
 import com.gtl.enhancedcore.common.structure.DesulfurizerDs01;
 import com.gtl.enhancedcore.common.structure.LargeCrackerLr01;
@@ -34,6 +35,7 @@ public abstract class GtlMegastructurePatternMixin {
         if (AssemblyLineK1.ID.equals(definition.getId())) return original;
         boolean enhance = MachineOverrideConfig.current().enhanceOriginalMachines();
         boolean replace = MachineOverrideConfig.current().replaceOriginalStructures();
+        if (Dt3Pattern.enabled(definition.getId())) return Dt3Pattern.select(original);
         if (replace && CreateAggregation.ID.equals(definition.getId()))
             return StructurePatterns.markReplacement(definition.getId(), Suppliers.memoize(CreateAggregation::pattern));
         if (replace && SpaceElevatorMaintenance.matches(definition.getId()) && GtlMegastructurePatterns.targets(definition.getId()))
@@ -80,7 +82,7 @@ public abstract class GtlMegastructurePatternMixin {
             return List.of(new MultiblockShapeInfo(pattern.getPreview(
                     NativeStructureHollowing.minimumRepetitions(pattern.aisleRepetitions))));
         };
-        if (!(replace && (CreateAggregation.ID.equals(id) || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;
+        if (!(replace && (CreateAggregation.ID.equals(id) || Dt3Pattern.ID.equals(id) || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;
         // Keep native ADD preview suppliers and tier variants, including the MKII elevator.
         // The base elevator still rebuilds its page to reflect the maintenance-port restriction.
         // Keep only the recipe for rebuilding the preview. GTLCore already bounds its client shape cache.

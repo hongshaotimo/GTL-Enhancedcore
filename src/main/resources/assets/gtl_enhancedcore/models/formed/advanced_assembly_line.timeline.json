@@ -2,8 +2,8 @@
   "machine": "gtceu:advanced_assembly_line",
   "version": "AAL-1",
   "coordinates": "XYZ east/up/south. Model zero = schematic [0, 0, 22]. Add (-35, -3, -18) relative to controller centre, then orient.",
-  "gridSha256": "7c09e2028263a7c7a46ef0eb69dab36073ff42b6021b86e1c6ec2fcbaa2d6fdc",
-  "schematicSha256": "ebdf3bc5678ede6c3db2f2b7f7d14cde8f627449a3acc30a571820d6cd4fa3cb",
+  "gridSha256": "8646b11d820624be12491421acfe9bf7ab323315ad16bf36842e3dca5c0187bf",
+  "schematicSha256": "bf9cee136374a1c07902844a8e6f93e20e1ee3e65a1e20dc22e8d038a3dbc95e",
   "fps": 20,
   "frames": [
     0,

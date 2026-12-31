@@ -132,8 +132,8 @@ public final class PersonalPlotManagement {
                 var entry = owners.get(i); UUID owner = entry.getKey();
                 var state = PersonalPlotWorlds.ownerState(actor.server, owner);
                 boolean hasWorld = data.worlds().containsKey(owner), deleting = state == PersonalPlotWorlds.State.DELETING;
-                boolean canCreate = actor.server.isDedicatedServer() && !hasWorld && !deleting
-                        && PersonalPlotWorlds.snapshot(actor, "").templateReady() && data.worlds().size() < PersonalPlotStore.MAX_WORLDS;
+                boolean canCreate = all && actor.server.isDedicatedServer() && !hasWorld && !deleting
+                        && data.worlds().size() < PersonalPlotStore.MAX_WORLDS;
                 String shownName = entry.getValue();
                 if (shownName.length() > 64) shownName = shownName.substring(0, 64);
                 entries.add(new PersonalPlotNetwork.Entry(owner, shownName, state, canCreate, hasWorld && !deleting));

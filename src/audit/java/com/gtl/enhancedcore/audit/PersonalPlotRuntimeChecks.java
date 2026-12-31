@@ -72,16 +72,16 @@ public final class PersonalPlotRuntimeChecks {
                 check(PersonalPlotWorlds.handle(operator, PersonalPlotNetwork.Action.TEMPLATE, ORIGINAL).endsWith("template_saved"), "Template atomic save succeeds");
                 var snapshot = PersonalPlotWorlds.snapshot(operator, "");
                 check(!snapshot.templateReady() && snapshot.templatePending(), "New template is pending until process restart");
-                check(!PersonalPlotWorlds.snapshot(alice, "").canCreatePersonal(), "Pending template cannot create live worlds");
+                check(PersonalPlotWorlds.snapshot(alice, "").canCreatePersonal(), "No template is required for self-service creation");
                 finish(server, phaseFile, 1, "phase0-template-pending");
             } else if (phase == 1) {
                 if (step == 0) {
                     var snapshot = PersonalPlotWorlds.snapshot(alice, "");
                     check(snapshot.templateReady() && !snapshot.templatePending() && ORIGINAL.equals(snapshot.activeTemplateSettings()), "Restart activated exact saved template");
-                    check(PersonalPlotWorlds.handle(alice, PersonalPlotNetwork.Action.CREATE, NEXT).endsWith("created_ready"), "Dedicated personal dimension creates live");
+                    check(PersonalPlotWorlds.handle(alice, PersonalPlotNetwork.Action.CREATE, ORIGINAL).endsWith("created_ready"), "Dedicated personal dimension creates live");
                     var level = server.getLevel(PersonalPlotWorlds.key(ALICE));
                     check(level != null && level.dimensionTypeId().equals(BuiltinDimensionTypes.OVERWORLD), "Live dimension has overworld type");
-                    check(level.getChunkSource().getGenerator() instanceof PlotChunkGenerator plot && plot.settings().equals(ORIGINAL), "Client-proposed terrain ignored; active template is authoritative");
+                    check(level.getChunkSource().getGenerator() instanceof PlotChunkGenerator plot && plot.settings().equals(ORIGINAL), "Server accepts validated personal settings");
                     check(level.getBlockState(new BlockPos(5, -64, 5)).is(Blocks.BEDROCK), "Live generated chunk bedrock is correct");
                     check(level.getBlockState(new BlockPos(5, -54, 5)).is(Blocks.LIGHT_BLUE_CONCRETE), "Live generated concrete is correct");
                     check(PersonalPlotWorlds.isRegisteredPersonalLevel(level), "Recipe dimension bridge recognizes registered personal level");
@@ -105,7 +105,7 @@ public final class PersonalPlotRuntimeChecks {
                 } else if (step == 4) {
                     var bob = player(server, BOB, "PlotAuditBob");
                     check(PersonalPlotWorlds.handle(bob, PersonalPlotNetwork.Action.CREATE, NEXT).endsWith("created_ready"), "Second player gets independent live world");
-                    check(PersonalPlotWorlds.snapshot(bob, "").settings().equals(ORIGINAL), "Pending new template does not affect current creates");
+                    check(PersonalPlotWorlds.snapshot(bob, "").settings().equals(NEXT), "Second player selects a different layout");
                     check(PersonalPlotWorlds.handle(alice, PersonalPlotNetwork.Action.CREATE, ORIGINAL).endsWith("already_owned"), "Second creation for same UUID rejected");
                     check(!Files.exists(phaseFile.resolveSibling("wireless-charger-audit-failed.txt")), "Single-block charger runtime probe did not fail");
                     check(Files.exists(phaseFile.resolveSibling("wireless-charger-audit-pass.txt")), "Single-block charger runtime probe completed");
@@ -117,8 +117,8 @@ public final class PersonalPlotRuntimeChecks {
                 check(PersonalPlotWorlds.snapshot(alice, "").settings().equals(ORIGINAL), "Existing player's terrain remains original after template update");
                 check(PersonalPlotWorlds.snapshot(alice, "").activeTemplateSettings().equals(NEXT), "Second restart activated updated template");
                 var charlie = player(server, CHARLIE, "PlotAuditCharlie");
-                check(PersonalPlotWorlds.handle(charlie, PersonalPlotNetwork.Action.CREATE, ORIGINAL).endsWith("created_ready"), "New player receives new template after restart");
-                check(PersonalPlotWorlds.snapshot(charlie, "").settings().equals(NEXT), "New template terrain applied exactly");
+                check(PersonalPlotWorlds.handle(charlie, PersonalPlotNetwork.Action.CREATE, ORIGINAL).endsWith("created_ready"), "New player chooses terrain after restart");
+                check(PersonalPlotWorlds.snapshot(charlie, "").settings().equals(ORIGINAL), "Personal choice overrides the admin default");
                 check(server.getLevel(PersonalPlotWorlds.key(ALICE)).getBlockState(new BlockPos(5, -54, 5)).is(Blocks.LIGHT_BLUE_CONCRETE), "Old personal terrain persisted unchanged");
                 var loaded = PersonalPlotStore.read(server.getWorldPath(LevelResource.ROOT));
                 check(loaded.worlds().size() == 3, "Exactly one persisted world per player UUID");

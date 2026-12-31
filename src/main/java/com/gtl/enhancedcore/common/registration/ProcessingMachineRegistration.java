@@ -71,8 +71,8 @@ public final class ProcessingMachineRegistration {
                         .where(' ', Predicates.any())
                         .build())
                 .tooltipBuilder(MachineTooltips.create("large_furnace", Map.of(
-                        "tooltip.gtl_enhancedcore.large_furnace.base_parallel", new Object[]{LargeFurnaceMachine.getBaseParallel()},
-                        "tooltip.gtl_enhancedcore.large_furnace.base_threads", new Object[]{LargeFurnaceMachine.getBaseThreads()}),
+                        "tooltip.gtl_enhancedcore.large_furnace.base_parallel", new Object[]{
+                                LargeFurnaceMachine.getBaseParallel(), LargeFurnaceMachine.getBaseThreads()}),
                         GTRecipeTypes.FURNACE_RECIPES))
                 .renderer(() -> new LargeFurnaceDoorRenderer())
                 .hasTESR(true)

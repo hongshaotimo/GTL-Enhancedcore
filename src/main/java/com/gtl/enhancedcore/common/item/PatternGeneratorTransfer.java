@@ -4,6 +4,9 @@ import appeng.api.parts.IPartHost;
 import appeng.helpers.patternprovider.PatternContainer;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
+import com.gtl.enhancedcore.common.performance.PatternBufferAccess;
+import com.gtl.enhancedcore.common.processreview.PatternLookup;
+import com.gtl.enhancedcore.common.processreview.PatternQuery;
 import dev.ftb.mods.ftbchunks.api.FTBChunksAPI;
 import dev.ftb.mods.ftbchunks.api.Protection;
 import java.util.Map;
@@ -36,7 +39,9 @@ public final class PatternGeneratorTransfer {
     private static final double DROP_RANGE = 8;
     private static final Map<ServerPlayer, Transfer> TRANSFERS = new WeakHashMap<>();
 
-    private record Target(IItemHandler inventory) {}
+    private record Target(IItemHandler inventory, PatternContainer provider) {
+        Target(PatternContainer provider) { this(provider.getTerminalPatternInventory().toItemHandler(),provider); }
+    }
 
     private static final class Transfer {
         final UUID generator;
@@ -45,7 +50,7 @@ public final class PatternGeneratorTransfer {
         final InteractionHand hand;
         final Vec3 hit;
         final WeakReference<BlockEntity> blockEntity;
-        int inserted;
+        int inserted,skipped;
         long lastTick = -1;
 
         Transfer(UUID generator, UseOnContext context) {
@@ -114,6 +119,15 @@ public final class PatternGeneratorTransfer {
         tick(player, context.getItemInHand());
     }
 
+    /** A sort may not move a target between generator ticks, even during a rescan of a large network. */
+    public static boolean writing(BlockEntity target) {
+        if (target==null || target.getLevel()==null) return false;
+        long now=target.getLevel().getGameTime();
+        for (var transfer:TRANSFERS.values())
+            if (transfer.blockEntity.get()==target && transfer.lastTick>=now-1) return true;
+        return false;
+    }
+
     public static void tick(ServerPlayer player, ItemStack tool) {
         Transfer transfer = TRANSFERS.get(player);
         if (transfer == null) return;
@@ -132,9 +146,18 @@ public final class PatternGeneratorTransfer {
         }
         Target target = target(player, transfer);
         if (target == null) { finish(player, transfer, "fill_stopped"); return; }
+        var queue = PatternGeneratorSettings.load(tool);
+        if (queue.onlyMissing) {
+            guarded(player,tool,transfer,queue,target);
+            return;
+        }
+        PatternBufferAccess.run(target.provider(), () -> transferBatch(player, tool, transfer, queue, target));
+    }
+
+    private static void transferBatch(ServerPlayer player, ItemStack tool, Transfer transfer,
+                                      PatternGeneratorSettings queue, Target target) {
         int batchSize = PER_TICK;
         int moved = 0;
-        var queue = PatternGeneratorSettings.load(tool);
         if (!queue.transferRecipes.isEmpty()) {
             var config = new PatternGeneratorSettings();
             config.applyConfiguration(queue.transferConfiguration);
@@ -197,6 +220,69 @@ public final class PatternGeneratorTransfer {
         } else if (moved < batchSize) finish(player, transfer, "fill_partial");
     }
 
+    /** Guarded fill never sweeps unrelated old inventory or drops into this network. */
+    private static void guarded(ServerPlayer player,ItemStack tool,Transfer transfer,PatternGeneratorSettings queue,Target target) {
+        var view=PatternLookup.open(player,false);
+        if (view.network().ticket()==queue.queueNetwork && view.state()==PatternQuery.Status.SCANNING) return;
+        if (player.getItemInHand(transfer.hand)!=tool || target.provider==null || !view.includes(target.provider)
+                || !queue.transferConfiguration.getBoolean("onlyMissing") || !view.writable(queue.queueNetwork)) {
+            pause(player,tool,transfer,queue);return;
+        }
+        var config=new PatternGeneratorSettings();
+        config.applyConfiguration(queue.transferConfiguration);
+        var types=PatternGeneratorRecipes.machineTypes(config.machine);
+        for(int n=0;n<PER_TICK && !queue.transferRecipes.isEmpty();n++) {
+            String id=queue.transferRecipes.getFirst();
+            try {
+                var gt=PatternLookup.resolve(player,config.recipeType,id);
+                if (gt==null || !types.contains(gt.recipeType)
+                        || !gt.recipeType.registryName.toString().equals(config.recipeType)) {
+                    pause(player,tool,transfer,queue);return;
+                }
+                var state=view.check(gt).status();
+                if (state==PatternQuery.Status.PRESENT || state==PatternQuery.Status.STORED) ++transfer.skipped;
+                else if (state==PatternQuery.Status.ABSENT) {
+                    var entry=PatternGeneratorRecipes.describe(gt);
+                    var pattern=PatternGeneratorRecipes.encode(entry,player);
+                    if (pattern.isEmpty()) { pause(player,tool,transfer,queue);return; }
+                    var existing=stock(player,transfer.generator,pattern);
+                    if (insert(target,existing.isEmpty()?pattern:existing,1)!=1) {
+                        saveQueue(player,tool,queue);finish(player,transfer,"fill_partial");return;
+                    }
+                    if (!existing.isEmpty()) existing.shrink(1);
+                    ++transfer.inserted;
+                } else { pause(player,tool,transfer,queue);return; }
+                queue.transferRecipes.removeFirst();
+                saveQueue(player,tool,queue);
+                // The provider may have synchronously changed its other slots or issued an AE refresh.
+                if (state==PatternQuery.Status.ABSENT && !queue.transferRecipes.isEmpty()) return;
+            } catch (RuntimeException changed) {
+                com.gtl.enhancedcore.GTLEnhancedcore.LOGGER.warn("Stopped guarded pattern fill {}",id,changed);
+                pause(player,tool,transfer,queue);return;
+            }
+        }
+        if (queue.transferRecipes.isEmpty()) {
+            queue.transferArmed=false;queue.queueNetwork=0;
+            saveQueue(player,tool,queue);TRANSFERS.remove(player);
+            tell(player,"network_done",transfer.inserted,transfer.skipped);
+            player.containerMenu.broadcastChanges();
+        }
+    }
+
+    private static ItemStack stock(ServerPlayer player,UUID generator,ItemStack pattern) {
+        for(int i=0;i<player.getInventory().getContainerSize();i++) {
+            var source=player.getInventory().getItem(i);
+            if (!belongs(source,generator)) continue;
+            var plain=source.copy();plain.removeTagKey(SOURCE);
+            if (ItemStack.isSameItemSameTags(pattern,plain)) return source;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static void pause(ServerPlayer player,ItemStack tool,Transfer transfer,PatternGeneratorSettings queue) {
+        queue.transferArmed=false;
+        saveQueue(player,tool,queue);finish(player,transfer,"network_paused");
+    }
     private static void saveQueue(ServerPlayer player, ItemStack tool, PatternGeneratorSettings settings) {
         if (settings.transferRecipes.isEmpty()) settings.transferConfiguration = new net.minecraft.nbt.CompoundTag();
         tool.getOrCreateTag().put(PatternGeneratorSettings.TAG, settings.write());
@@ -224,16 +310,16 @@ public final class PatternGeneratorTransfer {
         var blockEntity = transfer.blockEntity.get();
         if (blockEntity == null || !level.hasChunkAt(transfer.pos) || level.getBlockEntity(transfer.pos) != blockEntity) return null;
         var machine = MetaMachine.getMachine(level, transfer.pos);
-        if (machine instanceof PatternContainer patterns) return new Target(patterns.getTerminalPatternInventory().toItemHandler());
-        if (blockEntity instanceof PatternContainer patterns) return new Target(patterns.getTerminalPatternInventory().toItemHandler());
+        if (machine instanceof PatternContainer patterns) return new Target(patterns);
+        if (blockEntity instanceof PatternContainer patterns) return new Target(patterns);
         if (blockEntity instanceof IPartHost host) {
             var selected = host.selectPartWorld(transfer.hit);
-            if (selected.part instanceof PatternContainer patterns) return new Target(patterns.getTerminalPatternInventory().toItemHandler());
-            if (host.getPart(transfer.side) instanceof PatternContainer patterns) return new Target(patterns.getTerminalPatternInventory().toItemHandler());
+            if (selected.part instanceof PatternContainer patterns) return new Target(patterns);
+            if (host.getPart(transfer.side) instanceof PatternContainer patterns) return new Target(patterns);
         }
         var inventory = blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, transfer.side)
                 .orElseGet(() -> blockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null));
-        return inventory == null ? null : new Target(inventory);
+        return inventory == null ? null : new Target(inventory,null);
     }
 
     private static void finish(ServerPlayer player, Transfer transfer, String message) {

@@ -2,8 +2,10 @@ package com.gtl.enhancedcore.common.structure;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
@@ -44,17 +46,29 @@ public final class AggregationShell {
     }
 
     public final WorkableMultiblockMachine machine;
-    public final Vec3 origin;
-    public final AABB renderBounds;
-    final BlockPos center;
-    final AABB bounds;
+    public Vec3 origin;
+    public AABB renderBounds;
+    public Matrix4f basis;
+    BlockPos center;
+    AABB bounds;
+    private Direction front;
+    private DraconicModel.Placement placement;
+    private int[] rotation;
     private int phase;
     private double cos = 1, sin;
     boolean formed;
 
     AggregationShell(WorkableMultiblockMachine machine) {
         this.machine = machine;
-        center = CreateAggregation.center(machine.getPos());
+        orient(FormedFacing.of(machine));
+    }
+
+    private void orient(Direction direction) {
+        front = direction;
+        placement = CreateAggregation.placement(machine, direction);
+        center = placement.origin();
+        basis = placement.basis();
+        rotation = placement.halfCellRotation();
         bounds = new AABB(center).inflate(106);
         // Lights and moving tips extend past the physical shell.
         origin = Vec3.atCenterOf(center);
@@ -63,6 +77,10 @@ public final class AggregationShell {
 
     void update() {
         formed = machine.isFormed() && !machine.getHolder().self().isRemoved();
+        if (formed) {
+            Direction direction = FormedFacing.of(machine);
+            if (direction != front) orient(direction);
+        }
         if (formed && !machine.getRecipeLogic().isWorking()) return;
         // Use the level clock on both sides, including clients joining mid-cycle.
         int next = formed ? (int)(machine.getLevel().getGameTime() % 480) : 0;
@@ -76,12 +94,14 @@ public final class AggregationShell {
     public int phase() { return phase; }
 
     int mask(BlockPos pos) {
-        int x = pos.getX()-center.getX(), y = pos.getY()-center.getY(), z = pos.getZ()-center.getZ();
-        if (!formed || Math.abs(x)>106 || Math.abs(y)>106 || Math.abs(z)>106) return 0;
+        if (!formed) return 0;
+        long localCell = placement.localCell(pos);
+        int x = BlockPos.getX(localCell), y = BlockPos.getY(localCell), z = BlockPos.getZ(localCell);
+        if (Math.abs(x)>106 || Math.abs(y)>106 || Math.abs(z)>106) return 0;
         int mask = FRAME.mask(x,y,z);
         // Only the two four-block-high dial bands move. Inverse-map the queried half cells,
         // not the entire model, using the same mirrored Y rotation as the glTF track.
-        if (!(y>=41 && y<=44 || y>=-59 && y<=-56) || x*x+z*z>40*40) return mask;
+        if (!(y>=41 && y<=44 || y>=-59 && y<=-56) || x*x+z*z>40*40) return rotation[mask];
         Grid dial = y>0 ? NORTH : SOUTH;
         double s = y>0 ? sin : -sin;
         for (int bit = 0; bit < 8; bit++) {
@@ -90,6 +110,6 @@ public final class AggregationShell {
             int local = (a&1) | (bit&2) | ((b&1)<<2);
             if ((dial.mask(a>>1,y,b>>1) & (1<<local)) != 0) mask |= 1<<bit;
         }
-        return mask;
+        return rotation[mask];
     }
 }

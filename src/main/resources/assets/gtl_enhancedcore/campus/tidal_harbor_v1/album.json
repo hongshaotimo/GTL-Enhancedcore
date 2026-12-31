@@ -1,0 +1,12 @@
+[
+  {"key": "arrival", "built": false, "x": 94, "z": -174},
+  {"key": "north", "built": false, "x": 0, "z": -535},
+  {"key": "forge", "built": true, "x": 0, "z": -535},
+  {"key": "palms", "built": false, "x": 53, "z": 127},
+  {"key": "furnace", "built": true, "x": 210, "z": -31},
+  {"key": "south", "built": false, "x": 0, "z": 352},
+  {"key": "ore", "built": true, "x": 0, "z": 352},
+  {"key": "lanterns", "built": false, "x": -124, "z": -179},
+  {"key": "factory", "built": true, "x": -1181, "z": -235},
+  {"key": "sunset", "built": true, "x": -1589, "z": 658}
+]

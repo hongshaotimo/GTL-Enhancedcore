@@ -2,8 +2,8 @@
   "machine": "gtceu:engraving_laser_plant",
   "version": "ELP-1",
   "coordinates": "XYZ east/up/south. Model zero = schematic [65, 0, 57]. Add (0, -9, -55) relative to controller centre, then orient.",
-  "gridSha256": "8b7abd3d005cc0befdd009b91a8ee726d70958eb857f7c8c00af78bad3aaebcd",
-  "schematicSha256": "44367138ad7d293ad3cb40440f09426660c4f42097468c5c50f7e3b805f95b68",
+  "gridSha256": "1abcd68a978120eb0e6779fc27918e02dfaf427cf3da199b2fe9e603d64563fa",
+  "schematicSha256": "e104e0dfdcf584559599a3acfbef78482930c007ccb719130ac97f6338295d92",
   "fps": 20,
   "frames": [
     0,

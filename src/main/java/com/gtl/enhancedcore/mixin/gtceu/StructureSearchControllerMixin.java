@@ -94,7 +94,15 @@ public abstract class StructureSearchControllerMixin implements StructureSearchA
     }
 
     @Inject(method = "onStructureFormed", at = @At("RETURN"), require = 1)
-    private void enhancedcore$formationCompleted(CallbackInfo ci) { enhancedcore$backoff.formationCompleted(); }
+    private void enhancedcore$formationCompleted(CallbackInfo ci) {
+        enhancedcore$backoff.formationCompleted();
+        com.gtl.enhancedcore.common.chunk.MachineLand.changed((MultiblockControllerMachine) (Object) this);
+    }
+
+    @Inject(method = "onStructureInvalid", at = @At("RETURN"), require = 1)
+    private void enhancedcore$releaseInvalid(CallbackInfo ci) {
+        com.gtl.enhancedcore.common.chunk.MachineLand.changed((MultiblockControllerMachine) (Object) this);
+    }
 
     @Inject(method = "onRotated", at = @At("HEAD"), require = 1)
     private void enhancedcore$wakeRotation(Direction oldFacing, Direction facing, CallbackInfo ci) {

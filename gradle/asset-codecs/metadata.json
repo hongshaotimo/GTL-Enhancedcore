@@ -23,6 +23,18 @@
       },
       "path": "META-INF/jarjar/webp-0.2.0.jar",
       "isObfuscated": false
+    },
+    {
+      "identifier": {
+        "group": "com.github.bawnorton.mixinsquared",
+        "artifact": "mixinsquared-forge"
+      },
+      "version": {
+        "range": "[0.3.6-beta.1,)",
+        "artifactVersion": "0.3.6-beta.1"
+      },
+      "path": "META-INF/jarjar/mixinsquared-forge-0.3.6-beta.1.jar",
+      "isObfuscated": false
     }
   ]
 }

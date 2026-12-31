@@ -1,5 +1,8 @@
 package com.gtl.enhancedcore.common.builder;
 
+import appeng.api.stacks.AEItemKey;
+import com.gtl.enhancedcore.integration.terminal.LampPlacement;
+
 import com.gregtechceu.gtceu.api.block.IMachineBlock;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -37,8 +40,8 @@ import java.util.stream.Stream;
 /** Reads the active GT pattern without calling autoBuild or touching the controller's live match state. */
 final class BuilderPlan {
     record Target(BlockPos pos, Component name, boolean formed) {}
-    record Entry(BlockPos pos, BlockState state, Item item, TraceabilityPredicate predicate) {}
-    private record Candidate(BlockState state, Item item) {}
+    record Entry(BlockPos pos, BlockState state, Item item, TraceabilityPredicate predicate, AEItemKey material) {}
+    private record Candidate(BlockState state, Item item, AEItemKey material) {}
     private record Options(List<Candidate> body, boolean manualOnly) {}
     private static final long WORK_NANOS = 5_000_000;
 
@@ -99,7 +102,9 @@ final class BuilderPlan {
     private final List<Candidate> palette = new ArrayList<>();
     private final Map<Candidate, Integer> paletteIds = new LinkedHashMap<>();
     private final Long2ObjectOpenHashMap<IntArrayList> bySection = new Long2ObjectOpenHashMap<>();
-    final Map<Item, Integer> required = new LinkedHashMap<>();
+    final Map<Item, Integer> required = new LinkedHashMap<>(); // Visual form selection groups ordinary item types.
+    final Map<AEItemKey, Integer> materials = new LinkedHashMap<>(); // Actual debits distinguish designed lamp states.
+    private long existingState;
     private int x, y, z, scanned, nextHole, conflicts, remaining;
     private TraceabilityPredicate lastPredicate;
     private boolean ignore, solidFootprint;
@@ -184,6 +189,7 @@ final class BuilderPlan {
             }));
             bySection.computeIfAbsent(SectionPos.asLong(pos), k -> new IntArrayList()).add(index);
             required.merge(selected.item(), 1, Integer::sum);
+            materials.merge(selected.material(), 1, Integer::sum);
         }
         minima.forEach((rule, count) -> {
             if (!options(rule).manualOnly()) remaining += Math.max(0, count - match.getGlobalCount().getOrDefault(rule, 0));
@@ -207,6 +213,14 @@ final class BuilderPlan {
     // Block faces, not block centers. Includes already placed and manual-only cells, not just deliveries.
     AABB structureBounds() { return new AABB(minX, minY, minZ, maxX + 1, maxY + 1, maxZ + 1); }
 
+    boolean equivalent(BuilderPlan other) {
+        return controller==other.controller && front==other.front && up==other.up && flip==other.flip
+                && origin.equals(other.origin) && existingState==other.existingState
+                && conflicts==other.conflicts && remaining==other.remaining
+                && cells.equals(other.cells) && states.equals(other.states) && palette.equals(other.palette)
+                && java.util.Arrays.equals(layers,other.layers);
+    }
+    boolean cleanTarget() { return conflicts==0 && !controller.isFormed(); }
     int size() { return states.size(); }
     int unresolved() { return remaining + conflicts; }
 
@@ -237,7 +251,7 @@ final class BuilderPlan {
     Entry entry(int index) {
         int cell = cells.getInt(index);
         var candidate = palette.get(states.getInt(index));
-        return new Entry(position(cell), candidate.state(), candidate.item(), predicate(cell));
+        return new Entry(position(cell), candidate.state(), candidate.item(), predicate(cell), candidate.material());
     }
 
     List<BuilderWire.Ghost> ghosts(BlockPos anchor) {
@@ -278,6 +292,7 @@ final class BuilderPlan {
             if (!predicate.hasAir() && !predicate.isAir()) cells.add(scanned);
             return;
         }
+        existingState = 31*existingState + 31L*pos.asLong() + net.minecraft.world.level.block.Block.getId(match.getBlockState());
         if (!predicate.test(match)) conflicts++;
     }
 
@@ -320,7 +335,9 @@ final class BuilderPlan {
                 manualOnly = false;
                 if (key.nbtParser != null || state.isAir() || !state.getFluidState().isEmpty()) continue;
                 if (info.getItemStackForm().getItem() instanceof BlockItem item && !(item instanceof DoubleHighBlockItem)
-                        && item.getBlock() == state.getBlock()) body.add(new Candidate(state, item));
+                        && item.getBlock() == state.getBlock()) body.add(new Candidate(state, item,
+                                state.getBlock() instanceof com.gregtechceu.gtceu.common.block.LampBlock
+                                        ? AEItemKey.of(LampPlacement.returnedStack(state)) : AEItemKey.of(item)));
             }
             return new Options(body, manualOnly);
         });

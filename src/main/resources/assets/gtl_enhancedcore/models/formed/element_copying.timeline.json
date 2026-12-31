@@ -2,7 +2,7 @@
   "machine": "gtceu:element_copying",
   "version": "EC-1",
   "coordinates": "XYZ east/up/south. Model zero = schematic [34,18,9]. Add (0,12,9) relative to controller centre, then orient.",
-  "gridSha256": "50ffd6109bde7aa23203d689111213a101031f0679a48d10e31b1f880bfc7d41",
+  "gridSha256": "f875c7209bc92f9dfed0606f3fe1bdaf303b954ae96bd5a47a314eada2762910",
   "fps": 24,
   "frames": [
     0,

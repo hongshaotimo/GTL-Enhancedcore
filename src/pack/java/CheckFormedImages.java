@@ -212,6 +212,8 @@ public final class CheckFormedImages {
             System.out.printf("Verified %d run-length images%n", runs);
             System.out.printf("Verified %d mappings to %d blobs, %d decoded pixels, %d grade-1 mappings, 0 unexpected differences%n",
                     paths.size(), sources.size(), pixels, graded);
+        } finally {
+            MaterialRuns.releaseThread();
         }
     }
 }

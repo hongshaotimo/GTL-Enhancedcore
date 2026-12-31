@@ -7,9 +7,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.config.GalaxyEffectSettings;
 import com.gtl.enhancedcore.common.machine.CompressedFusionSeriesVisual;
 import com.gtl.enhancedcore.common.structure.DraconicModel;
-import com.gtl.enhancedcore.common.structure.PackedShm;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -106,13 +104,11 @@ public final class CompressedFusionSeriesRenderer {
                 throw new IOException("CFR-02 metadata does not match the active shape");
             var groups = meta.getAsJsonArray("groups");
             if (groups.size() != STAGE.length) throw new IOException("Wrong CFR batch count");
-            byte[] payload;
-            try (var raw = resources.open(GTLEnhancedcore.id("models/formed/" + NAME + ".bin.gz"))) {
-                payload = DirectSeriesMeshIntegrity.read(raw, 2_100_000, 7563406,
-                        "2068e09f2190a793fe958372e1cc7f59c5deee6ee8c0c6977c3227c3a0fa9a0a");
-            }
-            int faces = 0;
-            try (var in = PackedShm.open(new ByteArrayInputStream(payload))) {
+            resources.check();
+            DirectSeriesMeshIntegrity.read(resources.open(GTLEnhancedcore.id("models/formed/" + NAME + ".bin.gz")),
+                    2_100_000, 7563406,
+                    "2068e09f2190a793fe958372e1cc7f59c5deee6ee8c0c6977c3227c3a0fa9a0a", in -> {
+                int faces = 0;
                 if (in.readInt() != 0x53484d31 || in.readUnsignedShort() != meshes.length
                         || in.readUnsignedShort() != meshes.length || in.readUnsignedShort() != 0)
                     throw new IOException("Invalid CFR-02 SHM1 header");
@@ -126,8 +122,9 @@ public final class CompressedFusionSeriesRenderer {
                             || group.get("turns").getAsInt() != SPIN[i] || group.get("triangles").getAsInt() != triangles)
                         throw new IOException("CFR-02 batch mismatch " + i);
                 }
-                if (faces != 178264 || in.read() != -1) throw new IOException("Invalid CFR-02 trailer");
-            }
+                if (faces != 178264) throw new IOException("Invalid CFR-02 trailer");
+            });
+            resources.check();
             var tiers = cells.getAsJsonArray("stages");
             if (tiers.size() != AIR.length) throw new IOException("CFR-02 clearance count");
             var positions = new ArrayList<BlockPos>();

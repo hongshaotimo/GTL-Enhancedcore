@@ -34,10 +34,10 @@ final class PersonalPlotWorldRegression {
                 "Personal ZIP retirement hook retains Forge runtime field and close method");
         for (boolean dedicated : new boolean[] {false, true}) for (boolean owner : new boolean[] {false, true})
             for (boolean operator : new boolean[] {false, true}) for (boolean template : new boolean[] {false, true}) {
-                check(PersonalPlotPolicy.customize(dedicated, owner) == (!dedicated && owner), "Only integrated owner customizes terrain");
+                check(PersonalPlotPolicy.customize(dedicated, owner) == (dedicated || owner), "Dedicated players and integrated owner customize terrain");
                 check(PersonalPlotPolicy.editTemplate(dedicated, operator) == (dedicated && operator), "Only dedicated OP edits template");
                 check(!PersonalPlotPolicy.create(dedicated, owner, template, true), "Already-owned world always denies another creation");
-                check(PersonalPlotPolicy.create(dedicated, owner, template, false) == (dedicated ? template : owner), "LAN guest cannot create; dedicated player needs active template");
+                check(PersonalPlotPolicy.create(dedicated, owner, template, false) == (dedicated || owner), "No template required, LAN guest denied");
                 for (boolean self : new boolean[] {false, true})
                     check(PersonalPlotPolicy.manageOwner(dedicated, owner, operator, self) == (dedicated ? self || operator : owner && self),
                             "Dedicated players manage self, OP manages others; integrated owner only manages self");

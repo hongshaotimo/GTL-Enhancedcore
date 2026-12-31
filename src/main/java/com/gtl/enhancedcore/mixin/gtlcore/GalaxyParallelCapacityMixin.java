@@ -1,4 +1,6 @@
 package com.gtl.enhancedcore.mixin.gtlcore;
+
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
@@ -14,7 +16,7 @@ public abstract class GalaxyParallelCapacityMixin {
     @ModifyVariable(method="getRecipe",at=@At(value="STORE",ordinal=0),ordinal=1,require=1)
     private long galaxy$capacity(long original) {
         var machine = (WorkableElectricMultiblockMachine)((RecipeLogic)(Object)this).getMachine();
-        if (!GalaxyLinks.active(machine)) return original;
+        if (!GalaxyLinks.active(machine) && ThreadHatches.extra(machine) == 0) return original;
         return GalaxyLinks.unlimited(machine) ? (long)Integer.MAX_VALUE * Integer.MAX_VALUE
                 : (long)((org.gtlcore.gtlcore.api.machine.multiblock.ParallelMachine)machine).getMaxParallel()
                         * GalaxyLinks.nativeMultipleRecipeThreads(machine);

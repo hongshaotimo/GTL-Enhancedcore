@@ -81,11 +81,24 @@ public final class IvCancellation {
             collect(returns, state.cancelledJobs, start, attempts);
             if (returns.size() < attempts) collect(returns, state.cancelledJobs, 0, attempts);
         }
+        var refundHost = total == 0 ? null :
+                com.gtl.enhancedcore.common.faulthistory.FaultSignals.refundController(buffer);
         for (var item : returns) {
+            if(!com.gtl.enhancedcore.common.production.StockControl.sameNetwork(buffer,item.job)){
+                com.gtl.enhancedcore.common.faulthistory.FaultSignals.refundRoute(refundHost,buffer,item.job,true,true);
+                continue;
+            }
             long offered=item.stock.get(item.key);
             long inserted=StorageHelper.poweredInsert(grid.getEnergyService(),grid.getStorageService().getInventory(),item.key,offered,IActionSource.ofMachine(buffer));
             if(inserted<0 || inserted>offered)throw new IllegalStateException("Invalid ME refund amount");
+            com.gtl.enhancedcore.common.faulthistory.FaultSignals.refund(
+                    refundHost,buffer,item.job,item.key,offered,inserted,item.stock==item.job.refunds);
             if(inserted==0)continue;
+            if(item.stock==item.job.pending) {
+                long product=item.job.deliveredProduct(item.key,inserted);
+                if(product>0&&com.gtl.enhancedcore.common.production.ProductionMeter.watching())
+                    com.gtl.enhancedcore.common.production.ProductionMeter.delivered(IvBuffers.controller(buffer),item.job.id,item.key,product);
+            } else com.gtl.enhancedcore.common.materialtrace.MaterialEvents.delivered(item.job, item.key, 0, 0, inserted);
             if(inserted==offered)item.stock.remove(item.key);else item.stock.put(item.key,offered-inserted);
             buffer.markDirty();IvTaskLog.event(buffer,item.job,item.stock==item.job.refunds?"REFUND":"OUTPUT","OK",
                     "key",item.key.toTagGeneric().toString(),"offered",offered,"inserted",inserted,"left",offered-inserted);
@@ -93,6 +106,8 @@ public final class IvCancellation {
         state.returnCursor = total == 0 ? 0 : (start + attempts) % total;
         Set<IvJob> drained = null;
         for(var job : state.cancelledJobs) {
+            if (!online && (!job.pending.isEmpty() || !job.refunds.isEmpty()))
+                com.gtl.enhancedcore.common.faulthistory.FaultSignals.refundRoute(refundHost,buffer,job,grid!=null,false);
             // Completed output must also drain after controller removal or while it is switched off.
             if(job.pending.isEmpty() && job.pendingOperations>0){
                 job.deliveredOperations=Math.addExact(job.deliveredOperations,job.pendingOperations);

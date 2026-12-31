@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.item;
 
 import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import com.gtl.enhancedcore.common.world.campus.CampusDeviceBlocks;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.campus.CampusTeleportNetwork;
@@ -97,7 +98,9 @@ public final class PortableCentralTeleporterItem extends Item {
         tooltip.add(Component.translatable("item.gtl_enhancedcore.portable_central_teleporter.limit").withStyle(ChatFormatting.WHITE));
         tooltip.add(Component.translatable("item.gtl_enhancedcore.portable_central_teleporter.navigation").withStyle(ChatFormatting.WHITE));
         Binding binding = binding(stack);
-        tooltip.add(Component.translatable("item.gtl_enhancedcore.portable_central_teleporter." + (binding == null ? "unbound" : "bound"),
-                binding == null ? "" : binding.dimension().toString()).withStyle(ChatFormatting.GRAY));
+        if (binding != null) tooltip.add(Component.translatable(
+                "item.gtl_enhancedcore.portable_central_teleporter.bound", binding.dimension().toString())
+                .withStyle(ChatFormatting.WHITE));
+        PlayerTooltipStyles.appendCredit(tooltip);
     }
 }

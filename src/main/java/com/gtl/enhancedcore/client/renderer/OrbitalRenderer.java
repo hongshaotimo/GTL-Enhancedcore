@@ -47,7 +47,7 @@ public final class OrbitalRenderer {
             Spec.SAMPLER,new Asset(Spec.SAMPLER.id,new OrbitalModel.Inventory(3,1,2,5484),true),
             Spec.GREENHOUSE,new Asset(Spec.GREENHOUSE.id,new OrbitalModel.Inventory(15,9,6,14766),true),
             Spec.CHEMICAL,new Asset(Spec.CHEMICAL.id,new OrbitalModel.Inventory(17,13,4,16328),true));
-    private static final Asset WINGS=new Asset(GTLEnhancedcore.id("astral_wings"),new OrbitalModel.Inventory(13,1,12,73952));
+    private static final Asset WINGS=new Asset(GTLEnhancedcore.id("astral_wings"),new OrbitalModel.Inventory(13,1,12,83584));
     private static final Map<OrbitalMachineShell, FissionLight> FISSION_LIGHT = new java.util.WeakHashMap<>();
     private static final int[][][] FISSION_PROBES = {{{0,10,-1}}, {{0,10,9}}, {{-7,7,4},{7,7,4}}, {{0,13,4}}};
     private static final int[][][] SAMPLER_PROBES = {{{0,4,1}}, {{0,6,9}}, {{-2,4,2},{2,4,2}}, {{0,13,4}}};
@@ -447,15 +447,21 @@ public final class OrbitalRenderer {
         WINGS.model.prepareWings(wings);
         // Per draw, including deferred and quality=0. Nothing here changes machine shaders.
         for (int side=-1;side<=1;side+=2) {
-            var c=wings.pose(side,0).curve();
-            WINGS.shader.safeGetUniform(side<0 ? "FlightL" : "FlightR").set(
-                    (float)c.lift(), (float)c.wrist(), (float)c.gather(), (float)c.sweep());
+            for (int fan=0; fan<AstralFlightRig.FANS; fan++) {
+                var c=wings.pose(side,fan).curve();
+                String uniform = fan==0 ? (side<0 ? "FlightL" : "FlightR")
+                        : fan==1 ? (side<0 ? "SparL" : "SparR") : (side<0 ? "TailL" : "TailR");
+                WINGS.shader.safeGetUniform(uniform).set(
+                        (float)c.lift(), (float)c.wrist(), (float)c.sweep(), (float)c.spread());
+            }
         }
+        WINGS.shader.safeGetUniform("FlightState").set((float)wings.motion.glide(),
+                (float)wings.motion.pulse(), (float)wings.motion.open(), (float)wings.motion.boost());
         int quality=GalaxyEffectSettings.quality();
         double open=wings.motion.open(), age=Math.max(0., wings.motion.clock());
         boolean glow=quality>0 && open>.025;
         double unfurl=4.*open*(1.-open);
         WINGS.draw(scope, view, normal, projection, light, quality, quality>0 ? (float) (age * 1.2 % 192) : 0f,
-                glow ? 5 : 1, (float)(open*(1.+1.12*unfurl*unfurl)));
+                glow ? 5 : 1, (float)(open*(1.+.62*unfurl*unfurl)));
     }
 }

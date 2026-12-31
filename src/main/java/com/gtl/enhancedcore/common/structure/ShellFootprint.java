@@ -28,7 +28,7 @@ record ShellFootprint(String resource, BlockPos controller, BlockPos x, BlockPos
         var pattern = (BlockPatternAccessor)source;
         var rows = pattern.gtlEnhancedcore$getBlockMatches();
         var offset = pattern.enhanced$getCenterOffset();
-        var front = m.getFrontFacing();
+        var front = FormedFacing.of(m);
         var up = m.getUpwardsFacing();
         boolean flip = m.isFlipped();
         var p = m.getPos().immutable();

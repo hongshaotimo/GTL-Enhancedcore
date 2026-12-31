@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class IvNativeParallelMixin {
     @ModifyVariable(method = "getMaxRecipeMultiplier", at = @At("HEAD"), argsOnly = true, require = 1)
     private static int galaxy$reserveCandidate(int limit) {
-        return com.gtl.enhancedcore.common.recipe.GalaxyRecipeBatch.preparingIndependent() ? Math.min(1, limit) : limit;
+        return com.gtl.enhancedcore.common.recipe.GalaxyRecipeBatch.preparationLimit(limit);
     }
     @Redirect(method = "doParallelRecipes", at = @At(value = "INVOKE",
             target = "Lorg/gtlcore/gtlcore/api/recipe/IParallelLogic;getRecipeOutputChance(Lcom/gregtechceu/gtceu/api/capability/recipe/IRecipeCapabilityHolder;Lcom/gregtechceu/gtceu/api/recipe/GTRecipe;)Lcom/gregtechceu/gtceu/api/recipe/GTRecipe;"))

@@ -67,10 +67,11 @@ public final class FusionSeriesPattern {
         // Count the same I/E predicates globally. The union only finds possible input locations;
         // validateStage reproduces getBlockRange separately for the actual stage, never the unlocked one.
         var shell = Predicates.blocks(Stock.SHELL);
-        var inputs = PartAbility.INPUT_ENERGY.getBlockRange(GTValues.LuV, GTValues.UEV).toArray(Block[]::new);
+        var inputs = new java.util.ArrayList<>(PartAbility.INPUT_ENERGY.getBlockRange(GTValues.LuV, GTValues.UEV));
+        if (SocketIds.ADAPTIVE != null && !SocketIds.ADAPTIVE.defaultBlockState().isAir()) inputs.add(SocketIds.ADAPTIVE);
         return factory.where('S', Predicates.controller(Predicates.blocks(new IMachineBlock[]{definition.get()})))
                 .where('G', Predicates.blocks(requiredBlockBlock("gtceu:fusion_glass")).or(shell))
-                .where('E', shell.or(Predicates.blocks(inputs).setMinGlobalLimited(1).setPreviewCount(16)))
+                .where('E', shell.or(Predicates.blocks(inputs.toArray(Block[]::new)).setMinGlobalLimited(1).setPreviewCount(16)))
                 .where('I', shell.or(Predicates.abilities(PartAbility.IMPORT_FLUIDS).setMinGlobalLimited(2)))
                 .where('O', shell.or(Predicates.abilities(PartAbility.EXPORT_FLUIDS)))
                 .build();
@@ -94,7 +95,31 @@ public final class FusionSeriesPattern {
         return (char) Layout.DATA.symbol(codec.column(packed), codec.row(packed), PACKED_DEPTH.applyAsInt(packed));
     }
 
+    // Only the input block is eligible: the differently registered adaptive laser is not an energy socket.
+    private static final class SocketIds {
+        static final Block ADAPTIVE = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getValue(
+                new net.minecraft.resources.ResourceLocation("gtmadvancedhatch", "adaptive_net_energy_input_hatch"));
+    }
+
+    // Load the optional hatch class only after its exact registered block has matched.
+    private static final class AdaptiveGrant {
+        static boolean accepts(com.gregtechceu.gtceu.api.machine.MetaMachine machine, int minimum) {
+            if (!(machine instanceof com.xingmot.gtmadvancedhatch.common.machines.adaptivehatch.AdaptiveNetEnergyHatchPartMachine hatch))
+                return false;
+            int tier = hatch.getTier();
+            // Both supported hatch versions reset the granted tier to ULV when disconnected.
+            // Do not link the newer grantedAmount() method; fix10 does not export it.
+            return hatch.getNet_uuid() != null && hatch.getFrequency() != 0
+                    && tier >= minimum && tier <= maxInputTier(minimum)
+                    && hatch.energyContainer.getInputVoltage() >= GTValues.V[minimum]
+                    && hatch.energyContainer.getInputAmperage() > 0;
+        }
+    }
+
     private static final class Sockets {
+        static final java.util.List<Set<Block>> ALLOWED = java.util.stream.IntStream.rangeClosed(GTValues.LuV, GTValues.UEV)
+                .mapToObj(t -> FusionGridSockets.withEquivalents(PartAbility.INPUT_ENERGY.getBlockRange(t, maxInputTier(t))))
+                .toList();
         static final int[] ENERGY = Arrays.stream(layout().cells(0)).filter(c -> symbol(c) == 'E').toArray();
     }
 
@@ -127,7 +152,7 @@ public final class FusionSeriesPattern {
 
     public static boolean acceptsEnergy(FusionSeriesMachine machine, int stage, boolean flipped) {
         int voltage = GTValues.LuV + stage - 1;
-        var allowed = Set.copyOf(PartAbility.INPUT_ENERGY.getBlockRange(voltage, maxInputTier(voltage)));
+        var allowed = Sockets.ALLOWED.get(stage - 1);
         var level = machine.getLevel();
         boolean found = false;
         for (int cell : Sockets.ENERGY) {
@@ -135,7 +160,10 @@ public final class FusionSeriesPattern {
             if (!level.hasChunkAt(pos)) return false;
             var block = level.getBlockState(pos).getBlock();
             if (block == Stock.SHELL) continue;
-            if (!allowed.contains(block)) return false;
+            if (block == SocketIds.ADAPTIVE && !block.defaultBlockState().isAir()) {
+                // This hatch has one registry ID; its real tier comes from the connected terminal.
+                if (!AdaptiveGrant.accepts(com.gregtechceu.gtceu.api.machine.MetaMachine.getMachine(level, pos),voltage)) return false;
+            } else if (!allowed.contains(block)) return false;
             found = true;
         }
         return found;

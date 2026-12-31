@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.recipe.iv;
 
 import appeng.api.networking.crafting.ICraftingProvider;
+import com.gtl.enhancedcore.common.performance.PatternBufferAccess;
 import net.minecraft.nbt.CompoundTag;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEPatternBufferPartMachine;
 
@@ -13,31 +14,63 @@ public final class IvBufferTransfer {
         return state != null && (state.dedicated() || !state.jobs.isEmpty() || IvBuffers.isolated(buffer));
     }
 
-    public static boolean allowCut(MEPatternBufferPartMachine buffer) {
-        if (!guarded(buffer)) return true;
+    /** A running job keeps the pattern it was accepted against, even if the visible slot changes. */
+    public static void beforePatternChange(MEPatternBufferPartMachine buffer, int slot) {
         IvBufferState state = IvBuffers.state(buffer);
-        if (!idle(buffer, state) || !buffer.getBoundProxyPositions().isEmpty() || emptySlotCatalysts(buffer)
-                || extraCircuitStock(buffer))
-            return reject(buffer, state, "CUT", "gtl_enhancedcore.diagnostic.iv_cut");
-        return true;
+        if (state == null || state.jobs.isEmpty() || buffer.isRemote()) return;
+        CompoundTag edited = null;
+        boolean empty = false;
+        for (IvJob job : state.jobs) {
+            if (job.slot != slot) continue;
+            if (edited == null) {
+                var stack = buffer.getPatternInventory().getStackInSlot(slot);
+                empty = stack.isEmpty();
+                edited = stack.save(new CompoundTag());
+            }
+            if (job.pattern.equals(edited)) continue;
+            state.message = "gtl_enhancedcore.diagnostic.iv_pattern_snapshot";
+            com.gtl.enhancedcore.common.faulthistory.FaultSignals.pattern(buffer, job, empty);
+            IvTaskLog.event(buffer, job, "EDIT_PATTERN", "SNAPSHOT_RETAINED", "reason", state.message);
+            buffer.markDirty();
+        }
+    }
+
+    public static boolean allowCut(MEPatternBufferPartMachine buffer) {
+        return cutBlocker(buffer) == null;
+    }
+
+    /** Shared by cutting and the native packing tape. Null means no IV restriction applies. */
+    public static String cutBlocker(MEPatternBufferPartMachine buffer) {
+        if (!guarded(buffer)) return null;
+        IvBufferState state = IvBuffers.state(buffer);
+        String reason = busyReason(buffer, state);
+        if (reason == null && !buffer.getBoundProxyPositions().isEmpty())
+            reason = "gtl_enhancedcore.diagnostic.iv_pack.proxies";
+        if (reason == null && (emptySlotCatalysts(buffer) || extraCircuitStock(buffer)))
+            reason = "gtl_enhancedcore.diagnostic.iv_pack.catalysts";
+        if (reason != null) reject(buffer, state, "CUT", "gtl_enhancedcore.diagnostic.iv_cut");
+        return reason;
     }
 
     public static boolean allowPaste(MEPatternBufferPartMachine buffer, CompoundTag payload) {
         if (!guarded(buffer)) return true;
         IvBufferState state = IvBuffers.state(buffer);
         // Upstream replaces the entire shared storage; never overwrite existing physical contents.
-        if (!idle(buffer, state) || !buffer.getBoundProxyPositions().isEmpty()
+        if (busyReason(buffer, state) != null || !buffer.getBoundProxyPositions().isEmpty()
                 || payload.getLongArray("proxies").length != 0 || payload.contains(IvBuffers.SAVE_KEY)
                 || sharedStock(buffer) || emptySlotCatalysts(buffer))
             return reject(buffer, state, "PASTE", "gtl_enhancedcore.diagnostic.iv_paste");
         return true;
     }
 
-    private static boolean idle(MEPatternBufferPartMachine buffer, IvBufferState state) {
-        if (!state.healthy() || !state.jobs.isEmpty() || !buffer.getBuffer().isEmpty()) return false;
+    private static String busyReason(MEPatternBufferPartMachine buffer, IvBufferState state) {
+        if (!state.healthy()) return "gtl_enhancedcore.diagnostic.iv_pack.invalid";
+        if (!state.jobs.isEmpty()) return "gtl_enhancedcore.diagnostic.iv_pack.jobs";
+        if (PatternBufferAccess.hasPendingOutputs(buffer)) return "gtl_enhancedcore.diagnostic.iv_pack.outputs";
         for (Object slot : buffer.getInternalInventory())
-            if (!(slot instanceof IvSlotAccess access) || access.iv$hasStock()) return false;
-        return true;
+            if (!(slot instanceof IvSlotAccess access) || access.iv$hasStock())
+                return "gtl_enhancedcore.diagnostic.iv_pack.inputs";
+        return null;
     }
 
     private static boolean sharedStock(MEPatternBufferPartMachine buffer) {
@@ -81,8 +114,11 @@ public final class IvBufferTransfer {
         if (!guarded(buffer) || toolTag.getCompound("cut").isEmpty()) return;
         // cutToTag uses setItemDirect and does not rebuild the provider's published pattern map.
         IvBufferMethods methods = (IvBufferMethods) buffer;
-        for (int i = 0; i < buffer.getPatternInventory().getSlots(); i++) methods.iv$patternChanged(i);
-        methods.iv$refreshPatterns();
+        PatternBufferAccess.run(buffer, () -> {
+            int count = PatternBufferAccess.usableSlots(buffer);
+            for (int i = 0; i < count; i++) methods.iv$patternChanged(i);
+            methods.iv$refreshPatterns();
+        });
         ICraftingProvider.requestUpdate(buffer.getMainNode());
         IvTaskLog.event(buffer, null, "CUT", "OK", "tasks", 0);
     }

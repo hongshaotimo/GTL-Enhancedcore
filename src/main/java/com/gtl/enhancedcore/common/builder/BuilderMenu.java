@@ -14,7 +14,7 @@ import java.util.UUID;
 public final class BuilderMenu extends AbstractContainerMenu {
     public static final int SCAN = 1, RUN = 2, CANCEL = 3, PREVIEW = 4, SLOWER = 6, FASTER = 7,
             BIND = 8, UNBIND = 9, COLLECT = 10, PREV = 11, NEXT = 12, ME_OPEN = 13, ME_PREV = 14, ME_NEXT = 15, ME_CLEAR = 16,
-            ME_REFRESH = 17, ROW = 20, ROWS = 5, FORM_BASE = 32;
+            ME_REFRESH = 17, RESTOCK = 18, ROW = 20, ROWS = 5, FORM_BASE = 32;
 
     public final BlockPos pos;
     private final BuilderBlockEntity builder;
@@ -47,6 +47,10 @@ public final class BuilderMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player player, int button) {
         if (!(player instanceof ServerPlayer server) || !stillValid(player)) return false;
+        if (button == RESTOCK) {
+            builder.restock(server);
+            return true;
+        }
         if (button >= ME_OPEN && button <= ME_REFRESH) {
             if (!builder.configurable() || button != ME_OPEN && choices == null) return false;
             if (button == ME_CLEAR) builder.wireless(server, null);

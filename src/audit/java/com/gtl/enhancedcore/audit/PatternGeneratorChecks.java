@@ -166,6 +166,8 @@ public final class PatternGeneratorChecks {
             var widget = widget(player, settings);
             check((int) field(widget, "count") == 3, "Any-circuit preview includes none, 1 and 32");
             action(widget, 102, buffer -> buffer.writeVarInt(0));
+            check((int) field(widget, "count") == 0, "Configuration zero skips recipes without a circuit");
+            action(widget, 102, buffer -> buffer.writeVarInt(com.gtl.enhancedcore.common.item.PatternGeneratorFilter.NO_CIRCUIT));
             check((int) field(widget, "count") == 1, "No-circuit preview is not any-circuit");
             action(widget, 102, buffer -> buffer.writeVarInt(32));
             check((int) field(widget, "count") == 1, "Circuit 32 preview finds its recipe");

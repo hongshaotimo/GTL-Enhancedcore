@@ -10,15 +10,24 @@ import net.minecraft.resources.ResourceLocation;
 
 /** One accepted AE dispatch, including all smart-multiplied operations. Owned only by its buffer. */
 public final class IvJob {
+    /** Optional dispatch provenance. Never consulted by admission, accounting or payment. */
+    public com.gtl.enhancedcore.common.ordertrace.DispatchReceipt trace;
+    public net.minecraft.network.chat.Component waitingDetail;
     public final UUID id;
     public final int slot;
     public final GTRecipe recipe;
     public final CompoundTag pattern;
+    /** Set only by the server-local stock controller. Never inferred from player pattern NBT. */
+    public UUID producer;
+    public UUID rule;
+    public UUID networkOwner;
     public boolean ivGalaxy;
     public BigInteger ivGalaxyEUt = BigInteger.ZERO;
     public final Map<AEKey, Long> inventory;
     public final Map<AEKey, Long> virtual;
     public final Map<AEKey, Long> pending = new LinkedHashMap<>();
+    // Provenance only. These counts are ALREADY included in pending and never inserted separately.
+    private final Map<AEKey, Long> unusedInputs = new LinkedHashMap<>();
     public final Map<AEKey, Long> completion = new LinkedHashMap<>();
     public long remaining;
     public long totalOperations;
@@ -97,11 +106,31 @@ public final class IvJob {
         Map<AEKey,Long> output = new LinkedHashMap<>(completion);
         if (remaining == 0) inventory.forEach((key,count)->output.merge(key,count,Math::addExact));
         completedOperations = Math.addExact(completedOperations, parallel);
+        if (trace != null) trace.completed();
         pendingOperations = parallel;
         pending.putAll(output); completion.clear(); parallel=0;
         nativeComputation.reset();
-        if (remaining == 0) inventory.clear();
+        if (remaining == 0) {
+            unusedInputs.putAll(inventory);
+            inventory.clear();
+        }
         validateAccounting();
+        com.gtl.enhancedcore.common.materialtrace.MaterialEvents.completed(this);
+    }
+    public long pendingProduct(AEKey key) {
+        return pending.getOrDefault(key, 0L) - unusedInputs.getOrDefault(key, 0L);
+    }
+    /** Called after a successful transfer, before decrementing pending. Allocate product first. */
+    long deliveredProduct(AEKey key, long inserted) {
+        long product = Math.min(pendingProduct(key), inserted);
+        if (inserted > product) {
+            long left = unusedInputs.getOrDefault(key, 0L) - (inserted - product);
+            if (left > 0) unusedInputs.put(key, left);
+            else unusedInputs.remove(key);
+        }
+        if (trace != null && product > 0) trace.delivered(key, product);
+        com.gtl.enhancedcore.common.materialtrace.MaterialEvents.delivered(this, key, product, inserted - product, 0);
+        return product;
     }
     public void validateAccounting() {
         if (remaining < 0 || parallel < 0 || completedOperations < 0 || deliveredOperations < 0 || pendingOperations < 0
@@ -112,12 +141,17 @@ public final class IvJob {
 
     public CompoundTag save() {
         CompoundTag tag = new CompoundTag();
+        if(producer!=null){
+            tag.putUUID("producer",producer);tag.putUUID("rule",rule);tag.putUUID("networkOwner",networkOwner);
+        }
+        if (trace != null) trace.save(tag);
         tag.putUUID("id", id); tag.putInt("slot", slot);
         tag.putBoolean("ivGalaxy", ivGalaxy); tag.putString("ivGalaxyEUt", ivGalaxyEUt.toString());
         tag.put("recipe", GTRecipeSerializer.CODEC.encodeStart(NbtOps.INSTANCE, recipe).getOrThrow(false, ignored -> {}));
         tag.putString("recipeId", recipe.id.toString()); tag.put("pattern", pattern.copy());
         tag.put("input", saveStock(inventory)); tag.put("virtual", saveStock(virtual));
         tag.put("pending", saveStock(pending)); tag.put("completion", saveStock(completion));
+        if (!unusedInputs.isEmpty()) tag.put("unusedInputs", saveStock(unusedInputs));
         tag.putLong("remaining", remaining); tag.putLong("parallel", parallel); tag.putLong("eut", eut);
         tag.putLong("totalOperations", totalOperations); tag.putLong("completedOperations", completedOperations);
         tag.putLong("deliveredOperations", deliveredOperations); tag.putLong("pendingOperations", pendingOperations);
@@ -160,10 +194,17 @@ public final class IvJob {
         recipe.id = new ResourceLocation(tag.getString("recipeId"));
         IvJob job = new IvJob(tag.getUUID("id"), tag.getInt("slot"), recipe, tag.getCompound("pattern"),
                 loadStockField(tag, "input"), loadStockField(tag, "virtual"), tag.getLong("remaining"));
+        if(tag.contains("producer")){
+            job.producer=tag.getUUID("producer");job.rule=tag.getUUID("rule");job.networkOwner=tag.getUUID("networkOwner");
+        }
+        job.trace = com.gtl.enhancedcore.common.ordertrace.DispatchReceipt.read(tag);
         job.ivGalaxy = tag.getBoolean("ivGalaxy");
         job.ivGalaxyEUt = tag.contains("ivGalaxyEUt") ? new BigInteger(tag.getString("ivGalaxyEUt")) : BigInteger.ZERO;
         if (job.ivGalaxyEUt.signum() < 0) throw new IllegalArgumentException("Invalid stellar IV rate");
         job.pending.putAll(loadStockField(tag, "pending"));
+        job.unusedInputs.putAll(loadStockField(tag, "unusedInputs"));
+        for (AEKey key : job.unusedInputs.keySet()) if (job.pendingProduct(key) < 0)
+            throw new IllegalArgumentException("Excess isolated input return");
         job.completion.putAll(loadStockField(tag, "completion"));
         job.parallel = tag.getLong("parallel"); job.eut = tag.getLong("eut");
         job.cancelled=tag.getBoolean("cancelled"); job.cancelledOperations=tag.getLong("cancelledOperations");

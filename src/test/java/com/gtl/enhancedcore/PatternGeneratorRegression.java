@@ -19,6 +19,11 @@ public final class PatternGeneratorRegression {
 
     public static int run() {
         checks = 0;
+        int none = PatternGeneratorFilter.NO_CIRCUIT;
+        check(PatternGeneratorFilter.matchesCircuit(none, none) && PatternGeneratorFilter.matchesCircuit(-1, none),
+                "An unprogrammed recipe is included by Any and No Circuit");
+        check(!PatternGeneratorFilter.matchesCircuit(0, none) && !PatternGeneratorFilter.matchesCircuit(none, 0),
+                "A programmed circuit 0 and an unprogrammed recipe are distinct");
         for (int actual = 0; actual <= 32; actual++) {
             check(PatternGeneratorFilter.matchesCircuit(-1, actual), "Any circuit includes all configurations");
             for (int selection = 0; selection <= 32; selection++)

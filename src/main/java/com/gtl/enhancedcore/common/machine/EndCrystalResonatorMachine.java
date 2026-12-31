@@ -8,6 +8,7 @@ import com.gregtechceu.gtceu.api.machine.TieredEnergyMachine;
 import com.gregtechceu.gtceu.api.machine.feature.IMachineLife;
 import com.gregtechceu.gtceu.api.machine.trait.NotifiableEnergyContainer;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
+import com.lowdragmc.lowdraglib.syncdata.annotation.DescSynced;
 import com.lowdragmc.lowdraglib.syncdata.annotation.Persisted;
 import com.lowdragmc.lowdraglib.syncdata.field.ManagedFieldHolder;
 
@@ -60,6 +61,7 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
     private TickableSubscription energySubscription;
     @Persisted
     private int wirelessFlushTicks;
+    @DescSynced
     private boolean crystalPresent;
 
     public EndCrystalResonatorMachine(@NotNull IMachineBlockEntity holder, int tier, Object... args) {
@@ -192,6 +194,10 @@ public class EndCrystalResonatorMachine extends TieredEnergyMachine implements I
 
     public long getAccumulatedEU() {
         return this.accumulatedEU;
+    }
+
+    public boolean isResonating() {
+        return crystalPresent;
     }
 
     @Nullable

@@ -1,0 +1,16 @@
+{
+  "M015": {"key": "block.gtceu.rare_earth_centrifugal", "bounds": [-2, -2, 0, 2, 2, 4]},
+  "M078": {"key": "block.gtceu.implosion_compressor", "bounds": [-1, -1, 0, 1, 1, 2]},
+  "M079": {"key": "block.gtceu.large_electromagnet", "bounds": [-2, -1, 0, 2, 1, 3]},
+  "M080": {"key": "block.gtceu.large_wiremill", "bounds": [-3, -1, 0, 1, 1, 2]},
+  "M103": {"key": "block.gtceu.cracker", "bounds": [-2, -1, 0, 2, 1, 2]},
+  "M104": {"key": "block.gtceu.dissolving_tank", "bounds": [-2, -1, 0, 2, 3, 4]},
+  "M118": {"key": "block.gtceu.vacuum_drying_furnace", "bounds": [-1, 0, 0, 1, 4, 2]},
+  "M159": {"key": "block.gtceu.hyper_reactor", "bounds": [-2, 0, 0, 2, 4, 4]},
+  "M218": {"key": "block.gtceu.data_bank", "bounds": [-2, -1, 0, 2, 1, 2]},
+  "M220": {"key": "block.gtceu.network_switch", "bounds": [-1, -1, 0, 1, 1, 2]},
+  "M252": {"key": "block.gtceu.block_conversion_room", "bounds": [-3, -7, -3, 3, 0, 3]},
+  "M253": {"key": "block.gtceu.large_block_conversion_room", "bounds": [-5, -9, -5, 5, 0, 5]},
+  "M254": {"key": "block.gtceu.matter_fabricator", "bounds": [-2, -2, 0, 2, 2, 4]},
+  "M257": {"key": "block.gtceu.dragon_egg_copier", "bounds": [-1, -1, 0, 1, 1, 2]}
+}

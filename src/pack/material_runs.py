@@ -2,13 +2,14 @@
 
 A plane starts at its first sample. Tokens give the gap to the next change and
 the signed byte delta, followed by a zero change just past the last pixel.
-The decoder compares the full encoded digest before opening the Zstd frame.
+The decoder compares the full encoded digest before opening the zlib stream.
+The runtime reader reuses an Inflater across maps, including the first scene.
 """
 from io import BytesIO
 from struct import pack
 
 from PIL import Image
-import zstandard
+import zlib
 
 LIMIT = 262144
 
@@ -59,6 +60,6 @@ def encode(raw):
                     return None
         if not varying:
             return None
-        header = pack('>4sHH5B', b'RLE1', w, h, *rgba.getpixel((0, 0)), varying)
-        frame = zstandard.ZstdCompressor(level=19, write_content_size=True).compress(tokens)
+        header = pack('>4sHH5B', b'RLE2', w, h, *rgba.getpixel((0, 0)), varying)
+        frame = zlib.compress(tokens, 9)
         return header + frame if len(header) + len(frame) < min(len(raw), 131072) else None

@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.gtladditions;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks;
@@ -20,7 +22,7 @@ public abstract class GalaxyMutableModeMixin implements com.gtl.enhancedcore.com
         var machine = ((MutableRecipesLogic<?>)(Object)this).getMachine();
         return GalaxyLinks.temporaryNativeModeAllowed(
                 com.gtl.enhancedcore.common.recipe.iv.IvMachineScope.crossRecipeEnabled(machine))
-                && GalaxyLinks.crossRecipeEnabledByConnection(machine);
+                && (ThreadHatches.extra(machine) > 0 || GalaxyLinks.crossRecipeEnabledByConnection(machine));
     }
     @ModifyExpressionValue(method="findAndHandleRecipe",at=@At(value="FIELD",target="Lcom/gtladd/gtladditions/api/machine/logic/MutableRecipesLogic;useMultipleRecipes:Z"),require=1)
     private boolean galaxy$startMode(boolean original) {

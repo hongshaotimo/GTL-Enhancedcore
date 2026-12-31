@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.common.machine;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
@@ -48,7 +50,7 @@ public final class StarCoreStripperMachine extends GTLAddWorkableElectricParalle
         }
 
         @Override public int getMultipleThreads() {
-            return CROSS_RECIPE_THREADS;
+            return ThreadHatches.add(getMachine(), CROSS_RECIPE_THREADS);
         }
     }
 

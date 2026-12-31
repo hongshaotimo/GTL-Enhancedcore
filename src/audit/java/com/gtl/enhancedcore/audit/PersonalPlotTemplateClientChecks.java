@@ -3,7 +3,9 @@ package com.gtl.enhancedcore.audit;
 import com.google.gson.GsonBuilder;
 import com.gtl.enhancedcore.client.plot.CreateWorldPlotScreen;
 import com.gtl.enhancedcore.client.plot.PlotPresetShareScreen;
+import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.plot.CampusPresetRegistry;
+import com.gtl.enhancedcore.common.world.plot.FileCampus;
 import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
@@ -30,8 +32,11 @@ public final class PersonalPlotTemplateClientChecks {
     private static final String ROOT_PROPERTY = "gtl.enhancedcore.previewNavigationRoot";
     private static final String OUTPUT = "personal-plot-template-checks.json";
     private static final String KEY = "gtl_enhancedcore.create_world_plot.";
-    private static final String PARK = "natural_woodland_v11";
-    private static final int[][] SIZES = {{960, 600, 2}, {1280, 720, 3}, {640, 480, 2}};
+    private static final String PARK = "natural_woodland_v13";
+    private static final boolean GALLERY = Boolean.getBoolean("gtl.enhancedcore.campusGalleryAudit");
+    private static final int[][] SIZES = GALLERY
+            ? new int[][] {{1920, 1038, 3}, {960, 600, 2}, {1280, 720, 3}, {960, 720, 3}}
+            : new int[][] {{960, 600, 2}, {1280, 720, 3}, {640, 480, 2}};
     private final List<String> checks = new ArrayList<>(), failures = new ArrayList<>();
     private final List<Map<String, Object>> screenshots = new ArrayList<>();
     private Path directory;
@@ -39,7 +44,7 @@ public final class PersonalPlotTemplateClientChecks {
     // Keep inherited member references on vanilla Screen for standalone audit reobfuscation.
     private Screen editor;
     private PlotSettings lastValid;
-    private int sizeIndex, stage, frames, ticks, submissions;
+    private int sizeIndex, stage, frames, ticks, submissions, galleryIndex;
     private boolean done;
 
     public PersonalPlotTemplateClientChecks() {
@@ -80,15 +85,19 @@ public final class PersonalPlotTemplateClientChecks {
                 throw new AssertionError("Expected disconnected title-screen client");
             if (mc.getOverlay() != null) return;
             if (directory == null) {
+                if (GALLERY && mc.screen != null && mc.screen.getClass().getName().equals(
+                        "com.gtl.enhancedcore.client.gui.ChangelogScreen")) { mc.screen.onClose(); return; }
                 if (!(mc.screen instanceof TitleScreen)) return;
                 isolate(mc);
                 var available = CampusPresetRegistry.creationDefinitions();
-                require(available.size() == 1 && PARK.equals(available.get(0).id()), "Only Natural Woodland is available");
+                require(available.stream().map(CampusPresetRegistry.Definition::id).toList().equals(
+                        List.of("natural_woodland_v13", "danfeng_terraces_v1", "tidal_harbor_v1", "copper_canyon_v1", "cedar_court_v1", "star_vault_v1")), "Published campus choices and order");
                 parent = mc.screen;
                 open(mc);
                 return;
             }
             if (frames < 8) return;
+            if (GALLERY && stage >= 11) { gallery(mc); return; }
             if (stage != 8 && mc.screen != editor) throw new AssertionError("Unexpected screen: " + mc.screen);
             switch (stage) {
                 case 0 -> {
@@ -197,7 +206,210 @@ public final class PersonalPlotTemplateClientChecks {
         }
     }
 
+    private int pos(String field) throws Exception { return (int)read(editor, field); }
+
+    private boolean ready(String campus) throws Exception {
+        if ((boolean)read(editor, "presetLoading")) return false;
+        var settings = (PlotSettings)read(editor, "draft");
+        if (!campus.equals(settings.campusPresetId())) throw new AssertionError("Wrong campus " + settings);
+        Object map = read(editor, "single"), gallery = read(editor, "gallery");
+        if (read(map, "rasterFailure") instanceof Throwable failure) throw new AssertionError(failure);
+        if (read(gallery, "failed") != null) throw new AssertionError("Failed photo " + read(gallery, "failed"));
+        var photos = (List<?>)read(gallery, "photos");
+        if (photos.size() != 10 || !campus.equals(read(gallery, "campus"))) throw new AssertionError("Wrong album");
+        if (read(gallery, "shown") != photos.get((int)read(gallery, "index"))) return false;
+        return settings.equals(read(map, "previous")) && read(map, "location") != null && (int)read(map, "count") == 2;
+    }
+
+    private void gallery(Minecraft mc) throws Exception {
+        var choices = CampusPresetRegistry.creationDefinitions();
+        String next = choices.get(galleryIndex).id();
+        if (stage != 19 && stage != 23 && !ready(stage < 15 ? PARK : next)) return;
+        Object album = read(editor, "gallery");
+        int index = (int)read(album, "index");
+        int x = pos("photoX") + pos("photoW") / 2, y = pos("photoY") + pos("photoH") / 2;
+        switch (stage) {
+            case 11, 15 -> {
+                String name = stage == 11 ? "woodland" : next;
+                require(pos("page") == 1 && index == 0, name + " selected with its own cover");
+                require(pos("photoY") + pos("photoH") < pos("mapY")
+                        && pos("mapY") + pos("mapSize") <= pos("editorBottom"), "Photo and full plan separated");
+                if (stage == 11) {
+                    for (var choice : choices) require(button(editor, choice.nameKey()).visible,
+                            "Campus choice visible without scrolling " + choice.id());
+                }
+                capture(mc, name);
+                if (sizeIndex == 3 && stage == 15) {
+                    editor.mouseScrolled(x, y, 1);
+                    editor.mouseScrolled(x, y, 1);
+                    stage = 26; frames = 0; return;
+                }
+                mouse(editor, x, y);
+            }
+            case 26 -> {
+                require(index == 8, "Compact preview scroll wraps and selects the ninth photograph");
+                capture(mc, next+"-caption");
+                editor.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+                editor.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+                stage = 27; frames = 0; return;
+            }
+            case 27 -> {
+                require(index == 0, "Compact preview returns to the cover");
+                mouse(editor, x, y);
+                stage = 16; frames = 0; return;
+            }
+            case 12, 16 -> {
+                require((boolean)read(editor, "enlarged") && index == 0, "Click opens cover in viewer");
+                if (sizeIndex == 0) capture(mc, stage == 12 ? "woodland-view" : next+"-view");
+                click(editor, KEY + "gallery_next");
+            }
+            case 13, 17 -> {
+                require((boolean)read(editor, "enlarged") && index > 0, "Viewer photo " + (index + 1));
+                if (sizeIndex == 0 && index == 2) capture(mc, stage == 13 ? "woodland-detail" : next+"-detail");
+                if (sizeIndex == 0 && index == 1 && stage == 17) capture(mc, next+"-empty");
+                if (sizeIndex == 0 && index < 9) {
+                    editor.keyPressed(GLFW.GLFW_KEY_RIGHT, 0, 0);
+                    frames = 0; return;
+                }
+                if (index == 9) {
+                    require(editor.mouseScrolled(x, y, -1) && (int)read(album, "index") == 0, "Wheel wraps at end");
+                    editor.keyPressed(GLFW.GLFW_KEY_LEFT, 0, 0);
+                }
+                editor.keyPressed(GLFW.GLFW_KEY_ESCAPE, 0, 0);
+            }
+            case 14 -> {
+                require(!(boolean)read(editor, "enlarged") && read(album, "shown") != null, "Escape returns to editor");
+                if (sizeIndex == 0) capture(mc, "woodland-built");
+                click(editor, CampusPresetRegistry.get(next).nameKey());
+            }
+            case 18 -> {
+                require(!(boolean)read(editor, "enlarged") && pos("page") == 1, "Return keeps campus draft");
+                if (sizeIndex == 0) capture(mc, next+"-built");
+                if (galleryIndex+1 < choices.size()) {
+                    click(editor, choices.get(++galleryIndex).nameKey());
+                    stage = 15; frames = 0; return;
+                }
+                editor.mouseScrolled(pos("editorX") + 8, pos("editorY") + 8, -40);
+                require(button(editor, KEY + "campus_open_plan").visible, "Planning button accessible after scroll");
+                click(editor, KEY + "campus_frames_off");
+                stage = 24; frames = 0; return;
+            }
+            case 24 -> {
+                require(((PlotSettings)read(editor, "draft")).showMachineFrames(), "Machine frames enabled");
+                if (sizeIndex == 3) capture(mc, next+"-controls");
+                click(editor, KEY + "campus_frames_on");
+                frames = 0; stage = 25; return;
+            }
+            case 25 -> {
+                require(!((PlotSettings)read(editor, "draft")).showMachineFrames(), "Machine frames disabled");
+                mouse(editor, pos("mapX") + pos("mapSize") / 2, pos("mapY") + pos("mapSize") / 2);
+                require(mc.screen instanceof com.gtl.enhancedcore.client.plot.CampusPlanScreen, "Thumbnail opens plan");
+                require(read(album, "texture") == null, "Photo released on leaving editor");
+                frames = 0; stage = 19; return;
+            }
+            case 19 -> {
+                if (sizeIndex == 0) verifyDestinations(mc.screen, next);
+                mc.screen.onClose();
+                require(mc.screen == editor, "Plan returns to same editor");
+            }
+            case 20 -> {
+                require(index == (sizeIndex == 0 ? 9 : 1), "Returning from the map keeps the photograph");
+                click(editor, KEY + "page_height");
+            }
+            case 21 -> {
+                page(4);
+                if (sizeIndex == 0) capture(mc, next+"-height");
+                if (sizeIndex == 0 && next.equals("star_vault_v1")) checkHeightDefaults(next);
+                click(editor, KEY + "page_presets");
+            }
+            case 22 -> {
+                page(0);
+                if (sizeIndex == 0) capture(mc, next+"-presets");
+                click(editor, KEY + "custom_layout");
+                require(!((PlotSettings)read(editor, "draft")).isCampus() && read(album, "texture") == null,
+                        "Custom plots release album");
+            }
+            case 23 -> {
+                click(editor, "gui.cancel");
+                require(mc.screen == parent && submissions == 0, "Cancel returns without writing a template");
+                if (++sizeIndex < SIZES.length) open(mc);
+                else finish(mc);
+                return;
+            }
+            default -> throw new AssertionError("Unknown gallery step");
+        }
+        frames = 0;
+        stage++;
+    }
+
+    private void checkHeightDefaults(String preset) throws Exception {
+        var expected = PlotSettings.fileCampus(preset);
+        Map<?, ?> fields = (Map<?, ?>)read(editor, "fields");
+        for (var entry : fields.entrySet()) {
+            if (!"surface_y".equals(read(entry.getKey(), "key"))) continue;
+            EditBox surface = (EditBox)entry.getValue();
+            require(surface.getMessage().getString().contains("-12") && surface.getMessage().getString().contains("-9"),
+                    "Surface caption uses this preset's real bounds");
+            int inputY = surface.getY() + 5;
+            mouse(editor, pos("editorX") + 9, inputY);
+            require(surface.getValue().equals("-12"), "Minus respects the cloud bed");
+            surface.setValue("-9");
+            mouse(editor, pos("editorX") + pos("editorWidth") - 9, inputY);
+            require(surface.getValue().equals("-9"), "Plus respects the tallest frame");
+            surface.setValue("-13");
+            require(read(editor, "invalidField") != null, "Do not cut off the cloud bed");
+            surface.setValue("-8");
+            require(read(editor, "invalidField") != null, "Keep the top of the tallest frame");
+            surface.setValue("-11");
+            require(((PlotSettings)read(editor, "draft")).surfaceY() == -11, "Valid sky deck height");
+            editor.mouseScrolled(pos("editorX") + 8, pos("editorY") + 8, -40);
+            click(editor, KEY + "height_defaults");
+            require(expected.equals(read(editor, "draft")), "Restore the selected campus height");
+            return;
+        }
+        throw new AssertionError("Missing campus height field");
+    }
+
+    private void verifyDestinations(Screen screen, String preset) throws Exception {
+        var plan = (CampusPlanAccess.Plan) read(screen, "plan");
+        var settings = PlotSettings.fileCampus(preset);
+        require(plan.equals(CampusPlanAccess.of(settings)), preset + " opens its own teleport table");
+        var owners = new java.util.HashMap<String, java.util.Set<String>>();
+        for (var marker : FileCampus.of(preset).markers()) {
+            var p = marker.plot();
+            String host = marker.host().isEmpty() ? p.id() + "#" + (p.slotIndex()+1) : marker.host();
+            owners.computeIfAbsent(p.id(), ignored -> new java.util.HashSet<>()).add(host);
+        }
+        require(owners.size() == 169 && plan.targets().size() == 197, preset + " machine and module schedule");
+        var box = (EditBox)read(screen, "searchBox");
+        int verified = 0;
+        for (var entry : owners.entrySet()) {
+            box.setValue(entry.getKey());
+            var matches = (List<?>)read(screen, "searchMatches");
+            var actual = new java.util.HashSet<String>();
+            for (var match : matches) {
+                var p = ((CampusPlanAccess.Target)match).plot();
+                if (p != null) actual.add(p.id() + "#" + (p.slotIndex()+1));
+            }
+            if (!actual.containsAll(entry.getValue())) throw new AssertionError("Missing location for " + entry);
+            verified++;
+        }
+        require(verified == 169, preset + " search found every expected host of 169 machine and module IDs");
+        if ("zh_cn".equals(Minecraft.getInstance().options.languageCode)) {
+            String ore = "gtl_enhancedcore:me_ore_processing_center";
+            String forge = "gtladditions:forge_of_the_antichrist";
+            for (var query : Map.of("ME矿石处理", ore, "MEkscl", ore, "伪神之锻炉", forge, "伪神之煅炉", forge).entrySet()) {
+                box.setValue(query.getKey());
+                var matches = (List<?>)read(screen, "searchMatches");
+                require(matches.size() == 1
+                                && ((CampusPlanAccess.Target)matches.get(0)).plot().id().equals(query.getValue()),
+                        preset + " locates the expected host for " + query.getKey());
+            }
+        }
+    }
+
     private void open(Minecraft mc) {
+        galleryIndex = 1;
         int[] size = SIZES[sizeIndex];
         mc.options.guiScale().set(size[2]);
         GLFW.glfwSetWindowSize(mc.getWindow().getWindow(), size[0], size[1]);
@@ -206,7 +418,8 @@ public final class PersonalPlotTemplateClientChecks {
         editor = new CreateWorldPlotScreen(parent, PlotSettings.defaults(), Component.translatable(KEY + "title"),
                 Component.translatable(KEY + "confirm"), ignored -> submissions++);
         mc.setScreen(editor);
-        stage = frames = 0;
+        stage = GALLERY ? 9 : 0;
+        frames = 0;
     }
 
     private static String parkKey() { return CampusPresetRegistry.get(PARK).nameKey(); }

@@ -38,7 +38,7 @@ final class TerminalBuildMaterials {
         actor = IActionSource.ofPlayer(player);
     }
 
-    private IGrid grid() {
+    IGrid grid() {
         if (!setting.isAeMode()) return null;
         var level = player.serverLevel();
         var bound = setting.getBoundAE();

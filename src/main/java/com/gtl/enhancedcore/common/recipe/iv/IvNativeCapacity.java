@@ -2,6 +2,7 @@ package com.gtl.enhancedcore.common.recipe.iv;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
 import com.gregtechceu.gtceu.api.recipe.GTRecipe;
+import com.gtl.enhancedcore.common.parallelcheck.ParallelSignals;
 
 /** Per-recipe admission and bounded shared capacity for isolated IV orders. */
 public final class IvNativeCapacity {
@@ -9,12 +10,20 @@ public final class IvNativeCapacity {
 
     /** Preserve recipe-specific limits before sharing the controller budget. */
     public static long candidateCapacity(WorkableMultiblockMachine machine, GTRecipe recipe, long budget) {
+        return candidateCapacity(machine, recipe, budget, null, null);
+    }
+
+    static long candidateCapacity(WorkableMultiblockMachine machine, GTRecipe recipe, long budget,
+                                  ParallelSignals signals, IvJob job) {
         long perRecipe = IvMachineScope.parallel(machine, recipe);
-        if (recipe.recipeType == org.gtlcore.gtlcore.common.data.GTLRecipeTypes.PRECISION_LASER_ENGRAVER_RECIPES)
+        if (recipe.recipeType == org.gtlcore.gtlcore.common.data.GTLRecipeTypes.PRECISION_LASER_ENGRAVER_RECIPES) {
+            if (signals != null) signals.capacity(job, 1, true);
             return Math.min(1, budget);
+        }
         // Native batch schedulers allocate their whole long parallel-times-thread pool.
         // The int getter describes one lane, not an additional per-order ceiling.
         if (IvMachineScope.batching(machine) && modifierParallel(machine) <= 0) return budget;
+        if (signals != null && perRecipe < Long.MAX_VALUE) signals.capacity(job, perRecipe, false);
         return Math.min(budget, perRecipe);
     }
 

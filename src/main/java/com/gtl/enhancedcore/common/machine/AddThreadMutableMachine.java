@@ -82,7 +82,7 @@ public abstract class AddThreadMutableMachine extends MutableElectricParallelHat
     }
 
     /** 128 基准 + Ω：Ω 取自 ADD 的 {@code getAdditionalThread()}（无 Ω 为 0）。 */
-    public static final class AddThreadRecipeLogic extends MutableRecipesLogic<MutableElectricParallelHatchMultiblockMachine> {
+    public static class AddThreadRecipeLogic extends MutableRecipesLogic<MutableElectricParallelHatchMultiblockMachine> {
         private final AddThreadMutableMachine owner;
 
         AddThreadRecipeLogic(AddThreadMutableMachine machine) {
@@ -92,11 +92,9 @@ public abstract class AddThreadMutableMachine extends MutableElectricParallelHat
 
         @Override
         public int getMultipleThreads() {
-            if (com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.active(owner))
-                return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner, (int)Math.min(Integer.MAX_VALUE, (long)owner.threadBaseline() + Math.max(0, owner.getAdditionalThread())));
-            long total = (long) owner.threadBaseline()
-                    + Math.max(0, owner.getAdditionalThread());
-            return (int) Math.max(1L, Math.min(Integer.MAX_VALUE, total));
+            long total = (long) owner.threadBaseline() + Math.max(0, owner.getAdditionalThread());
+            return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(owner,
+                    (int) Math.clamp(total, 1, Integer.MAX_VALUE));
         }
     }
 }

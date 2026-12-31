@@ -1,5 +1,9 @@
 package com.gtl.enhancedcore.common.recipe;
 
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.capability.recipe.RecipeCapability;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
@@ -68,10 +72,11 @@ public final class HarmonyAddRecipes {
         }
         // Split ADD 3.6.10's prepareAndConsumeRecipe: output space and wireless startup
         // must both be available before consuming the prepared input. Roll only once.
-        var paid = new ArrayList<GTRecipe>(THREADS);
+        int threads = ThreadHatches.add(owner, THREADS);
+        var paid = new ArrayList<GTRecipe>(Math.min(threads, candidates.size()));
         long total = 0;
         for (var recipe : candidates) {
-            if (paid.size() >= THREADS || access.getHydrogen() < STARTUP_GAS || access.getHelium() < STARTUP_GAS) break;
+            if (paid.size() >= threads || access.getHydrogen() < STARTUP_GAS || access.getHelium() < STARTUP_GAS) break;
             if (!RecipeRunnerHelper.matchRecipeInput(owner, recipe) || !recipe.checkConditions(logic).isSuccess()) continue;
             var copy = ((IHarmonyMachineExtension) owner).applyCreateDataOutput(recipe);
             copy.duration = (int) (4800.0 / Math.pow(2.0, access.getOc()));
@@ -126,9 +131,10 @@ public final class HarmonyAddRecipes {
                 WirelessEnergyManager.getUserEU(user), unitCost)) return false;
         BigInteger cost = BigInteger.valueOf(unitCost).multiply(BigInteger.valueOf(parallel));
         long gas = Math.multiplyExact(STARTUP_GAS, parallel);
-        if (!WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost.negate(), owner)) return false;
+        var receipt = new GridFlow.Receipt();
+        if (!receipt.pay(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost.negate(), owner))) return false;
         if (!input.consume(rolled)) {
-            WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost, owner);
+            receipt.refund(() -> WirelessEnergyManager.addEUToGlobalEnergyMap(user, cost, owner));
             return false;
         }
         access.setHydrogen(access.getHydrogen() - gas);
@@ -161,7 +167,7 @@ public final class HarmonyAddRecipes {
 
     public static void appendDisplay(HarmonyMachine machine, List<Component> lines) {
         if (!enabled(machine) || !machine.isFormed()) return;
-        lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_threads", THREADS));
+        lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_threads", ThreadHatches.add(machine, THREADS)));
         lines.add(Component.translatable("gtl_enhancedcore.gui.harmony_add_parallel", PARALLEL));
         var logic = machine.getRecipeLogic();
         var recipe = logic.getLastRecipe();

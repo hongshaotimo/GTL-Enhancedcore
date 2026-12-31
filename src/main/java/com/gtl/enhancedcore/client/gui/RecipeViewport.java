@@ -53,7 +53,8 @@ public final class RecipeViewport<R> implements IRecipeLayoutDrawable<R> {
     public static <T> IRecipeLayoutDrawable<T> wrap(IRecipeLayoutDrawable<T> layout) {
         if (layout instanceof RecipeViewport<?>) return layout;
         if (!(layout.getRecipe() instanceof com.gregtechceu.gtceu.integration.jei.recipe.GTRecipeWrapper wrapper)
-                || wrapper.recipe.recipeType != org.gtlcore.gtlcore.common.data.GTLRecipeTypes.COSMOS_SIMULATION_RECIPES)
+                || (wrapper.recipe.recipeType != org.gtlcore.gtlcore.common.data.GTLRecipeTypes.COSMOS_SIMULATION_RECIPES
+                    && !FusionBillRecipeUi.isOverflowTarget(wrapper.recipe)))
             return layout;
         return new RecipeViewport<>(layout);
     }

@@ -17,9 +17,11 @@ import java.nio.FloatBuffer;
 /** Indexed steel sectors (CAL2) and the original triangle stream (CAL1) share motion and optical tracks. */
 final class AggregationModel {
     private static final int BATCH = 32;
+    private static final Matrix4f IDENTITY = new Matrix4f();
     private final Mesh[] meshes;
     private final Node[] nodes;
     private final Matrix4f clip = new Matrix4f(), localClip = new Matrix4f(), part = new Matrix4f();
+    private final Matrix3f normal = new Matrix3f();
     private final FrustumIntersection frustum = new FrustumIntersection();
     private float sampledTicks = Float.NaN;
     private int transforms, normals;
@@ -113,9 +115,13 @@ final class AggregationModel {
     }
 
     void submit(Vec3 origin, Vec3 eye, float ticks, int quality) {
+        submit(origin, eye, IDENTITY, ticks, quality);
+    }
+
+    void submit(Vec3 origin, Vec3 eye, Matrix4f basis, float ticks, int quality) {
         float x = (float)(origin.x-eye.x), y = (float)(origin.y-eye.y), z = (float)(origin.z-eye.z);
         double distanceSq = origin.distanceToSqr(eye);
-        frustum.set(localClip.set(clip).translate(x, y, z));
+        frustum.set(localClip.set(clip).translate(x, y, z).mul(basis));
         // Active looms share a clock. Stopped ones retain their own last pose.
         if (ticks != sampledTicks) {
             float frame = (ticks % 480) * 1.2F;
@@ -129,8 +135,8 @@ final class AggregationModel {
                     || (node.fx >= 10 && node.fx <= 12 && distanceSq < 9*9))) continue;
             if (!frustum.testAab(node.min, node.max)) continue;
             var mesh = meshes[node.mesh];
-            part.set(node.world).translateLocal(x, y, z).get(mesh.parts);
-            node.normal.get(mesh.normals);
+            part.set(basis).mul(node.world).translateLocal(x, y, z).get(mesh.parts);
+            normal.set(basis).mul(node.normal).get(mesh.normals);
             // JOML writes at the current absolute offset without advancing the buffer.
             mesh.parts.position(mesh.parts.position() + 16);
             mesh.normals.position(mesh.normals.position() + 9);

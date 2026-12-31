@@ -142,6 +142,7 @@ public abstract class NativeBatchSettlementMixin extends RecipeLogic {
         }
         // GTCEu persists lastRecipe together with progress; save the reduced list, never the original bill.
         getMachine().markDirty();
+        com.gtl.enhancedcore.common.faulthistory.FaultSignals.output(holder, batch, remaining.isEmpty());
         return remaining.isEmpty();
     }
 

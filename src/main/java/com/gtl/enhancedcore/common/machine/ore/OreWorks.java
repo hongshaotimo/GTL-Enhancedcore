@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.structure.StructurePatterns;
+import com.gtl.enhancedcore.common.util.MachineTooltips;
 import com.gtladd.gtladditions.api.machine.feature.*;
 import com.gtladd.gtladditions.api.pattern.StructureTierLayout;
 import java.util.*;
@@ -60,13 +61,14 @@ public final class OreWorks {
     private static final String[] FACTORIES = {"","","","gtceu:integrated_ore_processor",
             "gtceu:advanced_integrated_ore_processor","gtladditions:space_infinity_integrated_ore_processor"};
     public record Limits(int parallel,int threads,int time,int power,int fluid,int yieldPercent) {}
-    static final Limits[] LIMITS = {null,new Limits(64,1,40,100,100,100),
-            new Limits(8192,16,20,80,75,100),new Limits(262144,64,10,60,50,110),
-            new Limits(16777216,256,5,40,25,125),new Limits(Integer.MAX_VALUE,Integer.MAX_VALUE,1,25,10,150)};
+    static final Limits[] LIMITS = {null,new Limits(1280,20,40,100,100,100),
+            new Limits(8192,320,20,80,75,100),new Limits(262144,640,10,60,50,110),
+            new Limits(16777216,1280,5,40,25,125),new Limits(Integer.MAX_VALUE,Integer.MAX_VALUE,1,25,10,150)};
     static Limits limits(int stage,int voltage) {
         if (stage>=2) return LIMITS[stage];
         int n=Math.clamp(voltage-GTValues.MV,0,GTValues.IV-GTValues.MV);
-        return new Limits(64+100*n,1+4*n,40,100,100,100);
+        var mv=LIMITS[1];
+        return n==0?mv:new Limits(mv.parallel+2000*n,mv.threads+80*n,mv.time,mv.power,mv.fluid,mv.yieldPercent);
     }
     public static String tier(int s) {return VOLT[Math.clamp(s,0,5)];}
     private record Previous(int stage) implements TierCondition {
@@ -124,7 +126,10 @@ public final class OreWorks {
                 .appearanceBlock(()->requiredBlockBlock("gtceu:solid_machine_casing"))
                 .recipeTypes(GTLRecipeTypes.INTEGRATED_ORE_PROCESSOR)
                 .pattern(OreWorks::blueprint)
-                .tooltips(msg("tip.0"),msg("tip.1"),msg("tip.2"),msg("tip.3"),msg("tip.4"))
+                .tooltipBuilder(MachineTooltips.create("ore_center", Map.of(
+                        UI + "tip.5", new Object[]{LIMITS[1].parallel, LIMITS[1].threads,
+                                limits(1, GTValues.IV).parallel, limits(1, GTValues.IV).threads}),
+                        GTLRecipeTypes.INTEGRATED_ORE_PROCESSOR))
                 .workableCasingRenderer(new ResourceLocation("gtceu","block/casings/solid/machine_casing_solid_steel"),
                         GTLEnhancedcore.id("block/multiblock/"+NAME)).register();
     }

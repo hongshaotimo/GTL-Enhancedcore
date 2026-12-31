@@ -97,7 +97,7 @@
       "type": "float",
       "count": 1,
       "values": [
-        0.0
+        0
       ]
     },
     {
@@ -105,7 +105,7 @@
       "type": "float",
       "count": 1,
       "values": [
-        0.0
+        0
       ]
     },
     {
@@ -113,7 +113,7 @@
       "type": "float",
       "count": 1,
       "values": [
-        0.0
+        0
       ]
     },
     {
@@ -121,10 +121,10 @@
       "type": "float",
       "count": 4,
       "values": [
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0,
+        0
       ]
     },
     {
@@ -132,10 +132,65 @@
       "type": "float",
       "count": 4,
       "values": [
-        0.0,
-        0.0,
-        0.0,
-        0.0
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "SparL",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "SparR",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "TailL",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "TailR",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "name": "FlightState",
+      "type": "float",
+      "count": 4,
+      "values": [
+        0,
+        0,
+        0,
+        0
       ]
     },
     {
@@ -143,7 +198,7 @@
       "type": "float",
       "count": 1,
       "values": [
-        0.0
+        0
       ]
     }
   ]

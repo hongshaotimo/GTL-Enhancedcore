@@ -8,6 +8,7 @@ uniform float Exposure;
 uniform float Frame;
 uniform float Pass;
 uniform float State;
+uniform vec4 FlightState; // forward load, take-off / impulse, open, thrust
 in vec2 uv;
 in vec3 normal;
 in vec3 ray;
@@ -31,22 +32,32 @@ vec3 veil(int kind,float t) {
     float u=uv.x, d=abs(2.*uv.y-1.);
     float edge=max(0.,1.-d);
     float taper=smoothstep(.00,.21,u)*(1.-smoothstep(.86,1.,u));
-    float ripple=.59+.41*cos(11.*u-3.*t);
-    float amp=taper*material.r*Exposure*mix(.60,1.,step(1.5,State));
-    if(kind==10) return pearl*amp*(.32+.32*ripple)*edge*edge;
+    float rank=round(material.g*255.);
+    float ripple=.59+.41*cos(10.*u-3.*t+.42*rank);
+    float kick=FlightState.y;
+    float amp=taper*material.r*Exposure*mix(.67,1.,step(1.5,State))*(1.+.24*kick);
+    amp*=mix(.20,1.,smoothstep(.24,.78,FlightState.z));
+    if(kind==10) return pearl*amp*(.39+.38*ripple)*edge*edge;
     if(kind==11){
         if(State<1.5)return vec3(0.);
         // Spark positions remain stable in fan space. Twinkle changes luminosity only.
-        vec2 q=uv*vec2(69.,11.);
+        vec2 q=uv*vec2(82.,13.)+vec2(1.77*rank,4.92*rank);
         float seed=hash(floor(q));
         vec2 a=abs(fract(q)-vec2(.24+.51*fract(31.*seed),.25+.49*fract(17.*seed)));
         float w=min(.28,max(fwidth(q.x),fwidth(q.y))*.34);
         float fleck=1.-smoothstep(.018,.095+w,length(a));
-        float wink=pow(.5+.5*sin(6.*t+86.*seed),3.);
-        return pearl*amp*edge*smoothstep(.52,.97,seed)*fleck*(.5+wink);
+        float wink=pow(.5+.5*sin(5.*t+86.*seed),3.);
+        float star=1.-smoothstep(.014,.061+w*.32,min(a.x,a.y));
+        star*=1.-smoothstep(.02,.32,max(a.x,a.y));
+        float near=1.-smoothstep(.18,.62,max(fwidth(q.x),fwidth(q.y)));
+        return mix(sky,pearl,seed)*amp*edge*smoothstep(.39,.98,seed)
+               *(fleck*(.55+wink)+.62*star*wink*near)*(1.+.42*FlightState.w);
     }
-    vec3 ice=mix(vec3(.28,.36,.74),vec3(.67,.94,1.),edge);
-    return amp*ice*(.16+.29*ripple)*edge*edge;
+    // A pair of narrow caustics above the softer ice-blue penumbra.
+    float ridge=abs(uv.y*2.-1.+.36*sin(6.2831853*u+.4*rank));
+    float fringe=1.-smoothstep(.01,.066+.45*fwidth(ridge),ridge);
+    vec3 ice=mix(vec3(.32,.34,.82),vec3(.64,.94,1.),edge);
+    return amp*ice*edge*((.144+.265*ripple)*edge+.235*fringe*(.22+.78*ripple));
 }
 
 // Antialias the nested contours engraved inside the lancets.
@@ -75,8 +86,13 @@ void main() {
     float polish=.3+.61*key+.21*flash+.15*(1.-eye);
     float enabled=step(.5,State);
     float radius=length(localPos.xy);
-    float flow=pow(.5+.5*cos(3.2*radius-4.*t+.54*d),10.)*enabled;
-    vec3 gold=mix(vec3(.31,.175,.068),vec3(1.,.866,.57),clamp(.18+.56*key+.64*flash,0.,1.));
+    float tier=round(material.g*255.);
+    float rank=round(material.b*255.);
+    float travel=2.19*radius-3.*t+.29*d+.14*rank+.11*tier;
+    float flow=pow(.5+.5*cos(travel),15.)*enabled;
+    float charge=FlightState.y*enabled;
+    float glint=pow(.5+.5*cos(1.09*radius-2.*t+.29*tier),26.)*enabled;
+    vec3 gold=mix(vec3(.28,.143,.052),vec3(1.,.881,.593),clamp(.11+.66*key+.70*flash+.22*glint,0.,1.));
     float lod=alloyLod(uv,64.,6.);
     vec3 brushed=alloyTile(Sampler0,3,64,int(lod),uv);
     vec3 env=vec3(.53,.60,.72);
@@ -91,22 +107,36 @@ void main() {
         float focus=1.-smoothstep(.03,.23,size);
         float frost=(.48*field.r+.27*field.g+.25*field.b-.39)*focus;
         float curve=sqrt(y*y+.046+pow(max(0.,u-.60)*5.,2.));
-        float runes=etch(6.*curve+3.*u+.25*sin(15.*u+3.*y));
-        vec3 crystal=mix(vec3(.29,.41,.54),pearl,.15+.50*key+.24*flash+.09*u);
-        col=crystal*(.89+.32*frost)+.12*env+.23*sky*flow;
-        col+=pearl*(.18*runes+.082*ridge+.10*smoothstep(.67,.99,u));
-        col=mix(col,gold*(.77+.43*flash)+.08*brushed,smoothstep(.69-size*.3,.82+size*.3,d));
-        col=mix(col,ink,smoothstep(.89-.24*size,.986,d)*.84);
+        float line=5.6*curve+3.*u+.28*sin(15.*u+3.*y);
+        float runes=etch(line);
+        float groove=etch(line+.20);
+        float inner=.5+.5*cos(6.6*y+4.1*u+.4*rank);
+        vec3 crystal=mix(vec3(.19,.32,.45),pearl,.14+.53*key+.26*flash+.08*u+.08*inner);
+        col=crystal*(.85+.34*frost-.16*groove)+.133*env+sky*(.22*flow+.085*charge);
+        col+=pearl*((.2+.21*flow)*runes+.10*ridge+.15*smoothstep(.72,.99,u));
+        col+=sky*glint*inner*(.14+.08*FlightState.x);
+        col=mix(col,gold*(.71+.51*flash+.21*glint)+.085*brushed,smoothstep(.71-size*.3,.819+size*.3,d));
+        col=mix(col,ink,smoothstep(.884-.20*size,.986,d)*.87);
+        col+=sky*(.12+.26*glint+.16*charge)*smoothstep(.944-size*.24,1.,d);
     }else if(k==4){
-        col=gold*(.64+.46*flash+.12*ridge)+brushed*.09;
+        col=gold*(.57+.56*flash+.17*ridge+.111*charge)+brushed*.088;
+        col+=vec3(1.,.91,.71)*(.13*flow+.12*glint)*smoothstep(.01,.43,1.-d);
     }else if(k==5){
         col=ink*(.58+.82*key)+vec3(.084,.08,.071)*flash;
     }else if(k==7){
-        col=mix(vec3(.02,.52,.72),vec3(.86,1.,1.),.64+.29*(1.-d)+.18*flow);
+        // The clasp has its own faceted stone. Its internal reflection is
+        // intentionally blue even when the surrounding metal reflects sunset.
+        float cut=.5+.5*dot(r,normalize(vec3(-.42,.66,.62)));
+        float table=pow(max(0.,1.-length(vec2(y,1.65*u-.86))),2.);
+        float prism=smoothstep(.08,.95,.12+.68*cut+.42*flash+.34*table+.18*(1.-eye));
+        col=mix(vec3(.016,.146,.29),vec3(.48,.91,1.),prism);
+        col+=pearl*(.29*table+.26*flash+.19*flow+.36*charge+.115*glint);
     }else{
         vec3 base=k==3?vec3(.50,.57,.66):k==8?vec3(.79,.86,.93):pearl;
-        col=base*(.45+.58*polish)+.15*(env-.43);
-        col+=vec3(.20,.23,.26)*flash+.045*pearl*ridge+.07*sky*flow;
+        float slope=.5+.5*cos(4.*y+2.7*u);
+        col=base*(.34+.65*polish+.096*slope)+.21*(env-.43);
+        col+=vec3(.21,.24,.27)*flash+.071*pearl*ridge+sky*(.067*flow+.064*charge);
+        col+=pearl*.085*glint*(.23+.77*slope);
         float edge=smoothstep(.77-.18*size,.965,d);
         col=mix(col,ink+.071*env,edge*.91);
     }

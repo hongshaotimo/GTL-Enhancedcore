@@ -137,7 +137,6 @@ def packed_name(jar, name):
 
 def _matches_material_runs(blob, source):
     """Read each plane independently of the production renderer and compare to the authored PNG."""
-    import zstandard as zstd
     from PIL import Image
     if not 13 < len(blob) < 131072:
         return False
@@ -149,9 +148,23 @@ def _matches_material_runs(blob, source):
         if img.size != (width, height) or img.n_frames != 1:
             return False
         channels = img.convert('RGBA').split()
-    if not 0 < zstd.frame_content_size(blob[13:]) <= 262144:
+    if blob[:4] == b'RLE2':
+        import zlib
+        decoder = zlib.decompressobj()
+        try:
+            data = decoder.decompress(blob[13:], 262145)
+        except zlib.error:
+            return False
+        if not decoder.eof or decoder.unused_data or not 0 < len(data) <= 262144:
+            return False
+    elif blob[:4] == b'RLE1':
+        import zstandard as zstd
+        if not 0 < zstd.frame_content_size(blob[13:]) <= 262144:
+            return False
+        data = zstd.ZstdDecompressor().decompress(blob[13:])
+    else:
         return False
-    stream = iter(zstd.ZstdDecompressor().decompress(blob[13:]))
+    stream = iter(data)
     for ch, plane in enumerate(channels):
         if not (mask & (1 << ch)):
             if plane.getextrema() != (base[ch], base[ch]):
@@ -222,7 +235,7 @@ def matches_resource(name, packaged, source):
         if pin and pin[0] == sha256(source).hexdigest() and pin[1] == sha256(packaged).hexdigest():
             return packaged[8:16] == b'WEBPVP8L' and _pinned_pixels(source, packaged, pin[2])
         if name.startswith('assets/gtl_enhancedcore/textures/formed/'):
-            if packaged.startswith(b'RLE1'):
+            if packaged.startswith((b'RLE1', b'RLE2')):
                 return _matches_material_runs(packaged, source)
             if packaged[8:16] != b'WEBPVP8L':
                 return False

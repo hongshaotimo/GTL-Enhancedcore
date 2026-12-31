@@ -27,19 +27,20 @@ public abstract class CreateAggregationMixin {
         }
         var level = machine.getLevel();
         if (!CreateAggregation.canWork(level) || !machine.isFormed()
-                || !level.isLoaded(CreateAggregation.center(machine.getPos()))) cir.setReturnValue(false);
+                || !level.isLoaded(CreateAggregation.workCell(machine))) cir.setReturnValue(false);
     }
 
     @Redirect(method = "createAggregationOnWorking$lambda$4", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/core/BlockPos;offset(III)Lnet/minecraft/core/BlockPos;", remap = true), require = 1, allow = 1)
-    private static BlockPos enhanced$workCell(BlockPos controller, int x, int y, int z) {
-        return CreateAggregation.enabled() ? CreateAggregation.center(controller) : controller.offset(x, y, z);
+    private static BlockPos enhanced$workCell(BlockPos controller, int x, int y, int z, IRecipeLogicMachine logic) {
+        return CreateAggregation.enabled() ? CreateAggregation.workCell((WorkableMultiblockMachine) logic) : controller.offset(x, y, z);
     }
 
     @Redirect(method = "createAggregationOnWorking$lambda$4", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/world/level/Level;setBlockAndUpdate(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)Z",
             remap = true), require = 2, allow = 2)
-    private static boolean enhanced$markOutput(Level level, BlockPos pos, BlockState output) {
-        return CreateAggregation.place(level, pos, output);
+    private static boolean enhanced$markOutput(Level level, BlockPos pos, BlockState output, IRecipeLogicMachine logic) {
+        if (!CreateAggregation.enabled()) return level.setBlockAndUpdate(pos, output);
+        return CreateAggregation.place(level, pos, output, ((WorkableMultiblockMachine) logic).getPos());
     }
 }

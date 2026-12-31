@@ -65,6 +65,8 @@ public final class StructureSearchWatches {
         if (search.current(token)) watch(search, bounds);
     }
 
+    public synchronized Bounds bounds(StructureSearchBackoff search) { return searches.get(search); }
+
     public synchronized void remove(StructureSearchBackoff search) {
         Bounds previous = searches.remove(search);
         empty = searches.isEmpty();

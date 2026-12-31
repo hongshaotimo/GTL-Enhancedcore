@@ -22,6 +22,7 @@ public final class GTLEnhancedcoreItems {
     public static ItemEntry<ComponentItem> PATTERN_GENERATOR;
     public static ItemEntry<com.gtl.enhancedcore.common.item.PlotWorldControllerItem> PLOT_WORLD_CONTROLLER;
     public static ItemEntry<com.gtl.enhancedcore.common.item.AssemblyManagerItem> ASSEMBLY_MANAGER;
+    public static ItemEntry<com.gtl.enhancedcore.common.processreview.ProcessTerminalItem> PROCESS_TERMINAL;
     public static ItemEntry<com.gtl.enhancedcore.common.item.PortableCentralTeleporterItem> PORTABLE_CENTRAL_TELEPORTER;
 
     public static ItemEntry<AstralWingsItem> ASTRAL_WINGS;
@@ -30,6 +31,7 @@ public final class GTLEnhancedcoreItems {
     }
 
     public static void init() {
+        com.gtl.enhancedcore.common.production.Production.init();
         ASTRAL_WINGS = GTLEnhancedcore.REGISTRATE.item("astral_wings", AstralWingsItem::new)
                 .model(com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
                 .register();
@@ -39,6 +41,10 @@ public final class GTLEnhancedcoreItems {
                 .register();
         ASSEMBLY_MANAGER = GTLEnhancedcore.REGISTRATE
                 .item("assembly_manager", com.gtl.enhancedcore.common.item.AssemblyManagerItem::new)
+                .model(com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
+                .register();
+        PROCESS_TERMINAL = GTLEnhancedcore.REGISTRATE
+                .item("me_process_terminal", com.gtl.enhancedcore.common.processreview.ProcessTerminalItem::new)
                 .model(com.tterrag.registrate.util.nullness.NonNullBiConsumer.noop())
                 .register();
         PLOT_WORLD_CONTROLLER = GTLEnhancedcore.REGISTRATE

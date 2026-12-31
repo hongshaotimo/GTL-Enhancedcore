@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.jade;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.blockentity.MetaMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gtl.enhancedcore.common.machine.TieredParallelMachine;
@@ -17,6 +19,15 @@ import snownee.jade.api.BlockAccessor;
 @Mixin(targets = "com.gregtechceu.gtceu.integration.jade.provider.ParallelProvider",
         priority = 900, remap = false)
 public abstract class IvParallelProviderMixin {
+    // A single selected recipe cannot represent three independent amounts and sub-tick multipliers.
+    // IvOrderInfoProvider reports the actual three parallel counts, also with ordinary hatches.
+    @Inject(method = "appendServerData(Lnet/minecraft/nbt/CompoundTag;Lsnownee/jade/api/BlockAccessor;)V",
+            at = @At("HEAD"), cancellable = true, remap = false, require = 1)
+    private void gtle$individualFurnaces(CompoundTag data, BlockAccessor accessor, CallbackInfo ci) {
+        if (accessor.getBlockEntity() instanceof MetaMachineBlockEntity entity
+                && entity.getMetaMachine() instanceof com.gtl.enhancedcore.common.machine.dt3.Dt3Machine) ci.cancel();
+    }
+
     @Inject(method = "appendServerData(Lnet/minecraft/nbt/CompoundTag;Lsnownee/jade/api/BlockAccessor;)V",
             at = @At("TAIL"), remap = false, require = 1)
     private void gtle$effectiveThreads(CompoundTag data, BlockAccessor accessor, CallbackInfo ci) {
@@ -33,6 +44,10 @@ public abstract class IvParallelProviderMixin {
         if (GalaxyLinks.crossRecipeEnabledByConnection(machine)
                 && GalaxyIndependentRecipeEngine.supports(machine.getRecipeLogic())) {
             data.putLong("threads", GalaxyIndependentRecipeEngine.threads(machine.getRecipeLogic()));
+            return;
+        }
+        if (ThreadHatches.extra(machine) > 0 && !IvMachineScope.crossRecipeEnabled(machine)) {
+            data.putLong("threads", com.gtl.enhancedcore.common.recipe.iv.IvMachineDisplay.plainThreads(machine));
             return;
         }
         if (!IvMachineScope.crossRecipeEnabled(machine)

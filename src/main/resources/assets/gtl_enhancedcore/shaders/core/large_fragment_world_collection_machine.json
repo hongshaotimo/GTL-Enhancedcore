@@ -87,6 +87,14 @@
       ]
     },
     {
+      "name": "OpticalSurface",
+      "type": "float",
+      "count": 1,
+      "values": [
+        1
+      ]
+    },
+    {
       "name": "Daylight",
       "type": "float",
       "count": 1,

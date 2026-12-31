@@ -5,11 +5,13 @@ import com.gtl.enhancedcore.integration.ae2.AeExactOutputBuffer;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import it.unimi.dsi.fastutil.objects.Object2LongOpenHashMap;
+import java.util.function.BiConsumer;
 import net.minecraft.nbt.CompoundTag;
 import org.gtlcore.gtlcore.common.item.manipulator.ManipulatorSnapshot;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEExtendedAsyncOutputPartMachine;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEExtendedOutputPartMachine;
 import org.gtlcore.gtlcore.common.machine.multiblock.part.ae.MEExtendedOutputPartMachineBase;
+import org.gtlcore.gtlcore.utils.datastructure.Int128;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -44,5 +46,22 @@ public abstract class AeAsyncOutputBufferMixin {
         if (buffer instanceof AeExactOutputBuffer exact && exact.hasWideAmounts()) {
             throw new ManipulatorSnapshot.UnsupportedBlockEntityException("mm.error.unsupported_blocks");
         }
+    }
+
+    /** Core's fix2 grid takes signed 128-bit samples. Do not display a saturated long for a wider balance. */
+    @Inject(method = "forEachPending", at = @At("HEAD"), cancellable = true, require = 1, allow = 1)
+    private void enhancedcore$sampleWide(BiConsumer<AEKey, Int128> consumer, CallbackInfo ci) {
+        if (!(buffer instanceof AeExactOutputBuffer exact) || !exact.hasWideAmounts()) return;
+        var scratch = new Int128();
+        for (var it = buffer.object2LongEntrySet().fastIterator(); it.hasNext();) {
+            var entry = it.next();
+            if (entry.getLongValue() <= 0) continue;
+            var amount = exact.wideAmount(entry.getKey());
+            if (amount == null) scratch.set(0, entry.getLongValue());
+            else if (amount.bitLength() > 127) scratch.set(Long.MAX_VALUE, -1L);
+            else scratch.set(amount.shiftRight(64).longValue(), amount.longValue());
+            consumer.accept(entry.getKey(), scratch);
+        }
+        ci.cancel();
     }
 }

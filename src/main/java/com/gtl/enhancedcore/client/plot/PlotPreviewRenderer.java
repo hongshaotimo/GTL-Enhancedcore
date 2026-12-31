@@ -85,6 +85,8 @@ public final class PlotPreviewRenderer {
             var manager = Minecraft.getInstance().getTextureManager();
             if (location != null && manager.getTexture(location) != texture) close();
             if (settings.isCampus()) {
+                // Resolve the whole-campus inset in display pixels, even at high GUI scales.
+                if (plots == 2) size = Math.min(512, (int)Math.ceil(actual * Minecraft.getInstance().getWindow().getGuiScale()));
                 drawCampus(g, settings, left, top, actual, size, plots, grid);
                 return;
             }

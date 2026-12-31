@@ -31,6 +31,7 @@ public final class FileCampus {
         String blockAboveAt(PlotSettings settings, int x, int y, int z);
         int maxDecorationYAt(PlotSettings settings, int x, int z);
         default int landscapeHeight() { return 0; }
+        default int minimumDepth() { return 9; }
         default void fingerprint(MessageDigest digest) {}
     }
     private final Terrain woodland;
@@ -118,6 +119,7 @@ public final class FileCampus {
     public record Forecourt(int x, int z) {}
     private record SharedYard(PlannedCampus.Workshop pad, Forecourt entrance, List<String> machineIds) {}
     private record Plan(List<PlannedCampus.Plot> plots, List<ControllerMarker> markers,
+                        Map<PlannedCampus.Plot, ControllerMarker> primary,
                         List<SharedYard> yards, Forecourt aeEntrance,
                         Map<PlannedCampus.Plot,List<String>> searchIds,
                         Map<PlannedCampus.Plot, Forecourt> forecourts, Map<String,Integer> tiers, int shared, int height) {}
@@ -129,6 +131,8 @@ public final class FileCampus {
     public List<String> workshopIds(int index) { return plan.yards.get(index).machineIds; }
     public List<String> searchIds(PlannedCampus.Plot plot) { return plan.searchIds.get(plot); }
     public List<ControllerMarker> markers() { return plan.markers; }
+    /** Includes plots with preplaceMarker=false, even when no ghost block is generated. */
+    public ControllerMarker primary(PlannedCampus.Plot plot) { return plan.primary.get(plot); }
     public List<PlannedCampus.Workshop> workshops() { return plan.yards.stream().map(SharedYard::pad).toList(); }
     public PlannedCampus.Bounds bounds() { return BOUNDS; }
     public PlannedCampus.Bounds aeCoreBounds() { return AE; }
@@ -137,6 +141,7 @@ public final class FileCampus {
     }
     public int sharedMachineCount() { return plan.shared; }
     public int planningTier(String id) { return plan.tiers.get(id); }
+    public int minimumDepth() { return woodland.minimumDepth(); }
     public int maxHeight() { return Math.max(woodland.landscapeHeight(), scene==null?plan.height:Math.max(plan.height,scene.maxHeight())); }
     public boolean fitsHeight(PlotSettings settings) { return settings.surfaceY()+maxHeight()<=319; }
     public boolean hasTerrain(int x, int z) {
@@ -207,6 +212,7 @@ public final class FileCampus {
         int height=0;
         List<PlannedCampus.Plot> plots=new ArrayList<>();
         List<ControllerMarker> markers=new ArrayList<>();
+        Map<PlannedCampus.Plot, ControllerMarker> primary = new HashMap<>();
         Map<PlannedCampus.Plot,List<String>> searchIds = new HashMap<>();
         Map<PlannedCampus.Plot, Forecourt> forecourts = new HashMap<>();
         for(var element:layout.getAsJsonArray("plots")) {
@@ -234,9 +240,11 @@ public final class FileCampus {
                     m.has("displayNameKey")?m.get("displayNameKey").getAsString():"");
             plots.add(plot);
             forecourts.put(plot, entrance(p, "forecourt"));
-            if(!p.has("preplaceMarker") || p.get("preplaceMarker").getAsBoolean())
-                markers.add(new ControllerMarker(plot,"",p.has("frontFacing") ? p.get("frontFacing").getAsString() : "north",
-                        p.has("upwardsFacing") ? p.get("upwardsFacing").getAsString() : "up"));
+            var controllerMarker = new ControllerMarker(plot, "",
+                    p.has("frontFacing") ? p.get("frontFacing").getAsString() : "north",
+                    p.has("upwardsFacing") ? p.get("upwardsFacing").getAsString() : "up");
+            primary.put(plot, controllerMarker);
+            if (!p.has("preplaceMarker") || p.get("preplaceMarker").getAsBoolean()) markers.add(controllerMarker);
             int lift = p.has("elevation") ? p.get("elevation").getAsInt() : 0;
             if (lift < 0 || (long)lift + plot.height() + 1 > 383 || !plot.contains(plot.controllerX(), plot.controllerZ())
                     || plot.controllerY() <= lift || plot.controllerY() > lift + plot.height())
@@ -292,7 +300,7 @@ public final class FileCampus {
             yards.add(new SharedYard(pad, entrance(row,"forecourt"), List.copyOf(ids)));
         }
         if (!shared.isEmpty()) throw new IllegalArgumentException("Missing shared machines " + shared);
-        return new Plan(List.copyOf(plots),List.copyOf(markers),List.copyOf(yards),entrance(layout,"aeForecourt"),
+        return new Plan(List.copyOf(plots),List.copyOf(markers),Map.copyOf(primary),List.copyOf(yards),entrance(layout,"aeForecourt"),
                 Map.copyOf(searchIds),Map.copyOf(forecourts),Map.copyOf(tiers),sharedCount,Math.max(height, structureHeight));
     }
 }

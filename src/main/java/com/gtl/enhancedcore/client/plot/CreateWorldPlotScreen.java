@@ -22,6 +22,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FormattedCharSequence;
 
 /** A local recipe workbench. No terrain or creation state is changed before confirmation. */
 public final class CreateWorldPlotScreen extends Screen {
@@ -38,6 +39,9 @@ public final class CreateWorldPlotScreen extends Screen {
     private final Consumer<PlotSettings> accepted;
     private final Component confirmLabel;
     private final Map<String,String> inputs = new HashMap<>();
+    private final CampusGallery gallery = new CampusGallery();
+    private boolean enlarged;
+    private int photoX, photoY, photoW, photoH, mapX, mapY, mapSize, infoX, infoWidth;
     private final PlotPreviewRenderer.Cached single = new PlotPreviewRenderer.Cached();
     private final PlotPreviewRenderer.Cached four = new PlotPreviewRenderer.Cached();
     private final Map<PlotSettings.RoadPreset,PlotPreviewRenderer.Cached> thumbnails = new EnumMap<>(PlotSettings.RoadPreset.class);
@@ -94,10 +98,19 @@ public final class CreateWorldPlotScreen extends Screen {
     }
     @Override protected void init() {
         building = true; fields.clear(); dragOffset = -1; labels.clear(); editorWidgets.clear(); fixedWidgets.clear(); contentY.clear(); diagramY = -1;
+        gallery.select(draft.isCampus() ? draft.campusPresetId() : "");
+        if (enlarged && gallery.size() > 0) {
+            initViewer();
+            building = false;
+            return;
+        }
+        enlarged = false;
         bodyWidth = Math.min(700, width - 12); bodyHeight = Math.min(420, height - 12);
         left = (width - bodyWidth) / 2; top = (height - bodyHeight) / 2;
         editorX = left + 10; editorY = top + 54; previewY = editorY; editorBottom = top + bodyHeight - 46;
-        editorWidth = (bodyWidth - 38) * 56 / 100;
+        int usableWidth = bodyWidth - 38;
+        editorWidth = draft.isCampus() ? usableWidth - Math.min(usableWidth * 51 / 100, (editorBottom - previewY - 50) * 16 / 9)
+                : usableWidth * 56 / 100;
         previewX = editorX + editorWidth + 18; previewWidth = left + bodyWidth - 10 - previewX;
         int tabWidth = (bodyWidth - 32) / PAGES.length;
         for (int i = 0; i < PAGES.length; i++) {
@@ -114,8 +127,9 @@ public final class CreateWorldPlotScreen extends Screen {
                 this::openShare, () -> false);
         fixed(() -> draft.isCampus() ? tr("campus_map_button") : tr(grid ? "grid_on" : "grid_off"),
                 previewX, top + 4, previewWidth, 19,
-                () -> { if (draft.isCampus()) minecraft.setScreen(new CampusPlanScreen(this, draft)); else grid = !grid; },
+                () -> { if (draft.isCampus()) openCampusPlan(); else grid = !grid; },
                 () -> !draft.isCampus() && grid);
+        if (draft.isCampus()) initCampusPreview();
         building = false; validate(); updateScroll(scroll);
     }
     private int presetsPage() {
@@ -130,36 +144,89 @@ public final class CreateWorldPlotScreen extends Screen {
                     .setTooltip(Tooltip.create(Component.translatable(definition.descriptionKey())));
             y += 27;
         }
-        return hint(draft.isCampus() ? Component.translatable(selectedDefinition().descriptionKey()) : tr("custom_hint"), y + 4);
+        return draft.isCampus() ? campusIntro(y + 5) : hint(tr("custom_hint"), y + 4);
     }
     private void selectTerrainPreset(PlotSettings settings) {
         presetLoadFailed = false;
         draft = settings; validatedPreview = draft; resetInputs();
         pageScroll[page] = scroll; page = 1; pageScroll[page] = 0; rebuildWidgets();
     }
-    private int layoutPage() {
-        if (draft.isCampus()) {
-            var definition = selectedDefinition();
-            int y = hint(Component.translatable(definition.descriptionKey()), 0);
-            y = heading("campus_ae", y + 8);
-            y = hint(presetHint(definition, "ae_hint"), y);
-            y = heading("campus_districts", y + 6);
-            y = hint(presetHint(definition, "districts_hint"), y);
-            y = hint(presetHint(definition, "controller_hint"), y + 6);
-            if (definition.engine().equals("woodland_sites")) {
-                FlatButton frames = edit(() -> tr(draft.showMachineFrames() ? "campus_frames_on" : "campus_frames_off"),
-                        editorX, y + 6, editorWidth, 21,
-                        () -> { draft = draft.withMachineFrames(!draft.showMachineFrames()); validate(); rebuildWidgets(); },
-                        () -> draft.showMachineFrames());
-                frames.setTooltip(Tooltip.create(tr("campus_frames_hint")));
-                y += 28;
+    private int campusIntro(int y) {
+        var definition = selectedDefinition();
+        y = heading(definition.id() + "_verse", y);
+        return hint(Component.translatable(definition.descriptionKey()), y);
+    }
+
+    private boolean compactCampusLayout() {
+        return draft.isCampus() && page == 1 && editorBottom - editorY < 210;
+    }
+
+    private int campusLayout() {
+        var definition = selectedDefinition();
+        var choices = CampusPresetRegistry.creationDefinitions();
+        int labelWidth = choices.stream().mapToInt(item -> font.width(Component.translatable(item.nameKey())))
+                .max().orElse(0) + 10;
+        int capacity = Math.max(1, Math.min(choices.size(), (editorWidth + 4) / (labelWidth + 4)));
+        // At minimum GUI width English names can otherwise hide even the last choice off-screen.
+        boolean wrap = capacity == 1 && choices.size() > 1 && editorWidth >= 120;
+        if (wrap) capacity = 2;
+        int rows = (choices.size() + capacity - 1) / capacity;
+        int columns = (choices.size() + rows - 1) / rows;
+        int y = 0;
+        for (int start = 0; start < choices.size(); start += columns) {
+            int count = Math.min(columns, choices.size() - start);
+            int h = 21;
+            List<List<FormattedCharSequence>> lines = new ArrayList<>();
+            if (wrap) {
+                int maxWidth = (editorWidth + 4) / count - 14;
+                for (int col = 0; col < count; col++) {
+                    var name = Component.translatable(choices.get(start + col).nameKey());
+                    var parts = font.split(name, maxWidth);
+                    h = Math.max(h, 6 + parts.size() * (font.lineHeight + 1));
+                    lines.add(parts);
+                }
             }
-            edit(() -> tr("campus_open_plan"), editorX, y + 6, editorWidth, 24,
-                    () -> minecraft.setScreen(new CampusPlanScreen(this, draft)), () -> false);
-            edit(() -> tr("campus_free_plots"), editorX, y + 33, editorWidth, 21,
-                    () -> { draft = PlotSettings.defaults(); validatedPreview = draft; resetInputs(); rebuildWidgets(); }, () -> false);
-            return y + 61;
+            for (int col = 0; col < count; col++) {
+                var item = choices.get(start + col);
+                int x = col * (editorWidth + 4) / count;
+                int w = (col + 1) * (editorWidth + 4) / count - x - 4;
+                var button = edit(() -> Component.translatable(item.nameKey()), editorX + x, y, w, h, () -> {
+                    if (!item.id().equals(draft.campusPresetId())) selectTerrainPreset(item);
+                }, () -> item.id().equals(draft.campusPresetId()));
+                if (wrap) button.wrappedName = lines.get(col);
+                if (!item.id().equals(definition.id())) button.setTooltip(Tooltip.create(Component.translatable(item.descriptionKey())));
+            }
+            y += h + 3;
         }
+        boolean compact = compactCampusLayout();
+        y = campusIntro(y + (compact ? 2 : 6));
+        y = heading(definition.id() + "_courts", y + (compact ? 3 : 5));
+        y = hint(presetHint(definition, "districts_hint"), y);
+        y = hint(presetHint(definition, "ae_hint"), y);
+        y = hint(tr("gallery_build_note"), y);
+        var plan = edit(() -> tr("campus_open_plan"), editorX, y + 2, editorWidth, 21, this::openCampusPlan, () -> false);
+        plan.setTooltip(Tooltip.create(presetHint(definition, "controller_hint")));
+        y += 26;
+        int leftWidth = editorWidth;
+        if (definition.engine().equals("woodland_sites")) {
+            int half = (editorWidth - 4) / 2;
+            boolean together = Math.max(font.width(tr("campus_frames_on")), font.width(tr("campus_frames_off"))) + 10 <= half
+                    && font.width(tr("campus_free_plots")) + 10 <= half;
+            leftWidth = together ? half : editorWidth;
+            FlatButton frames = edit(() -> tr(draft.showMachineFrames() ? "campus_frames_on" : "campus_frames_off"),
+                    editorX, y, leftWidth, 20,
+                    () -> { draft = draft.withMachineFrames(!draft.showMachineFrames()); validate(); rebuildWidgets(); },
+                    () -> draft.showMachineFrames());
+            frames.setTooltip(Tooltip.create(tr("campus_frames_hint")));
+            if (!together) y += 24;
+        }
+        edit(() -> tr("campus_free_plots"), editorX + editorWidth - leftWidth, y, leftWidth, 20,
+                () -> selectTerrainPreset(PlotSettings.defaults()), () -> false);
+        return y + (compact ? 21 : 23);
+    }
+
+    private int layoutPage() {
+        if (draft.isCampus()) return campusLayout();
         int y = heading("plot_dimensions", 0);
         int columns = editorWidth < 180 ? 4 : 5;
         int w = (editorWidth - 3 * (columns - 1)) / columns;
@@ -183,7 +250,10 @@ public final class CreateWorldPlotScreen extends Screen {
         return y + 8;
     }
     private static PlotSettings settingsFor(CampusPresetRegistry.Definition definition) {
-        return PlotSettings.fileCampus(definition.id());
+        // Resolve the terrain here so the first count, bounds check and preview do not parse it on the render thread.
+        var settings = PlotSettings.fileCampus(definition.id());
+        FileCampus.of(definition.id());
+        return settings;
     }
     private void selectTerrainPreset(CampusPresetRegistry.Definition definition) {
         if (presetLoading) return;
@@ -250,7 +320,7 @@ public final class CreateWorldPlotScreen extends Screen {
         return tr(definition.id() + "_" + suffix);
     }
     private int roadsPage() {
-        if (draft.isCampus()) return hint(presetHint(selectedDefinition(), "authored"), 0) + 10;
+        if (draft.isCampus()) return hint(presetHint(selectedDefinition(), "authored"), heading("page_roads", campusIntro(0) + 6)) + 10;
         int y = heading("road_templates", 0);
         y = hint(tr("road_templates_hint"), y);
         int columns = editorWidth >= 380 ? 3 : 2, gap = 5, w = (editorWidth - (columns-1)*gap) / columns;
@@ -308,7 +378,7 @@ public final class CreateWorldPlotScreen extends Screen {
         validate(); rebuildWidgets();
     }
     private int materialsPage() {
-        if (draft.isCampus()) return hint(presetHint(selectedDefinition(), "materials"), 0) + 10;
+        if (draft.isCampus()) return hint(presetHint(selectedDefinition(), "materials"), heading("page_materials", campusIntro(0) + 6)) + 10;
         int y = heading("material_surface", 0), columns = editorWidth >= 280 ? 3 : 2, gap = 4;
         int w = (editorWidth - (columns-1)*gap) / columns;
         for (int i=0;i<MATERIAL_KEYS.length;i++) {
@@ -341,46 +411,84 @@ public final class CreateWorldPlotScreen extends Screen {
         return hint(tr("palette_hint"),y)+8;
     }
     private int heightPage() {
-        int y = heading("world_layers",0);
-        y = hint(tr("height_custom_hint"),y);
+        int y = heading("world_layers",draft.isCampus() ? campusIntro(0) + 6 : 0);
+        y = hint(draft.isCampus() ? tr("height_campus_hint", FileCampus.of(draft.campusPresetId()).minimumDepth(),
+                selectedDefinition().dimensions().get("defaultSurfaceY")) : tr("height_custom_hint"),y);
         number("surface_y",editorX,y,editorWidth, true); y += 44;
         number("bedrock_y",editorX,y,editorWidth, true); y += 44;
-        y = hint(tr("height_range"),y);
+        y = hint(draft.isCampus() ? tr("height_campus_frame", FileCampus.of(draft.campusPresetId()).maxHeight())
+                : tr("height_range"), y);
         edit(() -> tr("height_defaults"),editorX,y+4,editorWidth,21,() -> {
-            inputs.put("bedrock_y","-64"); inputs.put("surface_y","-53"); validate(); rebuildWidgets(); },() -> false);
+            var defaults = draft.isCampus() ? PlotSettings.fileCampus(draft.campusPresetId()) : PlotSettings.defaults();
+            inputs.put("bedrock_y", Integer.toString(defaults.bedrockY()));
+            inputs.put("surface_y", Integer.toString(defaults.surfaceY()));
+            validate(); rebuildWidgets(); },() -> false);
         y += 38;
         y = heading("layer_section",y);
         diagramY = y;
         return y+73;
     }
-    private int heading(String key,int y) { labels.add(new Label(tr(key),editorX,y,editorWidth,true)); return y+18; }
+    private int heading(String key,int y) {
+        return paragraph(tr(key), y, true);
+    }
     private int hint(Component text,int y) {
+        return paragraph(text, y, false);
+    }
+    private int paragraph(Component text, int y, boolean heading) {
         for (var line : font.split(text,editorWidth-2)) {
             // Keep components, including inherited translations, available to narration and tooltips.
             StringBuilder shown = new StringBuilder();
             line.accept((index, style, codePoint) -> { shown.appendCodePoint(codePoint); return true; });
-            labels.add(new Label(Component.literal(shown.toString()),editorX,y,editorWidth,false)); y+=12;
+            labels.add(new Label(Component.literal(shown.toString()),editorX,y,editorWidth,heading)); y+=12;
         }
-        return y+5;
+        if (heading) return y + (compactCampusLayout() ? 2 : 6);
+        return y + (compactCampusLayout() ? 3 : 5);
+    }
+    // Each field shows the absolute range for this campus. The two heights must also fit together.
+    private Range bounds(Range field) {
+        if (!draft.isCampus() || field != SURFACE && field != BEDROCK) return field;
+        var campus = FileCampus.of(draft.campusPresetId());
+        int depth = campus.minimumDepth(), top = SURFACE.max - campus.maxHeight();
+        return field == SURFACE
+                ? new Range(field.key, field.page, BEDROCK.min + depth, top)
+                : new Range(field.key, field.page, BEDROCK.min, top - depth);
+    }
+    private Component fieldTitle(Range field, Range limits) {
+        if (limits == field) return tr(field.key);
+        return tr(field == SURFACE ? "surface_level" : "foundation_level",
+                tr("height_campus_bounds", limits.min, limits.max));
     }
     private void number(String key,int x,int y,int w,boolean enabled) {
         Range range = RANGES.stream().filter(r -> r.key.equals(key)).findFirst().orElseThrow();
-        int min = range.min, max = range.max;
+        Range limits = bounds(range);
+        Component title = fieldTitle(range, limits);
         // A disabled option must not trap an unfinished edit behind a disabled field.
-        enabled |= !inRange(range);
-        labels.add(new Label(tr(key),x,y,w,false));
-        FlatButton minus = edit(() -> Component.literal("−"),x,y+13,18,20,() -> step(key,-1,min,max),() -> false);
-        EditBox box = new EditBox(font,x+24,editorY+y+18,Math.max(12,w-48),12,tr(key));
+        enabled |= !inRange(limits);
+        labels.add(new Label(title,x,y,w,false));
+        FlatButton minus = edit(() -> Component.literal("−"),x,y+13,18,20,() -> step(range,-1),() -> false);
+        EditBox box = new EditBox(font,x+24,editorY+y+18,Math.max(12,w-48),12,title);
         fields.put(range, box);
         box.setMaxLength(16); box.setBordered(false); box.setTextColor(INK); box.setTextColorUneditable(0xff777974);
         box.setValue(inputs.get(key)); box.active=enabled; box.setEditable(enabled);
-        box.setTooltip(Tooltip.create(tr(key.equals("marker_size") ? "marker_auto_hint" : key.equals("road_width") || key.equals("border_width") ? "width_hint" : key)));
+        box.setTooltip(Tooltip.create(switch (key) {
+            case "marker_size" -> tr("marker_auto_hint");
+            case "road_width", "border_width" -> tr("width_hint");
+            default -> title;
+        }));
         box.setResponder(value -> { inputs.put(key,value); presetLoadFailed = false; validate(); });
         registerEditor(box,y+18);
-        FlatButton plus = edit(() -> Component.literal("+"),x+w-18,y+13,18,20,() -> step(key,1,min,max),() -> false);
+        FlatButton plus = edit(() -> Component.literal("+"),x+w-18,y+13,18,20,() -> step(range,1),() -> false);
         minus.active=enabled; plus.active=enabled;
     }
-    private void step(String key,int delta,int min,int max) {
+    private void step(Range field, int delta) {
+        String key = field.key;
+        Range limits = bounds(field);
+        int min = limits.min, max = limits.max;
+        if (draft.isCampus() && (field == SURFACE || field == BEDROCK)) {
+            int gap = FileCampus.of(draft.campusPresetId()).minimumDepth();
+            if (field == SURFACE && inRange(bounds(BEDROCK))) min = number(BEDROCK.key) + gap;
+            if (field == BEDROCK && inRange(bounds(SURFACE))) max = number(SURFACE.key) - gap;
+        }
         int value = parseOr(key, min);
         int next = value < min ? min : value > max ? max : Math.max(min, Math.min(max, value + delta));
         fields.forEach((range, box) -> { if (range.key.equals(key)) box.setValue(Integer.toString(next)); });
@@ -422,22 +530,21 @@ public final class CreateWorldPlotScreen extends Screen {
     private Component inputError() {
         for (Range range : RANGES) {
             if (draft.isCampus() && range.page != 4) continue;
-            if (!inRange(range)) {
+            var limits = bounds(range);
+            if (!inRange(limits)) {
                 invalidField = range;
-                return tr("field_error", tr(PAGES[range.page]), tr(range.key), range.min, range.max);
+                if (range == SURFACE && draft.isCampus() && parseOr(range.key, limits.min) > limits.max)
+                    return tr("campus_limit", limits.max);
+                Component name = limits == range ? tr(range.key)
+                        : tr(range == SURFACE ? "surface_level" : "foundation_level", "");
+                return tr("field_error", tr(PAGES[range.page]), name, limits.min, limits.max);
             }
         }
         int surface = number("surface_y"), bedrock = number("bedrock_y");
-        if (surface - bedrock < (draft.isCampus() ? 9 : 1)) {
+        int minimum = draft.isCampus() ? FileCampus.of(draft.campusPresetId()).minimumDepth() : 1;
+        if (surface - bedrock < minimum) {
             invalidField = BEDROCK;
-            return tr(draft.isCampus() ? "campus_depth" : "invalid_height");
-        }
-        if (draft.isCampus()) {
-            int limit = 319 - FileCampus.of(draft.campusPresetId()).maxHeight();
-            if (surface > limit) {
-                invalidField = SURFACE;
-                return tr("campus_limit", limit);
-            }
+            return draft.isCampus() ? tr("campus_depth", minimum) : tr("invalid_height");
         }
         return CommonComponents.EMPTY;
     }
@@ -467,22 +574,39 @@ public final class CreateWorldPlotScreen extends Screen {
         validate(); if(!share.active) return;
         minecraft.setScreen(new PlotPresetShareScreen(this,draft,settings -> { draft=settings; validatedPreview=settings; resetInputs(); }));
     }
-    @Override public void onClose() { minecraft.setScreen(parent); }
-    @Override public void removed() { presetLoadGeneration++; campusCountGeneration++; presetLoading=false; campusCountLoading=false; single.close(); four.close(); thumbnails.values().forEach(PlotPreviewRenderer.Cached::close); }
+    @Override public void onClose() {
+        if (enlarged) toggleViewer();
+        else minecraft.setScreen(parent);
+    }
+    @Override public void removed() {
+        presetLoadGeneration++;
+        campusCountGeneration++;
+        presetLoading = campusCountLoading = false;
+        gallery.close();
+        single.close();
+        four.close();
+        thumbnails.values().forEach(PlotPreviewRenderer.Cached::close);
+    }
     @Override public void tick() { for(var child:editorWidgets) if(child instanceof EditBox box) box.tick(); }
     private void updateScroll(int value) {
         scroll=Math.max(0,Math.min(value,Math.max(0,contentHeight-(editorBottom-editorY)))); pageScroll[page]=scroll;
         for(var widget:editorWidgets) {
             widget.setY(editorY+contentY.get(widget)-scroll);
-            widget.visible=widget.getY()+widget.getHeight()>editorY && widget.getY()<editorBottom;
+            widget.visible = draft.isCampus() && page == 1
+                    ? widget.getY() >= editorY && widget.getY() + widget.getHeight() <= editorBottom
+                    : widget.getY() + widget.getHeight() > editorY && widget.getY() < editorBottom;
             if(!widget.visible && getFocused()==widget) setFocused(null);
         }
     }
     @Override public boolean mouseScrolled(double mx,double my,double amount) {
+        if (!presetLoading && amount != 0 && (enlarged || overPhoto(mx, my))) {
+            gallery.step(amount > 0 ? -1 : 1);
+            return true;
+        }
         if(inEditor(mx,my)) { updateScroll(scroll-(int)Math.round(amount*24)); return true; }
         return super.mouseScrolled(mx,my,amount);
     }
-    private boolean inEditor(double mx,double my) { return mx>=editorX && mx<editorX+editorWidth && my>=editorY && my<editorBottom; }
+    private boolean inEditor(double mx,double my) { return !enlarged && mx>=editorX && mx<editorX+editorWidth && my>=editorY && my<editorBottom; }
     private int thumbHeight() {
         int height = editorBottom - editorY;
         return Math.max(10, height * height / contentHeight);
@@ -497,7 +621,9 @@ public final class CreateWorldPlotScreen extends Screen {
         if (box != null) { updateScroll(contentY.get(box) - 20); setFocused(box); }
     }
     @Override public boolean mouseClicked(double mx,double my,int button) {
-        if (!presetLoading && button == 0) {
+        if (!presetLoading && button == 0 && overPhoto(mx, my)) { toggleViewer(); return true; }
+        if (!presetLoading && button == 0 && overMap(mx, my)) { openCampusPlan(); return true; }
+        if (!enlarged && !presetLoading && button == 0) {
             if (invalidField != null && mx >= editorX && mx < previewX + previewWidth
                     && my >= editorBottom + 4 && my < editorBottom + 18) { focusError(); return true; }
             int height = editorBottom - editorY;
@@ -536,6 +662,10 @@ public final class CreateWorldPlotScreen extends Screen {
     @Override public boolean keyPressed(int key,int scan,int modifiers) {
         if(key==256) { onClose(); return true; }
         if(presetLoading) return true;
+        if (gallery.size() > 1 && !(getFocused() instanceof EditBox) && (key == 263 || key == 262)) {
+            gallery.step(key == 263 ? -1 : 1); return true;
+        }
+        if (enlarged) return super.keyPressed(key, scan, modifiers);
         if (key == 266 || key == 267) {
             updateScroll(scroll + (key == 266 ? -1 : 1) * (editorBottom - editorY - 20)); return true;
         }
@@ -544,7 +674,7 @@ public final class CreateWorldPlotScreen extends Screen {
         }
         if ((key == 264 || key == 265) && getFocused() instanceof EditBox box) {
             fields.forEach((range, field) -> {
-                if (field == box) step(range.key, (key == 265 ? 1 : -1) * (hasShiftDown() ? 10 : 1), range.min, range.max);
+                if (field == box) step(range, (key == 265 ? 1 : -1) * (hasShiftDown() ? 10 : 1));
             });
             return true;
         }
@@ -564,6 +694,7 @@ public final class CreateWorldPlotScreen extends Screen {
         return super.keyPressed(key,scan,modifiers);
     }
     @Override public void render(GuiGraphics g,int mx,int my,float partial) {
+        if (enlarged) { renderViewer(g, mx, my, partial); return; }
         renderDirtBackground(g);
         g.fillGradient(0,0,width,height,0xb0161719,0xe00c0d0f);
         panel(g,left,top,bodyWidth,bodyHeight,GuiStyle.DARK_PANEL);
@@ -577,7 +708,7 @@ public final class CreateWorldPlotScreen extends Screen {
         g.enableScissor(editorX,editorY,editorX+editorWidth,editorBottom);
         for(Label label:labels) {
             int y=editorY+label.y-scroll;
-            if(y+12<editorY || y>=editorBottom) continue;
+            if (draft.isCampus() ? y < editorY || y + font.lineHeight > editorBottom : y + 12 < editorY || y >= editorBottom) continue;
             if(label.heading) {
                 g.drawString(font,font.plainSubstrByWidth(label.text.getString(),label.maxWidth),label.x,y,GOLD,false);
                 int start=label.x+font.width(label.text)+6;
@@ -591,7 +722,7 @@ public final class CreateWorldPlotScreen extends Screen {
             g.fill(editorX,y+46,editorX+editorWidth,y+59,0xff525355);
             g.renderOutline(editorX,y+46,editorWidth,13,0xff28292b);
             g.drawString(font,tr("surface_level",validatedPreview.surfaceY()),editorX+4,y+3,INK,false);
-            g.drawString(font,tr("layers",validatedPreview.concreteLayers()),editorX+4,y+25,INK,true);
+            g.drawString(font,tr(validatedPreview.isCampus() ? "campus_layers" : "layers",validatedPreview.concreteLayers()),editorX+4,y+25,INK,true);
             g.drawString(font,tr("foundation_level",validatedPreview.bedrockY()),editorX+4,y+48,INK,false);
         }
         for(var child:editorWidgets) if(child.visible) {
@@ -613,7 +744,8 @@ public final class CreateWorldPlotScreen extends Screen {
         int statusY=top+bodyHeight-40;
         int displayedCampusCount = validatedPreview.isCampus() ? campusCountForDisplay(validatedPreview) : 0;
         Component status=presetLoading ? tr("preset_loading") : error.equals(CommonComponents.EMPTY) ? validatedPreview.isCampus()
-                ? tr("campus_status",displayedCampusCount < 0 ? "…" : displayedCampusCount,validatedPreview.surfaceY())
+                ? tr("campus_selected_status", Component.translatable(selectedDefinition().nameKey()),
+                        displayedCampusCount < 0 ? "…" : displayedCampusCount, validatedPreview.surfaceY())
                 : tr("live_status",validatedPreview.plotBlocks(),validatedPreview.surfaceY()) : error;
         g.drawString(font,font.plainSubstrByWidth(status.getString(),bodyWidth-24),left+12,statusY,error.equals(CommonComponents.EMPTY)?MUTED:0xffffa69c,false);
         for(var widget:fixedWidgets) widget.render(g,mx,my,partial);
@@ -625,10 +757,7 @@ public final class CreateWorldPlotScreen extends Screen {
             g.renderTooltip(font,font.split(title,200),mx,my);
     }
     private Component drawPreviews(GuiGraphics g, int mx, int my) {
-        if (validatedPreview.isCampus()) {
-            drawCampusPreviews(g);
-            return null;
-        }
+        if (validatedPreview.isCampus()) return drawCampusPreviews(g, mx, my);
         int y = previewY + 3, height = editorBottom - y;
         boolean detailed = height >= 185 && previewWidth >= 160;
         int pixels = Math.min((previewWidth - 14) / 2, height - (detailed ? 111 : 70));
@@ -677,15 +806,134 @@ public final class CreateWorldPlotScreen extends Screen {
         g.drawString(font,label,x+(size-font.width(label))/2,y+size+4,MUTED,false);
     }
 
-    private void drawCampusPreviews(GuiGraphics g) {
-        int available = editorBottom - previewY;
-        int size = Math.max(20, Math.min(previewWidth - 8, available - 32));
-        int x = previewX + (previewWidth - size) / 2, y = previewY + 2;
-        single.draw(g, validatedPreview, x, y, size, 1, false);
-        g.drawString(font, font.plainSubstrByWidth(tr("campus_core_preview").getString(), previewWidth - 6), previewX + 3, y + size + 4, INK, false);
-        int count = campusCountForDisplay(validatedPreview);
-        g.drawString(font, font.plainSubstrByWidth(tr("campus_plan_count", count < 0 ? "…" : count).getString(), previewWidth - 6),
-                previewX + 3, y + size + 17, MUTED, false);
+    private void openCampusPlan() {
+        minecraft.setScreen(new CampusPlanScreen(this, draft));
+    }
+    private void toggleViewer() {
+        enlarged = !enlarged;
+        setFocused(null);
+        rebuildWidgets();
+    }
+    private void galleryButtons(int x, int y, int available, int h) {
+        int arrow = available < 150 ? 19 : Math.min(74, (available - 10) / 3);
+        boolean full = arrow >= Math.max(font.width(tr("gallery_previous")), font.width(tr("gallery_next"))) + 10;
+        var previous = fixed(() -> full ? tr("gallery_previous") : Component.literal("<"),
+                x, y, arrow, h, () -> gallery.step(-1), () -> false);
+        fixed(() -> tr(enlarged ? "gallery_return" : "gallery_zoom"), x + arrow + 3, y, available - 2 * arrow - 6, h,
+                this::toggleViewer, () -> false);
+        var next = fixed(() -> full ? tr("gallery_next") : Component.literal(">"),
+                x + available - arrow, y, arrow, h, () -> gallery.step(1), () -> false);
+        previous.active = next.active = gallery.size() > 1;
+        if (!full) {
+            previous.setTooltip(Tooltip.create(tr("gallery_previous")));
+            next.setTooltip(Tooltip.create(tr("gallery_next")));
+        }
+    }
+    private void initCampusPreview() {
+        if (gallery.size() == 0) {
+            mapSize = Math.min(previewWidth - 4, editorBottom - previewY - 22);
+            mapX = previewX + (previewWidth - mapSize) / 2;
+            mapY = previewY + 2;
+            return;
+        }
+        photoW = previewWidth;
+        photoH = photoW * 9 / 16;
+        photoX = previewX;
+        photoY = previewY;
+        int available = editorBottom - photoY - photoH - 7;
+        mapSize = Math.min(available, Math.min(118, previewWidth * 37 / 100));
+        mapX = previewX + 1;
+        mapY = photoY + photoH + 5 + (available - mapSize) / 2;
+        infoX = mapX + mapSize + 8;
+        infoWidth = previewX + previewWidth - infoX - 1;
+        galleryButtons(infoX, mapY + mapSize - 18, infoWidth, 18);
+    }
+    private void initViewer() {
+        photoW = Math.min(width - 12, (height - 54) * 16 / 9);
+        photoH = photoW * 9 / 16;
+        photoX = (width - photoW) / 2;
+        photoY = 21 + (height - 54 - photoH) / 2;
+        int row = Math.min(width - 12, 252);
+        galleryButtons((width - row) / 2, photoY + photoH + 6, row, 21);
+    }
+    private boolean overPhoto(double x, double y) {
+        return gallery.size() > 0 && x >= photoX && x < photoX + photoW && y >= photoY && y < photoY + photoH;
+    }
+    private boolean overMap(double x, double y) {
+        return !enlarged && draft.isCampus() && x >= mapX && x < mapX + mapSize && y >= mapY && y < mapY + mapSize;
+    }
+    private Component photoTitle() {
+        return tr(draft.campusPresetId() + "_photo_" + gallery.current().key());
+    }
+    private Component photoKind() {
+        return tr(gallery.current().built() ? "gallery_built" : "gallery_empty");
+    }
+    private void photo(GuiGraphics g) {
+        g.fill(photoX, photoY, photoX + photoW, photoY + photoH, 0xff111519);
+        if (!gallery.draw(g, photoX, photoY, photoW, photoH)) {
+            g.drawCenteredString(font, tr(gallery.failed() ? "preview_failed" : "preview_loading"),
+                    photoX + photoW / 2, photoY + photoH / 2 - 5, gallery.failed() ? GuiStyle.DARK_ERROR : MUTED);
+        }
+    }
+    private void renderViewer(GuiGraphics g, int mx, int my, float partial) {
+        g.fill(0, 0, width, height, 0xff0b0e11);
+        photo(g);
+        Component title = Component.translatable(selectedDefinition().nameKey()).append("  ·  ").append(photoTitle());
+        int y = photoY - 14;
+        int counterX = photoX + photoW - font.width(gallery.counter());
+        int kindX = counterX - font.width(photoKind()) - 10;
+        int space = kindX - photoX - 8;
+        g.drawString(font, font.plainSubstrByWidth((font.width(title) <= space ? title : photoTitle()).getString(), space),
+                photoX, y, INK, false);
+        g.drawString(font, photoKind(), kindX, y, gallery.current().built() ? GOLD : GuiStyle.DARK_ACCENT, false);
+        g.drawString(font, gallery.counter(), counterX, y, MUTED, false);
+        for (var button : fixedWidgets) button.render(g, mx, my, partial);
+    }
+
+    private Component drawCampusPreviews(GuiGraphics g, int mx, int my) {
+        single.draw(g, validatedPreview, mapX, mapY, mapSize, 2, false);
+        if (gallery.size() == 0) {
+            g.drawCenteredString(font, tr("gallery_overview"), mapX + mapSize / 2, mapY + mapSize + 6, INK);
+            return overMap(mx, my) ? tr("campus_open_plan") : null;
+        }
+
+        photo(g);
+        int bottom = photoY + photoH;
+        int counterX = photoX + photoW - font.width(gallery.counter()) - 5;
+        var caption = font.split(photoTitle(), counterX - photoX - 10);
+        int lines = Math.min(2, caption.size());
+        int first = bottom - 13 - (lines - 1) * 11;
+        g.fillGradient(photoX, first - 9, photoX + photoW, bottom, 0x00101418, 0xef101418);
+        for (int i = 0; i < lines; i++)
+            g.drawString(font, caption.get(i), photoX + 5, first + i * 11, INK, true);
+        g.drawString(font, gallery.counter(), counterX, bottom - 13, INK, true);
+        var bounds = FileCampus.of(draft.campusPresetId()).bounds();
+        var spot = gallery.current();
+        int x = mapX + (spot.x() - bounds.minX()) * mapSize / bounds.width();
+        int y = mapY + (spot.z() - bounds.minZ()) * mapSize / bounds.depth();
+        if (bounds.contains(spot.x(), spot.z())) {
+            g.fill(x - 2, y - 2, x + 3, y + 3, 0xff332319);
+            g.fill(x - 1, y - 1, x + 2, y + 2, GOLD);
+            g.fill(x, y, x + 1, y + 1, 0xfffff5ce);
+        }
+        int gap = Math.min(18, (mapSize - 20) / 2);
+        int line = mapY + Math.max(0, (mapSize - 19 - 2 * gap) / 2);
+        Component detail = tr(spot.built() ? "gallery_built_detail" : "gallery_empty_detail");
+        Component overview = tr("gallery_overview_size", bounds.width(), bounds.depth());
+        if (font.width(overview) > infoWidth) overview = tr("gallery_overview_hint");
+        g.drawString(font, font.width(detail) <= infoWidth ? detail : photoKind(), infoX, line + 1,
+                spot.built() ? GOLD : GuiStyle.DARK_ACCENT, false);
+        g.drawString(font, font.width(overview) <= infoWidth ? overview : tr("gallery_overview"),
+                infoX, line + gap + 1, MUTED, false);
+        if (overMap(mx, my)) {
+            g.renderOutline(mapX - 1, mapY - 1, mapSize + 2, mapSize + 2, GOLD);
+            return tr("gallery_map_tip", bounds.width(), bounds.depth());
+        }
+        if (overPhoto(mx, my)) {
+            g.renderOutline(photoX, photoY, photoW, photoH, GOLD);
+            return photoTitle().copy().append("\n").append(detail).append("\n").append(tr("gallery_controls"));
+        }
+        return null;
     }
     static void panel(GuiGraphics g,int x,int y,int w,int h,int fill) {
         g.fill(x,y,x+w,y+h,0xff101316); g.fill(x+1,y+1,x+w-1,y+h-1,fill);
@@ -700,16 +948,18 @@ public final class CreateWorldPlotScreen extends Screen {
     private void registerEditor(AbstractWidget widget,int y) { addRenderableWidget(widget); editorWidgets.add(widget); contentY.put(widget,y); }
     private final class FlatButton extends AbstractButton {
         private final Supplier<Component> text; private final Runnable action; private final BooleanSupplier selected;
+        private List<FormattedCharSequence> wrappedName;
         private int swatch; private IntSupplier indicator; private PlotSettings.RoadPreset preset;
         FlatButton(Supplier<Component> text,int x,int y,int w,int h,Runnable action,BooleanSupplier selected) {
             super(x,y,w,h,text.get()); this.text=text; this.action=action; this.selected=selected;
         }
         @Override public void onPress() {
+            boolean wasEnlarged = enlarged;
             int oldPage = page;
             int index = editorWidgets.indexOf(this);
             int tab = fixedWidgets.indexOf(this);
             action.run();
-            if (minecraft.screen != CreateWorldPlotScreen.this || presetLoading) return;
+            if (minecraft.screen != CreateWorldPlotScreen.this || presetLoading || wasEnlarged != enlarged) return;
             if (tab >= 0 && tab < PAGES.length) CreateWorldPlotScreen.this.setFocused(fixedWidgets.get(tab));
             else if (oldPage == page && index >= 0 && index < editorWidgets.size()) {
                 var replacement = editorWidgets.get(index);
@@ -725,6 +975,16 @@ public final class CreateWorldPlotScreen extends Screen {
             if(swatch!=0) {
                 g.fill(getX()+3,getY()+3,getX()+width-3,getY()+height-3,swatch);
                 if(chosen) { g.renderOutline(getX()+1,getY()+1,width-2,height-2,INK); g.fill(getX()+width-8,getY()+3,getX()+width-3,getY()+8,0xff161a1d); g.drawString(font,Component.literal("+"),getX()+width-8,getY()+2,INK,false); }
+                return;
+            }
+            if (wrappedName != null) {
+                int step = font.lineHeight + 1;
+                int y = getY() + (height - wrappedName.size() * step) / 2 + 1;
+                for (var line : wrappedName) {
+                    g.drawString(font, line, getX() + (width - font.width(line)) / 2, y,
+                            chosen ? 0xfff2e5c3 : INK, false);
+                    y += step;
+                }
                 return;
             }
             int tx=getX()+4, remaining=width-8;

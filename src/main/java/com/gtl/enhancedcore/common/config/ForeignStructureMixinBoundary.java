@@ -13,6 +13,8 @@ public final class ForeignStructureMixinBoundary {
     // contact and accompanying paid-presentation hooks. Not enhancement or own-namespace families.
     private static final Set<String> STRUCTURE_ONLY=Set.of(
         "gtceu.client.StellarForgeRendererMixin", "gtceu.Dt3MachineSupplierMixin",
+        "gtlcore.Dt3RecipeRegistrationMixin", "gtceu.Dt3RecipeMountMixin", "gtceu.Dt3RecipeRoutingMixin",
+        "gtlcore.Dt3UltimateTerminalMixin", "gtlcore.Dt3AdvancedTerminalMixin",
         "gtlcore.NeutronY1EnergyMixin","gtladditions.Elevator22ModulePreviewMixin",
         "gtladditions.client.Elevator22CableMixin");
     // Shared infrastructure must remain installed for our own registered structures.

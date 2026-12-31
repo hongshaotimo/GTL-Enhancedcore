@@ -8,6 +8,8 @@ import com.gtladd.gtladditions.common.machine.multiblock.part.WirelessEnergyNetw
 import com.gtladd.gtladditions.common.machine.trait.NetworkEnergyContainer;
 import com.hepdd.gtmthings.api.misc.WirelessEnergyManager;
 import java.math.BigInteger;
+import com.gtl.enhancedcore.common.grid.GridFlow;
+import com.gtl.enhancedcore.common.grid.GridGuard;
 import java.util.List;
 import java.util.UUID;
 import org.gtlcore.gtlcore.utils.datastructure.Int128;
@@ -31,6 +33,7 @@ public abstract class GridNetworkTerminalBigIntegerMixin implements GridEnergyRe
 
     @Shadow public abstract IO getHandlerIO();
 
+    @Override public UUID gridEnergyOwner() { return getMachine().getUUID(); }
     @Override public boolean gridEnergyConnected() {
         return getHandlerIO() == IO.IN && getMachine().getUUID() != null;
     }
@@ -73,6 +76,14 @@ public abstract class GridNetworkTerminalBigIntegerMixin implements GridEnergyRe
             return;
         }
 
+        if (GridGuard.active(GridFlow.current())) {
+            BigInteger due = BigInteger.ZERO;
+            for (long eu : left) due = due.add(BigInteger.valueOf(eu));
+            if (!GridFlow.preflight(GridFlow.current(), owner, due)) {
+                cir.setReturnValue(left);
+                return;
+            }
+        }
         GridNetworkTerminalPayment.Payment payment = GridNetworkTerminalPayment.plan(
                 left, WirelessEnergyManager.getUserEU(owner), simulate);
         if (!payment.valid()) {

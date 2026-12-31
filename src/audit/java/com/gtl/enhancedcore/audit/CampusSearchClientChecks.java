@@ -1,11 +1,16 @@
 package com.gtl.enhancedcore.audit;
 
 import com.google.gson.GsonBuilder;
+import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
+import com.gregtechceu.gtceu.api.registry.GTRegistries;
 import com.gtl.enhancedcore.client.search.PhoneticSearchMatcher;
 import com.gtl.enhancedcore.client.gui.ChangelogScreen;
 import com.gtl.enhancedcore.client.plot.CampusPlanScreen;
+import com.gtl.enhancedcore.client.plot.CampusPlotSearch;
 import com.gtl.enhancedcore.client.plot.CreateWorldPlotScreen;
 import com.gtl.enhancedcore.client.plotinfo.PersonalPlotWorldScreen;
+import com.gtl.enhancedcore.common.registration.RetiredMachines;
 import com.gtl.enhancedcore.common.world.campus.CampusPlanAccess;
 import com.gtl.enhancedcore.common.world.personalplot.PersonalPlotNetwork;
 import com.gtl.enhancedcore.common.world.personalplot.PersonalPlotWorlds;
@@ -38,13 +43,20 @@ import org.lwjgl.glfw.GLFW;
 /** Real rendered search events with explicitly synthetic permission/session fixtures. */
 @Mod("enhancedcore_audit")
 public final class CampusSearchClientChecks {
-    private static final Path ROOT = Path.of("C:/IDEA/GTL-Enhancedcore/_audit/campus-pinyin-remove-20261105").toAbsolutePath().normalize();
+    private static final Path ROOT = Path.of(System.getProperty("gtl.audit.projectRoot", "."), "_work").toAbsolutePath().normalize().toAbsolutePath().normalize();
+    private static final String ORE = "gtl_enhancedcore:me_ore_processing_center";
     private static final int[][] SIZES = {{960,600,2},{1280,720,3},{640,480,2}};
     private static final String KEY = "gtl_enhancedcore.create_world_plot.";
     private record Query(String category,String text,String expectedId,int count) {}
     private static final List<Query> QUERIES = List.of(
             new Query("full-pinyin","zhuangpeixian","gtceu:assembly_line",-1),
             new Query("initials","zpx","gtceu:assembly_line",-1),
+            new Query("ore-compact","ME矿石处理",ORE,1),
+            new Query("ore-spaced","ME 矿石处理中心",ORE,1),
+            new Query("ore-initials","meksclzx",ORE,1),
+            new Query("ore-id",ORE,ORE,1),
+            new Query("forge-variant","伪神之锻炉","gtladditions:forge_of_the_antichrist",1),
+            new Query("forge-original","伪神之煅炉","gtladditions:forge_of_the_antichrist",1),
             new Query("pinyin-uppercase","ZHUANGPEIXIAN","gtceu:assembly_line",-1),
             new Query("initials-uppercase","ZPX","gtceu:assembly_line",-1),
             new Query("pinyin-terms","zhuangpei xian","gtceu:assembly_line",-1),
@@ -101,20 +113,21 @@ public final class CampusSearchClientChecks {
                 }
                 case 1 -> {
                     var ids=CampusPresetRegistry.definitions().stream().map(CampusPresetRegistry.Definition::id).toList();
-                    require(ids.equals(List.of("natural_woodland_v11")),"Only natural woodland v11 is registered");
+                    require(ids.equals(List.of("natural_woodland_v13", "danfeng_terraces_v1", "tidal_harbor_v1", "copper_canyon_v1", "cedar_court_v1", "star_vault_v1")),
+                            "Published campuses are registered in menu order");
                     var labels=editor.children().stream().filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast).map(w->w.getMessage().getString()).toList();
-                    scrollTo(CampusPresetRegistry.get("natural_woodland_v11").nameKey());
+                    scrollTo(CampusPresetRegistry.get("natural_woodland_v13").nameKey());
                     creators.add(Map.of("framebuffer",sizeName(),"registryIds",ids,"cardLabels",labels,"opRootClicked",true));
                     stage=2;frames=0;
                 }
                 case 2 -> {
-                    capture("creator",editor);click(editor,CampusPresetRegistry.get("natural_woodland_v11").nameKey());
+                    capture("creator",editor);click(editor,CampusPresetRegistry.get("natural_woodland_v13").nameKey());
                     // The production editor resolves the preset on the background executor.
                     stage=6;frames=0;
                 }
                 case 6 -> {
                     if(field(CreateWorldPlotScreen.class,"presetLoading").getBoolean(editor)) return;
-                    require(draft().equals(PlotSettings.fileCampus("natural_woodland_v11")),"Woodland card selects v11");
+                    require(draft().equals(PlotSettings.fileCampus("natural_woodland_v13")),"Woodland card selects v13");
                     var record=new LinkedHashMap<>(creators.getLast());
                     record.put("selectedId",draft().campusPresetId());creators.set(creators.size()-1,record);
                     scrollTo(KEY+"campus_open_plan");click(editor,KEY+"campus_open_plan");
@@ -124,11 +137,13 @@ public final class CampusSearchClientChecks {
                 case 3 -> {
                     if(!atlasReady()) {frames=0;return;}
                     if(!atlasObservedReady) {atlasObservedReady=true;frames=0;return;}
+                    if (sizeIndex == 0 && group == 0 && Boolean.getBoolean("gtl.enhancedcore.campusInventory")) catalog();
                     bounds();capture(groupName()+"-overview",screen);queryIndex=0;typeQuery(QUERIES.get(0));stage=4;frames=0;
                 }
                 case 4 -> {
                     Query query=QUERIES.get(queryIndex);verifyQuery(query);
-                    if(queryIndex<2||queryIndex==QUERIES.size()-1) capture(groupName()+"-"+query.category(),screen);
+                    if(queryIndex<2 || query.category().equals("ore-compact") || query.category().equals("forge-variant")
+                            || queryIndex==QUERIES.size()-1) capture(groupName()+"-"+query.category(),screen);
                     if(++queryIndex<QUERIES.size()) {typeQuery(QUERIES.get(queryIndex));frames=0;}
                     else {typeQuery(new Query("navigation","gtceu:electric_blast_furnace","gtceu:electric_blast_furnace",12));navigationStep=0;stage=5;frames=0;}
                 }
@@ -141,6 +156,35 @@ public final class CampusSearchClientChecks {
                 default -> throw new IllegalStateException("Unknown stage");
             }
         } catch(Throwable failure) {failures.add(failure.toString());failure.printStackTrace();finish(mc);}
+    }
+    /** Optional comparison of the live GT registry with the actual index built by the preview screen. */
+    @SuppressWarnings("unchecked")
+    private void catalog() throws Exception {
+        var index = (Map<Integer, CampusPlotSearch.Aliases>) get("searchAliases");
+        var rows = new java.util.TreeMap<String, Object>();
+        var errors = new java.util.TreeMap<String, String>();
+        for (var def : GTRegistries.MACHINES.values()) {
+            String id = def.getId().toString();
+            try {
+                var blockEntity = def.getBlockEntityType().create(BlockPos.ZERO, def.defaultBlockState());
+                if (!(blockEntity instanceof IMachineBlockEntity entity)
+                        || !(entity.getMetaMachine() instanceof IMultiController)) continue;
+                String name = def.getBlock().getName().getString();
+                String compact = net.minecraft.ChatFormatting.stripFormatting(name).replaceAll("(?U)\\s+", "");
+                var byId = CampusPlotSearch.compile(id);
+                var byName = CampusPlotSearch.compile(compact);
+                var destinations = index.keySet().stream().filter(i -> byId.matches(index.get(i))).sorted().toList();
+                var named = destinations.stream().filter(i -> byName.matches(index.get(i))).toList();
+                rows.put(id, Map.of("name", name, "hidden", RetiredMachines.hidden(id),
+                        "idMatches", destinations, "nameMatches", named));
+            } catch (RuntimeException error) {
+                errors.put(id, error.toString());
+            }
+        }
+        var report = Map.of("controllers", rows, "errors", errors, "destinations", index.size(),
+                "definitions", GTRegistries.MACHINES.values().size());
+        Files.writeString(directory.resolve("campus-machines.json"), new GsonBuilder().setPrettyPrinting().create().toJson(report));
+        require(!rows.isEmpty() && errors.isEmpty(), "All registered machines inspected without errors");
     }
     private void checkDictionary() throws Exception {
         String resource="me/towdium/pinin/data.txt";
@@ -160,7 +204,7 @@ public final class CampusSearchClientChecks {
         GLFW.glfwSetCursorPos(mc.getWindow().getWindow(),0,0);
     }
     private void openSearch(Minecraft mc) throws Exception {
-        PlotSettings settings=PlotSettings.fileCampus("natural_woodland_v11");Screen parent=new TitleScreen();
+        PlotSettings settings=PlotSettings.fileCampus("natural_woodland_v13");Screen parent=new TitleScreen();
         if(group%2==0) screen=new CampusPlanScreen(parent,settings);
         else {
             Class<?> type=Class.forName(CampusPlanScreen.class.getName()+"$TeleportSession");
@@ -186,7 +230,7 @@ public final class CampusSearchClientChecks {
             require(matches.getFirst().kind()==CampusPlanAccess.Kind.WORKSHOP,"Shared machine resolves to its workshop");
         if(!matches.isEmpty()) require(((Number)get("searchIndex")).intValue()==0&&get("selected").equals(matches.getFirst()),"Typed query selects/focuses first result");
         require(!(boolean)get("pending"),"Search sends no teleport request");
-        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset","natural_woodland_v11");
+        var result=new LinkedHashMap<String,Object>();result.put("framebuffer",sizeName());result.put("preset","natural_woodland_v13");
         result.put("mode",group%2==0?"preview":"synthetic-teleporter");result.put("category",query.category());result.put("query",query.text());
         result.put("count",matches.size());result.put("targetIds",ids);result.put("targetIndices",matches.stream().map(CampusPlanAccess.Target::index).toList());
         result.put("targetKinds",matches.stream().map(t->t.kind().name()).toList());

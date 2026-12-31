@@ -1,0 +1,12 @@
+[
+  {"key": "lotus", "built": false, "x": 1, "z": 135},
+  {"key": "north", "built": false, "x": 0, "z": -267},
+  {"key": "north_forge", "built": true, "x": 0, "z": -267},
+  {"key": "plaza", "built": false, "x": -2, "z": -12},
+  {"key": "east", "built": false, "x": 121, "z": -30},
+  {"key": "east_furnace", "built": true, "x": 121, "z": -30},
+  {"key": "south", "built": false, "x": -15, "z": 531},
+  {"key": "south_me", "built": true, "x": -15, "z": 531},
+  {"key": "array", "built": true, "x": -186, "z": 1030},
+  {"key": "star", "built": true, "x": -199, "z": 1450}
+]

@@ -57,8 +57,7 @@ public final class RecipeTooltipColumns {
             if (element.left().orElse(null) instanceof Component line
                     && line.getContents() instanceof TranslatableContents text) {
                 String key = text.getKey();
-                if (key.startsWith("tooltip.gtl_enhancedcore.") || key.startsWith("gtl_enhancedcore.tooltip."))
-                    return true;
+                if (TooltipPolicy.isTooltipKey(key)) return true;
             }
         }
         return false;
@@ -71,7 +70,8 @@ public final class RecipeTooltipColumns {
             if (!(lines.get(i).left().orElse(null) instanceof Component row) || !row.getSiblings().isEmpty()
                     || !(row.getContents() instanceof TranslatableContents tr)) continue;
             String key = tr.getKey();
-            if (!(key.startsWith("tooltip.gtl_enhancedcore.") || key.startsWith("gtl_enhancedcore.tooltip."))
+            if (!(TooltipPolicy.isTooltipKey(key) || key.startsWith("gui.gtl_enhancedcore.ore_center.tip.")
+                    || key.equals("gui.gtl_enhancedcore.ore_center.binding"))
                     || TooltipPolicy.RECIPE_HEADER.equals(key) || !simple(tr.getArgs())) continue;
             int width = font.width(row);
             if (width <= available || width > 2 * available) continue;
@@ -121,10 +121,11 @@ public final class RecipeTooltipColumns {
         while (start < lines.size() && names(lines.get(start)) == null) start++;
         int end = start;
         while (end < lines.size() && names(lines.get(end)) != null) end++;
-        if (end - start < 2) return;
+        if (start == end) return;
         var mc = Minecraft.getInstance();
         if (!mc.isSameThread() || mc.font == null) return;
         var font = mc.font;
+        if (end - start == 1 && font.width(lines.get(start).left().orElseThrow()) <= available) return;
         // Modern UI uses fractional advances. Rounding a single space before
         // multiplying it by a long indent makes continuation rows drift left.
         int ruler = font.width(RULER);
@@ -171,7 +172,9 @@ public final class RecipeTooltipColumns {
             if (columns == 1 || extent + columns * space <= available) break;
             columns--;
         }
-        boolean separate = prefix + extent + columns * space > available;
+        // The formatted heading can be wider than its empty translation. On tight
+        // rows, give the heading its own line rather than splitting a recipe name.
+        boolean separate = prefix > available / 4 || prefix + extent + 2 * columns * space > available;
         int indent = separate ? 0 : prefix;
         int gap = columns == 1 ? 0 : Math.min(2 * space, (available - indent - extent - space) / (columns - 1));
         lines.subList(start, end).clear();

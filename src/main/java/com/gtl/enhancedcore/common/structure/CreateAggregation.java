@@ -9,6 +9,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtladd.gtladditions.api.machine.GTLAddPartAbility;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -26,13 +27,13 @@ import java.util.function.Consumer;
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.requiredBlock;
 import static com.gtl.enhancedcore.common.registration.MachineRegistrationSupport.requiredBlockBlock;
 
-/** GTLCore fixes north, disables extended facing and forbids mirroring. */
+/** The controller has no front property. The matched pattern selects a horizontal orientation. */
 public final class CreateAggregation {
     public static final ResourceLocation ID = new ResourceLocation("gtceu", "create_aggregation");
     private static final ResourceLocation CREATE = new ResourceLocation("kubejs", "create");
     private static final String CORE = "kubejs:create_aggregatione_core";
     private static final String OWNER = "gtl_enhancedcore:aggregation_controller";
-    private static final BlockPos OFFSET = new BlockPos(0, -54, 32);
+    private static final int DROP = 54, DEPTH = 32;
 
     public static final String PREVIEW = "gtl_enhancedcore_aggregation_preview";
 
@@ -44,7 +45,15 @@ public final class CreateAggregation {
     }
 
     public static boolean enabled() { return MachineOverrideConfig.current().replaceOriginalStructures(); }
-    public static BlockPos center(BlockPos controller) { return controller.offset(OFFSET); }
+    /** North-authored preview. World consumers must use the formed controller. */
+    public static BlockPos center(BlockPos controller) { return controller.below(DROP).south(DEPTH); }
+    public static BlockPos workCell(WorkableMultiblockMachine machine) {
+        return machine.getPos().below(DROP).relative(FormedFacing.of(machine), -DEPTH);
+    }
+
+    static DraconicModel.Placement placement(WorkableMultiblockMachine machine, Direction front) {
+        return DraconicModel.Placement.at(machine, front, machine.getUpwardsFacing(), machine.isFlipped(), -DROP, -DEPTH);
+    }
     public static boolean canWork(Level level) {
         return level instanceof ServerLevel && CREATE.equals(level.dimension().location());
     }
@@ -73,48 +82,64 @@ public final class CreateAggregation {
                 .build();
     }
 
-    public static boolean place(Level level, BlockPos pos, BlockState state) {
+    public static boolean place(Level level, BlockPos pos, BlockState state, BlockPos owner) {
         if (!level.setBlockAndUpdate(pos, state)) return false;
         if (enabled() && level.getBlockEntity(pos) instanceof CommandBlockEntity command) {
-            command.getPersistentData().putLong(OWNER, pos.subtract(OFFSET).asLong());
+            command.getPersistentData().putLong(OWNER, owner.asLong());
             command.setChanged();
         }
         return true;
     }
 
     /** KubeJS bridge: either stabilizer targets the same formed machine, never its neighbour. */
-    public static BlockPos fromCore(Level level, BlockPos core) {
+    private static WorkableMultiblockMachine ownerOfCore(Level level, BlockPos core) {
         if (!canWork(level) || !level.getBlockState(core).is(requiredBlockBlock(CORE))) return null;
         for (int dy : new int[]{-29, 26}) {
             var pos = core.above(dy);
-            var controller = pos.subtract(OFFSET);
-            if (level.isLoaded(controller) && MetaMachine.getMachine(level, controller) instanceof WorkableMultiblockMachine machine
-                    && ID.equals(machine.getDefinition().getId()) && machine.isFormed()) return pos;
+            for (Direction front : Direction.Plane.HORIZONTAL) {
+                var controller = pos.above(DROP).relative(front, DEPTH);
+                if (level.isLoaded(controller) && MetaMachine.getMachine(level, controller) instanceof WorkableMultiblockMachine machine
+                        && ID.equals(machine.getDefinition().getId()) && machine.isFormed()
+                        && FormedFacing.of(machine) == front) return machine;
+            }
         }
         return null;
     }
 
+    public static BlockPos fromCore(Level level, BlockPos core) {
+        var owner = ownerOfCore(level, core);
+        return owner == null ? null : workCell(owner);
+    }
+
     public static void useWand(ServerLevel level, BlockPos core, ItemStack stack, boolean recover) {
-        var pos = fromCore(level, core);
-        if (pos == null) return;
+        var owner = ownerOfCore(level, core);
+        if (owner == null) return;
+        var pos = workCell(owner);
         if (recover) {
-            recoverOwned(level, pos);
+            recoverOwned(level, pos, owner.getPos());
         } else if (!stack.isEmpty() && level.isEmptyBlock(pos)) {
             var block = Block.byItem(stack.getItem());
             if ((block == Blocks.COMMAND_BLOCK || block == Blocks.CHAIN_COMMAND_BLOCK || block == Blocks.REPEATING_COMMAND_BLOCK)
-                    && place(level, pos, block.defaultBlockState())) stack.shrink(1);
+                    && place(level, pos, block.defaultBlockState(), owner.getPos())) stack.shrink(1);
         }
     }
 
     // Defer until the next tick: a cancelled break, replaced output or AE pickup must not duplicate items.
     public static void afterBreak(ServerLevel level, BlockPos core, BlockPos pos) {
-        if (level.isLoaded(core) && !level.getBlockState(core).is(requiredBlockBlock(CORE))) recoverOwned(level, pos);
+        if (!level.isLoaded(core) || level.getBlockState(core).is(requiredBlockBlock(CORE))) return;
+        if (!(level.getBlockEntity(pos) instanceof CommandBlockEntity command)) return;
+        var owner = BlockPos.of(command.getPersistentData().getLong(OWNER));
+        // The core may already be gone, but the controller retains its last committed orientation.
+        if (level.isLoaded(owner) && MetaMachine.getMachine(level, owner) instanceof WorkableMultiblockMachine machine
+                && ID.equals(machine.getDefinition().getId()) && workCell(machine).equals(pos)) {
+            recoverOwned(level, pos, owner);
+        }
     }
 
-    private static void recoverOwned(ServerLevel level, BlockPos pos) {
+    private static void recoverOwned(ServerLevel level, BlockPos pos, BlockPos owner) {
         if (!(level.getBlockEntity(pos) instanceof CommandBlockEntity command)) return;
         var data = command.getPersistentData();
-        if (!data.contains(OWNER) || data.getLong(OWNER) != pos.subtract(OFFSET).asLong()) return;
+        if (!data.contains(OWNER) || data.getLong(OWNER) != owner.asLong()) return;
         var item = new ItemStack(command.getBlockState().getBlock());
         if (level.removeBlock(pos, false)) Block.popResource(level, pos, item);
     }

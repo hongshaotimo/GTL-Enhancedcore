@@ -24,8 +24,9 @@ final class CampusGroundMap implements FileCampus.Terrain {
     private record Tree(int x, int y, int z, int seed) {}
     private record Frame(PlannedCampus.Plot plot, int lift) {}
     private final PlannedCampus.Bounds bounds;
-    private final int width, tileWidth, seed, height;
+    private final int width, tileWidth, seed, height, depth;
     private final Column[] palette;
+    private final String[] canopy;
     private final byte[] ground;
     private final byte[] identity;
     private final Set<String> materials;
@@ -50,7 +51,12 @@ final class CampusGroundMap implements FileCampus.Terrain {
         palette = new Column[profiles.size()];
         var used = new HashSet<>(CampusGroundCover.materials());
         used.addAll(CampusTreeShapes.materials());
-        int tallest = 0;
+        canopy = map.has("treeLeaves") ? states(map.getAsJsonArray("treeLeaves")) : null;
+        if (canopy != null) {
+            if (canopy.length != 6) throw new IllegalArgumentException("Expected one leaf material per tree species");
+            used.addAll(List.of(canopy));
+        }
+        int tallest = 0, deepest = 0;
         for (int i=0; i<palette.length; i++) {
             JsonObject column = profiles.get(i).getAsJsonObject();
             String surface = column.get("surface").getAsString();
@@ -58,16 +64,19 @@ final class CampusGroundMap implements FileCampus.Terrain {
             String[] above = states(column.getAsJsonArray("above"));
             int habitat = column.get("habitat").getAsInt();
             int color = column.get("color").getAsInt();
-            if (above.length > 64 || below.length > 8 || habitat < -1 || habitat > 2 || (color & 0xff000000) != 0)
+            if (above.length > 64 || below.length > 64 || habitat < -1 || habitat > 2 || (color & 0xff000000) != 0)
                 throw new IllegalArgumentException("Invalid ground profile " + i);
             used.add(surface);
             used.addAll(List.of(below));
             used.addAll(List.of(above));
             palette[i] = new Column(surface, below, above, habitat, 0xff000000 | color);
             tallest = Math.max(tallest, above.length);
+            deepest = Math.max(deepest, below.length);
         }
         materials = Set.copyOf(used);
         height = tallest + CampusTreeShapes.maxHeight();
+        // The last authored block must fit above the unbreakable bedrock layer.
+        depth = Math.max(9, deepest + 1);
         String resource = map.get("resource").getAsString();
         if (!resource.matches("/data/[a-z0-9_]+/worldgen/[a-z0-9_]+\\.ground\\.gz"))
             throw new IllegalArgumentException("Invalid campus ground map path");
@@ -128,6 +137,7 @@ final class CampusGroundMap implements FileCampus.Terrain {
     public void fingerprint(MessageDigest digest) { digest.update(identity); }
     public Set<String> materials() { return materials; }
     public int landscapeHeight() { return height; }
+    public int minimumDepth() { return depth; }
     public boolean hasTerrain(int x, int z) { return bounds.contains(x,z); }
     public String surfaceBlock(int x, int z) { return hasTerrain(x,z) ? column(x,z).surface : "minecraft:air"; }
     int previewColor(int x, int z) { return hasTerrain(x,z) ? column(x,z).color : 0xff162431; }
@@ -148,7 +158,7 @@ final class CampusGroundMap implements FileCampus.Terrain {
         var profile = column(x,z);
         if (y <= profile.above.length) return profile.above[y-1];
         if (crowns[k] != null) for (Tree tree : crowns[k]) {
-            String block = CampusTreeShapes.above(x-tree.x, y-tree.y, z-tree.z, tree.seed, true);
+            String block = CampusTreeShapes.above(x-tree.x, y-tree.y, z-tree.z, tree.seed, true, canopy);
             if (block != null) return block;
         }
         int dy = y - profile.above.length;

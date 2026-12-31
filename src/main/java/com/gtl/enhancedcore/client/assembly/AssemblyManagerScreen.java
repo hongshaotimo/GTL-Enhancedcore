@@ -93,8 +93,9 @@ public final class AssemblyManagerScreen extends Screen {
             }
             else for (var source : received.sources()) {
                 Component label = displayName(source.name());
-                entries.add(new Entry(source.pos(), label, tr(source.superBuffer() ? "super_source" : "normal_source"),
-                        CampusPlotSearch.prepare(List.of(label.getString(), coordinates(source.pos()))), source.blockedReason(), true));
+                String machines = com.gtl.enhancedcore.common.assembly.AssemblyOwner.details(source.controllers());
+                entries.add(new Entry(source.pos(), label, tr(source.superBuffer() ? "super_source" : "normal_source").copy().append(machines.isEmpty() ? "" : "\n" + machines),
+                        CampusPlotSearch.prepare(List.of(label.getString(), coordinates(source.pos()), machines)), source.blockedReason(), true));
             }
         }
         entries.sort(Comparator.comparing((Entry e) -> e.name().getString()).thenComparingLong(e -> e.pos().asLong()));
@@ -131,7 +132,11 @@ public final class AssemblyManagerScreen extends Screen {
     private void choose(Entry entry) {
         if (entry == null) return;
         if (mirrors) inspectedMirror = entry.pos();
-        else { inspectedSource = entry.pos(); action(AssemblyMirrorNetwork.SELECT_SOURCE, entry.pos()); }
+        else {
+            inspectedSource = entry.pos();
+            if (received.online() && entry.blockedReason().isEmpty())
+                action(AssemblyMirrorNetwork.SELECT_SOURCE, entry.pos());
+        }
         updateButtons();
     }
 
@@ -166,7 +171,7 @@ public final class AssemblyManagerScreen extends Screen {
         for (int i = 0; i < rowButtons.size(); i++) {
             RowButton row = rowButtons.get(i); Entry entry = entryAt(i);
             row.visible = entry != null;
-            row.active = entry != null && (mirrors || (received.online() && entry.blockedReason().isEmpty()));
+            row.active = entry != null; // Offline rows still have inspectable ownership. Selection stays server-gated.
             if (entry != null) {
                 row.setMessage(entry.name());
                 Component tip = entry.name().copy().append("\n" + coordinates(entry.pos())).append("\n").append(entry.description());
@@ -221,6 +226,11 @@ public final class AssemblyManagerScreen extends Screen {
                 ? received.message() : tr(received != null && received.selectedSource() != null ? "ready_hint" : "select_hint");
         text(g, footer, left + 3, height - 17, right - left - 6, MUTED);
         super.render(g, mx, my, partial);
+        if (!mirrors && shownSource != null && mx >= divider && mx < right && my >= bodyTop + 16 && my < bodyTop + 70) {
+            String machines = com.gtl.enhancedcore.common.assembly.AssemblyOwner.details(shownSource.controllers());
+            g.renderTooltip(font, font.split(displayName(shownSource.name()).copy().append("\n" + coordinates(shownSource.pos())
+                    + (machines.isEmpty() ? "" : "\n" + machines)), Math.min(280, width - 16)), mx, my);
+        }
         if (search.getValue().isEmpty() && !search.isFocused())
             text(g, tr("search"), search.getX() + 2, search.getY() + 2, search.getWidth() - 5, GuiStyle.DARK_SECONDARY);
         if (my >= height - 23 && my < height - 7 && mx >= left && mx < right)
@@ -271,9 +281,11 @@ public final class AssemblyManagerScreen extends Screen {
             if (source == null) { wrapped(g, tr("choose_source"), x, y + 24, w, bodyBottom - 6, MUTED); return; }
             text(g, displayName(source.name()), x, y + 20, w, INK);
             text(g, Component.literal(coordinates(source.pos())), x, y + 32, w, MUTED);
-            text(g, tr(source.superBuffer() ? "super_source" : "normal_source"), x, y + 46, w, MUTED);
+            String machines = com.gtl.enhancedcore.common.assembly.AssemblyOwner.details(source.controllers());
+            text(g, machines.isEmpty() ? tr(source.superBuffer() ? "super_source" : "normal_source")
+                    : Component.literal(machines.replace("\n", " / ")), x, y + 46, w, MUTED);
             text(g, tr("bound_mirrors", source.mirrors()), x, y + 58, w, MUTED);
-            wrapped(g, source.blockedReason().isEmpty() ? tr(source.pos().equals(received.selectedSource())
+            wrapped(g, !received.online() ? tr("network_offline_hint") : source.blockedReason().isEmpty() ? tr(source.pos().equals(received.selectedSource())
                     ? "ready_hint" : "saving_hint") : tr(source.blockedReason()), x, y + 70, w, bodyBottom - 5,
                     source.blockedReason().isEmpty() ? ACCENT : GuiStyle.LIGHT_WARNING);
         }
@@ -343,14 +355,15 @@ public final class AssemblyManagerScreen extends Screen {
         @Override protected void renderWidget(GuiGraphics g, int mx, int my, float partial) {
             Entry entry = entryAt(slot);
             if (entry == null) return;
-            boolean selected = entry.pos().equals(mirrors ? inspectedMirror : received.selectedSource());
+            boolean selected = entry.pos().equals(mirrors ? inspectedMirror : inspectedSource);
             int x = getX(), y = getY(), w = getWidth(), h = getHeight();
             g.fill(x, y, x + w, y + h, selected ? 0xffbfd9dd : isHoveredOrFocused() ? 0xffe9eeea : 0xffe0e3dc);
             g.fill(x, y + h - 1, x + w, y + h, 0xffb5bfbb);
             if (selected) g.fill(x, y, x + 3, y + h - 1, ACCENT);
             if (isHoveredOrFocused()) g.renderOutline(x, y, w, h, ACCENT);
-            text(g, entry.name(), x + 7, y + 4, w - 13, active ? INK : 0xff737b79);
-            text(g, mirrors ? Component.literal(coordinates(entry.pos())) : entry.description(), x + 7, y + 16, w - 13, MUTED);
+            text(g, entry.name(), x + 7, y + 4, w - 13, INK);
+            String kind = mirrors ? "" : entry.description().getString().lines().findFirst().orElse("") + " · ";
+            text(g, Component.literal(kind + coordinates(entry.pos())), x + 7, y + 16, w - 13, MUTED);
         }
     }
 }

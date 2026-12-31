@@ -39,12 +39,13 @@ public record PlotSettings(int plotChunks, String groundBlock, String roadBlock,
         if (markerSize < 0 || markerSize > 5) throw new IllegalArgumentException("markerSize must be 0..5 (0 = parity-based automatic)");
         if (bedrockY < -64 || bedrockY > 318 || surfaceY <= bedrockY || surfaceY > 319)
             throw new IllegalArgumentException("layers must fit overworld -64..319 and leave a foundation");
-        boolean campus = roadStyle == RoadStyle.CAMPUS_FILE;
-        int campusHeight = campus ? FileCampus.of(campusPresetId).maxHeight() : 0;
-        if (campus && surfaceY + campusHeight > 319)
-            throw new IllegalArgumentException("Campus frames must fit below world height");
-        if (campus && surfaceY - bedrockY < 9)
-            throw new IllegalArgumentException("Campus cable galleries require at least nine foundation layers");
+        if (roadStyle == RoadStyle.CAMPUS_FILE) {
+            var campus = FileCampus.of(campusPresetId);
+            if (surfaceY + campus.maxHeight() > 319)
+                throw new IllegalArgumentException("Campus frames must fit below world height");
+            if (surfaceY - bedrockY < campus.minimumDepth())
+                throw new IllegalArgumentException("Campus requires at least " + campus.minimumDepth() + " foundation layers");
+        }
     }
 
     /** Published recipes retain their original field set; file presets append an explicit stable ID. */

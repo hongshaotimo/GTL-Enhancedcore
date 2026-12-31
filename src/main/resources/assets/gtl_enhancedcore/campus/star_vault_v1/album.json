@@ -1,0 +1,62 @@
+[
+  {
+    "key": "orbit",
+    "built": false,
+    "x": 214,
+    "z": 0
+  },
+  {
+    "key": "north",
+    "built": false,
+    "x": 0,
+    "z": -480
+  },
+  {
+    "key": "forge",
+    "built": true,
+    "x": 0,
+    "z": -480
+  },
+  {
+    "key": "moon",
+    "built": false,
+    "x": -214,
+    "z": 0
+  },
+  {
+    "key": "south",
+    "built": false,
+    "x": 0,
+    "z": 385
+  },
+  {
+    "key": "ore",
+    "built": true,
+    "x": 0,
+    "z": 385
+  },
+  {
+    "key": "garden",
+    "built": false,
+    "x": 0,
+    "z": 0
+  },
+  {
+    "key": "lane",
+    "built": true,
+    "x": -378,
+    "z": -45
+  },
+  {
+    "key": "union",
+    "built": true,
+    "x": -1190,
+    "z": 726
+  },
+  {
+    "key": "nano",
+    "built": true,
+    "x": 266,
+    "z": -1728
+  }
+]

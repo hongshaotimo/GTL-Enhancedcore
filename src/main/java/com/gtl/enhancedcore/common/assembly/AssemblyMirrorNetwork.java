@@ -21,13 +21,17 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class AssemblyMirrorNetwork {
     public static final int SELECT_SOURCE = 0, UNBIND = 1, REBIND = 2, CLEAR_NETWORK = 3;
-    private static final String PROTOCOL = "1";
+    private static final String PROTOCOL = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GTLEnhancedcore.MOD_ID, "assembly_mirror"), () -> PROTOCOL,
             PROTOCOL::equals, PROTOCOL::equals);
     private static boolean registered;
 
-    public record Source(BlockPos pos, String name, boolean superBuffer, int mirrors, String blockedReason) {}
+    public record Source(BlockPos pos, String name, boolean superBuffer, int mirrors, String blockedReason, List<AssemblyOwner> controllers) {
+        public Source(BlockPos pos, String name, boolean superBuffer, int mirrors, String blockedReason) {
+            this(pos, name, superBuffer, mirrors, blockedReason, List.of());
+        }
+    }
     public record Mirror(BlockPos pos, BlockPos source, String sourceName, boolean superBuffer, boolean loaded) {}
     public record View(InteractionHand hand, ResourceLocation dimension, BlockPos anchor, String networkName,
                        boolean online, BlockPos selectedSource, String selectedName, List<Source> sources,
@@ -58,7 +62,7 @@ public final class AssemblyMirrorNetwork {
         b.writeEnum(v.hand); b.writeResourceLocation(v.dimension); b.writeBoolean(v.anchor != null); if (v.anchor != null) b.writeBlockPos(v.anchor);
         b.writeUtf(v.networkName); b.writeBoolean(v.online); b.writeBoolean(v.selectedSource != null); if (v.selectedSource != null) b.writeBlockPos(v.selectedSource);
         b.writeUtf(v.selectedName); b.writeVarInt(v.sources.size());
-        for (Source s : v.sources) { b.writeBlockPos(s.pos); b.writeUtf(s.name); b.writeBoolean(s.superBuffer); b.writeVarInt(s.mirrors); b.writeUtf(s.blockedReason); }
+        for (Source s : v.sources) { b.writeBlockPos(s.pos); b.writeUtf(s.name); b.writeBoolean(s.superBuffer); b.writeVarInt(s.mirrors); b.writeUtf(s.blockedReason); AssemblyOwner.write(b, s.controllers); }
         b.writeVarInt(v.mirrors.size());
         for (Mirror m : v.mirrors) { b.writeBlockPos(m.pos); b.writeBlockPos(m.source); b.writeUtf(m.sourceName); b.writeBoolean(m.superBuffer); b.writeBoolean(m.loaded); }
         b.writeComponent(v.message); b.writeBoolean(packet.open);
@@ -70,7 +74,7 @@ public final class AssemblyMirrorNetwork {
         BlockPos selected = b.readBoolean() ? b.readBlockPos() : null; String selectedName = b.readUtf();
         int sourceCount = b.readVarInt(); if (sourceCount < 0 || sourceCount > b.readableBytes() / 12) throw new IllegalArgumentException("invalid mirror source count");
         List<Source> sources = new ArrayList<>(sourceCount);
-        for (int i = 0; i < sourceCount; i++) sources.add(new Source(b.readBlockPos(), b.readUtf(), b.readBoolean(), b.readVarInt(), b.readUtf()));
+        for (int i = 0; i < sourceCount; i++) sources.add(new Source(b.readBlockPos(), b.readUtf(), b.readBoolean(), b.readVarInt(), b.readUtf(), AssemblyOwner.read(b)));
         int mirrorCount = b.readVarInt(); if (mirrorCount < 0 || mirrorCount > b.readableBytes() / 19) throw new IllegalArgumentException("invalid mirror count");
         List<Mirror> mirrors = new ArrayList<>(mirrorCount);
         for (int i = 0; i < mirrorCount; i++) mirrors.add(new Mirror(b.readBlockPos(), b.readBlockPos(), b.readUtf(), b.readBoolean(), b.readBoolean()));

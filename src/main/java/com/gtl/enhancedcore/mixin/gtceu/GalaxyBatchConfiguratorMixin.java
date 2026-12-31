@@ -1,5 +1,7 @@
 package com.gtl.enhancedcore.mixin.gtceu;
 
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+
 import com.gregtechceu.gtceu.api.machine.feature.IRecipeLogicMachine;
 import com.gregtechceu.gtceu.api.machine.multiblock.WorkableElectricMultiblockMachine;
 import com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks;
@@ -14,7 +16,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 public abstract class GalaxyBatchConfiguratorMixin {
     @WrapMethod(method = "canConfigureBatchProcessing")
     private static boolean galaxy$stableBatchTab(IRecipeLogicMachine machine, Operation<Boolean> original) {
-        if (machine instanceof WorkableElectricMultiblockMachine electric && GalaxyLinks.allowed(electric)
+        if (machine instanceof WorkableElectricMultiblockMachine electric && (GalaxyLinks.allowed(electric)
+                || ((ThreadHatches.Controller) electric).enhancedcore$threadHatch() != null)
                 && machine.getRecipeLogic() instanceof GalaxyMutableModeAccess mode)
             return !mode.galaxy$nativeMultipleRecipeMode();
         return original.call(machine);

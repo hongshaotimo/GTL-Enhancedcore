@@ -4,6 +4,7 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.machine.AdvancedNeutronActivatorMutableMachine;
 import com.gtl.enhancedcore.common.machine.AdvancedSpsCraftingMutableMachine;
 import com.gtl.enhancedcore.common.machine.AddThreadMutableMachine;
+import com.gtl.enhancedcore.common.machine.LargeGasCollectorMachine;
 import com.gtl.enhancedcore.common.machine.QftMutableMachine;
 import com.gtl.enhancedcore.common.machine.StarUltimateForgeMutableMachine;
 import com.gtl.enhancedcore.common.machine.SuperParticleColliderMutableMachine;
@@ -36,6 +37,7 @@ public final class AddMutableMachineRegistration {
         applyQft();
         applyThreadStacking();
         applyWoodDistillation();
+        applyLargeGasCollector();
         applyCosmicProbe();
     }
 
@@ -72,6 +74,17 @@ public final class AddMutableMachineRegistration {
         // 进阶中子活化器由 GTLCore 的 AdditionalMultiBlockMachine 注册（不同于上面三台的 MultiBlockMachineA）。
         applyAddThreads(AdditionalMultiBlockMachine.ADVANCED_NEUTRON_ACTIVATOR, "advanced_neutron_activator",
                 holder -> new AdvancedNeutronActivatorMutableMachine(holder));
+    }
+
+    private static void applyLargeGasCollector() {
+        var definition = MultiBlockMachineA.LARGE_GAS_COLLECTOR;
+        if (definition == null) {
+            GTLEnhancedcore.LOGGER.error("large_gas_collector definition missing; skipping ADD multi-recipe support");
+            return;
+        }
+        definition.setMachineSupplier(LargeGasCollectorMachine::new);
+        GTLEnhancedcore.LOGGER.info("gtceu:large_gas_collector ADD threads={}, parallel per recipe={}",
+                LargeGasCollectorMachine.CROSS_RECIPE_THREADS, LargeGasCollectorMachine.PARALLEL);
     }
 
     private static void applyCosmicProbe() {

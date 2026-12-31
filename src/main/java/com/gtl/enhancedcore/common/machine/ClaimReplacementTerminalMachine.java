@@ -6,6 +6,10 @@ import com.gtl.enhancedcore.network.C2SClaimReplacementPacket;
 import com.gtl.enhancedcore.network.GTLEnhancedcoreNetworkHandler;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gregtechceu.gtceu.api.gui.GuiTextures;
+import com.gregtechceu.gtceu.api.pattern.MultiblockWorldSavedData;
+import com.gregtechceu.gtceu.common.block.CoilBlock;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import org.gtlcore.gtlcore.api.pattern.PatternRetryController;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
 import com.gregtechceu.gtceu.api.machine.TickableSubscription;
@@ -485,6 +489,12 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
     }
 
 
+    public boolean coilUsesME() { return aeMode; }
+
+    public boolean isReplacing() {
+        return replacing;
+    }
+
     public void replaceClicked(ServerPlayer player) {
         if (!canOperate(player)) return;
         if (!GTLConfig.CLAIM_REPLACEMENT_ENABLED.get()) {
@@ -678,6 +688,7 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         }
         // 旧方块处置：AE 模式存入 AE（失败给玩家），否则给玩家
         returnItemToStorageOrPlayer(useAe ? storage : null, player, oldItem);
+        refreshCoilControllers(level, pos, old, level.getBlockState(pos));
         if (placement == BlockReplacementTransaction.Result.PLACED_WITH_WARNING) {
             player.sendSystemMessage(Component.translatable("gtl_enhancedcore.claim_replacement.placement_warning",
                     pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.YELLOW));
@@ -686,6 +697,27 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
                 (newState.getSoundType().getVolume() + 1.0F) / 2.0F, newState.getSoundType().getPitch() * 0.8F);
         return ReplacementResult.REPLACED;
     }
+
+    /** A direct coil-to-coil swap has no intervening air change. GTLCore normally ignores
+     * vaBlocks notifications (activity toggles); a different coil type is a real structure edit.
+     * Only revisit already formed controllers that own this cell; once a mixed structure fails,
+     * its mapping disappears and the normal block-change/retry index handles the rest. */
+    public static void refreshCoilControllers(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
+        if (!(before.getBlock() instanceof CoilBlock oldCoil) || !(after.getBlock() instanceof CoilBlock newCoil)
+                || oldCoil.coilType == newCoil.coilType) return;
+        // GTLCore disables getControllerInChunk(); the maintained formed-membership index is authoritative here.
+        var members = MultiblockWorldSavedData.getOrCreate(level).chunkPosMapping.get(new ChunkPos(pos));
+        if (members == null || members.isEmpty()) return;
+        for (var state : List.copyOf(members)) {
+            if (!state.isPosInCache(pos) || !level.hasChunkAt(state.controllerPos)) continue;
+            Object active = state.getMatchContext().get("vaBlocks");
+            if (!(active instanceof LongSet positions) || !positions.contains(pos.asLong())) continue;
+            var controller = state.getController();
+            if (controller instanceof PatternRetryController retry && controller.isFormed()
+                    && controller.getMultiblockState() == state) retry.gtlcore$onStructureBlockChanged(false);
+        }
+    }
+
 
     private static void returnItemToStorageOrPlayer(@Nullable MEStorage storage, ServerPlayer player, ItemStack material) {
         if (material.isEmpty()) return;
@@ -713,7 +745,7 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
     /** AE 模式开关（按钮）。 */
     /** 通过玩家身上的无线终端解析 AE 存储（无终端/无链接返回 null）。 */
     @Nullable
-    private MEStorage getAeStorage(ServerPlayer player) {
+    public MEStorage getAeStorage(ServerPlayer player) {
         try {
             IGrid grid = WirelessTerminalGridResolver.find(player, player.level());
             if (grid == null) {
@@ -798,7 +830,7 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
     }
 
 
-    private boolean stillOwnsClaim(ServerLevel level, ServerPlayer player, BlockPos pos) {
+    public boolean stillOwnsClaim(ServerLevel level, ServerPlayer player, BlockPos pos) {
         if (!FTBChunksAPI.api().isManagerLoaded()) return false;
         var team = FTBTeamsAPI.api().getManager().getTeamForPlayerID(player.getUUID());
         if (team.isEmpty()) return false;
@@ -843,6 +875,11 @@ public class ClaimReplacementTerminalMachine extends MetaMachine
         group.addWidget(new PhantomSlotWidget(this.targetSlot, 0, 118, 26)
                 .setBackgroundTexture(GuiTextures.SLOT)
                 .setChangeListener(this::templateChanged));
+        var coilLabel = com.gtl.enhancedcore.common.builddesk.DeskPage.tr("coils");
+        group.addWidget(new ButtonWidget(138, 7, 30, 34,
+                new GuiTextureGroup(GuiTextures.BUTTON,
+                        new TextTexture(com.gtl.enhancedcore.common.builddesk.DeskPage.tr("coil").getString()).setWidth(28)),
+                cd -> sendAction(C2SClaimReplacementPacket.MODE_COILS)).setHoverTooltips(coilLabel));
         var status = new ImageWidget(10, 46, 152, 10,
                 new TextTexture(this::getStatusText).setWidth(152).setType(TextTexture.TextType.ROLL));
         status.setClientSideWidget();

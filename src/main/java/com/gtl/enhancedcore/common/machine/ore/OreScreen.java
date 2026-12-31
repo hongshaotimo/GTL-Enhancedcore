@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore.common.machine.ore;
 
 import appeng.api.stacks.*;
+import com.gtl.enhancedcore.client.search.MaterialSearch;
 import java.util.*;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -28,7 +29,19 @@ final class OreScreen {
         var s=new OreScreen(p,g,mx,my,-1);s.layout();
         g.pose().popPose();
         if(!s.hover.isEmpty())g.renderTooltip(s.font,s.hover,mx+p.getPositionX(),my+p.getPositionY());
-        else if(s.tip!=null)g.renderTooltip(s.font,Component.literal(s.tip),mx+p.getPositionX(),my+p.getPositionY());
+        else if(s.tip!=null)s.drawTip();
+    }
+    private void drawTip(){
+        // JEI paints the adjacent ingredient grid over the background of a modular menu.
+        // Keep terminal hints inside its own bounds, away from the cursor and that grid.
+        var lines=tip.lines().flatMap(line->font.split(Component.literal(line),222).stream()).toList();
+        int left=p.getPositionX()+8,right=p.getPositionX()+WIDTH-8;
+        g.renderTooltip(font,lines,(w,h,x,y,tw,th)->{
+            int tx=x+12+tw<=right?x+12:Math.max(left,x-12-tw);
+            int ty=tx+tw<x?y-12:y+14;
+            if(ty+th>h-7)ty=y-th-12;
+            return new org.joml.Vector2i(tx,Math.max(7,ty));
+        },mx+p.getPositionX(),my+p.getPositionY());
     }
     static boolean click(OrePanel p,int x,int y,int btn){
         if(x<0||y<0||x>=WIDTH||y>=HEIGHT)return false;
@@ -42,7 +55,7 @@ final class OreScreen {
         while(n>=1000&&i<6){i++;n/=1000;}
         return String.format(Locale.ROOT,n<100?"%.1f%s":"%.0f%s",n," kMGTPE".charAt(i));
     }
-    static String label(AEKey key){return key.getDisplayName().getString();}
+    static String label(AEKey key){return MaterialSearch.display(key).getString();}
     static String mode(int i){return t("mode."+i);}
     static long number(String raw){
         String v=raw.trim().replace(",","").toUpperCase(Locale.ROOT);
@@ -121,7 +134,7 @@ final class OreScreen {
         g.drawString(font,n,-font.width(n),-8,color,true);
         mat.popPose();
     }
-    void nav(int pos){cmd(UPGRADE,pos);p.showPage(pos);}
+    void nav(int pos){p.confirmAllUntil=0;cmd(UPGRADE,pos);p.showPage(pos);}
     private static final String[] ICONS={"ae2:terminal","ae2:blank_pattern","ae2:item_storage_cell_1k",
             "ae2:network_tool","gtceu:mv_robot_arm"};
     private static final class SideIcons{
@@ -134,7 +147,7 @@ final class OreScreen {
         sprite(0,6,320,101,22,106);
         for(int i=0;i<5;i++){
             int y=8+i*20;
-            boolean enabled=i<2||i==4||p.stage>=4,hot=over(2,y,20,20);
+            boolean enabled=i!=2||p.stage>=4,hot=over(2,y,20,20);
             sprite(2,y,448,2+24*(enabled?(p.page==i?2:hot?1:0):3),20,20);
             if(g!=null)g.renderItem(SideIcons.STACKS[i],4,y+2);
             if(!enabled && g!=null){
@@ -182,8 +195,17 @@ final class OreScreen {
         if(toolbar())return;
         String tier=p.stage>0?OreWorks.tier(p.stage)+"   "+p.stage+"/5":t("incomplete");
         if(p.page==0){
-            text(28,11,70,t("title"),TEXT);
-            center(220,11,85,tier,TEXT);
+            if(btn(28,6,66,t("scope."+p.lookup.mode),p.lookup.mode!=0,true)){
+                p.lookup.mode=Math.floorMod(p.lookup.mode+(button==1?-1:1),3);
+                p.showPage(0);
+            }
+            if(over(28,6,66,18))tip=t("scope.help");
+            center(220,11,85,p.stage>0?t("quick_stats",tier):tier,p.stage>0?TEAL:TEXT);
+            if(p.stage>0&&over(220,8,85,14)){
+                tip=String.join("\n",t("tab.3"),parallel(),threads(),numberText(p.eu)+" EU/t  ·  "+efficiency(),
+                        t("yield",p.yieldPercent+"%")+"  ·  "+t("cost",p.powerPercent+"%"),t("open_stats"));
+                if(pressed(220,8,85,14)){nav(3);return;}
+            }
             status(221,24,83);
             toggle(222,42,81,p.collecting,t("collect"),INTAKE);
             toggle(222,62,81,p.processing,t("process"),RUN);
@@ -211,14 +233,15 @@ final class OreScreen {
         address(163,203,78);bind(245,200,58);
     }
     private boolean side(int i,int icon,String label,boolean on){
-        int y=121+i*20;
+        // Leave 110..129 clear for the controller's power and name tab.
+        int y=135+i*20;
         boolean hot=over(2,y,20,20);
         sprite(2,y,448,2+24*(on?2:hot?1:0),20,20);glyph(6,y+4,icon);
         if(hot)tip=label;
         return pressed(2,y,20,20);
     }
     private void warehouse(){
-        sprite(0,119,345,101,22,66);
+        sprite(0,133,345,101,22,66);
         if(side(0,p.byName?2:1,t(p.byName?"sort_name":"sort_amount"),false)){
             p.byName=!p.byName;p.invert=false;p.scroll=0;
         }
@@ -231,10 +254,15 @@ final class OreScreen {
         glyph(102,10,0);
         if(p.query.isEmpty()&&!p.search.isFocus())text(115,11,83,t("search"),0xffececf4);
         if(!p.query.isEmpty())glyph(195,10,10);
+        syncLookup();
+        if(p.lookup.mode!=0){reverse();return;}
         var rows=new ArrayList<>(p.rows);
         if(p.onlyStocked)rows.removeIf(r->r.count()==0&&!r.infinite());
         String query=p.query.toLowerCase(Locale.ROOT).trim();
-        if(!query.isEmpty())rows.removeIf(r->!(label(r.key())+" "+r.key().getId()).toLowerCase(Locale.ROOT).contains(query));
+        if(!query.isEmpty()){
+            var matcher=new MaterialSearch(query);
+            rows.removeIf(r->!matcher.matches(r.key()));
+        }
         Comparator<Row> cmp=p.byName?Comparator.comparing(r->label(r.key()),String.CASE_INSENSITIVE_ORDER)
                 :Comparator.comparingLong(Row::count).reversed();
         rows.sort((p.invert?cmp.reversed():cmp).thenComparingInt(Row::id));
@@ -246,12 +274,12 @@ final class OreScreen {
             boolean hot=over(x,y,18,18);
             if(hot||p.selected==r.id())sprite(x,y,hot?409:389,210,18,18);
             icon(r.key(),x+1,y+1);
-            if(p.blacklistMode&&p.listed.contains(r.key().getId()))marker(x,y);
+            if((p.blacklistMode&&p.listed.contains(r.key().getId()))||"blacklisted".equals(r.state())||"awaiting_return".equals(r.state()))marker(x,y);
             count(x+17,y+17,r.infinite()?"∞":fmt(r.count()),r.count()==0&&!r.infinite()?0xffc8c8ce:0xffffffff);
             if(hot){
                 hover=ItemStack.EMPTY;
                 tip=label(r.key())+"  ×"+(r.infinite()?"∞":String.format(Locale.ROOT,"%,d",r.count()))
-                        +(p.blacklistMode&&p.listed.contains(r.key().getId())?" · "+t("filter.cached"):"");
+                        +((p.blacklistMode&&p.listed.contains(r.key().getId()))||"blacklisted".equals(r.state())||"awaiting_return".equals(r.state())?" · "+t("filter.cached"):"");
             }
             if(pressed(x,y,18,18))cmd(SELECT,r.id());
         }
@@ -259,8 +287,16 @@ final class OreScreen {
         sprite(195,thumb,370+(last>0&&over(195,26,13,108)?14:0),125,12,15);
         if(btn(28,138,18,"‹",false,p.scroll>0))p.scroll=Math.max(0,p.scroll-54);
         if(btn(190,138,18,"›",false,p.scroll<last))p.scroll=Math.min(last,p.scroll+54);
-        center(47,143,142,rows.isEmpty()?t(p.query.isEmpty()?"zero":"no_match"):
-                (p.scroll+1)+"–"+Math.min(rows.size(),p.scroll+54)+" / "+rows.size(),DIM);
+        String range=rows.isEmpty()?t(p.query.isEmpty()?"zero":"no_match"):(p.scroll+1)+"–"+Math.min(rows.size(),p.scroll+54)+" / "+rows.size();
+        if(over(28,138,18,18)||over(190,138,18,18))tip=range;
+        boolean hasSelection=p.selected>=0&&p.selected<p.rows.size()&&p.rows.get(p.selected).count()>0;
+        if(btn(47,138,66,t("refund.one"),false,hasSelection))cmd(RETURN_ONE,0);
+        if(over(47,138,66,18))tip=t("refund.one_hint");
+        long now=net.minecraft.Util.getMillis();boolean confirm=p.confirmAllUntil>now;
+        if(btn(114,138,75,t(confirm?"refund.confirm":"refund.all"),confirm,true)){
+            if(confirm){p.confirmAllUntil=0;cmd(RETURN_ALL,0);}else p.confirmAllUntil=now+4000;
+        }
+        if(over(114,138,75,18))tip=t("refund.all_hint");
         if(p.selected<0||p.selected>=p.rows.size()){
             sprite(28,170,322,210,18,18);
             if(g!=null)g.renderItem(new ItemStack(net.minecraft.world.item.Items.RAW_IRON),29,171);
@@ -278,6 +314,7 @@ final class OreScreen {
         String state=row.state().isEmpty()?t("state.idle"):t("state."+row.state());
         text(51,181,84,state,"working".equals(row.state())?GREEN:DIM);
         text(137,181,71,"+"+fmt(row.in())+"  −"+fmt(row.out())+"/s",DIM);
+        if(over(136,180,72,12))tip=t("incoming",numberText(row.in()))+"  "+t("usage",numberText(row.out()))+"\n"+t("usage_help");
         well(28,200,61,17,FIELD);
         if(over(28,200,61,17))tip=t("quantity");
         long n=number(p.amount);
@@ -288,14 +325,83 @@ final class OreScreen {
             int max=p.stage<2?-1:p.stage==2?0:5;
             cmd(MODE,Math.floorMod(p.mode+2+sign,max+3)-2);
         }
-        if(btn(222,124,52,t("circuit",p.circuit),p.mode==0,p.stage>=2))cmd(CIRCUIT,Math.floorMod(p.circuit+sign,33));
-        if(btn(276,124,27,"P"+p.priority,false,p.stage>=2))cmd(PRIORITY,p.priority+sign);
+        int circuit=p.mode==OreBook.INHERIT?p.globalCircuit:p.circuit;
+        if(btn(222,124,52,t("circuit",circuit),p.mode==0,p.stage>=2))cmd(CIRCUIT,Math.floorMod(circuit+sign,33));
+        if(btn(276,124,27,"P"+p.priority,p.priority>0,p.stage>=1))cmd(PRIORITY,Math.floorMod(p.priority+sign,4));
         if(over(276,124,27,18))tip=t("priority");
-        if(btn(222,144,81,t("view_recipe"),false,!p.routes.isEmpty()))nav(1);
+        if(btn(222,144,81,t("view_recipe"),false,!p.routes.isEmpty())){
+            for(int i=0;i<p.routes.size();i++)if(p.routes.get(i).circuit()==circuit){p.routeIndex=i;break;}
+            nav(1);
+        }
         center(221,165,83,t("keep",fmt(p.keep)),DIM);
-        if(p.stage<2&&(over(222,124,81,18)||over(151,200,57,18)))tip=t("unlock","LuV");
+        if(p.stage<2&&(over(222,124,52,18)||over(151,200,57,18)))tip=t("unlock","LuV");
     }
 
+    private void syncLookup(){
+        if(g==null)return;
+        var q=p.lookup;
+        String token=q.mode==0?"off":q.mode+"/"+q.names.size()+"/"+p.scroll+"/"+p.byName+"/"+p.invert+"/"+p.onlyStocked+"/"+p.query;
+        var lang=net.minecraft.locale.Language.getInstance();
+        if(token.equals(q.queryKey)&&q.language==lang)return;
+        q.language=lang;q.queryKey=token;
+        BitSet mask=new BitSet();
+        int[] ranks=new int[q.names.size()];
+        if(q.mode!=0){
+            var matcher=new MaterialSearch(p.query);
+            var keys=new ArrayList<Integer>();
+            for(int i=0;i<q.names.size();i++) {
+                if(matcher.matches(q.names.get(i)))mask.set(i);
+                if(p.byName)keys.add(i);
+            }
+            if(p.byName){
+                keys.sort(Comparator.comparing(i->label(q.names.get(i)),String.CASE_INSENSITIVE_ORDER));
+                for(int i=0;i<keys.size();i++)ranks[keys.get(i)]=i;
+            }
+        }
+        p.find(p.scroll,mask,ranks);
+    }
+    private static String reason(String state){return t(state.isEmpty()?"state.ready":"state."+state);}
+    private static String tier(int i){return com.gregtechceu.gtceu.api.GTValues.VN[Math.clamp(i,0,com.gregtechceu.gtceu.api.GTValues.VN.length-1)];}
+    private void reverse(){
+        var q=p.lookup;
+        fill(26,25,185,196,0xffcbccd4);fill(219,103,86,77,0xffcbccd4);
+        for(int i=0;i<q.page.size();i++){
+            var row=q.page.get(i);int y=26+42*i;
+            well(28,y,180,40,over(28,y,180,40)?LIGHT:0xffdedee6);
+            icon(row.key(),31,y+3);icon(row.product(),31,y+20);
+            String stock=row.stock()==Long.MAX_VALUE?"∞":fmt(row.stock());
+            text(51,y+4,87,label(row.key()),TEXT);right(204,y+4,stock+" P"+row.priority(),TEAL);
+            String units=row.product() instanceof AEFluidKey?" mB":"";
+            String chance=String.format(Locale.ROOT,"%.2f%%",100*row.chance());
+            String more=row.extra().isEmpty()?"":" "+t("search.more",row.extra().size());
+            text(51,y+15,row.extra().isEmpty()?86:75,label(row.product()),TEXT);
+            right(204,y+15,"×"+fmt(row.amount())+units+more,TEAL);
+            text(51,y+27,154,"#"+row.circuit()+" ×"+row.batch()+"  "+chance+"  "+reason(row.reason()),row.reason().isEmpty()?GREEN:ORANGE);
+            if(over(28,y,180,40)){
+                hover=ItemStack.EMPTY;
+                var chances=new StringJoiner("\n");
+                chances.add(label(row.product())+" ×"+row.amount()+units+" · "+chance);
+                for(var roll:row.extra())chances.add(label(row.product())+" ×"+roll.amount()+units+" · "+
+                        String.format(Locale.ROOT,"%.2f%%",100*roll.chance()));
+                tip=String.join("\n",label(row.key())+" · "+row.key().getId()+" ×"+stock,
+                        row.recipe(),t("search.batch",row.batch(),row.circuit(),tier(row.tier())),
+                        chances.toString(),
+                        row.product().getId().toString(),reason(row.reason()),t("search.routes",row.alternatives()),t("search.tip"));
+            }
+            q.clicked=row.slot();
+            if(btn(222,105+18*i,81,t("search.adjust",i+1,row.priority()),false,p.stage>=1)){
+                p.command(LOOKUP_PICK,q.stamp(),2+Math.floorMod(row.priority()+(button==1?-1:1),4),i);return;
+            }
+            if(pressed(28,y,180,40)){
+                p.command(LOOKUP_PICK,q.stamp(),button==1?0:1,i);return;
+            }
+        }
+        p.scrollLimit=Math.max(0,(q.total-1)/OreLookup.SIZE*OreLookup.SIZE);
+        if(btn(28,199,18,"‹",false,q.offset>0))p.scroll=q.offset-OreLookup.SIZE;
+        if(btn(190,199,18,"›",false,q.offset<p.scrollLimit))p.scroll=q.offset+OreLookup.SIZE;
+        center(47,204,142,q.names.size()<q.expected?t("filter.loading",q.names.size(),q.expected):
+                q.total==0?t("no_match"):(q.offset+1)+"–"+(q.offset+q.page.size())+" / "+q.total,DIM);
+    }
     private void marker(int x,int y){
         if(g==null)return;
         g.pose().pushPose();g.pose().translate(0,0,180);
@@ -305,21 +411,25 @@ final class OreScreen {
     private void filterPage(){
         if(btn(28,34,79,t(p.blacklistMode?"filter.on":"filter.off"),p.blacklistMode,true))
             cmd(FILTER_MODE,p.blacklistMode?0:1);
-        if(over(28,34,79,18))tip=t("filter.rules");
+        if(over(28,34,79,18))tip=t("filter.rules")+"\n"+t("refund.filter_hint");
         well(109,34,107,18,FIELD);glyph(111,37,0);
         if(p.filterQuery.isEmpty()&&!p.search.isFocus())text(124,39,78,t("search"),0xffececf4);
         if(!p.filterQuery.isEmpty())glyph(203,37,10);
         if(btn(222,34,81,t("filter.clear"),false,!p.listed.isEmpty()))cmd(FILTER_CLEAR,0);
         if(over(222,34,81,18))tip=t("filter.clear_hint");
         String needle=p.filterQuery.trim().toLowerCase(Locale.ROOT);
+        if(p.filterLanguage!=net.minecraft.locale.Language.getInstance()){
+            p.filterLanguage=net.minecraft.locale.Language.getInstance();p.cachedFilterSize=-1;
+        }
         if(p.cachedFilterSize!=p.filterDirectory.size()||p.cachedFilterRevision!=p.filterRevision
                 ||p.cachedFilterOnly!=p.filterOnly||!p.cachedFilterQuery.equals(needle)){
             p.cachedFilterSize=p.filterDirectory.size();p.cachedFilterRevision=p.filterRevision;
             p.cachedFilterOnly=p.filterOnly;p.cachedFilterQuery=needle;p.filteredRows.clear();
+            var matcher=new MaterialSearch(needle);
             for(int i=0;i<p.filterDirectory.size();i++){
                 var key=p.filterDirectory.get(i);
                 if(p.filterOnly&&!p.listed.contains(key.getId()))continue;
-                if(!needle.isEmpty()&&!(label(key)+" "+key.getId()).toLowerCase(Locale.ROOT).contains(needle))continue;
+                if(!matcher.matches(key))continue;
                 p.filteredRows.add(i);
             }
         }
@@ -382,6 +492,8 @@ final class OreScreen {
         if(btn(190,58,92,t("circuit",f.circuit()),p.circuit==f.circuit()&&p.mode==0,p.stage>=2))cmd(CIRCUIT,f.circuit());
         if(p.stage<2&&over(190,58,92,18))tip=t("unlock","LuV");
         center(168,83,136,fmt(f.energy())+" EU   "+(f.fluid().isEmpty()?t("dry"):f.fluid()),DIM);
+        if(over(168,80,136,15))tip=t("recipe_cost",numberText(f.consume()),numberText(f.energy()),numberText(f.baseEnergy()))
+                +(f.fluid().isEmpty()?"":"\n"+t("base_fluid",f.fluid()));
         int base=0;
         for(var q:p.routes){if(q==f)break;base+=q.out().size();}
         for(int i=0;i<15;i++){
@@ -393,11 +505,15 @@ final class OreScreen {
             count(x+17,y+17,fmt(item.amount()),0xffffffff);
             if(over(x,y,18,18)){
                 hover=ItemStack.EMPTY;
-                tip=label(item.key())+" ×"+item.amount()+"  "+String.format(Locale.ROOT,"%.2f%%",item.chance()*100);
+                tip=label(item.key())+(item.key() instanceof AEFluidKey?" "+numberText(item.amount())+" mB":" ×"+numberText(item.amount()))
+                        +"  "+String.format(Locale.ROOT,"%.2f%%",item.chance()*100)+"\n"+t("base_help",numberText(f.consume()));
             }
             if(pressed(x,y,18,18)&&p.stage>=4){p.chosenProduct=base+i;nav(2);return;}
         }
-        center(167,171,136,t(p.stage>=4?"target_hint":"base_outputs"),DIM);
+        center(167,161,136,t(p.stage>=4?"target_hint":"base_outputs"),DIM);
+        center(167,174,136,(p.routeIndex+1)+"/"+p.routes.size()+"  "+reason(f.reason()),f.reason().isEmpty()?GREEN:ORANGE);
+        if(over(165,154,139,38))tip=f.recipe()+"\n"+reason(f.reason())+" · "+tier(f.tier())+" · ×"+f.consume();
+        if(pressed(168,172,135,14))nav(0);
     }
     private void goals(){
         divider();
@@ -440,25 +556,76 @@ final class OreScreen {
         if(btn(238,154,61,t("remove"),false,present&&!adding)){cmd(DELETE,p.goalIndex);p.goalIndex=0;}
         center(168,178,135,t("target_range"),DIM);
     }
+    private void outputRow(int y,OutputRow row,boolean issued){
+        int op=issued?RETURNED_PAGE:PENDING_PAGE;
+        String name=t(issued?"returned_short":"pending");
+        text(29,y+(row.last()>0?1:5),66,name,issued?GREEN:ORANGE);
+        if(row.last()>0)text(29,y+10,66,(row.page+1)+" / "+(row.last()+1),DIM);
+        if(over(28,y,68,18))tip=t(issued?"returned_help":"pending_help");
+        if(btn(99,y,18,"‹",false,row.page>0))cmd(op,row.page-1);
+        if(btn(284,y,18,"›",false,row.page<row.last()))cmd(op,row.page+1);
+        for(int i=0;i<OutputRow.SIZE;i++){
+            int x=119+18*i;
+            boolean hot=i<row.entries.size()&&over(x,y,18,18);
+            sprite(x,y,hot?409:322,210,18,18);
+            if(i>=row.entries.size())continue;
+            var item=row.entries.get(i);
+            icon(item.key(),x+1,y+1);
+            count(x+17,y+17,fmt(item.count()),0xffffffff);
+            if(hot){
+                hover=ItemStack.EMPTY;
+                tip=label(item.key())+(item.key() instanceof AEFluidKey?" "+numberText(item.count())+" mB":" ×"+numberText(item.count()))
+                        +"\n"+t(issued?"returned_help":"pending_help");
+            }
+        }
+    }
+    private static String numberText(long n){return OreCenterMachine.number(n);}
+    private String parallel(){return t("parallel",numberText(p.parallel),numberText(p.cap));}
+    private String threads(){return t("threads",numberText(p.working),numberText(p.threads));}
+    private String efficiency(){return t("efficiency",OreMetrics.percent(p.efficiency));}
     private void history(){
-        fill(29,40,6,6,TEAL);fill(173,40,6,6,ORANGE);
-        text(40,39,122,t("incoming",fmt(p.rateIn)),TEAL);
-        text(184,39,118,t("usage",fmt(p.rateUsed)),ORANGE);
-        well(28,54,275,73,FIELD);
-        for(int j=0;j<5;j++)fill(30,57+j*16,271,1,0xff797d99);
-        for(int j=0;j<11;j++)fill(30+j*27,56,1,68,0xff797d99);
+        if(p.stage==0){center(28,94,275,t("incomplete"),DIM);return;}
+        text(29,35,141,parallel(),TEXT);
+        text(174,35,128,threads(),TEXT);
+        if(over(28,33,143,13))tip=parallel()+"\n"+t("parallel_help");
+        if(over(173,33,130,13))tip=threads()+"\n"+t("threads_help");
+        text(29,50,92,fmt(p.eu)+" EU/t",TEAL);
+        text(123,50,95,efficiency(),TEAL);
+        text(220,50,82,t("yield",p.yieldPercent+"%"),GREEN);
+        if(over(28,48,92,13))tip=numberText(p.eu)+" EU/t\n"+t("cost",p.powerPercent+"%")+"\n"+t("power_help");
+        if(over(122,48,96,13))tip=efficiency()+"\n"+t("efficiency_help");
+        if(over(219,48,84,13))tip=t("yield",p.yieldPercent+"%")+"\n"+t("yield_help");
+        String timing=t("timing",p.batchTime,p.lastDuration==0?"—":numberText(p.lastDuration)+" t");
+        text(29,65,170,timing,DIM);
+        well(202,66,100,8,BASE);
+        if(p.length>0&&p.working>0)fill(203,67,(int)(98L*(p.length-p.remaining)/p.length),6,TEAL);
+        if(over(28,63,275,13))tip=timing+"\n"+t("timing_help");
+        line(28,79,275);
+        if(p.statsOpen){
+            outputRow(85,p.pending,false);
+            outputRow(106,p.returned,true);
+            text(29,130,273,t("sent_total",fmt(p.sentItems),fmt(p.sentFluids)),GREEN);
+            if(over(28,128,275,12))tip=t("sent_total",numberText(p.sentItems),numberText(p.sentFluids))+"\n"+t("returned_help");
+        }else center(28,100,275,t("state."),DIM);
+        line(28,143,275);
+        fill(29,151,6,6,TEAL);fill(137,151,6,6,ORANGE);
+        text(40,150,94,t("incoming",fmt(p.rateIn)),TEAL);
+        text(148,150,93,t("usage",fmt(p.rateUsed)),ORANGE);
+        right(302,150,t("history"),DIM);
+        well(28,162,275,26,FIELD);
+        for(int j=0;j<3;j++)fill(30,164+j*10,271,1,0xff797d99);
+        for(int j=0;j<11;j++)fill(30+j*27,164,1,22,0xff797d99);
         long peak=1;
         for(int i=0;i<60;i++)peak=Math.max(peak,Math.max(p.input[i],p.output[i]));
         for(int i=0;i<60;i++){
-            int x=30+i*270/60,h=(int)(66d*p.input[i]/peak),o=(int)(66d*p.output[i]/peak);
-            if(h>0)fill(x,124-h,2,h,0xff9de7ff);
-            if(o>0)fill(x+2,124-o,2,o,0xffffc376);
+            int x=30+i*270/60;
+            int h=p.input[i]==0?0:Math.max(1,(int)(22d*p.input[i]/peak));
+            int o=p.output[i]==0?0:Math.max(1,(int)(22d*p.output[i]/peak));
+            if(h>0)fill(x,186-h,2,h,0xff9de7ff);
+            if(o>0)fill(x+2,186-o,2,o,0xffffc376);
+            if(over(x,162,(i+1)*270/60-i*270/60,26))
+                tip=t("sample",60-i,numberText(p.input[i]),numberText(p.output[i]))+"\n"+t("usage_help");
         }
-        text(29,132,130,t("history"),DIM);right(302,132,fmt(p.eu)+" EU/t",TEXT);
-        text(29,152,140,t("parallel",fmt(p.parallel),fmt(p.cap)),TEXT);
-        text(174,152,128,t("threads",p.working,p.threads==Integer.MAX_VALUE?"∞":p.threads),TEXT);
-        text(29,173,140,t("period",p.batchTime),DIM);
-        well(174,173,128,8,BASE);
-        if(p.length>0&&p.remaining>0)fill(175,174,(int)(126L*(p.length-p.remaining)/p.length),6,TEAL);
+        if(over(29,148,209,12))tip=t("usage_help");
     }
 }

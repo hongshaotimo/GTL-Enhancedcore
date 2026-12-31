@@ -31,18 +31,18 @@ public abstract class AstralFlightCameraMixin {
             // Follow the chest, never the beat. Short hops stay at the normal camera distance.
             double glide = motion.stream();
             var pivot = camera.getPosition();
-            setPosition(pivot.x, pivot.y + (.19-.23*glide)*open, pivot.z);
+            setPosition(pivot.x, pivot.y + (.23-.29*glide)*open, pivot.z);
             var mc=Minecraft.getInstance();
             float ratio=(float)mc.getWindow().getWidth()/Math.max(1,mc.getWindow().getHeight());
             double halfHeight=Math.tan(mc.options.fov().get()*Math.PI/360.);
-            double fit=Math.max(4.56/Mth.clamp(ratio,1.05F,1.85F), 2.83)/halfHeight;
+            double fit=Math.max(4.69/Mth.clamp(ratio,1.05F,1.85F), 2.88)/halfHeight;
             if (mirrored) {
-                distance += open*Mth.clamp(fit-3.87,.26,4.4);
+                distance += open*Mth.clamp(fit-3.83,.33,4.4);
             } else {
                 float pitch = camera.getXRot();
-                float lift = 7F * (1F - Mth.clamp((Math.abs(pitch) - 55F) / 30F, 0F, 1F));
+                float lift = 5.85F * (1F - Mth.clamp((Math.abs(pitch) - 55F) / 30F, 0F, 1F));
                 setRotation(camera.getYRot(), pitch + lift*(float)(glide*open));
-                distance += open*Mth.clamp(fit-2.86+.46*glide,1.31,4.9);
+                distance += open*Mth.clamp(fit-2.52+.32*glide,1.58,5.1);
             }
         }
         return getMaxZoom(distance);

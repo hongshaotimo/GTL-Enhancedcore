@@ -9,6 +9,7 @@ import com.gregtechceu.gtceu.api.recipe.RecipeHelper;
 import com.gregtechceu.gtceu.api.recipe.ui.GTRecipeTypeUI;
 import com.gregtechceu.gtceu.integration.GTRecipeWidget;
 import com.gtl.enhancedcore.client.gui.GtRecipeGrid;
+import com.gtl.enhancedcore.client.gui.FusionBillRecipeUi;
 import com.gtl.enhancedcore.common.gui.GuiStyle;
 import com.gtl.enhancedcore.common.recipe.WorldFragmentRecipes;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -37,6 +38,7 @@ public abstract class GtRecipeGridMixin {
     @Shadow private int yOffset;
     @Shadow @Final private List<LabelWidget> recipeParaTexts;
     @Unique private GtRecipeGrid enhancedcore$grid;
+    @Unique private int enhancedcore$fusionBillExtraHeight;
 
     @WrapOperation(method = "setRecipeWidget", at = @At(value = "INVOKE", target = "Lcom/gregtechceu/gtceu/api/recipe/ui/GTRecipeTypeUI;createUITemplate(Ljava/util/function/DoubleSupplier;Lcom/google/common/collect/Table;Lnet/minecraft/nbt/CompoundTag;Ljava/util/List;)Lcom/lowdragmc/lowdraglib/gui/widget/WidgetGroup;"), remap = false, require = 1)
     private WidgetGroup enhancedcore$compactLargeTemplate(GTRecipeTypeUI typeUI, DoubleSupplier progress,
@@ -46,6 +48,7 @@ public abstract class GtRecipeGridMixin {
             return enhancedcore$grid = new GtRecipeGrid(recipe, typeUI, progress);
         }
         WidgetGroup template = original.call(typeUI, progress, storages, data, conditions);
+        enhancedcore$fusionBillExtraHeight = FusionBillRecipeUi.expand(recipe, template, storages, progress);
         if (recipe.recipeType == org.gtlcore.gtlcore.common.data.GTLRecipeTypes.COSMOS_SIMULATION_RECIPES
                 && !typeUI.hasCustomUI() && (template.getSizeHeight() > 260 || GtRecipeGrid.hasOverflow(recipe))) {
             return enhancedcore$grid = new GtRecipeGrid(recipe, typeUI, progress);
@@ -55,8 +58,11 @@ public abstract class GtRecipeGridMixin {
 
     @Inject(method = "setRecipeWidget", at = @At("RETURN"), remap = false, require = 1)
     private void enhancedcore$sizeCompactPage(CallbackInfo ci) {
-        if (enhancedcore$grid == null) return;
         WidgetGroup self = (WidgetGroup)(Object)this;
+        if (enhancedcore$fusionBillExtraHeight > 0) {
+            self.setSizeHeight(self.getSizeHeight() + enhancedcore$fusionBillExtraHeight);
+        }
+        if (enhancedcore$grid == null) return;
         int oldOffset = xOffset;
         self.setSelfPositionX(0); xOffset = 0;
         int bottom = enhancedcore$grid.getSizeHeight();

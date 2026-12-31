@@ -70,6 +70,7 @@ public final class PersonalPlotDeletion {
     }
     public static void begin(MinecraftServer server, Path root, UUID owner, ServerLevel level) {
         JOBS.computeIfAbsent(server, unused -> new HashMap<>()).put(owner, new Job(root, owner, level));
+        com.gtl.enhancedcore.common.chunk.MachineLand.retire(server, PersonalPlotWorlds.key(owner), level);
         if (level != null) { server.forgeGetWorldMap().remove(PersonalPlotWorlds.key(owner), level); server.markWorldsDirty(); }
         // END tick advances the job, after Minecraft's cached world iteration has finished.
     }
