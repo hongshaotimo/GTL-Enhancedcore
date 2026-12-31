@@ -81,7 +81,14 @@ public final class PersonalPlotWorlds {
         }
         catch (IOException error) { GTLEnhancedcore.LOGGER.error("Personal plot archive unavailable; no changes will be made", error); }
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { SESSIONS.remove(event.getServer()); PersonalPlotDeletion.stopped(event.getServer()); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) {
+        SESSIONS.remove(event.getServer());
+        PersonalPlotNetwork.stop(event.getServer());
+        PersonalPlotDeletion.stopped(event.getServer());
+    }
+    @SubscribeEvent public static void onCreationTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
+        if (event.phase == net.minecraftforge.event.TickEvent.Phase.END) PersonalPlotNetwork.drain(event.getServer());
+    }
     @SubscribeEvent public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) PersonalPlotNetwork.sendEnvironment(player);
     }
@@ -154,7 +161,7 @@ public final class PersonalPlotWorlds {
             if (!PersonalPlotPolicy.manageOwner(actor.server.isDedicatedServer(), actor.server.isSingleplayerOwner(actor.getGameProfile()),
                     actor.hasPermissions(2), actor.getUUID().equals(owner))) return PREFIX + "management_denied";
             if (!actor.server.isDedicatedServer()) return PREFIX + "invalid_settings";
-            return createOwner(actor, s, owner, null);
+            return createOwner(actor, s, owner, s.activeTemplate != null ? s.activeTemplate : PlotSettings.defaults());
         } catch (IOException | RuntimeException failure) {
             GTLEnhancedcore.LOGGER.error("Personal plot managed creation failed for {}", owner, failure); return PREFIX + "storage_error";
         }
@@ -205,9 +212,10 @@ public final class PersonalPlotWorlds {
         boolean dedicated = player.server.isDedicatedServer();
         if (PersonalPlotDeletion.isDeleting(player.server, owner)) return PREFIX + "deleting";
         if (s.data.worlds().containsKey(owner)) return PREFIX + "already_owned";
+        if (s.data.worlds().size() >= PersonalPlotStore.MAX_WORLDS) return PREFIX + "limit_reached";
         if (!PersonalPlotPolicy.create(dedicated, player.server.isSingleplayerOwner(player.getGameProfile()), s.activeTemplate != null, false))
-            return PREFIX + (dedicated ? "template_required" : "permission_denied");
-        PlotSettings settings = dedicated ? s.activeTemplate : proposed;
+            return PREFIX + "permission_denied";
+        PlotSettings settings = proposed;
         if (settings == null) return PREFIX + "invalid_settings";
         if (!settings.isAvailableForCreation()) return PREFIX + "retired_preset";
         if (player.server.getLevel(key(owner)) != null) return PREFIX + "dimension_conflict";
@@ -215,12 +223,11 @@ public final class PersonalPlotWorlds {
         PersonalPlotStore.write(s.path, next); s.data = next; s.definitions.put(key(owner), settings);
         s.startupOwners.remove(owner);
         PersonalPlotManagement.invalidate(player.server, owner);
-        if (!dedicated) return PREFIX + "created_restart_client";
         try { createLiveLevel(player.server, owner, settings); return PREFIX + "created_ready"; }
         catch (RuntimeException error) {
             // The committed definition is retained exactly once. Next startup can load it normally.
             GTLEnhancedcore.LOGGER.error("Personal plot committed but live creation failed; restart required for {}", owner, error);
-            return PREFIX + "created_restart_server";
+            return PREFIX + (dedicated ? "created_restart_server" : "created_restart_client");
         }
     }
     @SuppressWarnings("deprecation")

@@ -39,5 +39,22 @@ public final class CampusDeviceBlocks {
         CENTRAL_TELEPORTER_BLOCK_ENTITY = GTLEnhancedcore.REGISTRATE
                 .blockEntity("central_teleporter", CentralTeleporterBlockEntity::new)
                 .validBlocks(CENTRAL_TELEPORTER).register();
+        GTLEnhancedcore.REGISTRATE.block(MapleCanopyBlock.ID, MapleCanopyBlock::new)
+                .blockstate(NonNullBiConsumer.noop())
+                .loot(NonNullBiConsumer.noop())
+                .color(() -> () -> (state, level, pos, tint) -> MapleCanopyBlock.color(state))
+                .register();
+        GTLEnhancedcore.REGISTRATE.block(CampusGardenBlocks.LOTUS, CampusGardenBlocks::lotus)
+                .blockstate(NonNullBiConsumer.noop()).loot(NonNullBiConsumer.noop()).register();
+        GTLEnhancedcore.REGISTRATE.block(CampusGardenBlocks.LITTER, CampusGardenBlocks::litter)
+                .blockstate(NonNullBiConsumer.noop()).loot(NonNullBiConsumer.noop()).register();
+        for (var piece : HarborGardenBlock.Piece.values()) {
+            GTLEnhancedcore.REGISTRATE.block(piece.id, piece::block)
+                    .blockstate(NonNullBiConsumer.noop()).loot(NonNullBiConsumer.noop()).register();
+        }
+        for (var piece : StarGardenBlock.Piece.values()) {
+            GTLEnhancedcore.REGISTRATE.block(piece.id, piece::block)
+                    .blockstate(NonNullBiConsumer.noop()).loot(NonNullBiConsumer.noop()).register();
+        }
     }
 }

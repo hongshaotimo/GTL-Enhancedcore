@@ -53,6 +53,271 @@
           "precision": 11054759
         }
       }
+    },
+    {
+      "id": "danfeng_terraces_v1",
+      "nameKey": "gtl_enhancedcore.create_world_plot.danfeng_terraces_v1",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.danfeng_terraces_v1_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/danfeng_terraces_v1_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/danfeng_terraces_v1_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/danfeng_terraces_v1_architecture.json",
+      "engine": "woodland_sites",
+      "terrain": {
+        "materials": {
+          "quartz": "minecraft:smooth_quartz",
+          "dark": "minecraft:deepslate_tiles",
+          "floor": "minecraft:polished_andesite",
+          "road": "minecraft:smooth_stone",
+          "light": "minecraft:ochre_froglight",
+          "yellow": "minecraft:yellow_terracotta",
+          "green": "minecraft:grass_block",
+          "leaves": "gtl_enhancedcore:maple_canopy[shade=0]",
+          "slab": "minecraft:smooth_quartz_slab",
+          "iron": "minecraft:polished_deepslate",
+          "column": "minecraft:stripped_mangrove_log",
+          "accent": "minecraft:waxed_cut_copper"
+        },
+        "dimensions": {
+          "mainRoadHalfWidth": 8,
+          "outerRoadInset": 10,
+          "boundaryWalkWidth": 9,
+          "gridPeriod": 16,
+          "serviceRingWidth": 4,
+          "defaultBedrockY": -64,
+          "defaultSurfaceY": -53
+        },
+        "previewColors": {
+          "background": 1582899,
+          "facade": 9716788,
+          "quartz": 15656149,
+          "dark": 3683645,
+          "floor": 10328213,
+          "road": 11512226,
+          "green": 7902290,
+          "yellow": 14260280,
+          "steam": 13009232,
+          "ore": 6917786,
+          "metallurgy": 12082496,
+          "chemistry": 4824731,
+          "biology": 10201435,
+          "energy": 15375161,
+          "computation": 10780069,
+          "space": 6650802,
+          "precision": 13662562
+        }
+      }
+    },
+    {
+      "id": "tidal_harbor_v1",
+      "nameKey": "gtl_enhancedcore.create_world_plot.tidal_harbor_v1",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.tidal_harbor_v1_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/tidal_harbor_v1_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/tidal_harbor_v1_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/tidal_harbor_v1_architecture.json",
+      "engine": "woodland_sites",
+      "terrain": {
+        "materials": {
+          "quartz": "minecraft:smooth_quartz",
+          "dark": "minecraft:dark_prismarine",
+          "floor": "minecraft:polished_diorite",
+          "road": "minecraft:smooth_stone",
+          "light": "minecraft:sea_lantern",
+          "yellow": "minecraft:smooth_sandstone",
+          "green": "minecraft:grass_block",
+          "leaves": "minecraft:jungle_leaves[persistent=true]",
+          "slab": "minecraft:smooth_quartz_slab",
+          "iron": "minecraft:prismarine_bricks",
+          "column": "minecraft:quartz_pillar",
+          "accent": "minecraft:waxed_oxidized_cut_copper"
+        },
+        "dimensions": {
+          "mainRoadHalfWidth": 8,
+          "outerRoadInset": 10,
+          "boundaryWalkWidth": 9,
+          "gridPeriod": 16,
+          "serviceRingWidth": 4,
+          "defaultBedrockY": -64,
+          "defaultSurfaceY": -53
+        },
+        "previewColors": {
+          "background": 1327707,
+          "facade": 14872039,
+          "quartz": 15722455,
+          "dark": 2181468,
+          "floor": 12897744,
+          "road": 13026487,
+          "green": 7317845,
+          "yellow": 14988117,
+          "steam": 13009232,
+          "ore": 13735753,
+          "metallurgy": 12740675,
+          "chemistry": 4824731,
+          "biology": 10201435,
+          "energy": 13145653,
+          "computation": 10780069,
+          "space": 6650802,
+          "precision": 13662562
+        }
+      }
+    },
+    {
+      "id": "copper_canyon_v1",
+      "nameKey": "gtl_enhancedcore.create_world_plot.copper_canyon_v1",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.copper_canyon_v1_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/copper_canyon_v1_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/copper_canyon_v1_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/copper_canyon_v1_architecture.json",
+      "engine": "woodland_sites",
+      "terrain": {
+        "materials": {
+          "quartz": "minecraft:smooth_sandstone",
+          "dark": "minecraft:polished_blackstone_bricks",
+          "floor": "minecraft:cut_sandstone",
+          "road": "minecraft:smooth_sandstone",
+          "light": "minecraft:ochre_froglight",
+          "yellow": "minecraft:waxed_cut_copper",
+          "green": "minecraft:grass_block",
+          "leaves": "minecraft:acacia_leaves[persistent=true]",
+          "slab": "minecraft:smooth_sandstone_slab",
+          "iron": "minecraft:cut_red_sandstone",
+          "column": "minecraft:chiseled_red_sandstone",
+          "accent": "minecraft:waxed_oxidized_cut_copper"
+        },
+        "dimensions": {
+          "mainRoadHalfWidth": 10,
+          "outerRoadInset": 10,
+          "boundaryWalkWidth": 9,
+          "gridPeriod": 16,
+          "serviceRingWidth": 4,
+          "defaultBedrockY": -64,
+          "defaultSurfaceY": -53
+        },
+        "previewColors": {
+          "background": 4598825,
+          "facade": 12938552,
+          "quartz": 14404511,
+          "dark": 3747641,
+          "floor": 14996133,
+          "road": 14003604,
+          "green": 7836228,
+          "yellow": 14853201,
+          "steam": 13009232,
+          "ore": 3373686,
+          "metallurgy": 12740675,
+          "chemistry": 4824731,
+          "biology": 10201435,
+          "energy": 14583606,
+          "computation": 10780069,
+          "space": 6650802,
+          "precision": 13662562
+        }
+      }
+    },
+    {
+      "id": "cedar_court_v1",
+      "nameKey": "gtl_enhancedcore.create_world_plot.cedar_court_v1",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.cedar_court_v1_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/cedar_court_v1_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/cedar_court_v1_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/cedar_court_v1_architecture.json",
+      "engine": "woodland_sites",
+      "terrain": {
+        "materials": {
+          "quartz": "minecraft:smooth_quartz",
+          "dark": "minecraft:deepslate_bricks",
+          "floor": "minecraft:smooth_stone",
+          "road": "minecraft:stone_bricks",
+          "light": "minecraft:ochre_froglight",
+          "yellow": "minecraft:waxed_cut_copper",
+          "green": "minecraft:snow_block",
+          "leaves": "gtl_enhancedcore:cedar_bough",
+          "slab": "minecraft:smooth_quartz_slab",
+          "iron": "minecraft:polished_basalt",
+          "column": "minecraft:stripped_dark_oak_log",
+          "accent": "minecraft:waxed_exposed_cut_copper"
+        },
+        "dimensions": {
+          "mainRoadHalfWidth": 8,
+          "outerRoadInset": 10,
+          "boundaryWalkWidth": 9,
+          "gridPeriod": 16,
+          "serviceRingWidth": 4,
+          "defaultBedrockY": -64,
+          "defaultSurfaceY": -53
+        },
+        "previewColors": {
+          "background": 2438475,
+          "facade": 15002356,
+          "quartz": 15393501,
+          "dark": 3750213,
+          "floor": 12105659,
+          "road": 7562593,
+          "green": 4024417,
+          "yellow": 15182669,
+          "steam": 13009232,
+          "ore": 9721652,
+          "metallurgy": 12740675,
+          "chemistry": 4824731,
+          "biology": 10201435,
+          "energy": 13145653,
+          "computation": 10780069,
+          "space": 6650802,
+          "precision": 13662562
+        }
+      }
+    },
+    {
+      "id": "star_vault_v1",
+      "nameKey": "gtl_enhancedcore.create_world_plot.star_vault_v1",
+      "descriptionKey": "gtl_enhancedcore.create_world_plot.star_vault_v1_hint",
+      "catalogResource": "/data/gtl_enhancedcore/worldgen/star_vault_v1_machines.json",
+      "layoutResource": "/data/gtl_enhancedcore/worldgen/star_vault_v1_layout.json",
+      "architectureResource": "/data/gtl_enhancedcore/worldgen/star_vault_v1_architecture.json",
+      "engine": "woodland_sites",
+      "terrain": {
+        "materials": {
+          "quartz": "minecraft:smooth_quartz",
+          "dark": "minecraft:blue_terracotta",
+          "floor": "minecraft:polished_diorite",
+          "road": "minecraft:smooth_stone",
+          "light": "minecraft:ochre_froglight",
+          "yellow": "minecraft:gold_block",
+          "green": "minecraft:grass_block",
+          "leaves": "minecraft:cherry_leaves[persistent=true]",
+          "slab": "minecraft:smooth_quartz_slab",
+          "iron": "minecraft:polished_blackstone_bricks",
+          "column": "minecraft:quartz_pillar",
+          "accent": "minecraft:lapis_block"
+        },
+        "dimensions": {
+          "mainRoadHalfWidth": 10,
+          "outerRoadInset": 10,
+          "boundaryWalkWidth": 9,
+          "gridPeriod": 16,
+          "serviceRingWidth": 4,
+          "defaultBedrockY": -64,
+          "defaultSurfaceY": -12
+        },
+        "previewColors": {
+          "background": 1712188,
+          "facade": 14997946,
+          "quartz": 15921640,
+          "dark": 3289425,
+          "floor": 11907506,
+          "road": 14342112,
+          "green": 7317845,
+          "yellow": 16236388,
+          "steam": 13009232,
+          "ore": 5032667,
+          "metallurgy": 12740675,
+          "chemistry": 4824731,
+          "biology": 10201435,
+          "energy": 14783796,
+          "computation": 10780069,
+          "space": 10394590,
+          "precision": 13662562
+        }
+      }
     }
   ]
 }

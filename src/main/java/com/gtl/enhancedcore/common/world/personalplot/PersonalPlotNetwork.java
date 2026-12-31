@@ -23,7 +23,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 
 /** Separate, strictly directed channel. Settings are bounded and validated again on the server thread. */
 public final class PersonalPlotNetwork {
-    private static final String PROTOCOL = "3";
+    private static final String PROTOCOL = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(GTLEnhancedcore.MOD_ID, "personal_plot"), () -> PROTOCOL, PROTOCOL::equals, PROTOCOL::equals);
     private static boolean initialized;
@@ -86,6 +86,7 @@ public final class PersonalPlotNetwork {
                         if (connection != null) connection.levels().remove(ResourceKey.create(Registries.DIMENSION, packet.dimension));
                     })); ctx.setPacketHandled(true);
                 }, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        com.gtl.enhancedcore.common.chunk.MachineChunkMap.register();
         initialized = true;
     }
     public static void open(ServerPlayer player) { send(player, ""); }
@@ -114,17 +115,36 @@ public final class PersonalPlotNetwork {
     private static void request(Request packet, Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context ctx = supplier.get(); ServerPlayer player = ctx.getSender();
         if (player != null) ctx.enqueueWork(() -> {
-            PlotSettings settings = null;
-            try {
-                // A dedicated server never accepts player-controlled terrain for CREATE.
-                if (packet.action == Action.TEMPLATE || packet.action == Action.CREATE && !player.server.isDedicatedServer())
-                    settings = PlotPresetShare.decode(packet.settings);
-                String notice = PersonalPlotWorlds.handle(player, packet.action, settings);
-                if (packet.action == Action.CREATE && notice.startsWith("gtl_enhancedcore.personal_plot.created_"))
-                    PersonalPlotManagement.invalidate(player.server, player.getUUID());
-                send(player, notice);
-            } catch (IllegalArgumentException invalid) { send(player, "gtl_enhancedcore.personal_plot.invalid_settings"); }
-        }); ctx.setPacketHandled(true);
+            if (packet.action != Action.CREATE) {
+                executeRequest(player, packet);
+                return;
+            }
+            // At most one live world per tick and one outstanding request per player.
+            var queue = QUEUES.computeIfAbsent(player.server, ignored -> new java.util.LinkedHashMap<>());
+            if (queue.size() >= 128) send(player, "gtl_enhancedcore.personal_plot.cooldown");
+            else queue.putIfAbsent(player.getUUID(), new Pending(player, packet));
+        });
+        ctx.setPacketHandled(true);
+    }
+    private record Pending(ServerPlayer player, Request request) {}
+    private static final java.util.Map<net.minecraft.server.MinecraftServer, java.util.LinkedHashMap<UUID, Pending>>
+            QUEUES = new java.util.IdentityHashMap<>();
+    static void stop(net.minecraft.server.MinecraftServer server) { QUEUES.remove(server); }
+    static void drain(net.minecraft.server.MinecraftServer server) {
+        var queue = QUEUES.get(server);
+        if (queue == null || queue.isEmpty()) return;
+        var next = queue.pollFirstEntry();
+        if (server.getPlayerList().getPlayer(next.getKey()) == next.getValue().player)
+            executeRequest(next.getValue().player, next.getValue().request);
+    }
+    private static void executeRequest(ServerPlayer player, Request packet) {
+        try {
+            PlotSettings settings = packet.action == Action.TEMPLATE || packet.action == Action.CREATE
+                    ? PlotPresetShare.decode(packet.settings) : null;
+            send(player, PersonalPlotWorlds.handle(player, packet.action, settings));
+        } catch (IllegalArgumentException invalid) {
+            send(player, "gtl_enhancedcore.personal_plot.invalid_settings");
+        }
     }
     private static void writeSettings(FriendlyByteBuf b, PlotSettings settings) {
         b.writeBoolean(settings != null); if (settings != null) b.writeUtf(PlotPresetShare.encode(settings), PlotPresetShare.MAX_TEXT_LENGTH);

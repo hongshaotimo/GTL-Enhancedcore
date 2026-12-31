@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.world.campus;
 
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,7 @@ public final class CentralTeleporterBlock extends BaseEntityBlock {
         super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("gtl_enhancedcore.central_teleporter.tips").withStyle(ChatFormatting.DARK_AQUA));
         lines.add(Component.translatable("gtl_enhancedcore.central_teleporter.range").withStyle(ChatFormatting.WHITE));
+        PlayerTooltipStyles.appendCredit(lines);
     }
 
     @Override

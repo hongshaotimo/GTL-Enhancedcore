@@ -341,7 +341,8 @@ public final class CampusPlanScreen extends Screen {
         int textY = mapBottom + 7;
         if (targetText == null || targetText.target() != shown) {
             Component heading = shown == null ? tr("campus_atlas_hint") : name(shown);
-            Component description = shown == null ? tr("campus_atlas_ae") : details(shown);
+            Component description = shown != null ? details(shown) : tr(plan.workshops().isEmpty()
+                    ? settings.campusPresetId() + "_districts_hint" : "campus_atlas_ae");
             targetText = new TargetText(shown, font.plainSubstrByWidth(heading.getString(), width - 28),
                     font.split(description, width - 28), shown == null ? List.of()
                     : font.split(heading.copy().append("\n").append(description), Math.min(320, width - 20)));

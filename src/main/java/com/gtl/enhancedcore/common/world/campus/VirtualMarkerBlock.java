@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.world.campus;
 
+import com.gtl.enhancedcore.common.util.PlayerTooltipStyles;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -28,6 +29,7 @@ public final class VirtualMarkerBlock extends BaseEntityBlock {
     public void appendHoverText(ItemStack stack, BlockGetter level, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, level, lines, flag);
         lines.add(Component.translatable("gtl_enhancedcore.virtual_marker.tips").withStyle(ChatFormatting.DARK_AQUA));
+        PlayerTooltipStyles.appendCredit(lines);
     }
 
     @Override

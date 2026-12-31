@@ -1,4 +1,4 @@
-"""Woodland v11 Chinese pinyin, workshop and preset UI acceptance without opening a world."""
+"""Woodland v13 Chinese pinyin, workshop and preset UI acceptance without opening a world."""
 import argparse
 import json
 from pathlib import Path
@@ -8,8 +8,10 @@ from memory_client import DEFAULT_JAVA, ROOT
 
 
 SIZES = ('960x600', '1280x720', '640x480')
-PRESET = 'natural_woodland_v11'
+PRESET = 'natural_woodland_v13'
 CATEGORIES = {'full-pinyin', 'initials', 'pinyin-uppercase', 'initials-uppercase',
+              'ore-compact', 'ore-spaced', 'ore-initials', 'ore-id',
+              'forge-original', 'forge-variant',
               'pinyin-terms', 'initials-terms', 'chinese', 'resource-id', 'english-terms',
               'upgrade-id-alias', 'upgrade-chinese-alias', 'upgrade-pinyin', 'shared-workshop', 'repeated-slot', 'no-result'}
 
@@ -30,8 +32,8 @@ def validate_evidence(result, target):
         issues.append('OP creator must run at all three sizes')
     for entry in creators:
         ids = entry.get('registryIds', [])
-        if not entry.get('opRootClicked') or entry.get('selectedId') != PRESET or ids != [PRESET]:
-            issues.append('Creator did not prove woodland v11 is the only registered and selected card')
+        if not entry.get('opRootClicked') or entry.get('selectedId') != PRESET or ids != [PRESET, 'danfeng_terraces_v1']:
+            issues.append('Creator did not prove both campuses are present with woodland v13 selected')
     expected = {(size, PRESET, mode) for size in SIZES for mode in ('preview', 'synthetic-teleporter')}
     groups = {}
     rows = checks.get('pinyinQueries', [])
@@ -48,7 +50,7 @@ def validate_evidence(result, target):
         if row.get('category') == 'shared-workshop' and (row.get('count') != 1 or row.get('targetKinds') != ['WORKSHOP']):
             issues.append('Shared machine did not resolve to a single workshop')
     if set(groups) != expected or len(rows) != len(expected) * len(CATEGORIES):
-        issues.append('Incomplete woodland v11 three-size query matrix')
+        issues.append('Incomplete woodland v13 three-size query matrix')
     for group, entries in groups.items():
         if {row.get('category') for row in entries} != CATEGORIES or len(entries) != len(CATEGORIES):
             issues.append('Missing/duplicate query categories for ' + str(group))
@@ -65,7 +67,7 @@ def validate_evidence(result, target):
     captures = checks.get('screenshots', [])
     required = {f'screenshots/creator-{size}.png' for size in SIZES}
     required |= {f'screenshots/woodland-{mode}-{kind}-{size}.png' for size in SIZES
-                 for mode in ('preview', 'session') for kind in ('overview', 'full-pinyin', 'initials', 'no-result')}
+                 for mode in ('preview', 'session') for kind in ('overview', 'full-pinyin', 'initials', 'ore-compact', 'forge-variant', 'no-result')}
     if {shot.get('file') for shot in captures} != required or any(not (target / name).is_file() for name in required):
         issues.append('Actual rendered screenshot evidence missing')
     return issues
@@ -74,18 +76,19 @@ def validate_evidence(result, target):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--name', required=True)
-    parser.add_argument('--source', type=Path, default=Path('C:/Minecraft/.minecraft/versions/GregTech Leisure-Enhanced'))
+    parser.add_argument('--source', type=Path, required=True)
     parser.add_argument('--core', type=Path, required=True)
     parser.add_argument('--helper', type=Path, required=True)
     parser.add_argument('--java', type=Path, default=DEFAULT_JAVA)
     parser.add_argument('--timeout', type=int, default=1200)
     parser.add_argument('--lang', choices=('zh_cn',), default='zh_cn', help='Pinyin acceptance requires actual Chinese display aliases')
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--inventory', action='store_true', help='Compare registered GT multiblock controllers with the rendered index')
     args = parser.parse_args()
     args.probe = None
     args.structure_inventory = False
     args.audit_profile = {
-        'copy_mods': True,
+        'copy_mods': args.source.resolve().drive.lower() != ROOT.resolve().drive.lower(),
         'class': 'CampusSearchClientChecks', 'classes': ['CampusSearchClientChecks'],
         'helper': 'campus-search-audit.jar',
         'property': '-Dgtl.enhancedcore.campusSearchAudit=true',
@@ -93,7 +96,9 @@ def main():
         'marker': 'campus-search.marker', 'output': 'campus-search-checks.json',
         'options': {'lang': args.lang, 'renderDistance': '4', 'guiScale': '2'},
     }
-    audit_root = (ROOT / '_audit/campus-pinyin-remove-20261105').resolve()
+    if args.inventory:
+        args.audit_profile['jvm_args'].append('-Dgtl.enhancedcore.campusInventory=true')
+    audit_root = (ROOT / '_work').resolve()
     target = (audit_root / args.name).resolve()
     if not target.is_relative_to(audit_root) or target == audit_root:
         parser.error('Run directory must stay in the campus search audit root')

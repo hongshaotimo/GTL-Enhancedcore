@@ -49,7 +49,9 @@ public final class CampusArrivalBeam {
         var pose = event.getPoseStack();
         pose.pushPose();
         // The vanilla beam renderer adds 0.5 to X/Z itself to center on the block.
-        pose.translate(pos.getX() - camera.x, marker.startY - camera.y, pos.getZ() - camera.z);
+        // At close range a full beam would hide both the face and the ghost label.
+        int startY = pos.closerToCenterThan(camera, 8) ? pos.getY() + 2 : marker.startY;
+        pose.translate(pos.getX() - camera.x, startY - camera.y, pos.getZ() - camera.z);
         BeaconRenderer.renderBeaconBeam(pose, BUFFERS, BeaconRenderer.BEAM_LOCATION, event.getPartialTick(),
                 1.0f, marker.level.getGameTime(), 0, BeaconRenderer.MAX_RENDER_Y, COLOR, 0.2f, 0.25f);
         pose.popPose();

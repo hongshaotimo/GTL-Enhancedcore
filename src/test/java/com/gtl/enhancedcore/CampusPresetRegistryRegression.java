@@ -11,9 +11,18 @@ final class CampusPresetRegistryRegression {
     private static int checks;
     static int run() throws Exception {
         checks = 0;
-        var woodland = CampusPresetRegistry.get("natural_woodland_v11");
-        check(CampusPresetRegistry.definitions().equals(java.util.List.of(woodland))
-                        && CampusPresetRegistry.isAvailableForCreation(woodland.id()), "Only natural woodland v11 is registered");
+        var woodland = CampusPresetRegistry.get("natural_woodland_v13");
+        var choices = CampusPresetRegistry.definitions();
+        check(choices.stream().map(CampusPresetRegistry.Definition::id).toList().equals(
+                        java.util.List.of("natural_woodland_v13", "danfeng_terraces_v1", "tidal_harbor_v1", "copper_canyon_v1", "cedar_court_v1", "star_vault_v1"))
+                        && choices.stream().allMatch(item -> CampusPresetRegistry.isAvailableForCreation(item.id())),
+                "All published campuses are available in menu order");
+        checks += CopperCanyonRegression.run();
+        checks += StarVaultRegression.run();
+        check(choices.stream().map(CampusPresetRegistry.Definition::layoutResource).distinct().count() == choices.size()
+                        && choices.stream().map(CampusPresetRegistry.Definition::catalogResource).distinct().count() == choices.size()
+                        && choices.stream().map(CampusPresetRegistry.Definition::architectureResource).distinct().count() == choices.size(),
+                "Each campus owns all three source files");
         check(woodland.engine().equals("woodland_sites") && woodland.materials().get("quartz").equals("minecraft:smooth_quartz")
                         && woodland.dimensions().get("mainRoadHalfWidth") == 12 && woodland.dimensions().get("outerRoadInset") == 24
                         && woodland.materials().get("road").equals("minecraft:gray_concrete")

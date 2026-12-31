@@ -50,6 +50,24 @@ final class CampusPlotSearchRegression {
         check(CampusPlotSearch.compile("\u3000\t\n").matches(prepared)
                         && !CampusPlotSearch.compile("gtceu:component_assembly_line").matches(prepared),
                 "Blank queries and qualified IDs keep their literal behavior through the compiled API"); checks++;
+        var ore = CampusPlotSearch.prepare(List.of("ME 矿石处理中心", "gtl_enhancedcore:me_ore_processing_center"));
+        for (String query : List.of("ME矿石处理", "me矿石处理中心", "ＭＥ矿石", "ME 矿石处理", "矿石处理中心",
+                "meoreprocessingcenter", "GTl_EnhancedCore:ME_ORE_PROCESSING_CENTER")) {
+            check(CampusPlotSearch.compile(query).matches(ore), "Ore center is searchable by " + query); checks++;
+        }
+        check(CampusPlotSearch.matches("钻机III", List.of("进阶流体钻机\u00a0III"))
+                        && CampusPlotSearch.matches("聚变堆MKII", List.of("聚变堆 MK-II")),
+                "Spaces and separators in tier labels are optional"); checks++;
+        check(CampusPlotSearch.matches("伪神之锻炉", List.of("伪神之煅炉"))
+                        && CampusPlotSearch.matches("伪神之煅炉", List.of("伪神之煅炉"))
+                        && CampusPlotSearch.matches("纳米煅炉", List.of("纳米锻炉"))
+                        && !CampusPlotSearch.matches("锻烧", List.of("煅烧")),
+                "Alternate furnace spellings do not replace the original name or broaden unrelated terms"); checks++;
+        check(!CampusPlotSearch.compile("gtl_enhancedcore:meoreprocessingcenter").matches(ore)
+                        && !CampusPlotSearch.compile("coremeore").matches(ore)
+                        && !CampusPlotSearch.compile("ME矿石 锻炉").matches(ore)
+                        && !CampusPlotSearch.matches("ME矿石", List.of("ME", "矿石处理中心")),
+                "Qualified IDs stay literal, terms remain conjunctive and distinct aliases never fuse"); checks++;
         checks += pinyinDictionary();
         return checks;
     }
@@ -81,6 +99,7 @@ final class CampusPlotSearchRegression {
             Method matches = search.getMethod("matches", String.class, Collection.class);
             check(loader.getResource(DICTIONARY) != null, "The isolated campus matcher can see the actual JECharacters PinIn resource"); checks++;
             var cases = List.of(
+                    List.of("ME 矿石处理中心", "meksclzx", "MEkuangshichuli", "ME kscl"),
                     List.of("\u7535\u529b\u9ad8\u7089", "dianligaolu", "dlgl", "dianlgl", "DIANLIGAOLU", "\u3000\tDLGL  ", "\u7535\u529b gaolu"),
                     List.of("\u5927\u578b\u9752\u94dc\u9505\u7089", "daxingqingtongguolu", "dxqtgl", "daxqtgl", "DAXINGQINGTONGGUOLU", "\u5927\u578b qtgl"),
                     List.of("\u88c5\u914d\u7ebf", "zhuangpeixian", "zpx", "zhuangpx", "ZPX", "\u88c5\u914d xian"));
@@ -127,7 +146,7 @@ final class CampusPlotSearchRegression {
         if (!override.isBlank()) return verifiedDictionary(Path.of(override));
         String configured = System.getenv("SHCORE_GAME_DIR");
         Path mods = Path.of(configured == null || configured.isBlank()
-                ? "C:/Minecraft/.minecraft/versions/GregTech Leisure-Enhanced" : configured).resolve("mods");
+                ? "run" : configured).resolve("mods");
         if (Files.isDirectory(mods)) try (var paths = Files.list(mods)) {
             for (var path : paths.filter(file -> file.getFileName().toString().startsWith("jecharacters-")
                     && file.toString().endsWith(".jar")).sorted(Comparator.comparing(Path::toString)).toList())

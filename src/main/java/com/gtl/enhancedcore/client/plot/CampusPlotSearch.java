@@ -19,8 +19,20 @@ public final class CampusPlotSearch {
         var names = new LinkedHashSet<String>();
         for (String alias : aliases) {
             String literal = canonical(alias);
-            if (literal.indexOf(':') > 0 && literal.indexOf(' ') < 0) identifiers.add(literal);
-            names.add(normalize(literal));
+            int colon = literal.indexOf(':');
+            if (colon > 0 && literal.indexOf(' ') < 0) {
+                identifiers.add(literal);
+                // Never join the namespace to the path when matching unqualified terms.
+                names.add(literal.substring(0, colon));
+                literal = literal.substring(colon + 1);
+            }
+            // Query terms contain no separators. Index each name compactly once, so e.g.
+            // both "ME矿石" and "ME 矿石" match "ME 矿石处理中心", including pinyin.
+            String compact = WHITESPACE.matcher(normalize(literal)).replaceAll("");
+            names.add(compact);
+            // The pack uses both spellings for furnace names. Keep the original label searchable.
+            if (compact.contains("煅炉")) names.add(compact.replace("煅炉", "锻炉"));
+            if (compact.contains("锻炉")) names.add(compact.replace("锻炉", "煅炉"));
         }
         return new Aliases(List.copyOf(identifiers), names.stream().map(PhoneticSearchMatcher::prepare).toList());
     }
