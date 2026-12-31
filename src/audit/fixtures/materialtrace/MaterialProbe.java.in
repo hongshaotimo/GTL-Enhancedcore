@@ -1,0 +1,56 @@
+package com.gtl.enhancedcore.common.materialtrace;
+import appeng.api.networking.IGrid;
+import appeng.api.stacks.AEKey;
+/** Audit-only addition to the instrumented candidate. */
+public final class MaterialProbe {
+    public static final boolean OFF = System.getProperty("gtl.trace.check","").contains("perf0");
+    static long direct, deferred, callbacks;
+    private static MaterialTracker.Target shared;
+    private static int number;
+    public static void renew(IGrid grid, AEKey key, int amount) {
+        if (number!=0) throw new AssertionError();
+        for(int i=0;i<amount;i++) {
+            var t=MaterialTracker.acquire(grid,key);
+            if(t==null || shared!=null && shared!=t) throw new AssertionError("not shared");
+            t.listen();
+            shared=t;
+            number++;
+        }
+    }
+    public static void end() {
+        while(number>0) {shared.unlisten();MaterialTracker.release(shared);number--;}
+        shared=null;
+    }
+    private static java.lang.reflect.Field field(Class<?> owner, String name) {
+        try {
+            var f=owner.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+    private static final java.lang.reflect.Field pool=field(MaterialTracker.class,"history"),
+            players=field(MaterialWatches.class,"users"),trails=field(MaterialWatches.class,"trails");
+    public static void read(long[] output, IGrid grid, AEKey key) throws ReflectiveOperationException {
+        output[0]=direct; output[1]=deferred;output[2]=callbacks;
+        output[3]=MaterialNetwork.packets;output[4]=MaterialNetwork.bytes;
+        output[5]=MaterialTracker.size();output[6]=MaterialWatches.listeners();
+        var t=MaterialTracker.find(grid.getStorageService().getInventory(),key);
+        output[7]=t==null?0:t.history.size();output[8]=t==null?0:t.users;
+        output[9]=t==null?0:t.waiting;
+        output[10]=MaterialNetwork.peak;
+        output[11]=MaterialNetwork.uplink;
+        output[12]=MaterialNetwork.requestBytes;
+        output[13]=MaterialNetwork.requestPeak;
+        output[14]=((MaterialHistory.Pool)pool.get(null)).used();
+        var rt=Runtime.getRuntime();
+        output[15]=rt.totalMemory()-rt.freeMemory();
+        output[16]=0;
+        if(t==null && !OFF) for(var player:((java.util.Map<?,?>)players.get(null)).values()) {
+            for(var trail:(java.util.List<?>)trails.get(player)) {
+                var results=((MaterialWatches.Watch)trail).results;
+                if(results!=null)output[16]+=results.size();
+            }
+        }
+        direct=deferred=callbacks=0;
+    }
+}
