@@ -154,10 +154,20 @@ public final class HighFluxBreederReactorRegression {
         String machine = source("common/machine/HighFluxBreederReactorMachine.java");
         check(machine.contains("extends GTLAddWorkableElectricParallelHatchMultipleRecipesMachine"),
                 "The ADD parallel-hatch multiblock is the base class");
-        check(machine.contains("extends GTLAddMultipleRecipesLogic"),
-                "The ADD cross-recipe logic owns scheduling");
-        check(machine.contains("CROSS_RECIPE_THREADS + Math.max(0, getMachine().getAdditionalThread())"),
-                "Omega thread modifiers add on top instead of replacing the base count");
+        String logic = source("common/recipe/ThreadLimitedRecipeLogic.java").replaceAll("\\s+", " ");
+        String reactor = machine.replaceAll("\\s+", " ");
+        check(reactor.contains("return new FixedThreadRecipeLogic(this);")
+                        && reactor.contains("class FixedThreadRecipeLogic extends ThreadLimitedRecipeLogic")
+                        && logic.contains("class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic")
+                        && reactor.contains("public void serverTick() { tickAddEngine(); }")
+                        && logic.contains("protected final void tickAddEngine() { super.serverTick(); }"),
+                "The breeder delegates its tick to ADD through the pre-payment admission logic");
+        check(reactor.contains("super(machine, () -> (int) Math.min(Integer.MAX_VALUE, "
+                        + "(long) CROSS_RECIPE_THREADS + Math.max(0, machine.getAdditionalThread())));"),
+                "Omega adds a nonnegative grant to the 512 base with saturation");
+        check(logic.contains("GalaxyLinks.threads(getMachine(), Math.max(1, threads.getAsInt()))")
+                        && source("common/machine/galaxy/GalaxyLinks.java").contains("original = ThreadHatches.add(machine, original);"),
+                "Read the live supplier and apply the shared hatch and station grants");
     }
 
     private static String source(String relative) throws Exception {

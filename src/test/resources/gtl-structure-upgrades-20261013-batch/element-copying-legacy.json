@@ -1,0 +1,135 @@
+{
+  "source": "C:\\IDEA\\GTL-Enhancedcore\\_work\\static-topology-20261219\\current\\structure-inventory.json",
+  "snapshot": "00e81405fa9c8918334b7305da80239b562dd3c6b68e1a91e4f63869492cff65",
+  "predicates": {
+    "gtlcore:hyper_core": {
+      "sample": [
+        2,
+        0,
+        7
+      ],
+      "total": 8
+    },
+    "gtceu:electrolytic_cell": {
+      "sample": [
+        0,
+        0,
+        7
+      ],
+      "total": 8
+    },
+    "kubejs:hollow_casing": {
+      "sample": [
+        1,
+        2,
+        6
+      ],
+      "total": 8
+    },
+    "kubejs:containment_field_generator": {
+      "sample": [
+        2,
+        2,
+        5
+      ],
+      "total": 12
+    },
+    "gtceu:element_copying": {
+      "sample": [
+        2,
+        2,
+        7
+      ],
+      "total": 1
+    },
+    "gtlcore:molecular_casing": {
+      "sample": [
+        0,
+        0,
+        5
+      ],
+      "total": 208
+    },
+    "kubejs:molecular_coil": {
+      "sample": [
+        1,
+        1,
+        5
+      ],
+      "total": 48
+    }
+  },
+  "limits": [
+    {
+      "minimum": -1,
+      "maximum": 4,
+      "example": [
+        "gtmthings:ulv_huge_item_import_bus",
+        "gtladditions:me_super_pattern_buffer_proxy"
+      ],
+      "firstRun": [
+        "gtceu:uv_input_bus"
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 1,
+      "example": [
+        "gtceu:ulv_output_bus",
+        "gtmthings:ulv_huge_item_export_bus"
+      ],
+      "firstRun": [
+        "gtceu:uv_output_bus"
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 1,
+      "example": [
+        "gtceu:ulv_output_hatch",
+        "gtceu:iv_output_hatch"
+      ],
+      "firstRun": []
+    },
+    {
+      "minimum": -1,
+      "maximum": 5,
+      "example": [
+        "gtladditions:me_super_pattern_buffer_proxy",
+        "gtladditions:me_super_pattern_buffer"
+      ],
+      "firstRun": [
+        "gtceu:uv_input_hatch"
+      ]
+    },
+    {
+      "minimum": -1,
+      "maximum": 1,
+      "example": [
+        "gtceu:iv_65536a_laser_target_hatch",
+        "gtmadvancedhatch:iv_256a_net_laser_target_hatch"
+      ],
+      "firstRun": []
+    },
+    {
+      "minimum": -1,
+      "maximum": 1,
+      "example": [
+        "gtladditions:super_parallel_hatch",
+        "gtceu:iv_parallel_hatch"
+      ],
+      "firstRun": []
+    },
+    {
+      "minimum": -1,
+      "maximum": 2,
+      "example": [
+        "gtmadvancedhatch:ulv_2a_net_energy_input_hatch",
+        "gtceu:ulv_energy_input_hatch"
+      ],
+      "firstRun": [
+        "gtmadvancedhatch:uxv_2a_net_energy_input_hatch"
+      ]
+    }
+  ]
+}

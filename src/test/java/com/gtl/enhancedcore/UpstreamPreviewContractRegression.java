@@ -44,8 +44,14 @@ public final class UpstreamPreviewContractRegression {
         String source = Files.readString(MAIN.resolve("mixin/gtceu/GtlMegastructurePatternMixin.java"));
         String preview = source.substring(source.indexOf("private Supplier<List<MultiblockShapeInfo>>"));
         check(preview.contains("boolean baseElevator = enhance && id.getNamespace().equals(\"gtceu\") && SpaceElevatorMaintenance.matches(id);")
-                        && preview.contains("if (!(replace && (CreateAggregation.ID.equals(id) || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;"),
-                "Only replaced blueprints and the enhanced base elevator rebuild previews, preserving native ADD variants");
+                        && preview.contains("if (!(replace && (CreateAggregation.ID.equals(id) || Dt3Pattern.ID.equals(id)"
+                                + " || GtlMegastructurePatterns.targets(id)) || baseElevator)) return original;"),
+                "DT-3 follows replacement; the base elevator follows enhancement; native ADD variants keep their supplier");
+        check(preview.contains("if (replace && FourthBatchPatterns.MBF.equals(id))")
+                        && preview.contains("? FourthBatchPatterns.megaBlastPreviews(definition.getPatternFactory().get())")
+                        && preview.contains(": original.get();")
+                        && preview.contains("if (!StructurePatterns.usesReplacement(definition)) return original.get();"),
+                "special replacement previews retain their native fallback");
         check(preview.contains("NativeStructureHollowing.minimumRepetitions(pattern.aisleRepetitions)")
                         && preview.contains("pattern.getPreview(repetitions)"), "Rebuilt previews use the minimum legal repetitions");
     }
@@ -89,17 +95,29 @@ public final class UpstreamPreviewContractRegression {
     private static void localOwnership() throws Exception {
         try (var files = Files.list(MAIN.resolve("client/preview"))) {
             var names = files.filter(Files::isRegularFile).map(path -> path.getFileName().toString()).toList();
-            check(Set.copyOf(names).equals(Set.of("LazyMultiblockPreviewWidget.java", "PreviewPatternMemory.java", "ChamberPreviewOverlay.java",
-                            "PreviewPageAccess.java", "PreviewPreparation.java", "PreviewMaterialAccess.java", "PreviewMaterialRows.java",
-                            "PreviewStyle.java", "EmptyPreviewCells.java", "FormedMachinePreview.java",
-                            "PreviewGeometry.java", "PreviewSliceMatcher.java")),
-                    "Local preview helpers provide lazy lifecycle and requested chamber positions");
+            // Exact 4.4 top-level class families. GTLCore still owns navigation and the fullscreen UI.
+            var expected = Set.of(
+                    "LazyMultiblockPreviewWidget.java", "PreviewPatternMemory.java", "ChamberPreviewOverlay.java",
+                    "PreviewPageAccess.java", "PreviewPreparation.java", "PreviewMaterialAccess.java", "PreviewMaterialRows.java",
+                    "PreviewStyle.java", "EmptyPreviewCells.java", "FormedMachinePreview.java",
+                    "PreviewGeometry.java", "PreviewSliceMatcher.java", "PreviewBakeRandom.java", "ForeignPreviewBoundary.java",
+                    "StructureMaterialPlan.java", "AddTierPreviewSelection.java", "SubspaceTierView.java",
+                    "QuestMachinePreview.java", "QuestSectionLabel.java", "NeutronHeightPages.java", "EarthborePreviewFoundation.java",
+                    "Asl1PreviewRoute.java", "Eic2PreviewRoute.java", "Lcp1PreviewRoute.java", "Lgc1PreviewRoute.java",
+                    "Mlf1PreviewRoute.java", "Wfc2PreviewRoute.java", "Coal1PreviewOrder.java", "Led1PreviewOrder.java",
+                    "Mga1PreviewOrder.java", "Ujf2PreviewOrder.java");
+            var missing = new HashSet<>(expected);
+            missing.removeAll(names);
+            var extra = new HashSet<>(names);
+            extra.removeAll(expected);
+            check(missing.isEmpty() && extra.isEmpty(), "Preview ownership drift: missing " + missing + ", extra " + extra);
         }
         var local = JsonParser.parseString(Files.readString(RESOURCES.resolve("gtl_enhancedcore.mixins.json"))).getAsJsonObject();
         var registered = entries(local);
         var client = local.getAsJsonArray("client").asList().stream().map(value -> value.getAsString()).toList();
-        for (String name : List.of("PreviewGeometryCacheMixin", "PreviewGeometryReloadMixin", "PreviewSliceInvoker")) {
-            check(client.contains("gtlcore.client." + name), "Preview geometry hooks stay client-only: " + name);
+        for (String name : List.of("PreviewGeometryCacheMixin", "PreviewGeometryReloadMixin", "PreviewSliceInvoker",
+                "PreviewPatternMemoryMixin", "StructureLedgerMixin", "FormedPreviewSceneMixin")) {
+            check(client.contains("gtlcore.client." + name), "Preview hooks stay client-only: " + name);
         }
         var cache = Files.readString(MAIN.resolve("mixin/gtlcore/client/PreviewGeometryCacheMixin.java"));
         var reload = Files.readString(MAIN.resolve("mixin/gtlcore/client/PreviewGeometryReloadMixin.java"));
@@ -171,14 +189,18 @@ public final class UpstreamPreviewContractRegression {
         }
     }
 
-    static Path implementationJar(String prefix) throws Exception {
+    public static Path implementationJar(String prefix) throws java.io.IOException {
+        return dependencyJar("implementation", prefix);
+    }
+
+    static Path dependencyJar(String scope, String prefix) throws java.io.IOException {
         var dependencies = JsonParser.parseString(Files.readString(Path.of("gradle/local-dependencies.json"))).getAsJsonObject();
         var matches = new java.util.ArrayList<String>();
-        for (var entry : dependencies.getAsJsonArray("implementation")) {
+        for (var entry : dependencies.getAsJsonArray(scope)) {
             String name = entry.getAsString();
             if (name.startsWith(prefix)) matches.add(name);
         }
-        if (matches.size() != 1) throw new AssertionError("Expected one implementation for " + prefix + ": " + matches);
+        if (matches.size() != 1) throw new AssertionError("Expected one " + scope + " for " + prefix + ": " + matches);
         return Path.of("libs", matches.getFirst());
     }
 

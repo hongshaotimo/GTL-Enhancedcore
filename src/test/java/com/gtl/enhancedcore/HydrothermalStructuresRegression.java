@@ -45,33 +45,39 @@ final class HydrothermalStructuresRegression {
                 "schematic diamond-ore marks become real hatches rather than literal diamond ore");
         var aisles = new ArrayList<String[]>();
         StructureData.read(Files.newInputStream(ROOT.resolve(NAME + ".pattern.gz"))).forEachAisle(aisles::add);
-        check(aisles.size() == 145 && aisles.stream().allMatch(rows -> rows.length == 73
-                && java.util.Arrays.stream(rows).allMatch(row -> row.length() == 109)), "hydrothermal 109x73x145 geometry");
+        check(aisles.size() == 84 && aisles.stream().allMatch(rows -> rows.length == 98
+                && java.util.Arrays.stream(rows).allMatch(row -> row.length() == 146)), "HLC-1 geometry is 146x98x84");
         var hash = MessageDigest.getInstance("SHA-256");
-        hash.update("109 73 145\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
+        hash.update("146 98 84\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
         int controllers = 0, hatches = 0;
         int[] counts = new int[128];
         for (int z = 0; z < aisles.size(); z++) {
-            for (int y = 0; y < 73; y++) {
+            for (int y = 0; y < 98; y++) {
                 String row = aisles.get(z)[y];
                 hash.update((row + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
-                for (int x = 0; x < 109; x++) {
+                for (int x = 0; x < 146; x++) {
                     char c = row.charAt(x);
                     counts[c]++;
                     if (c == 'C') {
                         controllers++;
-                        check(x == 96 && y == 12 && z == 135, "controller follows MIN_Z without a Y flip");
+                        check(x == 69 && y == 8 && z == 83, "HLC-1 controller faces positive Z");
                     } else if (c == 'X') {
                         hatches++;
-                        check(z == 135 && x >= 94 && x <= 98 && y >= 10 && y <= 14
-                                        && !(x == 96 && y == 12), "24 hatch marks retain the source's front panel");
+                        check(z == 83 && y >= 7 && y <= 9
+                                        && ((x >= 64 && x <= 67) || (x >= 71 && x <= 74)),
+                                "HLC-1 has two 4x3 hatch banks and a clear central service area");
                     }
                 }
             }
         }
         check(controllers == 1 && hatches == 24, "one controller and 24 hatch slots");
-        check(HexFormat.of().formatHex(hash.digest()).equals(spec.get("sha256").getAsString()), "runtime geometry digest");
-        check(sha256(Files.readAllBytes(Path.of("SchemTool/input", NAME + ".schem")))
+        String runtime = HexFormat.of().formatHex(hash.digest());
+        check(runtime.equals("4fa7024b50b7999d6b04a0cba0f815c9c29fc35164df2cc07f0ae8497d16ad52")
+                        && runtime.equals(spec.get("sha256").getAsString())
+                        && spec.getAsJsonArray("controllerPosition").toString().equals("[69,8,83]")
+                        && spec.getAsJsonArray("sourceNormal").toString().equals("[0,0,1]"),
+                "HLC-1 published grid, controller and front face");
+        check(sha256(Files.readAllBytes(Path.of("src/test/resources/structure-review/current", NAME + ".schem")))
                 .equals(spec.get("sourceSha256").getAsString()), "original schematic digest");
         for (var entry : spec.getAsJsonObject("counts").entrySet())
             check(counts[entry.getKey().charAt(0)] == entry.getValue().getAsInt(), "material count " + entry.getKey());

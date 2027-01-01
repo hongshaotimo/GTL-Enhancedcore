@@ -35,15 +35,18 @@ final class LucidDragonStructureRegression {
         check(spec.getAsJsonObject("bindings").getAsJsonObject("P").get("preview").getAsString()
                         .equals("kubejs:starmetal_coil_block"), "lucid preview retains schematic coil");
         check(spec.get("sourceSha256").getAsString().equals(sha256(Files.readAllBytes(
-                Path.of("SchemTool/input/lucid_etchdreamer.schem")))), "lucid exact schematic input");
+                Path.of("src/test/resources/structure-review/current/lucid_etchdreamer.schem")))), "lucid exact schematic input");
         byte[] payload;
         try (var input = new GZIPInputStream(Files.newInputStream(root.resolve("lucid_etchdreamer.pattern.gz")))) {
             payload = input.readAllBytes();
         }
         check(spec.get("sha256").getAsString().equals(sha256(payload)), "lucid generated geometry hash");
         List<String[]> aisles = read(root.resolve("lucid_etchdreamer.pattern.gz"));
-        check(aisles.size() == 175 && aisles.getFirst().length == 175 && aisles.getFirst()[0].length() == 175,
-                "lucid 175-cube dimensions");
+        check(aisles.size() == 128 && aisles.stream().allMatch(a -> a.length == 203
+                        && java.util.Arrays.stream(a).allMatch(row -> row.length() == 213))
+                        && spec.get("sourceRevision").getAsString().equals("LED-1")
+                        && sha256(payload).equals("957ded2b855ed8fe8bde7479a4b633a28f7eb593a33f664c21ac690807fc34b0"),
+                "LED-1 published dimensions and geometry");
         int[] counts = new int[128];
         for (int z = 0; z < aisles.size(); z++) {
             for (int y = 0; y < aisles.get(z).length; y++) {
@@ -51,9 +54,9 @@ final class LucidDragonStructureRegression {
                 for (int x = 0; x < row.length(); x++) {
                     char symbol = row.charAt(x);
                     counts[symbol]++;
-                    if (symbol == 'C') check(x == 87 && y == 87 && z == 174, "lucid controller anchor");
-                    if (symbol == 'X') check(z == 174 && x >= 82 && x <= 92 && y >= 82 && y <= 92
-                            && !(x == 87 && y == 87), "lucid hatch positions stay on the 11x11 front panel");
+                    if (symbol == 'C') check(x == 106 && y == 22 && z == 127, "lucid controller anchor");
+                    if (symbol == 'X') check(z == 127 && Math.abs(x - 106) <= 5 && Math.abs(y - 22) <= 5
+                            && Math.abs(x - 106) + Math.abs(y - 22) <= 8 && !(x == 106 && y == 22), "lucid hatch positions stay on the 11x11 front panel");
                 }
             }
         }
@@ -64,17 +67,22 @@ final class LucidDragonStructureRegression {
                     "lucid every symbol has a runtime predicate");
 
         List<String[]> dragon = read(STRUCTURES.resolve("dragonfieldproliferationcorestructure.pattern.gz"));
-        check(dragon.size() == 120 && dragon.getFirst().length == 108 && dragon.getFirst()[0].length() == 252,
+        check(dragon.size() == 114 && dragon.stream().allMatch(a -> a.length == 108
+                        && java.util.Arrays.stream(a).allMatch(row -> row.length() == 249)),
                 "dragon current schematic dimensions");
         int dragonHatches = 0;
         for (int z = 0; z < dragon.size(); z++) {
             for (int y = 0; y < dragon.get(z).length; y++) {
                 String row = dragon.get(z)[y];
-                for (int x = 0; x < row.length(); x++) if (row.charAt(x) == 'X') dragonHatches++;
+                for (int x = 0; x < row.length(); x++) if (row.charAt(x) == 'X') {
+                    dragonHatches++;
+                    check(z == 106 && Math.abs(x - 124) <= 2 && Math.abs(y - 5) <= 2,
+                            "Every dragon hatch stays within the 5x5 controller panel");
+                }
             }
         }
         check(dragonHatches == 24, "dragon reviewed schematic marks 24 hatch slots");
-        check(dragon.get(112)[5].charAt(126) == 'C', "dragon MIN_Z controller anchor");
+        check(dragon.get(106)[5].charAt(124) == 'C', "dragon MIN_Z controller anchor");
         return checks;
     }
 

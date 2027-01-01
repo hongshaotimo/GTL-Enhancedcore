@@ -63,16 +63,73 @@ def verify_structure_loading():
     paths_checked = set()
     for path in java.rglob('*.java'):
         source = comments.sub(lambda match: match[1] or ' ', path.read_text(encoding='utf-8'))
+        # The tier codec reads a packed coordinate. Keep testing all geometry builder calls.
+        if path == java/'common/detection/CensusPlan.java' and re.search(
+                r'\bvar\s+codec\s*=\s*StructureTierLayout\.Companion\s*;', source):
+            source = re.sub(r'\bint\s+z\s*=\s*codec\.aisle\(packed\)\s*,\s*y\s*=\s*codec\.row\(packed\)'
+                            r'\s*,\s*x\s*=\s*codec\.column\(packed\)\s*;', '', source)
         assert not re.search(r'\.aisle\s*\(|\bAISLE_\d+\b', source), \
             f'Inline structure geometry in {path}; use StructurePatterns.start(resource)'
         if path != loader:
             assert not re.search(r'FactoryBlockPattern\s*\.\s*start\s*\(|new\s+FactoryBlockPattern\s*\(', source), \
                 f'Geometry bypasses the file loader in {path}'
-        for resource in re.findall(r'"(/data/gtl_enhancedcore/structures/[^"\n]+\.pattern\.gz)"', source):
+        # Only the legacy ASL-1 bytecode selector references AL-K1. Its replacement is a real input.
+        if path == java/'mixin/asl/Asl1StructureResourceMixin.java':
+            source = source.replace('@Constant(stringValue="/data/gtl_enhancedcore/structures/'
+                                    'assembly_line/assembly_line_alk1.pattern.gz")', '')
+        for resource in re.findall(r'"(/data/gtl_enhancedcore/structures/[^"\n]+\.(?:pattern|stages)\.gz)"', source):
             assert (ROOT/'src/main/resources'/resource.lstrip('/')).is_file(), \
                 f'Missing structure resource {resource} referenced by {path}'
             paths_checked.add(resource)
     return len(paths_checked)
+
+
+def verify_special_geometry(artifact: Path):
+    """Check the assembled AAL grid, paid NFS atlas and fixed TTA preview against their model inputs."""
+    structures = 'data/gtl_enhancedcore/structures/'
+    models = 'assets/gtl_enhancedcore/models/formed/'
+    with zipfile.ZipFile(artifact) as jar:
+        def resource(name):
+            raw = (ROOT/'src/main/resources'/name).read_bytes()
+            assert raw == jar.read(name), f'Packaged structure input differs: {name}'
+            return raw
+
+        hollow = json.loads(resource(structures + 'hollow/manifest.json'))['resources']
+
+        def grid(name, signature, size):
+            raw = gzip.decompress(resource(structures + name))
+            assert hashlib.sha256(raw).hexdigest() == signature, f'Grid signature mismatch: {name}'
+            review = hollow.get('/' + structures + name, {})
+            if 'optimizedResource' in review:
+                assert review['optimizedResource'] == '/' + structures + 'hollow/' + name, name
+                selected = gzip.decompress(resource(structures + 'hollow/' + name))
+                assert selected == raw, f'Alternate grid disagrees with model: {name}'
+            header, *rows = raw.splitlines()
+            w, h, d = size
+            assert header == f'{w} {h} {d}'.encode() and len(rows) == h*d and all(len(r) == w for r in rows), name
+            return rows
+
+        def timeline(name):
+            return json.loads(resource(models + name + '.timeline.json'))['gridSha256']
+
+        aal = json.loads(resource(structures + 'advanced_assembly_line/variable.json'))
+        assert (aal['min'], aal['max'], aal['controller']) == (7, 63, [35, 3, 40]), 'AAL repeat or anchor'
+        pieces = [grid(f'advanced_assembly_line/{name}.pattern.gz', aal['pieces'][name]['sha256'], (w, 43, 41))
+                  for name, w in [('head', 52), ('repeat', 1), ('tail', 52)]]
+        full = b'167 43 41\n' + b''.join(head + repeat * 63 + tail + b'\n' for head, repeat, tail in zip(*pieces))
+        assert hashlib.sha256(full).hexdigest() == timeline('advanced_assembly_line'), 'AAL full grid mismatch'
+
+        # The four models sign the master grid. The ADD stage atlas has no separate model signature.
+        nano = {timeline(f'nano_forge_series_{tier}') for tier in range(1, 5)}
+        assert len(nano) == 1, 'Inconsistent NFS tier grids'
+        grid('nano_forge_series.pattern.gz', nano.pop(), (100, 157, 101))
+        grid('nano_forge_series.stages.gz', '6e3f900a9531034aed94b26ba0dbcec88216640dc40737881c9005d29f2f8c0e',
+             (100, 157, 101))
+        tta = json.loads(resource(structures + 'gtl/upgrades_20261102.json'))['taixu_turbid_array']
+        assert tta['sha256'] == timeline('taixu_turbid_array'), 'TTA preview and pattern disagree'
+        rows = grid('gtl/taixu_turbid_array.pattern.gz', tta['sha256'], (25, 19, 17))
+        assert all(rows[16*19 + y][x] == ord('#') for x, y in [(7, 1), (16, 1), (17, 1), (10, 2), (14, 2)]), \
+            'TTA preview requires five existing sockets'
 
 
 def class_members(data: bytes):
@@ -147,12 +204,14 @@ def main():
                         help="Check packaged class ownership without runtime-only integrations")
     parser.add_argument("--optional-jar", type=Path, action="append", default=[],
                         help="Runtime-only optional integration JAR to verify without adding a build dependency")
+    parser.add_argument("--artifact", type=Path, help="Production JAR from an isolated build directory")
     args = parser.parse_args()
     version = re.search(r'^modVersion=(.+)$', (ROOT/'gradle.properties').read_text(), re.M)[1].strip()
-    artifact = ROOT/f'build/libs/GTL-Enhancedcore-{version}.jar'
+    artifact = args.artifact or ROOT/f'build/libs/GTL-Enhancedcore-{version}.jar'
     verify_class_namespace(artifact)
     verify_frozen_campuses(artifact)
     structure_paths_checked = verify_structure_loading()
+    verify_special_geometry(artifact)
     if args.namespace_only:
         print(f'Production class namespace verified: {artifact.name}')
         print(f'Structure file-loading policy verified: {structure_paths_checked} literal resource paths')
@@ -201,14 +260,28 @@ def main():
         injector_mappings = json.loads(jar.read('gtl_enhancedcore.refmap.json')).get('mappings', {})
         assert not any('_Part' in name and name.endswith('.class') for name in jar.namelist()), 'Generated voxel classes remain'
         assert not any(name.startswith('com/gtl/enhancedcore/audit/') for name in jar.namelist()), 'Test helper leaked into production jar'
+        retired = set((ROOT/'src/pack/retired-resources.txt').read_text('utf-8').splitlines())
+        assert not retired.intersection(jar.NameToInfo), 'Retired asset in production JAR'
+        from sys import path as module_path
+        module_path.insert(0, str(ROOT/'src/pack'))
+        try:
+            from derived_fields import authoring_fields
+            derived = set(authoring_fields(jar, authored=ROOT/'src/main/resources'))
+        finally:
+            module_path.pop(0)
         for path in (ROOT/'src/main/resources').rglob('*'):
             if path.is_file() and path.suffix in {'.gz', '.png', '.obj', '.mtl', '.json', '.mcmeta', '.vsh', '.fsh', '.glsl', '.cfg'}:
                 name = path.relative_to(ROOT/'src/main/resources').as_posix()
+                if name in retired or (name.startswith('assets/gtl_enhancedcore/models/formed/')
+                                       and name.endswith('.pose.gz')):
+                    continue  # SPM1 is regenerated and validated against the entire rig below.
+                if name in derived and name not in jar.NameToInfo:
+                    continue
                 entry = packed_name(jar, name)
                 assert matches_resource(name, jar.read(entry), path.read_bytes()), f'Packaged resource mismatch: {name}'
                 if entry != name and name + '.mcmeta' in jar.NameToInfo:
                     assert jar.read(entry + '.mcmeta') == jar.read(name + '.mcmeta'), f'Texture metadata mismatch: {entry}'
-        pose_count = verify_pose_companions(jar, ROOT/'src/main/resources')
+        pose_count = verify_pose_companions(jar, ROOT/'src/main/resources', retired)
     if args.resources_only:
         print(f"Verified namespace, languages, resources and {pose_count} pose streams: {artifact.name}")
         return
@@ -237,6 +310,23 @@ def main():
             data = dependency_classes.get(provider.replace('.', '/'))
             if data is not None and method in class_members(data)[1] and target.encode() in data:
                 return True
+        # GTLCore fix2 adds this private iterator method by Mixin, not in
+        # GTCEu's base class. Require the pinned actual provider implementation.
+        if (target, method) == (
+                'com/gregtechceu/gtceu/api/recipe/lookup/RecipeIterator',
+                'gtlCore$findNextRecipeSet') and (
+                '@Dynamic("GTLCore RecipeIteratorMixin supplies the complete search used by both addons")' in source
+                and 'class RecipeTreeCollectMixin' in source):
+            provider = dependency_classes.get('org/gtlcore/gtlcore/mixin/gtm/api/recipe/RecipeIteratorMixin')
+            interface = dependency_classes.get('org/gtlcore/gtlcore/api/recipe/IRecipeIterator')
+            return (provider is not None and interface is not None
+                    and hashlib.sha256(provider).hexdigest() == '5b59e424061bb0646975796a2e7994dd66de4e392e1aa385f8774f24b9a58d71'
+                    and method in class_members(provider)[1]
+                    and 'diveIngredientTreeFindRecipeCollection' in class_members(interface)[1]
+                    and all(token in provider for token in (
+                        b'Lorg/spongepowered/asm/mixin/Mixin;', ('L'+target+';').encode(),
+                        b'()Z', b'diveIngredientTreeFindRecipeCollection',
+                        b'org/gtlcore/gtlcore/api/recipe/IRecipeIterator')))
         # ADD 3.3.1Custom implements this exact getter through a soft interface:
         # Mixin strips gtladditions$ before our priority=900 RETURN injection runs.
         # The dependency class therefore declares only the prefixed method. Do not
@@ -290,17 +380,41 @@ def main():
                     if method in class_members(data)[1] and inherits(name, base)}
         source = (java/f'mixin/gtladditions/{mixin_name}.java').read_text(encoding='utf-8')
         targets = {name.replace('.', '/') for name in re.findall(r'"([\w.$]+)"', source)}
-        # The ore processor calls its enhanced superclass getter before adding a
-        # hatch bonus; a second injection would grant ordinary threads twice.
-        inherited = {'com/gtladd/gtladditions/common/machine/multiblock/controller/OreProcessorMachine$Companion$OreProcessorRecipeLogic'} if method == 'getMultipleThreads' else set()
+        # ADD 3.6.12 delegates these getters to the hooked superclass. Ore adds a hatch bonus,
+        # while BSL only delegates with a certificate and returns one otherwise. Pin both
+        # actual implementations so a changed branch or second grant fails the audit.
+        inherited = set()
+        if method == 'getMultipleThreads':
+            parent = 'com/gtladd/gtladditions/api/machine/logic/GTLAddMultipleRecipesLogic'
+            assert parent in targets and parent in declared, 'Missing common ADD thread hook'
+            delegated = {
+                'OreProcessorMachine$Companion$OreProcessorRecipeLogic': '11355fbb3d1d3b567d5d94c610a5b2d45dbc2dbd70cb10f4b4de9d2e3601711a',
+                'BiologicalSimulationLaboratory$BiologicalSimulationLaboratoryLogic': '6d65bebff5bfe149a69031818dce84377aa9fe44b003e07da6d4b5316f442531',
+            }
+            for simple, digest in delegated.items():
+                owner = 'com/gtladd/gtladditions/common/machine/multiblock/controller/' + simple
+                assert owner in declared and owner not in targets, f'Missing or double-granted getter: {owner}'
+                data = dependency_classes[owner]
+                assert class_members(data)[2][0] == parent and hashlib.sha256(data).hexdigest() == digest, \
+                    f'Unreviewed thread delegation: {owner}'
+                inherited.add(owner)
         assert declared <= targets | inherited, f'Galaxy capacity override coverage missing {sorted(declared - targets - inherited)}'
         capacity_coverage[method] = len(declared)
+    # Some integrations deliberately Mixin into our own packaged renderer and
+    # structure classes. Verify their actual bytecode, after checking dependency
+    # capacity declarations, rather than assuming such targets belong to a mod.
+    with zipfile.ZipFile(artifact) as own_jar:
+        for member in own_jar.namelist():
+            if member.endswith('.class'):
+                owner = member[:-6]
+                assert owner not in dependency_classes, f'Packaged class shadows dependency: {owner}'
+                dependency_classes[owner] = own_jar.read(member)
     checked = 0
     for name in mixins['mixins'] + mixins['client']:
         path = java/'mixin'/Path(name.replace('.', '/') + '.java')
         assert path.is_file(), f'Missing configured mixin {name}'
         source = path.read_text(encoding='utf-8')
-        imports = {x.split('.')[-1]: x.replace('.', '/') for x in re.findall(r'^import ([\w.]+);', source, re.M)}
+        imports = {x.split('.')[-1]: x.replace('.', '/') for x in re.findall(r'(?:^|(?<=;))\s*import\s+([\w.]+)\s*;', source, re.M)}
         annotation = re.search(r'@Mixin\(([\s\S]*?)\)\s*(?:@[\w.]+(?:\([^)]*\))?\s*)*(?:public\s+)?(?:abstract\s+|final\s+)?(?:class|interface)\s+', source)
         assert annotation, name
         targets = re.findall(r'([\w.$]+)\.class', annotation[1])
@@ -308,8 +422,18 @@ def main():
         for target in targets:
             outer, separator, nested = target.partition('.')
             resolved = (imports[outer] + '$' + nested.replace('.', '$')) if separator and outer in imports else imports.get(target, target.replace('.', '/'))
+            # A simple class literal can be introduced by a wildcard import.
+            # Resolve the exact dependency class, rejecting ambiguous imports rather
+            # than treating missing targets as optional.
+            if outer not in imports and not resolved.startswith('net/minecraft/') and resolved not in dependency_classes:
+                wildcard_packages = re.findall(r'(?:^|(?<=;))\s*import\s+([\w.]+)\.\*\s*;', source, re.M)
+                nested_name = target.replace('.', '$')
+                candidates = {package.replace('.', '/') + '/' + nested_name for package in wildcard_packages}
+                hits = candidates & dependency_classes.keys()
+                assert len(hits) <= 1, f'Ambiguous wildcard mixin target {name}: {target}: {sorted(hits)}'
+                if hits: resolved = next(iter(hits))
             if resolved.startswith('net/minecraft/'): continue  # audited by the Mixin AP with official mappings
-            assert resolved in dependency_classes, f'Missing mixin target {resolved}'
+            assert resolved in dependency_classes, f'{name}: Missing mixin target {resolved}'
             fields, methods = all_members(resolved)
             for method in re.findall(r'@(?:Inject|Redirect|ModifyVariable|ModifyArg|ModifyConstant|ModifyReturnValue)[\s\S]*?method\s*=\s*"([^"]+)"', source):
                 name_only = method.split('(')[0]
@@ -327,7 +451,11 @@ def main():
             checked += 1
     baseline = json.loads((ROOT/'src/test/resources/registration-baseline.json').read_text())
     original_ids = set(baseline['literal_machine_ids'])
-    current = '\n'.join(p.read_text(encoding='utf-8') for p in (java/'common/registration').glob('*.java'))
+    registration_sources = list((java/'common/registration').glob('*.java'))
+    # The passive hatch moved to Production.registerPart, not out of the
+    # registry. Include that actual registration source in the unchanged ID check.
+    registration_sources.append(java/'common/production/Production.java')
+    current = '\n'.join(p.read_text(encoding='utf-8') for p in registration_sources)
     assert original_ids == set(re.findall(r'\.(?:machine|multiblock)\("([^"]+)"', current)), 'Unexpected registered machine ID changes'
     assert set(baseline['tiered_machine_ids']) == set(re.findall(r'registerTieredMultiblock\("([^"]+)"', current)), 'Tiered machine IDs changed'
     plus = (java/'common/machine/GTLEnhancedcoreMachines.java').read_text(encoding='utf-8')

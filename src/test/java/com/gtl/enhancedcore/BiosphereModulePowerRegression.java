@@ -24,7 +24,8 @@ public final class BiosphereModulePowerRegression {
     static int run() throws Exception {
         assertions = 0;
         ClassNode mixin = production();
-        upstreamContracts();
+        upstreamContracts("gtladditions-3.3.1Custom.jar", true);
+        upstreamContracts(UpstreamPreviewContractRegression.implementationJar("gtladditions-").getFileName().toString(), false);
         executableBridge(mixin);
         displayAndPaymentBoundary(mixin);
         return assertions;
@@ -34,8 +35,8 @@ public final class BiosphereModulePowerRegression {
         System.out.println("Biosphere module power: " + run() + " assertions passed");
     }
 
-    private static void upstreamContracts() throws Exception {
-        ClassNode module = upstream("gtladditions-3.3.1Custom.jar", BS + "BiosphereIIIModule");
+    private static void upstreamContracts(String add, boolean historical) throws Exception {
+        ClassNode module = upstream(add, BS + "BiosphereIIIModule");
         check(module.methods.stream().noneMatch(m -> m.name.equals("getMaxVoltage")),
                 "Current ADD omits the host maximum-voltage bridge");
         check(calls(method(module, "getTier"), BS + "BiosphereIIIController", "getTier"),
@@ -44,12 +45,26 @@ public final class BiosphereModulePowerRegression {
                         "getModuleRecipePower$gtladditions"),
                 "The existing power budget already uses the host's module allocation");
         MethodNode ready = method(module, "isHostReady");
-        check(calls(ready, BS + "BiosphereIIIController", "isFormed")
+        ClassNode host = upstream(add, BS + "BiosphereIIIController");
+        if (!historical) {
+            // The current controller inherits GTCEu's availability check. An interface default
+            // returning true, or a new override bypassing the formed state, must not pass.
+            var type = host;
+            while (type.methods.stream().noneMatch(m -> m.name.equals("isRecipeLogicAvailable") && m.desc.equals("()Z"))) {
+                check(type.superName.startsWith("com/gregtechceu/gtceu/api/machine/multiblock/"),
+                        "Availability inherited through GTCEu multiblock classes");
+                type = upstream("gtceu-1.20.1-1.4.4.jar", type.superName);
+            }
+            var available = method(type, "isRecipeLogicAvailable");
+            check(readsField(available, "isFormed") && calls(available, "com/gregtechceu/gtceu/api/pattern/MultiblockState", "hasError"),
+                    "GTCEu availability requires a formed and error-free host");
+        }
+        check(calls(ready, host.name, historical ? "isFormed" : "isRecipeLogicAvailable")
                         && calls(ready, BS + "BiosphereIIIController", "isWorkingEnabled")
                         && calls(ready, BS + "BiosphereIIIController", "getTier"),
                 "ADD retains formed, enabled and host-tier safety gates");
 
-        ClassNode base = upstream("gtladditions-3.3.1Custom.jar",
+        ClassNode base = upstream(add,
                 "com/gtladd/gtladditions/api/machine/multiblock/GTLAddWorkableElectricMultipleRecipesMachine");
         MethodNode oldDisplay = method(base, "addEnergyDisplay");
         check(readsField(oldDisplay, "tier") && !calls(oldDisplay, null, "getTier"),
@@ -58,12 +73,11 @@ public final class BiosphereModulePowerRegression {
                 "com/gregtechceu/gtceu/api/machine/multiblock/WorkableElectricMultiblockMachine");
         check(calls(method(electric, "getMaxVoltage"), null, "getHighestInputVoltage"),
                 "The unpatched maximum voltage consults local hatches");
-        ClassNode recipe = upstream("gtlcore-1.2.3.3-fix3.jar",
+        ClassNode recipe = upstream(UpstreamPreviewContractRegression.implementationJar("gtlcore-").getFileName().toString(),
                 "org/gtlcore/gtlcore/mixin/gtm/api/recipe/GTRecipeMixin");
         check(calls(method(recipe, "matchTickRecipe"), null, "getMaxVoltage"),
                 "Core's general tick matching consumes maximum voltage, not overclock power");
 
-        ClassNode host = upstream("gtladditions-3.3.1Custom.jar", BS + "BiosphereIIIController");
         check(hasOpcode(method(host, "getModuleRecipePower$gtladditions"), Opcodes.LDIV),
                 "Wired module allocation divides the host power among active gardens");
         check(calls(method(host, "requestEnergy$gtladditions"), null, "canRequestEnergy")
@@ -72,7 +86,7 @@ public final class BiosphereModulePowerRegression {
         check(calls(method(host, "consumeWiredEnergy"), null, "removeEnergy")
                         && calls(method(host, "consumeWiredEnergy"), null, "addEnergy"),
                 "Upstream partial debit rollback remains available");
-        ClassNode logic = upstream("gtladditions-3.3.1Custom.jar",
+        ClassNode logic = upstream(add,
                 BS + "BiosphereIIIModule$BiosphereModuleRecipeLogic");
         check(calls(method(logic, "handleRecipeWorking"), null, "requestEnergy$gtladditions")
                         && calls(method(logic, "handleWirelessTickInput"), null, "requestWirelessEnergy$gtladditions"),

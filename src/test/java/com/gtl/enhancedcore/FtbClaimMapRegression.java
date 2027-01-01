@@ -55,7 +55,7 @@ final class FtbClaimMapRegression {
     private static void upstreamRectangleOverride() throws Exception {
         String owner = "org.gtlcore.gtlcore.mixin.ftbchunks.ChunkScreenMixin";
         ClassNode upstream = new ClassNode();
-        try (JarFile jar = new JarFile("libs/gtlcore-1.2.3.3-fix3.jar");
+        try (JarFile jar = new JarFile(UpstreamPreviewContractRegression.implementationJar("gtlcore-").toFile());
                 var input = jar.getInputStream(jar.getJarEntry(owner.replace('.', '/') + ".class"))) {
             new ClassReader(input).accept(upstream, 0);
         }

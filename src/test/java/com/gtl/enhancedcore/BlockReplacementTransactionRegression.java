@@ -23,7 +23,10 @@ public final class BlockReplacementTransactionRegression {
                 "Single replacement publishes a real Forge placement event");
         check(transaction.contains("ForgeEventFactory.onMultiBlockPlace(player, snapshots, Direction.UP)"),
                 "Multi-position block initialization also publishes placement protection");
-        before(transaction, "if (canceled) return Result.CANCELED;", "if (!charge.getAsBoolean())",
+        check(transaction.contains("if (details != null) details.accept(why, pos.immutable());")
+                        && transaction.contains("return result;"), "Failure reporting preserves the original result");
+        before(transaction, "if (canceled) return failed(Result.CANCELED, PlacementFailure.EVENT_CANCELED, position, details);",
+                "if (!charge.getAsBoolean()) return failed(Result.INSUFFICIENT, PlacementFailure.CHARGE, position, details);",
                 "Canceled placement never pays");
         before(transaction, "if (!charge.getAsBoolean())", "committed = true;", "Block commit only follows successful payment");
         before(transaction, "committed = true;", "current.onPlace(", "Irreversible callbacks belong to the paid commit phase");

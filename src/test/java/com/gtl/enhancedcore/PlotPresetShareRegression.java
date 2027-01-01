@@ -28,11 +28,18 @@ final class PlotPresetShareRegression {
         PlotSettings edgeCustom = custom.withPlotEdgeBlock("minecraft:cyan_concrete").withPlotEdgeWidth(7);
         check(PlotPresetShare.decode(PlotPresetShare.encode(edgeCustom)).equals(edgeCustom),
                 "Plot edge material and width survive share roundtrip");
+        var woodland = PlotSettings.fileCampus("natural_woodland_v13");
         for (boolean frames : new boolean[] {false, true}) {
-            PlotSettings campus = PlotSettings.fileCampus("natural_woodland_v11").withMachineFrames(frames);
+            PlotSettings campus = woodland.withMachineFrames(frames);
             String share = PlotPresetShare.encode(campus);
             JsonObject root = JsonParser.parseString(share).getAsJsonObject();
             check(root.get("version").getAsInt() == 4, "Campus frame choice uses v4 interchange");
+            check(root.getAsJsonObject("settings").get("campus_preset_id").getAsString().equals("natural_woodland_v13"),
+                    "The v4 share identifies the current woodland layout");
+            // V11 and V12 files still ship, but neither ID is registered for creation or import.
+            for (String id : new String[]{"natural_woodland_v11", "natural_woodland_v12", "natural_woodland_v13 ",
+                    "NATURAL_WOODLAND_V13", "../natural_woodland_v13"})
+                mutateSettings(share, values -> values.addProperty("campus_preset_id", id), "settings");
             check(root.getAsJsonObject("settings").get("show_machine_frames").getAsBoolean() == frames,
                     "The frame choice is an explicit boolean in both share states");
             check(PlotPresetShare.decode(share).equals(campus) && PlotPresetShare.decodeStored(share).equals(campus),
@@ -40,16 +47,16 @@ final class PlotPresetShareRegression {
             check(PlotPresetShare.encode(PlotPresetShare.decode(share)).equals(share),
                     "Campus frame share is canonical in both states");
         }
-        check(!PlotSettings.fileCampus("natural_woodland_v11").showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
+        check(!woodland.showMachineFrames() && !PlotSettings.defaults().showMachineFrames(),
                 "New presets default support frames off");
-        PlotSettings framed = PlotSettings.fileCampus("natural_woodland_v11").withMachineFrames(true);
+        PlotSettings framed = woodland.withMachineFrames(true);
         check(framed.withSurfaceY(framed.surfaceY()).withGroundBlock("minecraft:cyan_concrete")
                         .withPlotEdgeWidth(2).showMachineFrames(),
                 "Editing terrain fields preserves the selected frame choice");
         check(framed.withRoadPreset(PlotSettings.RoadPreset.CITY).showMachineFrames(),
                 "Changing a road theme preserves the selected frame choice");
         for (var road : PlotSettings.RoadStyle.values()) for (var line : PlotSettings.LineStyle.values()) {
-            var settings = (road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v11")
+            var settings = (road == PlotSettings.RoadStyle.CAMPUS_FILE ? woodland
                     : custom.withRoadStyle(road)).withLineStyle(line);
             check(PlotPresetShare.decode(PlotPresetShare.encode(settings)).equals(settings), "All supported road and lane enums roundtrip");
         }

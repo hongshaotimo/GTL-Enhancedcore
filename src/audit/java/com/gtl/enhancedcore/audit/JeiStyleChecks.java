@@ -27,7 +27,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
-import java.util.regex.Pattern;
 import mezz.jei.api.constants.VanillaTypes;
 import mezz.jei.api.gui.IRecipeLayoutDrawable;
 import mezz.jei.api.gui.ingredient.IRecipeSlotDrawable;
@@ -273,33 +272,52 @@ public final class JeiStyleChecks {
     }
     private static GTRecipe eyeRecipe() throws Exception {return eyeRecipe(GTLRecipeTypes.COSMOS_SIMULATION_RECIPES);}
     private static GTRecipe eyeRecipe(com.gregtechceu.gtceu.api.recipe.GTRecipeType type) throws Exception {
-        var source = Minecraft.getInstance().gameDirectory.toPath().resolve("kubejs/server_scripts/space_equipment.js");
-        String script = Files.readString(source);
-        int start = script.indexOf("gtr.cosmos_simulation(\"cosmos_simulation1\")");
-        require(start >= 0, "Copied instance contains the real cosmos_simulation1 recipe");
-        String recipeText = script.substring(start, script.indexOf("});", start));
+        // GTLCore C2 now publishes this recipe through GT's recipe manager. Never share its
+        // Content objects with stockGrid(), which edits chances, NBT and tick outputs.
+        var id = new ResourceLocation("gtceu", "cosmos_simulation/cosmos_simulation1");
+        var level = Minecraft.getInstance().level;
+        require(level != null, "Eye recipe lookup requires a connected client level");
+        var source = level.getRecipeManager().byKey(id)
+                .filter(GTRecipe.class::isInstance).map(GTRecipe.class::cast)
+                .orElseThrow(() -> new AssertionError("Missing synchronized Eye recipe " + id));
+        require(source.recipeType == GTLRecipeTypes.COSMOS_SIMULATION_RECIPES && source.duration == 1200,
+                "Unexpected Eye recipe type or duration for " + id);
+        var items = source.getOutputContents(ItemRecipeCapability.CAP);
+        var fluids = source.getOutputContents(FluidRecipeCapability.CAP);
+        require(items.size() == 120 && fluids.size() == 24,
+                "Expected 120 item and 24 fluid outputs for " + id + ", got " + items.size() + "/" + fluids.size());
         var builder = type.recipeBuilder(new ResourceLocation("gtl_enhancedcore", "audit_eye"));
-        var items = Pattern.compile("\"([0-9]+)x ([a-z0-9_:]+)\"").matcher(recipeText);
-        int count = 0;
-        while (items.find()) {
-            var item = ForgeRegistries.ITEMS.getValue(new ResourceLocation(items.group(2)));
-            require(item != null && item != Items.AIR, "Registered Eye output " + items.group(2));
-            builder.outputItems(new ItemStack(item, Integer.parseInt(items.group(1)))); count++;
+        for (int i = 0; i < items.size(); i++) {
+            var stacks = ItemRecipeCapability.CAP.of(items.get(i).content).getItems();
+            require(stacks.length == 1 && !stacks[0].isEmpty() && stacks[0].getCount() == 131072
+                            && ForgeRegistries.ITEMS.getKey(stacks[0].getItem()) != null,
+                    "Expected a registered oversized Eye item output at index " + i);
+            builder.outputItems(stacks[0].copy());
         }
-        require(count == 120, "Eye fixture preserves all 120 actual item outputs");
-        int fluidStart = recipeText.indexOf(".outputFluids(");
-        int fluidEnd = recipeText.indexOf(")", fluidStart);
-        var fluids = Pattern.compile("\"([a-z0-9_:]+) ([0-9]+)\"").matcher(recipeText.substring(fluidStart, fluidEnd));
-        count = 0;
-        while (fluids.find()) {
-            var fluid = ForgeRegistries.FLUIDS.getValue(new ResourceLocation(fluids.group(1)));
-            require(fluid != null, "Registered Eye fluid " + fluids.group(1));
-            builder.outputFluids(FluidStack.create(fluid, Long.parseLong(fluids.group(2)))); count++;
+        for (int i = 0; i < fluids.size(); i++) {
+            var ingredient = FluidRecipeCapability.CAP.of(fluids.get(i).content);
+            var stacks = ingredient.getStacks();
+            require(stacks.length == 1 && !stacks[0].isEmpty() && ingredient.getAmount() > 0
+                            && ForgeRegistries.FLUIDS.getKey(stacks[0].getFluid()) != null,
+                    "Expected a registered Eye fluid output at index " + i);
+            builder.outputFluids(FluidStack.create(stacks[0].getFluid(), ingredient.getAmount()));
         }
-        require(count == 24, "Actual script has 24 fluid outputs; UI capacity is checked separately");
-        builder.inputItems(new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("kubejs", "quantum_chromodynamic_charge"))));
-        builder.inputFluids(FluidStack.create(ForgeRegistries.FLUIDS.getValue(new ResourceLocation("gtceu", "cosmic_element")), 1_024_000));
-        return builder.duration(1200).buildRawRecipe();
+        var charges = source.getInputContents(ItemRecipeCapability.CAP);
+        var cosmic = source.getInputContents(FluidRecipeCapability.CAP);
+        require(charges.size() == 1 && cosmic.size() == 1, "Expected one Eye item and one fluid input");
+        var charge = ItemRecipeCapability.CAP.of(charges.getFirst().content).getItems();
+        var fluid = FluidRecipeCapability.CAP.of(cosmic.getFirst().content);
+        var stacks = fluid.getStacks();
+        require(charge.length == 1 && charge[0].getCount() == 1
+                        && new ResourceLocation("kubejs", "quantum_chromodynamic_charge")
+                                .equals(ForgeRegistries.ITEMS.getKey(charge[0].getItem())),
+                "Expected one chromodynamic charge");
+        require(stacks.length == 1 && fluid.getAmount() == 1_024_000
+                        && new ResourceLocation("gtceu", "cosmic_element").equals(ForgeRegistries.FLUIDS.getKey(stacks[0].getFluid())),
+                "Expected the cosmic element input");
+        builder.inputItems(charge[0].copy());
+        builder.inputFluids(FluidStack.create(stacks[0].getFluid(), fluid.getAmount()));
+        return builder.duration(source.duration).buildRawRecipe();
     }
     private static <T> T withPlayer(LocalPlayer player, Supplier<T> action) {
         var mc = Minecraft.getInstance(); var previous = mc.player;

@@ -107,7 +107,7 @@ public final class ShanhaiPreviewReviewRegression {
 
     private static void releaseCaches() throws Exception {
         var type = fixture("PreviewPatternMemoryMixin", Set.of("<init>", "enhanced$releasePreviewMemory", "enhanced$materials"),
-                Set.of("parts", "materials", "predicateMap", "blockMap", "moduleOnlyBlocks", "controllerBase",
+                Set.of("parts", "materials", "predicateMap", "blockMap", "modules", "controllerBase",
                         "enhanced$chambers", "enhanced$candidateCache", "enhanced$replaceable"));
         var instance = type.getDeclaredConstructor().newInstance();
         var machine = new Machine();
@@ -132,9 +132,15 @@ public final class ShanhaiPreviewReviewRegression {
         field(instance, "parts", new ArrayList<>(List.of("item")));
         field(instance, "predicateMap", new HashMap<>());
         field(instance, "blockMap", new HashMap<>());
-        field(instance, "moduleOnlyBlocks", new HashSet<>());
+        var modules = new ArrayList<>(List.of("module"));
+        field(instance, "modules", modules);
         invoke(instance, "enhanced$releasePreviewMemory");
         check(((Map<?, ?>) invoke(instance, "enhanced$materials")).isEmpty(), "Logout clears the new upstream material map retained by MBPattern");
+        check(modules.isEmpty(), "Release the current MBPattern module list");
+        var fastModules = new it.unimi.dsi.fastutil.objects.ObjectArrayList<>(List.of("module"));
+        field(instance, "modules", fastModules);
+        invoke(instance, "enhanced$releasePreviewMemory");
+        check(fastModules.isEmpty(), "Release fastutil module lists too");
         check(materials.isEmpty() && choices.isEmpty() && replaceable.isEmpty(),
                 "Logout clears material and predicate caches even when stale callbacks retain them");
         for (var name : List.of("enhanced$chambers", "enhanced$candidateCache", "enhanced$replaceable")) {

@@ -249,6 +249,28 @@ public final class RegressionSuite {
         check(!SingularityRecipeConfig.parse("[{\"id\":\"gtceu:bronze_ingot\",\"count\":1.5}]", items::contains, fluids::contains).errors().isEmpty(), "fractional quantities rejected");
     }
 
+    /** SF-5 trims only air. Pin the runtime wildcard map before comparing every solid with the original design. */
+    private static List<String[]> reviewedStellarAisles(List<String[]> runtime) throws Exception {
+        check(runtime.size() == 125, "SF-5 runtime depth");
+        var digest = MessageDigest.getInstance("SHA-256");
+        List<String[]> design = new ArrayList<>();
+        for (String[] aisle : runtime) {
+            check(aisle.length == 100, "SF-5 runtime height");
+            var restored = new String[103];
+            for (int y = 0; y < aisle.length; y++) {
+                String row = aisle[y];
+                check(row.length() == 211, "SF-5 runtime width");
+                digest.update((row + "\n").getBytes(StandardCharsets.US_ASCII));
+                restored[y] = "." + row.replace(' ', '.') + ".";
+            }
+            java.util.Arrays.fill(restored, 100, 103, ".".repeat(213));
+            design.add(restored);
+        }
+        check(HexFormat.of().formatHex(digest.digest()).equals(
+                "4062d466578ef811ea1183c882f20878872bc3aabf73576832f916b588bca869"), "SF-5 runtime rows and wildcards");
+        return design;
+    }
+
     private static void structureMigration() throws Exception {
         var manifest = JsonParser.parseString(Files.readString(Path.of("src/test/resources/structure-design-baseline.json"))).getAsJsonObject();
         var migrated = JsonParser.parseString(Files.readString(Path.of(
@@ -261,8 +283,10 @@ public final class RegressionSuite {
             Path resource = Path.of("src/main/resources/data/gtl_enhancedcore/structures", entry.getKey());
             StructureData data = StructureData.read(Files.newInputStream(resource));
             var expected = entry.getValue().getAsJsonObject();
-            List<String[]> aisles = new ArrayList<>();
-            data.forEachAisle(aisles::add);
+            List<String[]> runtime = new ArrayList<>();
+            data.forEachAisle(runtime::add);
+            List<String[]> aisles = entry.getKey().equals("stellarconfinementfusionreactorstructure.pattern.gz")
+                    ? reviewedStellarAisles(runtime) : runtime;
             check(aisles.size() == expected.get("depth").getAsInt(), entry.getKey() + " aisle count");
             check(aisles.stream().allMatch(rows -> rows.length == expected.get("height").getAsInt()), entry.getKey() + " height");
             check(aisles.stream().flatMap(java.util.Arrays::stream)
@@ -280,8 +304,8 @@ public final class RegressionSuite {
                 check(HexFormat.of().formatHex(packagedDigest.digest()).equals(expected.get("sha256").getAsString()),
                         entry.getKey() + " classpath loading preserves geometry and whitespace");
             }
-            String original = aisles.get(0)[0];
-            aisles.get(0)[0] = "mutated";
+            String original = runtime.get(0)[0];
+            runtime.get(0)[0] = "mutated";
             List<String[]> secondRead = new ArrayList<>();
             data.forEachAisle(secondRead::add);
             check(secondRead.get(0)[0].equals(original), entry.getKey() + " immutable cache");

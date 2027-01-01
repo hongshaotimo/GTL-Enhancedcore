@@ -102,13 +102,20 @@ public final class RuntimeChamberClientChecks {
         var definition=(MultiblockMachineDefinition)GTRegistries.MACHINES.get(
                 new net.minecraft.resources.ResourceLocation("gtceu:electric_blast_furnace"));
         check(definition!=null,"Registered native preview-control fixture");
-        var widget=new com.lowdragmc.lowdraglib.gui.widget.WidgetGroup(0,0,160,160);
+        // forJei defers world-dependent scene initialization while previews are enabled.
+        check(org.gtlcore.gtlcore.client.preview.PreviewSettings.enabled(),"Lazy preview fixture requires previews enabled");
+        var widget=org.gtlcore.gtlcore.api.gui.PatternPreviewWidget.forJei(definition);
         var scene=new com.lowdragmc.lowdraglib.gui.widget.SceneWidget(0,0,150,104,
                 new com.lowdragmc.lowdraglib.utils.TrackedDummyWorld());
         widget.addWidget(scene);
         var dimensions=new org.gtlcore.gtlcore.client.preview.PreviewHeight.Dimensions(5,5,5);
-        var controls=new org.gtlcore.gtlcore.client.preview.PreviewControls(widget,scene,definition,()->5,
-                ()->dimensions,()->net.minecraft.core.BlockPos.ZERO,()->{},List::of,stack->{},stack->{});
+        var bounds=new org.gtlcore.gtlcore.client.preview.PreviewHeight();
+        bounds.include(0,0,0);
+        bounds.include(4,4,4);
+        var layer=new com.lowdragmc.lowdraglib.gui.widget.ButtonWidget(138,50,18,18,click->{});
+        widget.addWidget(layer);
+        var controls=new org.gtlcore.gtlcore.client.preview.PreviewControls(widget,scene,layer,definition,()->5,
+                ()->bounds,()->net.minecraft.core.BlockPos.ZERO,()->{},List::of,(stack,selected)->{},stack->{});
         check(controls.controllerHeight()==5 && controls.dimensions().equals(dimensions),
                 "Native preview controls retain supplied height and dimensions");
         check(controls.widget()==widget && controls.scene()==scene,

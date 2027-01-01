@@ -70,7 +70,7 @@ final class FileCampusPresetPersistenceRegression {
             rejected(text, root -> root.addProperty("version", 3), "schema");
             rejected(text, root -> root.getAsJsonObject("settings").remove("campus_preset_id"), "schema");
             rejected(text, root -> root.getAsJsonObject("settings").addProperty("road_style", "HIGHWAY"), "settings");
-            for (String id : List.of("", "missing_preset", "../natural_woodland_v11", "NATURAL_WOODLAND_V11", "natural_woodland_v11 "))
+            for (String id : List.of("", "missing_preset", "../natural_woodland_v13", "NATURAL_WOODLAND_V13", "natural_woodland_v13 "))
                 rejected(text, root -> root.getAsJsonObject("settings").addProperty("campus_preset_id", id), "settings");
             rejected(text, root -> root.getAsJsonObject("settings").addProperty("campus_preset_id", false), "schema");
             rejected(text, root -> root.getAsJsonObject("settings").add("campus_preset_id", new JsonObject()), "schema");

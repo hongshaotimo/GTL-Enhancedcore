@@ -50,7 +50,7 @@ def load_catalog(root):
     entries = json.loads((root / CATALOG).read_text("utf-8"))
     require(isinstance(entries, list) and entries, "Expected at least one registered machine")
     fields = {"id","route","pattern","externalPattern","renderer","anchor","marker","nativeFallback",
-              "models","shaders","optical","collision","lightOnly","levels","variants"}
+              "models","shaders","optical","collision","lightOnly","levels","variants","sections","legacyModels","authoringFits"}
     paths = set()
     for row in entries:
         require(isinstance(row, dict), "Invalid catalog row")
@@ -142,12 +142,14 @@ def program(shaders, key, optical):
     require(len(uniforms) == len(desc.get("uniforms", [])) and len(units) == len(desc.get("samplers", [])),
             f"{key}: duplicate uniform or sampler")
     opt = uniforms.get("OpticalSurface")
-    uses = bool(re.search(r"uniform\s+float\s+OpticalSurface\s*;", f))
+    fragment = re.sub(r"//[^\n]*|/\*.*?\*/", "", f, flags=re.S)
+    uses = any("OpticalSurface" in (name.strip() for name in declaration.split(","))
+               for declaration in re.findall(r"\buniform\s+float\s+([^;{}]+);", fragment))
     require(uses == optical and uses == (opt is not None), f"{key}: OpticalSurface mismatch in catalog/JSON/fragment")
     if uses:
         require(opt.get("type") == "float" and opt.get("count") == 1 and opt.get("values") == [1],
                 f"{key}: OpticalSurface defaults to 1 outside the machine target")
-        require(len(re.findall(r"\bOpticalSurface\b", re.sub(r"//[^\n]*|/\*.*?\*/", "", f, flags=re.S))) >= 2,
+        require(len(re.findall(r"\bOpticalSurface\b", fragment)) >= 2,
                 f"{key}: OpticalSurface is never written")
     if "industrial_metal.glsl" in f:
         require({"AlloyEnvironment", "AlloyRelief"} <= units and "FinishReady" in uniforms,
@@ -158,6 +160,53 @@ def program(shaders, key, optical):
     for inc in re.findall(r"#moj_import\s+<gtl_enhancedcore:([^>]+)>", v + f):
         require((shaders / "include" / inc).is_file(), f"{key}: missing {inc}")
     return {desc["vertex"].split(":")[-1]+".vsh", desc["fragment"].split(":")[-1]+".fsh"}
+
+
+def dispatches(root, renderer, direct, configured):
+    short = renderer.split("/")[-1]
+    if short + "." in direct:
+        return True
+    # Recent machines submit through client mixins on GiantMachinePass.shells.
+    base = short.removesuffix("Renderer")
+    for key in configured:
+        if not key.endswith("." + base + "WorldMixin"):
+            continue
+        mixin = root / JAVA / "mixin" / (key.replace(".", "/") + ".java")
+        code = mixin.read_text("utf-8")
+        if "GiantMachinePass" in code and base + "Dispatch.world" in code and "shells" in code:
+            return True
+    return False
+
+
+def model_files(forms, retired):
+    result = {}
+    companions = {"lucid_etchdreamer.film.gz": "lucid_etchdreamer",
+                  "skeleton_shift_rift_engine.rift.gz": "skeleton_shift_rift_engine",
+                  "vcm1.banks.gz": "void_constrained_mining_field",
+                  "mineral_liberation_flotation_complex.compact.gz": "mineral_liberation_flotation_complex"}
+    for path in forms.rglob("*.gz"):
+        if path in retired:
+            continue
+        file = path.name
+        if file.endswith((".field.gz", ".pose.gz")) or file in companions:
+            parent = companions.get(file, file.split(".")[0])
+            require((forms / (parent + ".bin.gz")).is_file()
+                    and forms / (parent + ".bin.gz") not in retired, f"orphan companion {file}")
+            with gzip.open(path, "rb") as stream:
+                raw = stream.read(4)
+            require(len(raw) == 4 and (not file.endswith(".pose.gz") or raw == b"SPM1"),
+                    f"invalid companion header {file}")
+            continue
+        name = file.split(".")[0]
+        if file == "large_gas_collector.far.bin.gz":
+            name = "large_gas_collector_far"
+        elif file.endswith(".uhm.gz") and (forms / (name + ".bin.gz")).is_file():
+            name += "_uhm"
+        else:
+            require(file.endswith((".bin.gz", ".cal.gz", ".uhm.gz", ".dcm.gz")), f"unknown model {file}")
+        require(name not in result, f"ambiguous mesh name {name}")
+        result[name] = path
+    return result
 
 
 def validate(root=ROOT):
@@ -173,13 +222,12 @@ def validate(root=ROOT):
     owners, patterns_seen, covered = {}, set(), set()
     checked, stages, sizes = {}, set(), {}
     errors = []
-    models = {}
-    for p in forms.rglob("*.gz"):
-        if p.name in ("large_gas_collector.field.gz", "large_gas_collector.pose.gz"):
-            continue  # optical and retired pose streams are not rigid meshes
-        name = "large_gas_collector_far" if p.name == "large_gas_collector.far.bin.gz" else p.name.split(".")[0]
-        require(name not in models, f"ambiguous mesh name {name}")
-        models[name] = p
+    resources = root / "src/main/resources"
+    retired = {resources / name for name in (root / "src/pack/retired-resources.txt").read_text("utf-8").splitlines()}
+    configured = json.loads((resources / "gtl_enhancedcore.mixins.json").read_text("utf-8"))["client"]
+    formats = json.loads((root / "src/audit/resources/giant-contact-formats.json").read_text("utf-8"))
+    models = model_files(forms, retired)
+    authoring_count = 0
     for row in entries:
         rid = row["id"]
         try:
@@ -193,6 +241,18 @@ def validate(root=ROOT):
                 require(PATH.fullmatch(key), "unsafe pattern name")
                 shape(patterns / (key + ".pattern.gz"), anchor, row.get("marker"))
                 patterns_seen.add(key)
+                if "sections" in row:
+                    require(rid == "gtceu:advanced_assembly_line" and key == "advanced_assembly_line/head"
+                            and row["sections"] == ["advanced_assembly_line/repeat", "advanced_assembly_line/tail"],
+                            "invalid AAL-1 section sequence")
+                    for name, width in zip([key] + row["sections"], (52, 1, 52)):
+                        with gzip.open(patterns / (name + ".pattern.gz")) as stream:
+                            require(tuple(map(int, stream.readline(80).split())) == (width, 43, 41),
+                                    f"{name}: wrong section size")
+                            lines = stream.read().splitlines()
+                            require(len(lines) == 43 * 41 and all(len(line) == width for line in lines),
+                                    f"{name}: malformed section")
+                        patterns_seen.add(name)
             else:
                 require(row.get("externalPattern") == rid.split(":")[0], "no blueprint or explicit externalPattern")
             if "levels" in row:
@@ -209,21 +269,27 @@ def validate(root=ROOT):
             require(PATH.fullmatch(renderer) and (java / (renderer+".java")).is_file(),
                     f"missing renderer {renderer}")
             if route == "materials":
-                lgc_route = rid == "gtceu:large_gas_collector" and renderer == "Lgc1Renderer" and (root / JAVA / "mixin/lgc/Lgc1WorldMixin.java").is_file() and "Lgc1Dispatch.world" in (root / JAVA / "mixin/lgc/Lgc1WorldMixin.java").read_text("utf8")
-                require(renderer.split("/")[-1] + "." in pass_source or lgc_route,
+                require(dispatches(root, renderer, pass_source, configured),
                         f"{renderer}: no submission path in GiantMachinePass")
             else:
                 require(not program_ids, "use materials for dedicated GLSL")
-            for k in meshes:
+            legacy = names(row, "legacyModels")
+            for k in legacy:
+                require(k.endswith("_uhm") and k[:-4] in meshes and k in models
+                        and models[k].name.endswith(".uhm.gz"), f"invalid UHM fallback {k}")
+            for k in meshes + legacy:
                 require(k in models, f"missing model {k}")
                 require(k not in owners, f"{k} already owned by {owners.get(k)}")
                 owners[k] = rid
                 sizes[k] = mesh_header(models[k])
-            require(bool(row.get("lightOnly")) != bool(row.get("collision")),
+            authored = row.get("authoringFits", [])
+            require(isinstance(authored, list) and not (authored and row.get("collision")),
+                    "separate design-only and runtime contacts")
+            require(bool(row.get("lightOnly")) != bool(row.get("collision") or authored),
                     "physical hardware requires collision resources; lightOnly is reserved for effects without meshes")
             if row.get("lightOnly"):
                 require(not meshes and route == "materials", "lightOnly cannot hide solid geometry")
-            masks = row.get("collision", [])
+            masks = row.get("collision", []) or authored
             require(isinstance(masks, list), "collision must list the actual files")
             expected_fittings = {k+".fit.gz" for k in meshes}
             if any(fn.endswith(".fit.gz") for fn in masks):
@@ -231,11 +297,24 @@ def validate(root=ROOT):
             if len(meshes) > 1 and ("levels" in row or "variants" in row):
                 require(len(meshes) == row.get("levels", row.get("variants")), "mesh count differs from stage or variant count")
             for fn in masks:
-                require(re.fullmatch(r"[a-z0-9_]+\.[a-z0-9]+\.gz", fn) and fn not in covered,
-                        f"unsafe or duplicate collision file {fn}")
-                with gzip.open(collision / fn) as stream:
+                require(re.fullmatch(r"(?:structures/collision/)?[a-z0-9_-]+(?:\.[a-z0-9_]+)*\.gz", fn)
+                        and fn not in covered, f"unsafe or duplicate collision file {fn}")
+                path = (patterns / "collision" / Path(fn).name) if "/" in fn else (collision / fn)
+                if authored:
+                    require(path in retired and fn.endswith(".fit.gz"), f"{fn}: invalid authoring-only fitting")
+                    authoring_count += 1
+                else:
+                    require(path not in retired, f"{fn}: active contact excluded from production")
+                with gzip.open(path) as stream:
                     signature = stream.read(4)
-                    require(signature in VOLUMES or (rid=="gtceu:large_gas_collector" and signature==b"LGC1" and fn=="lgc1.contact.gz"), f"unknown collision format {fn}")
+                    expected = formats.get(fn)
+                    if expected and expected.startswith("sha256:"):
+                        require(hashlib.sha256(path.read_bytes()).hexdigest() == expected[7:],
+                                f"unexpected motion stream {fn}")
+                    elif expected:
+                        require(signature == expected.encode("ascii"), f"wrong collision format {fn}")
+                    else:
+                        require(signature in VOLUMES, f"unknown collision format {fn}")
                     require((signature == b"FCT1") == fn.endswith(".fit.gz"), f"{fn}: wrong fitting format")
                     if signature == b"FCT1":
                         fitting(stream, models[fn.split(".")[0]], fn, row.get("levels", 1))
@@ -255,19 +334,22 @@ def validate(root=ROOT):
             errors.append(f"{kind}: unregistered in {CATALOG}: " + ", ".join(sorted(extras)))
     actual = {p.relative_to(patterns).as_posix().removesuffix(".pattern.gz")
               for p in patterns.rglob("*.pattern.gz")
-              if p.relative_to(patterns).parts[0] not in ("hollow", "legacy", "native-hollow-cache")}
+              if p not in retired and p.relative_to(patterns).parts[0] not in ("hollow", "legacy", "native-hollow-cache")}
     unowned("structure", actual - patterns_seen - OTHER_PATTERNS)
     unowned("formed mesh", models.keys() - owners.keys() - {"astral_wings"})
     unowned("unexpected mesh format", {f.name for f in forms.rglob("*")
                                        if f.is_file() and f.suffix not in (".json", ".gz")})
-    unowned("collision", {p.name for p in collision.glob("*.gz")} - covered)
+    unowned("collision", {p.name for p in collision.glob("*.gz") if p not in retired} - covered)
+    unowned("structure collision", {"structures/collision/" + p.name
+                                    for p in (patterns / "collision").glob("*.gz")} - covered)
+    unowned("obsolete collision signature", formats.keys() - covered)
     core = shaders / "core"
-    unowned("program", {p.stem for p in core.glob("*.json")} - checked.keys() - OTHER_PROGRAMS)
+    unowned("program", {p.stem for p in core.glob("*.json") if p not in retired} - checked.keys() - OTHER_PROGRAMS)
     stage_keys = {k + ext for k in OTHER_PROGRAMS | {"celestial_depth"} for ext in (".vsh", ".fsh")}
-    unowned("shader stage", {p.name for p in core.glob("*") if p.suffix in (".vsh",".fsh")} - stages - stage_keys)
+    unowned("shader stage", {p.name for p in core.glob("*") if p not in retired and p.suffix in (".vsh",".fsh")} - stages - stage_keys)
     if errors:
         raise ValueError("\n".join(errors))
-    print(f"Giant models: {len(entries)} controllers, {len(owners)} meshes, {len(covered)} collision files,"
+    print(f"Giant models: {len(entries)} controllers, {len(owners)} meshes, {len(covered)-authoring_count} runtime collision files, {authoring_count} authoring fittings,"
           f" {len(checked)} programs, {sum(checked.values())} optical. Static checks only.")
     return entries
 
