@@ -4,11 +4,11 @@
 
 | 用途 | 入口 |
 |---|---|
-| 修改完成构建并部署 | 根 build.bat --deploy --no-pause --offline → build.ps1 |
+| 构建与部署 | 普通构建不部署。仅显式指定 `--deploy` 才会在检查通过后替换目标实例中的核心。两种用法见[构建说明](../README.md)。 |
 | 修改模组版本 | 根 version.bat → set-version.ps1 |
-| 成品/依赖/Mixin/语言/注册审计 | audit_artifacts.py（无参数全量，--namespace-only 仅包归属） |
+| 成品/依赖/Mixin/语言/注册审计 | `audit_artifacts.py` 默认全量检查。`--namespace-only` 检查类归属、园区、结构加载和特殊几何，`--resources-only` 再核对语言和打包资源等。 |
 | 文件预设材质/创建构造 | Gradle `campusMaterialRegistryTest`（完整build自动执行）；真实注册表逐材质解析及`PlotChunkGenerator`构造，无客户端/世界 |
-| 文档与交接检查 | check_docs.py |
+| 文档与交接检查 | 在仓库根运行 `python -B -X utf8 tools/check_docs.py`。检查也要求内部规则、日志和交接文档，公开快照缺少这些输入时会返回非零退出码。 |
 | 第三方结构误用主机排查 | controller_candidates_client.py --name <新名> --core <核心JAR> --helper <audit-runtime JAR>；标题页遍历全部注册谓词，命中自机填壳时核对真实预览，不开玩家世界 |
 | Lens_module实例KJS配方声明/隐藏输入检查 | [audit_lens_module.js](audit_lens_module.js)，传入KJS脚本及可选JSON报告路径；不启动游戏 |
 | 模组图标重绘 | ../_tools/make_mod_branding.py；来源与启动器限制见 [说明](../docs/模组图标与启动器.md) |
@@ -41,11 +41,12 @@
 历史 `package_*_release.py` 绑定旧版本，仅用于复现/参考；当前整合包发布遵循根 `打包.md`，不要直接执行旧打包脚本。
 特效参数与素材生成源码另在 `_tools/`；不要按前导下划线把它当垃圾。
 
-完整成品审计（当前本机示例；换环境先核对真实 JAR 路径）：
+完整成品审计需要本次构建的核心 JAR。下面沿用历史示例中的可选文件名，执行前请按目标版本核实，并将 `GTLE_AUDIT_MODS` 指向隔离的依赖目录。审计从本地依赖清单读取高级仓 fix11-Enhanced。不要再传旧版 fix9，否则审计会用它覆盖已读取的同名类。
 
 ```powershell
-$gameMods = 'C:\Minecraft\.minecraft\versions\GregTech Leisure-Enhanced\mods'
-python tools/audit_artifacts.py --optional-jar "$gameMods/Re-Avaritia-forged-1.20.1-1.3.8.3.jar" --optional-jar "$gameMods/embeddium-0.3.31+mc1.20.1.jar" --optional-jar "$gameMods/GTMAdvancedHatch-1.20.1-0.1.10 fix9.jar" --optional-jar "$gameMods/JustEnoughResources-1.20.1-1.4.0.247.jar" --optional-jar "$gameMods/extendedae_plus-1.5.4.1.jar" --optional-jar "$gameMods/extendedae_plus_gtladd-1.0.3.jar" --optional-jar "$gameMods/TravelAnchors-1.20.1-5.0.1.jar"
+$gameMods = $env:GTLE_AUDIT_MODS
+if (-not $gameMods) { throw '请指定隔离的 GTLE_AUDIT_MODS 目录' }
+python tools/audit_artifacts.py --optional-jar "$gameMods/Re-Avaritia-forged-1.20.1-1.3.8.3.jar" --optional-jar "$gameMods/embeddium-0.3.31+mc1.20.1.jar" --optional-jar "$gameMods/JustEnoughResources-1.20.1-1.4.0.247.jar" --optional-jar "$gameMods/extendedae_plus-1.5.4.1.jar" --optional-jar "$gameMods/extendedae_plus_gtladd-1.0.3.jar" --optional-jar "$gameMods/TravelAnchors-1.20.1-5.0.1.jar"
 ```
 
-这些参数仅验证运行期兼容目标；缺少时全量审计会因缺失AT/Mixin目标失败。GTMAdvancedHatch缺失时对应Mixin自动跳过。Plus上传拦截已撤回；`TerminalExtrasRegression`的main仍可传Plus JAR，额外核对其箭头/编码/上传方法保持及GTLCore禁用边界。
+`--optional-jar` 只补充审计所需的运行期兼容目标。缺失所需 AT 或 Mixin 目标会导致全量审计失败。未安装高级仓时，游戏会跳过对应的 Mixin。此快照没有 `TerminalExtrasRegression` 入口。现有 `ExPatternTerminalRegression` 使用内置夹具，不读取命令行传入的 Plus JAR。
