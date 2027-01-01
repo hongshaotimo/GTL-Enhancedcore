@@ -20,13 +20,17 @@ FIELDS = (
 )
 
 
-def authoring_fields(jar, overlay=None):
+def authoring_fields(jar, overlay=None, *, authored=None):
     """An earlier release or a modified model must keep its source field intact."""
     overlay = overlay or {}
     for name, source, timeline, runtime, packed, site, marker, renderer in FIELDS:
         parent = MODELS + name
         field = parent + '.field.gz'
-        inputs = {field: source, parent + '.timeline.json': timeline, MODELS + runtime: packed}
+        inputs = {parent + '.timeline.json': timeline, MODELS + runtime: packed}
+        if authored is None:
+            inputs[field] = source
+        elif hashlib.sha256((authored / field).read_bytes()).hexdigest() != source:
+            continue
         if not all(k in jar.NameToInfo and hashlib.sha256(jar.read(k)).hexdigest() == v
                    for k, v in inputs.items()):
             continue

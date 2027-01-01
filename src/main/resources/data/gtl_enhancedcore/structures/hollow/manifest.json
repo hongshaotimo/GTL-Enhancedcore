@@ -141,7 +141,7 @@
         54,
         84
       ],
-      "sourceSha256": "93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6",
+      "sourceSha256": "e3a75f8b30193c86cb3f8fd21177843400b560673be662565bce8ecd345043d2",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
@@ -416,7 +416,7 @@
         161,
         161
       ],
-      "sourceSha256": "98ac5dc3cf9a6c088c4441d6b011672301da8bb2750bf78a37a56acbebf3e79b",
+      "sourceSha256": "bae9f6851f661b296e672661e098f5435db1e90a72f6da0d101f7107d9a0e697",
       "removed": 0,
       "removedBySymbol": {},
       "opaqueSymbols": "",
@@ -1959,5 +1959,5 @@
     "assets/kubejs/textures/block/titansteel_coil_block.png": "1b48df4832b2ff6b5e1f1a2cda0f7a95a6908104a5c015fdd61d613fefcc6f5c",
     "startup_scripts/block_registration.js": "ed29a6909bbd7afcbb8056837ca13e95f8c9378dc8f800f9c08b0fd0c682092e"
   },
-  "bindingsSha256": "364a4dec032edb8ab271fa4120f0fb64a603da69d8137ef6adc417b1bb06996d"
+  "bindingsSha256": "1e54d87b99b20f7d0ce195db8c17b7bb1e649e4ba5fd61aa058419b97a8e74fe"
 }

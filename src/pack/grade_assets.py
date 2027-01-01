@@ -16,7 +16,7 @@ except ImportError as exc:
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / 'src/main/resources/assets/gtl_enhancedcore'
-CACHE = ROOT / '.gradle/graded-assets'
+CACHE = Path(os.environ.get('GTL_GRADED_ASSETS', ROOT / '.gradle/graded-assets'))
 VERSION = b'GTL-WebP1-Zstd1'
 PROFILES = Path(__file__).with_name('texture-streams.tsv')
 
@@ -157,7 +157,9 @@ def main():
             jobs.append((path, int(error), pin))
     jobs.sort(key=lambda job: -job[0].stat().st_size)
     models = ASSETS / 'models/formed'
-    targets = list(models.glob('*.bin.gz'))
+    retired = set(Path(__file__).with_name('retired-resources.txt').read_text('utf-8').splitlines())
+    targets = [p for p in models.glob('*.bin.gz')
+               if p.relative_to(ROOT / 'src/main/resources').as_posix() not in retired]
     if (models / 'create_aggregation.cal.gz').is_file():
         targets.append(models / 'create_aggregation.cal.gz')
     for path in sorted(targets):

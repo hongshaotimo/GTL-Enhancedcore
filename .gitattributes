@@ -39,3 +39,12 @@ src/main/resources/assets/gtl_enhancedcore/models/formed/qft.timeline.json -text
 src/main/resources/assets/gtl_enhancedcore/shaders/core/large_fragment_world_collection_machine.fsh -text
 src/main/resources/assets/gtl_enhancedcore/shaders/core/large_fragment_world_collection_machine.json -text
 src/main/resources/data/gtl_enhancedcore/structures/acv1/coil-performance.json -text
+src/main/resources/data/gtl_enhancedcore/structures/gtl/upgrades.json -text
+src/main/resources/data/gtl_enhancedcore/structures/gtl/upgrades_20261013.json -text
+src/main/resources/data/gtl_enhancedcore/structures/gtl/upgrades_20261102.json -text
+
+# Byte-pinned historical validation inputs.
+src/test/resources/structure-review/** -text
+src/main/resources/assets/gtl_enhancedcore/lang/en_us.json -text
+src/main/resources/assets/gtl_enhancedcore/lang/zh_cn.json -text
+src/main/resources/data/gtl_enhancedcore/structures/hollow/manifest.json -text
