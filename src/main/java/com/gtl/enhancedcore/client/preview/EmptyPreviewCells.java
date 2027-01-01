@@ -92,9 +92,12 @@ public final class EmptyPreviewCells {
 
         @Override public boolean checkPatternAt(MultiblockState state, BlockPos pos, Direction front, Direction up,
                                                 boolean flipped, boolean savePredicates) {
-            if (!airClear(pos, front, up, flipped))
-                return original.checkPatternAt(state, pos, front, up, flipped, savePredicates);
-            return super.checkPatternAt(state, pos, front, up, flipped, savePredicates);
+            try (var foundation = EarthborePreviewFoundation.open(state, (BlockPatternAccessor) original,
+                    pos, front, up, flipped)) {
+                if (!airClear(pos, front, up, flipped))
+                    return original.checkPatternAt(state, pos, front, up, flipped, savePredicates);
+                return super.checkPatternAt(state, pos, front, up, flipped, savePredicates);
+            }
         }
 
         boolean airClear(BlockPos pos, Direction front, Direction up, boolean flipped) {

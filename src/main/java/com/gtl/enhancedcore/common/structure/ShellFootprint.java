@@ -23,12 +23,12 @@ record ShellFootprint(String resource, BlockPos controller, BlockPos x, BlockPos
         this(resource, controller, x, y, z, ox, oy, oz, width, height, depth, cells, null);
     }
 
-    static ShellFootprint of(MultiblockControllerMachine m) {
+    static ShellFootprint of(MultiblockControllerMachine m, net.minecraft.core.Direction matchedFront) {
         var source = m.getPattern();
         var pattern = (BlockPatternAccessor)source;
         var rows = pattern.gtlEnhancedcore$getBlockMatches();
         var offset = pattern.enhanced$getCenterOffset();
-        var front = FormedFacing.of(m);
+        var front = matchedFront == null ? FormedFacing.of(m) : matchedFront;
         var up = m.getUpwardsFacing();
         boolean flip = m.isFlipped();
         var p = m.getPos().immutable();

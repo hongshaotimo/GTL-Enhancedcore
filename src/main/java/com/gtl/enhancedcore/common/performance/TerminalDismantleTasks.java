@@ -14,6 +14,7 @@ import com.gregtechceu.gtceu.api.pattern.TraceabilityPredicate;
 import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.common.config.TerminalDismantleConfig;
 import com.gtl.enhancedcore.common.recipe.iv.IvBuffers;
+import com.gtl.enhancedcore.common.structure.FormedFacing;
 import com.gtl.enhancedcore.common.structure.EarthboreSiteCondition;
 import com.gtl.enhancedcore.mixin.gtladditions.TerminalDismantleRemovedStructureAccessor;
 import com.gtl.enhancedcore.mixin.gtladditions.TerminalDismantleStructureModifyAccessor;
@@ -81,7 +82,12 @@ public final class TerminalDismantleTasks {
             message(player, "busy");
             return;
         }
-        JOBS.add(new Job(pattern, controller, serverPlayer, level, setting));
+        Job job = new Job(pattern, controller, serverPlayer, level, setting);
+        if (job.facing == null) {
+            player.displayClientMessage(Component.translatable("gtl_enhancedcore.desk.unconfirmed"), true);
+            return;
+        }
+        JOBS.add(job);
         message(player, "queued");
     }
 
@@ -255,9 +261,15 @@ public final class TerminalDismantleTasks {
             terminal = player.getMainHandItem();
             tool = terminal.copy();
             origin = controller.self().getPos().immutable();
-            facing = controller.self().getFrontFacing();
             upwards = controller.self().getUpwardsFacing();
             matches = access.enhancedcore$matches();
+            // A directionless block always reports north. Freeze the matched axis before removal
+            // invalidates the structure. A fresh, unformed build must not inherit a stale match.
+            Direction matched = FormedFacing.terminalMatch(controller.self());
+            if (controller.isFormed()) facing = matched;
+            else if (matched != null && RESUME.find(controller, matches, matched.ordinal(), upwards.ordinal()) != null)
+                facing = matched;
+            else facing = FormedFacing.requiresTerminalMatch(controller.self()) ? null : controller.self().getFrontFacing();
             materials = new DismantleMaterialIndex(matches);
             center = access.enhancedcore$center();
             temporary = new MultiblockState(level, origin);
@@ -272,7 +284,12 @@ public final class TerminalDismantleTasks {
                     || level.getServer().getPlayerList().getPlayer(player.getUUID()) != player) return "player";
             if (!loaded(level, origin)) return "controller_unloaded";
             if (MetaMachine.getMachine(level, origin) != controller.self()) return "controller";
-            if (controller.self().getFrontFacing() != facing || controller.self().getUpwardsFacing() != upwards)
+            if (FormedFacing.requiresTerminalMatch(controller.self())
+                    && (!(controller.getPattern() instanceof com.gtl.enhancedcore.mixin.gtceu.BlockPatternAccessor actual)
+                    || actual.gtlEnhancedcore$getBlockMatches() != matches)) return "changed";
+            if (controller.self().getUpwardsFacing() != upwards
+                    || (controller.isFormed() || controller.self().hasFrontFacing())
+                    && FormedFacing.terminalMatch(controller.self()) != facing)
                 return "direction";
             return denied(origin, false);
         }

@@ -1763,14 +1763,14 @@
       "E": 88157,
       "D": 5196,
       "G": 10248,
-      "K": 1680,
+      "K": 1684,
       "H": 24,
       "I": 146,
       "J": 1512,
       "P": 5624,
       "L": 16776,
       "C": 2768,
-      "A": 52,
+      "A": 48,
       "F": 2880,
       "M": 3504,
       "O": 2880,
@@ -1784,10 +1784,10 @@
       "#"
     ],
     "hatchFallback": "gtlcore:manipulator",
-    "sourceRevision": "QF-2",
-    "sourceSchematic": "schematics/qft.schem",
-    "sourceSha256": "9db194762d10aa81977775a2d71c84a7574271a8b2560fb011aa12827df31f06",
-    "sha256": "98ac5dc3cf9a6c088c4441d6b011672301da8bb2750bf78a37a56acbebf3e79b",
+    "sourceRevision": "QF-2P",
+    "sourceSchematic": "SchemTool/input/panels_20261226/qft.schem",
+    "sourceSha256": "4eed6543a433da2599458f14bdf6de2cc47c12ccbe75456b7f7938aca635a394",
+    "sha256": "bae9f6851f661b296e672661e098f5435db1e90a72f6da0d101f7107d9a0e697",
     "markerAccess": [
       {
         "sourcePosition": [

@@ -54,11 +54,11 @@ public abstract class FormedPreviewSceneMixin {
         return EmptyPreviewCells.forWidget(controller);
     }
 
-    @Inject(method = "setupScene", at = @At(value = "INVOKE", target = "Lcom/lowdragmc/lowdraglib/gui/widget/SceneWidget;setRenderedCore(Ljava/util/Collection;Lcom/lowdragmc/lowdraglib/client/scene/ISceneBlockRenderHook;)Lcom/lowdragmc/lowdraglib/gui/widget/SceneWidget;", shift = At.Shift.AFTER), require = 1)
-    private void enhanced$configureFormedModel(@Coerce Object pattern, CallbackInfo ci) {
+    @Inject(method = "setupScene(Lorg/gtlcore/gtlcore/api/gui/PatternPreviewWidget$MBPattern;Z)V", at = @At(value = "INVOKE", target = "Lcom/lowdragmc/lowdraglib/gui/widget/SceneWidget;setRenderedCore(Ljava/util/Collection;Lcom/lowdragmc/lowdraglib/client/scene/ISceneBlockRenderHook;)Lcom/lowdragmc/lowdraglib/gui/widget/SceneWidget;", shift = At.Shift.AFTER), require = 1)
+    private void enhanced$configureFormedModel(@Coerce Object pattern, boolean preserveView, CallbackInfo ci) {
         var controller=((PreviewPatternMemory)pattern).enhanced$previewController();
         int cumulativeTier=0;
-        if (controller instanceof NanoForgeSeriesMachine && !PreviewPreparation.isDeferredCut(this)) {
+        if ((controller instanceof NanoForgeSeriesMachine || controller instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine) && !PreviewPreparation.isDeferredCut(this)) {
             var shown=com.gtl.enhancedcore.client.preview.AddTierPreviewSelection.shown(this);
             if (shown!=null && shown.getFirst()==0 && !shown.isEmpty()) cumulativeTier=shown.getLast();
         }

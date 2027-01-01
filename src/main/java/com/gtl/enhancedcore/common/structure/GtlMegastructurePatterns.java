@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.structure;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.google.common.base.Suppliers;
+import com.gregtechceu.gtceu.api.machine.multiblock.PartAbility;
 import com.gregtechceu.gtceu.api.pattern.BlockPattern;
 import com.gregtechceu.gtceu.api.pattern.FactoryBlockPattern;
 import com.gregtechceu.gtceu.api.pattern.Predicates;
@@ -16,12 +17,14 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
@@ -49,7 +52,7 @@ public final class GtlMegastructurePatterns {
                 "large_fragment_world_collection_machine.json", "large_gas_collector.json",
                 "large_greenhouse.json", "fishing_ground.json", "chemical_plant.json",
                 "mega_alloy_blast_smelter.json", "mega_blast_furnace.json", "decay_hastener.json",
-                "electric_implosion_compressor.json"}) {
+                "electric_implosion_compressor.json", "space_scaling_instrument.json"}) {
             try (var input = GtlMegastructurePatterns.class.getResourceAsStream(ROOT + name)) {
                 if (input == null) throw new IOException("Missing GTL structure manifest: " + name);
                 var entries = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -181,7 +184,13 @@ public final class GtlMegastructurePatterns {
                 // A literal coil block would form without updating its parallel limit.
                 predicate = Predicates.heatingCoils();
             } else if (mode.equals("literal")) {
-                predicate = literal(binding);
+                if (EarthboreSiteCondition.ID.equals(id) && entry.getKey().equals("F")) {
+                    if (!"minecraft:bedrock".equals(binding.get("block").getAsString()))
+                        throw new IllegalStateException("TE-1 environmental foundation predicate changed");
+                    predicate = EarthboreSiteCondition.create();
+                } else {
+                    predicate = literal(binding);
+                }
             } else {
                 var point = binding.getAsJsonArray("sample");
                 var source = matches[point.get(0).getAsInt()][point.get(1).getAsInt()][point.get(2).getAsInt()];
@@ -194,7 +203,8 @@ public final class GtlMegastructurePatterns {
                     source.limited.replaceAll(value -> value == originalCasing ? replacement : value);
                 }
                 predicate = switch (mode) {
-                    case "original" -> source;
+                    case "original" -> binding.has("previewFirst")
+                            ? preferPreview(source, block(binding, "previewFirst")) : source;
                     case "casing" -> new TraceabilityPredicate(casing(source, block(binding, "block")));
                     case "hatch" -> hatch(source, block(binding, "block"), block(binding, "fallback"),
                             binding.has("retainCasing") && binding.get("retainCasing").getAsBoolean());
@@ -230,10 +240,15 @@ public final class GtlMegastructurePatterns {
                     }
                 }
             }
+            if (mode.equals("hatch") && binding.has("allowFluidExport")
+                    && binding.get("allowFluidExport").getAsBoolean() && !hasFluidExport(predicate)) {
+                predicate = new TraceabilityPredicate(predicate)
+                        .or(Predicates.abilities(PartAbility.EXPORT_FLUIDS).setPreviewCount(1));
+            }
             if (MachineOverrideConfig.current().enhanceOriginalMachines() && mode.equals("hatch")
                     && MegastructureMaintenancePolicy.matches(id.getNamespace(), id.getPath())) {
                 predicate = new TraceabilityPredicate(predicate).or(Predicates.abilities(
-                        com.gregtechceu.gtceu.api.machine.multiblock.PartAbility.MAINTENANCE)
+                        PartAbility.MAINTENANCE)
                         .setMaxGlobalLimited(1).setPreviewCount(1));
             }
             builder.where(entry.getKey().charAt(0), isolatedHatches == null ? predicate : isolatedHatches.restrict(predicate));
@@ -241,6 +256,19 @@ public final class GtlMegastructurePatterns {
         BlockPattern replacement = builder.build();
         REPLACEMENTS.put(replacement, id);
         return replacement;
+    }
+
+    private static boolean hasFluidExport(TraceabilityPredicate predicate) {
+        return Stream.concat(predicate.common.stream(), predicate.limited.stream()).anyMatch(rule -> {
+            if (rule.candidates == null) return false;
+            BlockInfo[] candidates = rule.candidates.get();
+            if (candidates != null) {
+                for (BlockInfo info : candidates) {
+                    if (info != null && PartAbility.EXPORT_FLUIDS.isApplicable(info.getBlockState().getBlock())) return true;
+                }
+            }
+            return false;
+        });
     }
 
     private static Block block(JsonObject binding, String key) {
@@ -301,6 +329,34 @@ public final class GtlMegastructurePatterns {
         copy.slotName = source.slotName;
         copy.nbtParser = source.nbtParser;
         copy.toolTips = source.toolTips;
+        return copy;
+    }
+
+    private static TraceabilityPredicate preferPreview(TraceabilityPredicate source, Block preferred) {
+        var copy = new TraceabilityPredicate(source);
+        var identity = new IdentityHashMap<SimplePredicate, SimplePredicate>();
+        UnaryOperator<SimplePredicate> order = candidate -> identity.computeIfAbsent(candidate, original -> {
+            if (original.candidates == null) return original;
+            BlockInfo[] offered = original.candidates.get();
+            if (offered == null) return original;
+            for (BlockInfo info : offered) {
+                if (info != null && info.getBlockState().is(preferred)) {
+                    var result = withMinimum(original, original.minCount);
+                    result.candidates = () -> {
+                        var list = new ArrayList<BlockInfo>();
+                        list.add(info);
+                        for (BlockInfo other : original.candidates.get()) {
+                            if (other != null && !other.getBlockState().is(preferred)) list.add(other);
+                        }
+                        return list.toArray(BlockInfo[]::new);
+                    };
+                    return result;
+                }
+            }
+            return original;
+        });
+        copy.common.replaceAll(order);
+        copy.limited.replaceAll(order);
         return copy;
     }
 

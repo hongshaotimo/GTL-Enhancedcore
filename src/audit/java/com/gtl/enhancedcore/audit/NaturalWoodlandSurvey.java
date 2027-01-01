@@ -37,7 +37,6 @@ import org.gtlcore.gtlcore.api.machine.multiblock.IModularMachineHost;
 /** Survey relative structure envelopes from the active definitions without opening a world. */
 @Mod("enhancedcore_audit")
 public final class NaturalWoodlandSurvey {
-    private static final Direction FRONT = Direction.NORTH, UP = Direction.UP;
     private boolean done;
 
     public NaturalWoodlandSurvey() {
@@ -51,6 +50,21 @@ public final class NaturalWoodlandSurvey {
         Path dir = mc.gameDirectory.toPath();
         if (!Files.isRegularFile(dir.resolve("natural-woodland.marker"))) return;
         done = true;
+        try {
+            NaturalWoodlandSurveyProbe.capture(dir);
+        } catch (Exception failure) {
+            failure.printStackTrace();
+        } finally {
+            mc.stop();
+        }
+    }
+}
+
+/** Shared by the menu probe and the optional inspection of a fresh, loaded park. */
+final class NaturalWoodlandSurveyProbe {
+    private static final Direction FRONT = Direction.NORTH, UP = Direction.UP;
+
+    static void capture(Path dir) throws java.io.IOException {
         try (var input = Files.newBufferedReader(dir.resolve("survey-input.json"))) {
             var result = new LinkedHashMap<String, Object>();
             var requested = new java.util.TreeSet<String>();
@@ -58,38 +72,38 @@ public final class NaturalWoodlandSurvey {
             if (requested.remove("*")) for (var entry : GTRegistries.MACHINES.values())
                 if (entry instanceof MultiblockMachineDefinition) requested.add(entry.getId().toString());
             var failures = new LinkedHashMap<String, String>();
+            var structures = new LinkedHashMap<String, Object>();
             for (var id : requested) {
                 try {
-                    result.put(id, survey((MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation(id))));
+                    result.put(id, survey((MultiblockMachineDefinition) GTRegistries.MACHINES.get(new ResourceLocation(id)), structures));
                 } catch (Throwable failure) {
                     failures.put(id, failure.toString());
                     failure.printStackTrace();
                 }
             }
+            Files.writeString(dir.resolve("survey-structures.json"), new GsonBuilder().setPrettyPrinting().create().toJson(structures));
             Files.writeString(dir.resolve("survey.json"), new GsonBuilder().setPrettyPrinting().create().toJson(result));
             Files.writeString(dir.resolve("survey-checks.json"), new GsonBuilder().create().toJson(Map.of(
                     "status", failures.isEmpty() ? "PASS" : "FAIL", "machines", result.size(), "failures", failures)));
-        } catch (Throwable failure) {
-            failure.printStackTrace();
-        } finally {
-            mc.stop();
         }
     }
 
-    private static Map<String, Object> survey(MultiblockMachineDefinition definition) throws Exception {
+    private static Map<String, Object> survey(MultiblockMachineDefinition definition,
+                                               Map<String, Object> structures) throws Exception {
         var data = new LinkedHashMap<String, Object>();
         var key = definition.getDescriptionId();
         data.put("key", key);
         data.put("name", Component.translatable(key).getString());
-        Direction facing = definition.getId().getPath().equals("taixu_turbid_array") ? Direction.DOWN : FRONT;
-        Direction upward = facing == Direction.DOWN ? FRONT : UP;
+        Direction facing = FRONT;
         var state = definition.defaultBlockState();
         if (state.getBlock().getStateDefinition().getProperty("facing") instanceof DirectionProperty property) {
-            if (property.getPossibleValues().contains(facing)) state = state.setValue(property, facing);
+            if (!property.getPossibleValues().contains(facing)) facing = state.getValue(property);
+            state = state.setValue(property, facing);
             data.put("facings", property.getPossibleValues().stream().map(Direction::getName).sorted().toList());
         }
         if (state.hasProperty(IMachineBlock.UPWARDS_FACING_PROPERTY))
             state = state.setValue(IMachineBlock.UPWARDS_FACING_PROPERTY, FRONT);
+        Direction upward = facing.getAxis().isHorizontal() ? UP : FRONT;
         data.put("bounds", bounds(definition, facing, upward));
         var entity = (MetaMachineBlockEntity) definition.getBlockEntityType().create(BlockPos.ZERO, state);
         var machine = entity.getMetaMachine();
@@ -115,7 +129,14 @@ public final class NaturalWoodlandSurvey {
             }
             if (!modules.isEmpty()) data.put("modules", modules);
         }
+        // A level-dependent renderer may reject a menu-only probe. Preserve the
+        // live structural results without suppressing the separate projection failure.
+        structures.put(definition.getId().toString(), new LinkedHashMap<>(data));
         if (machine instanceof MultiblockControllerMachine controller) {
+            // Time-dependent placements need an actual level. Never register or place
+            // this temporary block entity in that level.
+            var clientLevel = Minecraft.getInstance().level;
+            if (clientLevel != null) entity.setLevel(clientLevel);
             var model = visualEnvelope(controller);
             if (definition.getId().equals(EicV1Structure.ID) && model == null) {
                 // The upstream predicate guard can select the smaller native compressor.

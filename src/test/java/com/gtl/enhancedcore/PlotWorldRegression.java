@@ -18,9 +18,13 @@ final class PlotWorldRegression {
             check(PlotLayout.blockIdAt(settings, 8, -52, 8).equals("minecraft:air"), "No raised road layer"); checks++;
             check(PlotLayout.blockIdAt(settings, 8, -65, 8).equals("minecraft:air"), "No terrain below foundation"); checks++;
             for (PlotSettings.RoadStyle road : PlotSettings.RoadStyle.values()) {
-                PlotSettings selected = road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v11")
+                PlotSettings selected = road == PlotSettings.RoadStyle.CAMPUS_FILE ? PlotSettings.fileCampus("natural_woodland_v13")
                         : settings.withRoadStyle(road);
-                if (selected.isCampus()) continue;
+                if (selected.isCampus()) {
+                    check(selected.isAvailableForCreation() && selected.campusPlotCount() == 220,
+                            "Published woodland V13 resolves its authored plots"); checks++;
+                    continue;
+                }
                 for (int x = -period - 1; x <= period + 1; x++) {
                     for (int z : new int[] {-period - 1, -period, -1, 0, 1, period / 2, period - 1, period}) {
                         check(PlotLayout.surfaceAt(selected, x, z) == PlotLayout.surfaceAt(selected, x + period, z - period),

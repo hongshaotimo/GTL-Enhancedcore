@@ -35,7 +35,14 @@ public final class WorldLoadCompatibilityRegression {
 
     public static int run() throws Exception {
         checks = 0;
-        var original = readJar("gtladditions-3.6.2Custom.jar", AddSkyTearsRecipeCompatibility.TARGET);
+        inputContract("gtladditions-3.6.2Custom.jar");
+        inputContract(UpstreamPreviewContractRegression.implementationJar("gtladditions-").getFileName().toString());
+        aggregation();
+        return checks;
+    }
+
+    private static void inputContract(String add) throws Exception {
+        var original = readJar(add, AddSkyTearsRecipeCompatibility.TARGET);
         Method before = inputProbe(original, "Before");
         try {
             before.invoke(null, new Builder(new Ingredient()), (Consumer<Object>) value -> {});
@@ -43,7 +50,7 @@ public final class WorldLoadCompatibilityRegression {
         } catch (InvocationTargetException failure) {
             check(failure.getCause() instanceof ArrayIndexOutOfBoundsException, "Original callback reproduces the reported crash");
         }
-        var patched = readJar("gtladditions-3.6.2Custom.jar", AddSkyTearsRecipeCompatibility.TARGET);
+        var patched = readJar(add, AddSkyTearsRecipeCompatibility.TARGET);
         AddSkyTearsRecipeCompatibility.transform(patched);
         Method after = inputProbe(patched, "After");
         var ordinary = new Stack(new Object());
@@ -52,8 +59,6 @@ public final class WorldLoadCompatibilityRegression {
         checkInput(after, 0, 1, new Ingredient(), new Ingredient(Sky.INSTANCE.target));
         checkInput(after, 0, 0, new Ingredient(), new Ingredient(Sky.INSTANCE.excluded));
         checkInput(after, 1, 0, new Ingredient(ordinary));
-        aggregation();
-        return checks;
     }
 
     private static void checkInput(Method probe, int cloned, int drilled, Ingredient... inputs) throws Exception {
@@ -99,7 +104,7 @@ public final class WorldLoadCompatibilityRegression {
     }
 
     private static void aggregation() throws Exception {
-        var upstream = readJar("gtlcore-1.2.3.3-fix3.jar", "org/gtlcore/gtlcore/common/data/machines/MultiBlockMachineA");
+        var upstream = readJar(UpstreamPreviewContractRegression.implementationJar("gtlcore-").getFileName().toString(), "org/gtlcore/gtlcore/common/data/machines/MultiBlockMachineA");
         check(upstream.methods.stream().anyMatch(method -> {
             var fields = java.util.Arrays.stream(method.instructions.toArray()).filter(FieldInsnNode.class::isInstance)
                     .map(FieldInsnNode.class::cast).map(field -> field.name).toList();

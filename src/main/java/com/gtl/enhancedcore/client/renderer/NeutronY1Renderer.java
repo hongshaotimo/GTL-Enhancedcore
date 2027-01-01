@@ -122,16 +122,20 @@ public final class NeutronY1Renderer {
                 var frame = new Matrix4f();
                 GiantMachinePass.worldFrame(frame, view, eye, center.x, center.y, center.z, basis);
                 draw(pass, asset, c.animation, frame, basis, projection, sun, up,
-                        c.sky * daylight, c.block, info.shuttle(tick, partial), effects);
+                        c.sky * daylight, c.block, partial, effects);
             }
         }
     }
 
     public static void preview(Matrix4f frame, Matrix4f basis, Matrix4f projection) {
+        preview(frame, basis, projection, PREVIEW_HEIGHT);
+    }
+
+    public static void preview(Matrix4f frame, Matrix4f basis, Matrix4f projection, int height) {
         var model = ASSET.model();
         if (model == null || shader == null) return;
         var animation = new NeutronY1VisualState();
-        animation.tick(true, PREVIEW_HEIGHT, 0, false, NeutronY1VisualState.Event.IDLE, false);
+        animation.tick(true, height, 0, false, NeutronY1VisualState.Event.IDLE, false);
         try (var pass = new GiantMachinePass()) {
             draw(pass, model, animation, frame, basis, projection, new Vector3f(.45f, .83f, -.38f),
                     new Vector3f(0, 1, 0), 1, 0, 0, false);

@@ -16,17 +16,19 @@ import net.minecraft.world.level.block.state.BlockState;
 /** Opaque bridges generated in the target class, where its package-private types are legal. */
 public interface PreviewPageAccess {
     Object[] enhanced$newPatterns(int size);
+    void enhanced$discoverPageModules(Object page);
     void enhanced$replacePatterns(Object[] patterns);
     TrackedDummyWorld enhanced$previewWorld();
     BlockPos enhanced$nextRegion();
     BlockEntity enhanced$previewController(BlockInfo info, BlockPos position);
     BlockInfo enhanced$plainBlock(BlockState state);
     void enhanced$formPreview(Collection<BlockPos> positions, IMultiController controller);
-    void enhanced$gatherDrop(Map<?, ?> parts, Map<?, ?> materials, Map.Entry<BlockPos, BlockInfo> entry);
-    IMultiController enhanced$initializeModule(MultiblockMachineDefinition definition, MultiblockShapeInfo shape,
-            BlockPos position, Direction front, Direction up, boolean flipped, Map<BlockPos, BlockInfo> blocks,
-            Map<BlockPos, BlockInfo> hostBlocks, Set<BlockPos> moduleBlocks);
-    void enhanced$mergeModulePredicates(IMultiController controller, Map<?, ?> predicates);
-    Object enhanced$finishPattern(Map<?, ?> blocks, Set<?> moduleBlocks, IMultiController controller,
-            Map<?, ?> predicates, Map<?, ?> parts, Map<?, ?> materials);
+    void enhanced$gatherDrop(Map<?, ?> parts, Map<?, ?> materials, java.util.IdentityHashMap<?, ?> lastPart,
+            Map.Entry<BlockPos, BlockInfo> entry);
+    Object enhanced$initializeModule(MultiblockMachineDefinition definition, MultiblockShapeInfo shape,
+            BlockPos position, Direction front, Direction up, boolean flipped);
+    IMultiController enhanced$moduleController(Object module);
+    Set<BlockPos> enhanced$moduleBlocks(Object module);
+    Object enhanced$finishPattern(Map<?, ?> blocks, IMultiController controller, Map<?, ?> predicates,
+            java.util.List<?> modules);
 }

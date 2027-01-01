@@ -11,6 +11,7 @@ import net.minecraft.world.phys.AABB;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 // INVOKE injections must outrank GTLCore's renderCacheBuffer overwrite (1000).
@@ -32,6 +33,16 @@ public abstract class FormedPreviewModelMixin implements FormedMachinePreview.Sc
 
     @Override public int enhanced$modelClearance() { return enhanced$clearance; }
     @Override public void enhanced$drawModelBeforeTranslucency() { enhanced$beforeGlass = true; }
+
+    // Stable platform bridge used by both the vanilla LDLib path and the fix1 cache overwrite.
+    // Do not redirect the render loop, cancel cache workers, or touch Level.random in real worlds.
+    @ModifyVariable(method = "renderBlocksForge", at = @At("HEAD"), argsOnly = true, index = 6, require = 1)
+    private static net.minecraft.util.RandomSource enhanced$workerRandom(net.minecraft.util.RandomSource shared,
+            @Local(argsOnly = true) net.minecraft.world.level.BlockAndTintGetter scene,
+            @Local(argsOnly = true) net.minecraft.world.level.block.state.BlockState state,
+            @Local(argsOnly = true) net.minecraft.core.BlockPos pos) {
+        return com.gtl.enhancedcore.client.preview.PreviewBakeRandom.forBlock(scene,state,pos,shared);
+    }
 
     @Inject(method = "drawWorld", at = @At("HEAD"))
     private void enhanced$beginScene(CallbackInfo ci) { enhanced$drawn = false; }

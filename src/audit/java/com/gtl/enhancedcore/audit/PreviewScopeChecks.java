@@ -69,17 +69,18 @@ final class PreviewScopeChecks {
         definition.getMatchingShapes();
         if (calls.get() != 3) throw new AssertionError("Replaced pattern retained old geometry");
         var scene = new SceneWidget(0, 0, 160, 160, new TrackedDummyWorld());
-        PreviewScenes.configure(scene, definition, 0, -1, false);
+        PreviewScenes.configure(scene, definition, 0, -1, false, false);
         var access = (PreviewRendererAccess) scene.getRenderer();
         if (access.gtlcore$previewKey() == null
-                || !access.gtlcore$previewKey().machine().equals(definition.getId())) {
+                || !access.gtlcore$previewKey().machine().equals(definition.getId())
+                || access.gtlcore$previewKey().modules() || access.gtlcore$previewKey().filtered()) {
             throw new AssertionError("Future namespace was not attached to the shared preview renderer");
         }
         var options = org.gtlcore.gtlcore.config.ConfigHolder.INSTANCE.graphics.multiblockPreview;
         boolean enabled = options.enabled;
         try {
             options.enabled = false;
-            PreviewScenes.configure(scene, definition, 0, -1, false);
+            PreviewScenes.configure(scene, definition, 0, -1, false, false);
             if (access.gtlcore$previewKey() != null) throw new AssertionError("Disabled preview retained active key");
             definition.getMatchingShapes();
             definition.getMatchingShapes();

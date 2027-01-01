@@ -36,25 +36,36 @@ public final class PlusFactoryRegistration {
     }
 
     public static GTRecipeType[] processingPlusRecipeTypes() {
-        return new GTRecipeType[]{GTRecipeTypes.BENDER_RECIPES, GTRecipeTypes.COMPRESSOR_RECIPES,
-                GTRecipeTypes.FORGE_HAMMER_RECIPES, GTRecipeTypes.CUTTER_RECIPES, GTRecipeTypes.EXTRUDER_RECIPES,
-                GTRecipeTypes.LATHE_RECIPES, GTRecipeTypes.WIREMILL_RECIPES, GTRecipeTypes.FORMING_PRESS_RECIPES,
+        return new GTRecipeType[]{
+                GTRecipeTypes.BENDER_RECIPES, GTRecipeTypes.COMPRESSOR_RECIPES,
+                GTRecipeTypes.FORGE_HAMMER_RECIPES, GTRecipeTypes.CUTTER_RECIPES,
+                GTRecipeTypes.EXTRUDER_RECIPES, GTRecipeTypes.LATHE_RECIPES,
+                GTRecipeTypes.WIREMILL_RECIPES, GTRecipeTypes.FORMING_PRESS_RECIPES,
                 GTRecipeTypes.POLARIZER_RECIPES, GTRecipeTypes.LASER_ENGRAVER_RECIPES,
-                GTRecipeTypes.FLUID_SOLIDFICATION_RECIPES};
+                GTRecipeTypes.FLUID_SOLIDFICATION_RECIPES, GTRecipeTypes.ARC_FURNACE_RECIPES,
+                GTRecipeTypes.FLUID_HEATER_RECIPES, GTLRecipeTypes.LIGHTNING_PROCESSOR_RECIPES,
+                GTRecipeTypes.AUTOCLAVE_RECIPES, GTRecipeTypes.PACKER_RECIPES};
     }
 
     public static GTRecipeType[] assemblingPlusRecipeTypes() {
-        return new GTRecipeType[]{GTRecipeTypes.ASSEMBLER_RECIPES, GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES};
+        return new GTRecipeType[]{
+                GTRecipeTypes.ASSEMBLER_RECIPES, GTRecipeTypes.CIRCUIT_ASSEMBLER_RECIPES,
+                GTRecipeTypes.CANNER_RECIPES};
     }
 
     public static GTRecipeType[] separatingPlusRecipeTypes() {
-        return new GTRecipeType[]{GTRecipeTypes.CENTRIFUGE_RECIPES, GTRecipeTypes.THERMAL_CENTRIFUGE_RECIPES,
-                GTRecipeTypes.ELECTROLYZER_RECIPES, GTRecipeTypes.SIFTER_RECIPES, GTRecipeTypes.MACERATOR_RECIPES,
-                GTRecipeTypes.EXTRACTOR_RECIPES, GTLRecipeTypes.DEHYDRATOR_RECIPES};
+        return new GTRecipeType[]{
+                GTRecipeTypes.CENTRIFUGE_RECIPES, GTRecipeTypes.THERMAL_CENTRIFUGE_RECIPES,
+                GTRecipeTypes.ELECTROLYZER_RECIPES, GTRecipeTypes.SIFTER_RECIPES,
+                GTRecipeTypes.MACERATOR_RECIPES, GTRecipeTypes.EXTRACTOR_RECIPES,
+                GTLRecipeTypes.DEHYDRATOR_RECIPES, GTRecipeTypes.ELECTROMAGNETIC_SEPARATOR_RECIPES,
+                GTRecipeTypes.ORE_WASHER_RECIPES};
     }
 
     public static GTRecipeType[] mixingPlusRecipeTypes() {
-        return new GTRecipeType[]{GTRecipeTypes.CHEMICAL_RECIPES, GTRecipeTypes.MIXER_RECIPES,
-                GTRecipeTypes.CHEMICAL_BATH_RECIPES, GTRecipeTypes.ORE_WASHER_RECIPES};
+        return new GTRecipeType[]{
+                GTRecipeTypes.CHEMICAL_RECIPES, GTRecipeTypes.MIXER_RECIPES,
+                GTRecipeTypes.CHEMICAL_BATH_RECIPES, GTRecipeTypes.BREWING_RECIPES,
+                GTRecipeTypes.FERMENTING_RECIPES};
     }
 }

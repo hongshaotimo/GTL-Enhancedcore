@@ -27,7 +27,17 @@ import javax.imageio.ImageIO;
 
 /** Exercise the terrain, markers and travel plan used by the generator without a client or a game save. */
 final class WoodlandAlignmentRegression {
-    private static final String ID = "natural_woodland_v11";
+    private static final String ID = "natural_woodland_v13";
+    // Controller Y above the paving. These are measured from the bearing
+    // surface, including rigid feet that extend below the multiblock pattern.
+    private static final Map<String, Integer> FOUNDATION_HEIGHTS = Map.of(
+            "gtladditions:forge_of_the_antichrist", 2,
+            "gtladditions:arcanic_astrograph", 11,
+            "gtladditions:subspace_corridor_nexus_industrial_array", 23,
+            "gtl_enhancedcore:infinity_singularity_compressor", 15,
+            "gtladditions:space_scaling_instrument", 9,
+            "gtceu:crystalline_infinity", 31,
+            "gtceu:qft", 19);
     private final FileCampus campus = FileCampus.of(ID);
     private final PlotSettings settings = PlotSettings.fileCampus(ID).withMachineFrames(false);
     private final PlotSettings framed = settings.withMachineFrames(true);
@@ -38,7 +48,7 @@ final class WoodlandAlignmentRegression {
 
     /** JDK 21 + Gson only. No Forge, mod loading, game process or saved world is involved. */
     public static void main(String[] args) throws Exception {
-        Path output = Path.of(args.length == 0 ? "build/reports/woodland-v11.json" : args[0]);
+        Path output = Path.of(args.length == 0 ? "build/reports/woodland-v13.json" : args[0]);
         var report = run(output);
         report.put("pureJavaAssertions", CampusSceneRegression.run() + CampusPresetRegistryRegression.run()
                 + CampusPresetTranslationsRegression.run() + CampusMapImageRegression.run() + CampusMapTilesRegression.run()
@@ -62,7 +72,7 @@ final class WoodlandAlignmentRegression {
     private Map<String, Object> check(Path output) throws Exception {
         var definition = CampusPresetRegistry.get(ID);
         if (!CampusPresetRegistry.isAvailableForCreation(ID) || !campus.fitsHeight(framed)
-                || plan.bounds().depth() != width || width % 16 != 0 || !campus.authoritativeTerrain()
+                || plan.bounds().depth() != width || width != 5120 || !campus.authoritativeTerrain()
                 || campus.physicalSigns() || plan.workshops().size() != 4 || campus.sharedMachineCount() < 99)
             throw new AssertionError("Woodland dimensions, machine count or creation settings changed");
         var layoutRoot = read(definition.layoutResource());
@@ -90,19 +100,26 @@ final class WoodlandAlignmentRegression {
             machines.put(id, row);
             for (int i = 0; i < row.get("copies").getAsInt(); i++) seats.add(id + "#" + i);
             if (row.has("model")) models++;
-            if (row.has("tiers")) tiers.put(row.get("id").getAsString(), row.getAsJsonObject("tiers").size() - 1);
+            if (row.has("tiers")) {
+                var stages = row.getAsJsonObject("tiers");
+                for (int tier = 0; tier < stages.size(); tier++) {
+                    if (!stages.has(Integer.toString(tier))) throw new AssertionError("Missing tier " + id + " " + tier);
+                }
+                tiers.put(id, stages.size() - 1);
+            }
         }
         var nexus = machines.get("gtladditions:subspace_corridor_nexus_industrial_array");
         if (nexus == null || nexus.get("copies").getAsInt() != 1 || nexus.getAsJsonArray("modules").size() != 144
                 || machines.containsKey("gtladditions:light_hunter_space_station"))
             throw new AssertionError("Expected a single SubSpace Nexus with all 144 satellite seats");
-        if (machines.size() < 159 || seats.size() < 220 || models < 71
+        if (machines.size() < 159 || seats.size() < 220 || models < 99
                 || !tiers.entrySet().containsAll(Map.of("gtladditions:heart_of_the_cosmos", 3,
                 "gtladditions:exotic_chemical_complex", 3, "gtl_enhancedcore:nano_forge_series", 4,
                 "gtl_enhancedcore:me_ore_processing_center", 5,
                 "gtl_enhancedcore:fusion_reactor_series", 5, "gtl_enhancedcore:compressed_fusion_reactor_series", 5).entrySet()))
             throw new AssertionError("Model or upgrade envelopes missing " + tiers);
         var stages = new LinkedHashMap<String, Integer>();
+        var foundations = new LinkedHashMap<String, Integer>();
         for (int i = 0; i < layout.size(); i++) {
             var plot = campus.plots().get(i);
             var site = layout.get(i).getAsJsonObject();
@@ -111,7 +128,18 @@ final class WoodlandAlignmentRegression {
             entrance(plot, site, plan.targets().get(i));
             int lift = site.get("elevation").getAsInt();
             transform(plot, lift, site, machines.get(plot.id()));
+            if (FOUNDATION_HEIGHTS.containsKey(plot.id())) {
+                if (lift != 0 || plot.controllerY() != FOUNDATION_HEIGHTS.get(plot.id()))
+                    throw new AssertionError("Detached or buried foundation " + plot);
+                foundations.put(plot.id(), plot.controllerY());
+            }
             if (lift > 0) floating++;
+            if (plot.id().equals("gtceu:mage_assembler") && (lift != 0 || plot.width() < 69 || plot.depth() < 42)
+                    || plot.id().equals("gtladditions:lucid_etchdreamer")
+                    && (lift < 28 || plot.width() < 136 || plot.height() < 203 || plot.depth() < 213)
+                    || plot.id().equals("gtladditions:taixu_turbid_array")
+                    && !site.get("frontFacing").getAsString().equals("north"))
+                throw new AssertionError("Check updated controller, model and base alignment " + plot);
             marker(plot, lift, site, "");
             if (site.has("controllerMarkers")) for (var record : site.getAsJsonArray("controllerMarkers")) {
                 marker(plot, lift, record.getAsJsonObject(), plot.id() + "#" + (plot.slotIndex() + 1));
@@ -119,6 +147,7 @@ final class WoodlandAlignmentRegression {
             }
             reservation(plot, lift);
         }
+        if (!foundations.equals(FOUNDATION_HEIGHTS)) throw new AssertionError("Missing foundations " + foundations);
         if (!seats.isEmpty() || markers != campus.markers().size() || modules < 240 || floating == 0
                 || !stages.keySet().equals(java.util.Set.of("early","mid","late")))
             throw new AssertionError("Incomplete machine plan " + stages + " markers=" + markers);
@@ -129,7 +158,9 @@ final class WoodlandAlignmentRegression {
             if (!positions.add(p.controllerX() + "," + p.controllerY() + "," + p.controllerZ()))
                 throw new AssertionError("Overlapping marker " + p.id());
         }
-        double gap100 = gap(100), gap200 = gap(200);
+        double gap100 = gap(100), gap200 = gap(200), gap300 = gap(300);
+        if (gap100 < 200 || gap200 < 320 || gap300 < 500)
+            throw new AssertionError("Insufficient space between installations " + gap100 + ", " + gap200 + ", " + gap300);
         checkTargets();
         var report = new LinkedHashMap<String, Object>();
         report.put("preset", ID);
@@ -144,11 +175,13 @@ final class WoodlandAlignmentRegression {
         report.put("moduleMarkers", modules);
         report.put("reservedColumns", floors);
         report.put("elevatedSites", floating);
+        report.put("foundationControllerHeights", foundations);
         report.put("modelTypes", models);
         report.put("maximumTiers", tiers);
         report.put("clearApproachCells", lanes);
         report.put("minimumGap100", gap100);
         report.put("minimumGap200", gap200);
+        report.put("minimumGap300", gap300);
         report.put("pavedCellsReachableFromHub", connected());
         report.put("reachableTravelTargets", plan.targets().size());
         report.put("pondCells", ponds());

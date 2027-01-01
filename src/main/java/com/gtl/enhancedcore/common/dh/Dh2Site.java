@@ -41,7 +41,7 @@ public final class Dh2Site {
                 if(raw==null)return false;
                 try (var in=new GZIPInputStream(raw)) {
                     var sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[8192];for(int n;(n=in.read(b))!=-1;)sha.update(b,0,n);
-                    return HexFormat.of().formatHex(sha.digest()).equals("c99bbebb64f60af7359aa23b7f21ac23181fd743871f0345c5eee3c68630ca03");
+                    return HexFormat.of().formatHex(sha.digest()).equals("7bdfa67c11fe285b94eff985885b5986ce3e87223459e0b97df7d779a3c4e0e7");
                 }
             } catch(Exception e){return false;}
         }

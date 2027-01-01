@@ -28,14 +28,34 @@ import org.spongepowered.asm.mixin.Unique;
 @Mixin(targets = "org.gtlcore.gtlcore.api.gui.PatternPreviewWidget$MBPattern", remap = false)
 public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory, PreviewMaterialAccess {
     @Shadow @Final List<List<ItemStack>> parts;
-    @Shadow @Final Map<BlockPos, AEItemKey> materials;
+    @Shadow @Final @org.spongepowered.asm.mixin.Mutable Map<BlockPos, AEItemKey> materials;
     @Shadow @Final Map<BlockPos, TraceabilityPredicate> predicateMap;
     @Shadow @Final Map<BlockPos, BlockInfo> blockMap;
-    @Shadow @Final Set<BlockPos> moduleOnlyBlocks;
+    @Shadow @Final List<?> modules;
+    @Shadow @Final @org.spongepowered.asm.mixin.Mutable org.gtlcore.gtlcore.client.preview.PreviewHeight bounds;
     @Shadow @Final IMultiController controllerBase;
     @Unique private List<BlockPos> enhanced$chambers;
     @Unique private Map<TraceabilityPredicate, Set<AEItemKey>> enhanced$candidateCache;
     @Unique private Set<BlockPos> enhanced$replaceable;
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "<init>", at = @org.spongepowered.asm.mixin.injection.At(
+            value = "INVOKE", target = "Lorg/gtlcore/gtlcore/api/gui/PatternPreviewWidget;gatherBlockDrops(Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;Ljava/util/Map;Ljava/util/Map;)Ljava/util/Map;"), require = 1, allow = 1)
+    private Map<?, ?> enhanced$finishRows(TrackedDummyWorld world, Map<?, ?> blocks, Map<?, ?> nativeMaterials,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Map<?, ?>> original) {
+        var rows = com.gtl.enhancedcore.client.preview.PreviewPreparation.preparedRows(blocks);
+        if (rows == null) return original.call(world, blocks, nativeMaterials);
+        materials = rows.materials();
+        return rows.parts();
+    }
+
+    @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "<init>", at = @org.spongepowered.asm.mixin.injection.At(
+            value = "INVOKE", target = "Ljava/util/Map;forEach(Ljava/util/function/BiConsumer;)V"), require = 1, allow = 1)
+    private void enhanced$finishBounds(Map<?, ?> blocks, java.util.function.BiConsumer<?, ?> consumer,
+            com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+        var rows = com.gtl.enhancedcore.client.preview.PreviewPreparation.preparedRows(blocks);
+        if (rows == null) original.call(blocks, consumer);
+        else bounds = rows.bounds();
+    }
 
     @Override public Map<BlockPos, AEItemKey> enhanced$materials() {
         // Native gatherBlockDrops already populated this exact, host-only table before modules were added.
@@ -86,17 +106,16 @@ public abstract class PreviewPatternMemoryMixin implements PreviewPatternMemory,
         enhanced$replaceable = null;
         predicateMap.clear();
         blockMap.clear();
-        moduleOnlyBlocks.clear();
+        if (modules instanceof ArrayList<?> list) { list.clear(); list.trimToSize(); }
+        if (modules instanceof it.unimi.dsi.fastutil.objects.ObjectArrayList<?> list) { list.clear(); list.trim(); }
         // A stale JEI material handler can retain this MBPattern. Clearing its
         // entries alone leaves the large fastutil backing arrays allocated.
         if (parts instanceof ArrayList<?> list) list.trimToSize();
         if (predicateMap instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
         if (blockMap instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
         if (materials instanceof it.unimi.dsi.fastutil.objects.Object2ObjectOpenCustomHashMap<?, ?> map) map.trim();
-        if (moduleOnlyBlocks instanceof it.unimi.dsi.fastutil.objects.ObjectOpenCustomHashSet<?> set) set.trim();
         if (predicateMap instanceof Object2ObjectOpenHashMap<?, ?> map) map.trim();
         if (blockMap instanceof Object2ObjectOpenHashMap<?, ?> map) map.trim();
-        if (moduleOnlyBlocks instanceof ObjectOpenHashSet<?> set) set.trim();
         PreviewPatternMemory.releaseState(controllerBase.getMultiblockState());
     }
 }

@@ -33,6 +33,17 @@ public final class ShellBridge {
     private ShellBridge() {}
 
     public static synchronized void register() {
+        Culture1Snapshots.register();
+        Bagua2Snapshots.register();
+        NeutronAna2Snapshots.register();
+        Elevator22Snapshots.register();
+        Mixer1Snapshots.register();
+        Syphon1Snapshots.register();
+        Aep1Snapshots.register();
+        Spc21Snapshots.register();
+        Mass1Snapshots.register();
+        Stellar2Snapshots.register();
+        RiftSnapshots.register();ElementCopySnapshots.register();Scaling2Snapshots.register();Quantum2Snapshots.register();Macro3Snapshots.register();Dt3Snapshots.register();Te1Snapshots.register();
         if (!ENABLED || channel != null) return;
         channel = NetworkRegistry.newSimpleChannel(GTLEnhancedcore.id("shell_view"), () -> VERSION,
                 NetworkRegistry.acceptMissingOr(VERSION), NetworkRegistry.acceptMissingOr(VERSION));

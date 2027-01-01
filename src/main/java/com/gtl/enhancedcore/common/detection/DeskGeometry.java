@@ -3,6 +3,7 @@ package com.gtl.enhancedcore.common.detection;
 import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
 import com.gregtechceu.gtceu.api.pattern.*;
 import com.gtl.enhancedcore.common.builddesk.DeskAccess;
+import com.gtl.enhancedcore.common.structure.FormedFacing;
 import com.gtl.enhancedcore.mixin.gtlcore.TerminalDismantlePatternAccessor;
 import com.gtl.enhancedcore.mixin.performance.TerminalBuildPatternAccessor;
 import com.gtladd.gtladditions.api.machine.feature.IStructureTierMachine;
@@ -81,10 +82,22 @@ public final class DeskGeometry {
         controller = c;
         origin = c.self().getPos().immutable();
         level = (ServerLevel)c.self().getLevel();
-        front = c.self().getFrontFacing();
+        formed = c.isFormed();
         up = c.self().getUpwardsFacing();
         controllerFlip = c.self().isFlipped();
-        formed = c.isFormed();
+        // Keep an interrupted exchange on its own recorded axis, even after the first coil
+        // invalidated a directionless machine. Never reuse an old facing on a fresh build.
+        if (formed) {
+            front = FormedFacing.terminalMatch(c.self());
+            if (front == null) throw new IllegalArgumentException("Missing committed orientation");
+        } else if (prior != null && !c.self().hasFrontFacing()) {
+            front = Direction.byName(prior.getString("front"));
+            if (front == null || !front.getAxis().isHorizontal()) throw new IllegalArgumentException("Invalid saved front");
+        } else if (buildFlip != null) {
+            // Configured and ordinary terminal builds use the same QS-1 footing witnesses.
+            front = com.gtl.enhancedcore.common.structure.Syphon1Site.terminalFacing(c.self(), buildFlip);
+            if (front == null) throw new IllegalArgumentException("Unconfirmed build direction");
+        } else front = c.self().getFrontFacing();
         flip = formed || buildFlip == null ? controllerFlip : buildFlip;
         source = c.getPattern();
         tierTarget = CensusTierTarget.of(c);
@@ -137,7 +150,8 @@ public final class DeskGeometry {
             if (counts!=null && (!Arrays.equals(repetitions,counts)
                     || depth!=-context.getInt("gtlcore:matched_min_z"))) return false;
         }
-        return controller.self().getFrontFacing()==front && controller.self().getUpwardsFacing()==up
+        return ((!controller.isFormed() && !controller.self().hasFrontFacing())
+                || FormedFacing.terminalMatch(controller.self())==front) && controller.self().getUpwardsFacing()==up
                 && controller.self().isFlipped()==controllerFlip && (tierTarget == null ? controller.getPattern()==source
                 : controller instanceof IStructureTierMachine m && m.getStructureTierTrait()==tierTarget.trait()
                 && tierTarget.trait().getUnlockedTier()==tierTarget.unlocked()

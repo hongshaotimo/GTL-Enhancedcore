@@ -87,11 +87,23 @@ public final class PreviewGeometry {
         var runs = new Runs(blocks.length * height * depth);
         int total = 0, previous = -1, count = 0;
         BlockInfo last = null;
+        // Some sparse shapes fill every unoccupied row with the same array.
+        // Check the first row once, without retaining any shape in the cache.
+        BlockInfo[] emptyRow = blocks[0][0];
+        for (BlockInfo cell : emptyRow) {
+            if (cell != null) { emptyRow = null; break; }
+        }
         boolean visible = false;
         for (var slab : blocks) {
             if (slab == null || slab.length != height) return null;
             for (var row : slab) {
                 if (row == null || row.length != depth) return null;
+                // Only extend an existing null run. Keep the initial palette entry
+                // and every boundary after a non-null cell, including explicit air.
+                if (row == emptyRow && previous >= 0 && last == null) {
+                    total += depth;
+                    continue;
+                }
                 for (var info : row) {
                     if (total == 0 || info != last) {
                         // The staged scanner uses only the state for ordinary display blocks. Keep

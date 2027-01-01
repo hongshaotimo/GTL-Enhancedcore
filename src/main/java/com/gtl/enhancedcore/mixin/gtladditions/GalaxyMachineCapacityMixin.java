@@ -32,6 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
         "com.gtladd.gtladditions.common.machine.multiblock.controller.SkeletonShiftRiftEngine",
         "com.gtladd.gtladditions.common.machine.multiblock.controller.TaixuTurbidArray",
         "com.gtladd.gtladditions.common.machine.multiblock.controller.bs.BiosphereIIIModule",
+        "com.gtladd.gtladditions.common.machine.multiblock.controller.module.SuprachronalResonaticCircuitAssemblyModule",
         "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.CreateAggregation",
         "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.DoorOfCreate",
         "com.gtladd.gtladditions.common.machine.multiblock.controller.mutable.MutableFusionReactorMachine",

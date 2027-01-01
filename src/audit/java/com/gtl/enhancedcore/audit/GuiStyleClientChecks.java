@@ -1,8 +1,8 @@
 package com.gtl.enhancedcore.audit;
 
 import com.google.gson.GsonBuilder;
-import com.gtl.enhancedcore.client.config.ClientTooltipConfig;
-import com.gtl.enhancedcore.common.config.TooltipOverrides;
+import com.gtl.enhancedcore.client.plot.CampusPlanScreen;
+import com.gtl.enhancedcore.common.world.plot.PlotSettings;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -74,7 +74,6 @@ public final class GuiStyleClientChecks {
                 require(Files.isRegularFile(directory.resolve("gui-style.marker")), "Explicit GUI audit marker");
                 require(mc.level == null && mc.player == null && mc.getSingleplayerServer() == null, "Starts at title screen without a world");
                 Files.createDirectories(directory.resolve("screenshots"));
-                ClientTooltipConfig.initialize();
                 if (!Boolean.getBoolean("gtl.enhancedcore.guiStyleSkipConfig")) configurationScenes();
                 extensionScenes();
                 require(!scenes.isEmpty(), "At least one real production scene");
@@ -108,31 +107,27 @@ public final class GuiStyleClientChecks {
     private void configurationScenes() throws Exception {
         scenes.add(new Scene("config-home", () -> construct("EnhancedConfigScreen", new Class<?>[]{Screen.class}, (Object)null)));
         scenes.add(new Scene("config-files", () -> construct("ConfigFilesScreen", new Class<?>[]{Screen.class}, (Object)null)));
-        scenes.add(new Scene("tips-browser", () -> construct("ItemTipBrowser", new Class<?>[]{Screen.class}, (Object)null)));
-        scenes.add(new Scene("tips-empty-search", () -> {
-            var screen = construct("ItemTipBrowser", new Class<?>[]{Screen.class}, (Object)null);
-            field(screen.getClass(), "query").set(screen, "no_item_matches_this_query_20261102");
+        // The shipped config menu excludes TIPS. Exercise its current pages and a real
+        // searchable screen instead of constructing the retired ItemTipBrowser and pickers.
+        scenes.add(new Scene("config-copy-keys", () -> construct("CopyKeysScreen", new Class<?>[]{Screen.class}, (Object)null)));
+        for (int page = 0; page < 4; page++) {
+            int selected = page;
+            scenes.add(new Scene("config-sky-" + selected, () -> {
+                var screen = construct("SkyOptionsScreen", new Class<?>[]{Screen.class}, (Object)null);
+                field(screen.getClass(), "page").setInt(screen, selected);
+                return screen;
+            }, screen -> require(field(screen.getClass(), "page").getInt(screen) == selected,
+                    "Sky page survives screen initialization: " + selected)));
+        }
+        scenes.add(new Scene("campus-empty-search", () -> {
+            var screen = new CampusPlanScreen(null, PlotSettings.fileCampus("natural_woodland_v13"));
+            field(screen.getClass(), "searchText").set(screen, "no_item_matches_this_query_20261102");
             return screen;
         }, screen -> {
             var search = screen.children().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast).findFirst().orElseThrow();
             require(search.getValue().equals("no_item_matches_this_query_20261102"), "Search query survives screen initialization");
+            require(((List<?>)field(screen.getClass(), "searchMatches").get(screen)).isEmpty(), "No spurious search matches");
         }));
-        String item = ClientTooltipConfig.itemIds().stream().filter(id -> id.endsWith(":extreme_reactor")).findFirst()
-                .orElseGet(() -> ClientTooltipConfig.itemIds().getFirst());
-        scenes.add(new Scene("tips-item", () -> construct("ItemTipScreen", new Class<?>[]{Screen.class, String.class}, null, item)));
-        scenes.add(new Scene("tips-line-editor", () -> construct("TipLineScreen",
-                new Class<?>[]{Screen.class, TooltipOverrides.Line.class, Consumer.class}, null,
-                TooltipOverrides.Line.text("[白色]支持模式：[动态彩虹]组装机[关闭彩虹] · Assembler\n[灰色]文字预览 / Preview"),
-                (Consumer<TooltipOverrides.Line>)line -> {})));
-        scenes.add(new Scene("tips-color-picker", () -> {
-            var choiceClass = Class.forName("com.gtl.enhancedcore.client.config.TooltipColorButton$Choice");
-            var ctor = choiceClass.getDeclaredConstructor(String.class, boolean.class); ctor.setAccessible(true);
-            return construct("TooltipColorScreen", new Class<?>[]{Screen.class, choiceClass, Consumer.class}, null,
-                    ctor.newInstance("#146A78", false), (Consumer<Object>)choice -> {});
-        }));
-        scenes.add(new Scene("tips-font-picker", () -> construct("TooltipFontScreen",
-                new Class<?>[]{Screen.class, String.class, boolean.class, Consumer.class}, null, "minecraft:uniform", false,
-                (Consumer<String>)font -> {})));
         scenes.add(new Scene("tips-confirmation", () -> construct("ConfirmScreen",
                 new Class<?>[]{Consumer.class, Component.class, Component.class}, (Consumer<Boolean>)answer -> {},
                 Component.translatable("config.gtl_enhancedcore.mode_reset_title"), Component.translatable("config.gtl_enhancedcore.mode_reset_warning"))));

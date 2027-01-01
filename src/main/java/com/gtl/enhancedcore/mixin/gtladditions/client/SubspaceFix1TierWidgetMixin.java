@@ -111,10 +111,25 @@ public abstract class SubspaceFix1TierWidgetMixin {
     private void ec$materials(boolean defaults,CallbackInfoReturnable<List<List<GenericStack>>> cir){
         if(ec$view!=null)cir.setReturnValue(ec$view.ingredients(cir.getReturnValue(),materialReplacements));
     }
+    // Only enabled for the exact 3.6.10 SubSpace pair by SubspacePreviewGate.
+    // The 3.6.12 compile dependency no longer declares the three-argument overload.
+    @Unique
+    @SuppressWarnings("unchecked")
+    private List<GenericStack> ec$legacyOutputs() {
+        try {
+            var outputs = StructureTierPreview.class.getMethod("outputs",
+                    MultiblockMachineDefinition.class, StructureTierLayout.class, IntRange.class);
+            return (List<GenericStack>) outputs.invoke(StructureTierPreview.INSTANCE,
+                    controllerDefinition, ec$layout, gtladditions$shown);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Missing SubSpace 3.6.10 tier preview output API", e);
+        }
+    }
+
     @Inject(method="patternOutputs",at=@At("RETURN"),cancellable=true)
     private void ec$outputs(CallbackInfoReturnable<List<GenericStack>> cir){
         if(ec$view==null||!includeHost)return;
-        var outputs=new ArrayList<>(StructureTierPreview.INSTANCE.outputs(controllerDefinition,ec$layout,gtladditions$shown));
+        var outputs=new ArrayList<>(ec$legacyOutputs());
         if(!selectedModules.isEmpty())outputs.addAll(MultiblockPatternEncoding.outputs(controllerDefinition,false,selectedModules));
         cir.setReturnValue(outputs);
     }

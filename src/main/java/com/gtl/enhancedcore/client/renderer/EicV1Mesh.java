@@ -3,7 +3,6 @@ package com.gtl.enhancedcore.client.renderer;
 
 import com.google.gson.JsonParser;
 import com.gtl.enhancedcore.GTLEnhancedcore;
-import com.gtl.enhancedcore.common.structure.EicV1Structure;
 import com.gtl.enhancedcore.common.structure.PackedShm;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
@@ -21,6 +20,9 @@ import org.lwjgl.system.MemoryStack;
 /** The checked five-group SHM1, with the same bytes after the release build's SHP1 transport. */
 final class EicV1Mesh {
     static final String NAME = "electric_implosion_compressor_eicv1";
+    // The legacy clearance file is authored in the original 5/1/0 coordinate frame.
+    // EicV1Structure now describes the replacement EIC-2 layout.
+    private static final int ANCHOR_X = 5, ANCHOR_Y = 1, ANCHOR_Z = 0;
     private static final String PREFIX = "formed_metadata/" + NAME;
     private static final String AUTHORING_SHA = "b960e4ea799d4046891bd115dc2449e74df5e3bbad5b264ac7d34cea1d37479d";
     private static final int[] TRIANGLES = {6320, 1008, 1008, 576, 836};
@@ -78,8 +80,8 @@ final class EicV1Mesh {
                     "air envelope"), StandardCharsets.UTF_8)).getAsJsonObject();
             if (!AUTHORING_SHA.equals(json.get("geometry_sha").getAsString())) throw new IOException("EIC-V1 envelope mismatch");
             var a = json.getAsJsonArray("anchor_authoring");
-            if (a.get(0).getAsInt() != EicV1Structure.ANCHOR_X || a.get(1).getAsInt() != EicV1Structure.ANCHOR_Y
-                    || a.get(2).getAsInt() != EicV1Structure.ANCHOR_Z)
+            if (a.get(0).getAsInt() != ANCHOR_X || a.get(1).getAsInt() != ANCHOR_Y
+                    || a.get(2).getAsInt() != ANCHOR_Z)
                 throw new IOException("Incorrect EIC-V1 anchor");
             var cells = json.getAsJsonArray("safe_air_cells_authoring_xyz");
             if (cells.size() != 18) throw new IOException("Incorrect EIC-V1 swept-cell inventory");
@@ -89,8 +91,7 @@ final class EicV1Mesh {
                 var cell = cells.get(i).getAsJsonArray();
                 int x = cell.get(0).getAsInt(), y = cell.get(1).getAsInt(), z = cell.get(2).getAsInt();
                 if (x < 2 || x > 8 || y < 2 || y > 4 || z < 1 || z > 5
-                        || !seen.add(air[i] = new BlockPos(x - EicV1Structure.ANCHOR_X,
-                                y - EicV1Structure.ANCHOR_Y, z - EicV1Structure.ANCHOR_Z)))
+                        || !seen.add(air[i] = new BlockPos(x - ANCHOR_X, y - ANCHOR_Y, z - ANCHOR_Z)))
                     throw new IOException("Incorrect EIC-V1 chamber cell");
             }
         }

@@ -23,7 +23,7 @@ import org.objectweb.asm.tree.*;
 import org.objectweb.asm.tree.analysis.Analyzer;
 import org.objectweb.asm.tree.analysis.BasicVerifier;
 
-/** Executes the actual fix9 loops and pair dispatcher with registration-shaped machine fixtures. */
+/** Executes the selected and historical ExGTL loops and pair dispatcher with registration-shaped machine fixtures. */
 public final class AdvancedHatchExGtlRecipeCompatibilityRegression {
     private static int assertions;
     private static final Map<Object, String> MACHINES = new IdentityHashMap<>();
@@ -38,9 +38,9 @@ public final class AdvancedHatchExGtlRecipeCompatibilityRegression {
         assertions = 0;
         try (ZipFile zip = new ZipFile("libs/gtmadvancedhatch-0.1.10-fix2.jar")) {
             check(zip.getEntry(AdvancedHatchLaserRecipeCompatibility.EX_TARGET + ".class") == null,
-                    "Compile dependency fix2 has no ExGTLRecipes; optional pseudo target remains absent");
+                    "Historical fixture fix2 has no ExGTLRecipes; optional pseudo target remains absent");
         }
-        int total = assertions;
+        int total = assertions + run(UpstreamPreviewContractRegression.dependencyJar("compileOnly", "GTMAdvancedHatch-"));
         String mods = System.getenv("GTLE_AUDIT_MODS");
         if (mods != null && !mods.isBlank()) {
             Path runtime = Path.of(mods, "GTMAdvancedHatch-1.20.1-0.1.10 fix9.jar");

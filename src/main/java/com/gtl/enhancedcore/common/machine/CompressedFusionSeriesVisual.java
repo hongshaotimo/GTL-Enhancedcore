@@ -1,35 +1,37 @@
+// Reconstructed from the project’s 7.8.24 release (e6053e4b); see docs/核心源码恢复.md.
 package com.gtl.enhancedcore.common.machine;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
 
-/**
- * Common-only render contract. Server class loading must never reference client objects.
- * Implementations call track/untrack on the physical client from onLoad/onUnload.
- */
-public interface CompressedFusionSeriesVisual extends FittingMotion.Reactor {
-    /** Actual formed stage 1..5, never the immediately payable or merely unlocked stage. */
+public interface CompressedFusionSeriesVisual {
     int fusionVisualTier();
 
-    /** Latest accepted job tick, or MIN_VALUE when stopped, unformed or explicitly reset. */
     long fusionVisualPulse();
 
     static void track(CompressedFusionSeriesVisual visual) {
-        synchronized (Index.LIVE) { Index.LIVE.add(visual); }
+        synchronized (CompressedFusionSeriesVisual.Index.LIVE) {
+            CompressedFusionSeriesVisual.Index.LIVE.add(visual);
+        }
     }
 
     static void untrack(CompressedFusionSeriesVisual visual) {
-        synchronized (Index.LIVE) { Index.LIVE.remove(visual); }
+        synchronized (CompressedFusionSeriesVisual.Index.LIVE) {
+            CompressedFusionSeriesVisual.Index.LIVE.remove(visual);
+        }
     }
 
     static CompressedFusionSeriesVisual[] snapshot() {
-        synchronized (Index.LIVE) { return Index.LIVE.toArray(CompressedFusionSeriesVisual[]::new); }
+        synchronized (CompressedFusionSeriesVisual.Index.LIVE) {
+            return CompressedFusionSeriesVisual.Index.LIVE.toArray(CompressedFusionSeriesVisual[]::new);
+        }
     }
 
-    final class Index {
-        private Index() {}
+    public static final class Index {
         private static final Set<CompressedFusionSeriesVisual> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
+
+        private Index() {
+        }
     }
 }
-

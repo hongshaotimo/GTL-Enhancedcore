@@ -11,7 +11,6 @@ import org.objectweb.asm.tree.MethodNode;
 final class FtbQuestBookmarkRegression {
     private static final String LIB = "libs/ftb-library-forge-2001.2.13.jar";
     private static final String QUESTS = "libs/ftb-quests-forge-2001.4.22.jar";
-    private static final String JEI = "libs/jei-1.20.1-forge-15.49.0.191.jar";
     private static final String UI = "dev/ftb/mods/ftblibrary/ui/";
     private static final String INGREDIENT = "(L" + UI + "Widget;)Ljava/util/Optional;";
     private static int assertions;
@@ -45,15 +44,16 @@ final class FtbQuestBookmarkRegression {
                             && (m.access & Opcodes.ACC_PUBLIC) != 0),
                     "FTB " + type + " exposes Optional<PositionedIngredient> via Widget");
         }
-        ClassNode screenHelper = read(JEI, "mezz/jei/library/gui/helpers/ScreenHelper");
+        String jei = UpstreamPreviewContractRegression.dependencyJar("compileOnly", "jei-").toString();
+        ClassNode screenHelper = read(jei, "mezz/jei/library/gui/helpers/ScreenHelper");
         check(screenHelper.methods.stream().anyMatch(m -> calls(m,
                 "mezz/jei/api/gui/handlers/IGlobalGuiHandler", "getClickableIngredientUnderMouse") == 1),
                 "JEI queries global GUI ingredients through the standard factory API");
-        ClassNode bookmarks = read(JEI, "mezz/jei/gui/input/handlers/BookmarkInputHandler");
+        ClassNode bookmarks = read(jei, "mezz/jei/gui/input/handlers/BookmarkInputHandler");
         check(calls(method(bookmarks, "handleIngredientBookmark"),
                 "mezz/jei/gui/input/CombinedRecipeFocusSource", "getIngredientUnderMouse") == 1,
                 "JEI bookmarks resolve the same registered GUI focus source");
-        ClassNode input = read(JEI, "mezz/jei/gui/input/ClientInputHandler");
+        ClassNode input = read(jei, "mezz/jei/gui/input/ClientInputHandler");
         for (String phase : new String[]{"onKeyboardKeyPressedPre", "onKeyboardKeyPressedPost"}) {
             check(calls(method(input, phase), "mezz/jei/api/runtime/IScreenHelper", "getGuiProperties") == 1,
                     "JEI " + phase + " requires screen properties before routing bookmark input");

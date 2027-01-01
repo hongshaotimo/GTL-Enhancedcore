@@ -32,8 +32,11 @@ final class TerminalBuildCursor<T> {
         if (row != emptyRow) {
             int start = x;
             while (x < width) {
-                if (!ignored.test(row[x])) return row[x];
-                x++;
+                T cell = row[x];
+                if (!ignored.test(cell)) return cell;
+                // Only skip a run after its immutable pattern rule was rejected.
+                // A matching cell must stay pending until the caller advances it.
+                do { x++; } while (x < width && row[x] == cell);
             }
             if (start == 0) emptyRow = row;
         }

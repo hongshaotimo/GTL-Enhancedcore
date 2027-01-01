@@ -152,16 +152,21 @@ final class IntegratedFactoryRegression {
     private static void registration() throws Exception {
         String builder = source("common/registration/IntegratedFactoryRegistration.java");
         check(builder.contains(".pattern(IntegratedFactoryStructure::create)"), "joint factory uses UJF-2");
-        var types = new HashSet<String>();
+        var types = new ArrayList<String>();
         var matcher = Pattern.compile("(?:GTRecipeTypes|GTLRecipeTypes)\\.([A-Z_]+)").matcher(builder);
         int count = 0;
         while (matcher.find()) { types.add(matcher.group(1)); count++; }
-        check(count == 24 && types.equals(Set.of("BENDER_RECIPES", "COMPRESSOR_RECIPES", "FORGE_HAMMER_RECIPES",
+        check(count == 33 && types.subList(0, 24).equals(java.util.List.of("BENDER_RECIPES", "COMPRESSOR_RECIPES", "FORGE_HAMMER_RECIPES",
                 "CUTTER_RECIPES", "EXTRUDER_RECIPES", "LATHE_RECIPES", "WIREMILL_RECIPES", "FORMING_PRESS_RECIPES",
                 "POLARIZER_RECIPES", "LASER_ENGRAVER_RECIPES", "FLUID_SOLIDFICATION_RECIPES", "ASSEMBLER_RECIPES",
                 "CIRCUIT_ASSEMBLER_RECIPES", "CENTRIFUGE_RECIPES", "THERMAL_CENTRIFUGE_RECIPES", "ELECTROLYZER_RECIPES",
                 "SIFTER_RECIPES", "MACERATOR_RECIPES", "EXTRACTOR_RECIPES", "DEHYDRATOR_RECIPES", "CHEMICAL_RECIPES",
-                "MIXER_RECIPES", "CHEMICAL_BATH_RECIPES", "ORE_WASHER_RECIPES")), "exact union of four retired factories");
+                "MIXER_RECIPES", "CHEMICAL_BATH_RECIPES", "ORE_WASHER_RECIPES")),
+                "Preserve all 24 original factory indexes and their buffer names");
+        check(types.subList(24, 33).equals(java.util.List.of("ARC_FURNACE_RECIPES", "FLUID_HEATER_RECIPES",
+                        "LIGHTNING_PROCESSOR_RECIPES", "AUTOCLAVE_RECIPES", "PACKER_RECIPES", "CANNER_RECIPES",
+                        "ELECTROMAGNETIC_SEPARATOR_RECIPES", "BREWING_RECIPES", "FERMENTING_RECIPES")),
+                "Append the nine published recipes in order without shifting a persisted index");
         check(builder.contains("\"block/multi_functional_casing\"") && builder.contains("\"block/multiblock/processing_array\""),
                 "processing-plus textures retained");
         String mappings = source("common/event/RetiredFactoryMappings.java");

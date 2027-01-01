@@ -23,7 +23,7 @@ final class StructureUpgradeRegression {
         runGroup("super_particle_collider.json", "gtl-structure-upgrades-20261013",
                 Set.of("super_particle_collider"), Path.of("SchemTool/input"));
         runGroup("upgrades_20261013.json", "gtl-structure-upgrades-20261013-batch",
-                Set.of("wood_distillation", "pcb_factory", "a_mass_fabricator", "skeleton_shift_rift_engine"),
+                Set.of("wood_distillation", "pcb_factory", "a_mass_fabricator", "skeleton_shift_rift_engine", "element_copying"),
                 Path.of("SchemTool/input"));
         // 2026-10-14 用户要求：gravitation_shockburst 还原上游原结构（保留 IV 隔离等其它改动）。
         // 结构替换移除后，它由 NativeIsolationPatterns 的派生判定接管（上游几何 + 隔离材料仓）。
@@ -53,6 +53,18 @@ final class StructureUpgradeRegression {
         for (var entry : manifest.entrySet()) {
             String name = entry.getKey();
             var spec = entry.getValue().getAsJsonObject();
+            // EC-1P was added after this batch. Its archived samples have block IDs as keys,
+            // not an array in the 2026-10-13 export. Read that actual separate record unchanged.
+            com.google.gson.JsonObject ecSamples = null;
+            if (name.equals("element_copying")) {
+                var legacy = Files.readString(fixtures.resolve("element-copying-legacy.json")).replace("\r\n", "\n");
+                check(HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                                .digest(legacy.getBytes(StandardCharsets.UTF_8))).equals("915ba0782573d91087e1041fb110c053003b6399bc57c959ce8e82992171a7ee"),
+                        "EC-1P archived design observations");
+                ecSamples = JsonParser.parseString(legacy).getAsJsonObject().getAsJsonObject("predicates");
+                check(ecSamples.size() == 7 && spec.get("sourceRevision").getAsString().equals("EC-1P"),
+                        "All seven EC-1P predicate observations");
+            }
             var size = spec.getAsJsonArray("size");
             int w = size.get(0).getAsInt(), h = size.get(1).getAsInt(), d = size.get(2).getAsInt();
             var hash = MessageDigest.getInstance("SHA-256");
@@ -68,6 +80,12 @@ final class StructureUpgradeRegression {
                     check(row.length() == w, name + " width");
                     hash.update((row + "\n").getBytes(StandardCharsets.US_ASCII));
                     for (char c : row.toCharArray()) counts[c]++;
+                    if (name.equals("qft")) {
+                        for (int x = 0; x < w; x++) if (row.charAt(x) == '#')
+                            check(aisles[0] == 157 && (y == 10 || y == 13 || y == 16)
+                                            && Math.abs(x - 80) >= 3 && Math.abs(x - 80) <= 8,
+                                    "QF-2P has six banks of six marked ports");
+                    }
                     if (aisles[0] == coreZ && y == coreY)
                         check(row.charAt(coreX) == '@', name + " controller anchor");
                     if (name.equals("superconducting_electromagnetism") && aisles[0] == coreZ
@@ -84,6 +102,7 @@ final class StructureUpgradeRegression {
             check(aisles[0] == d, name + " depth");
             check(HexFormat.of().formatHex(hash.digest()).equals(spec.get("sha256").getAsString()), name + " payload hash");
             check(counts['@'] == 1 && counts['#'] == (name.equals("advanced_sps_crafting") ? 68
+                    : name.equals("qft") ? 36
                     : name.equals("antientropy_condensation_center") ? 30
                     : name.equals("skeleton_shift_rift_engine") ? 80
                     : name.equals("dimensionally_transcendent_chemical_plant") ? 58
@@ -109,8 +128,15 @@ final class StructureUpgradeRegression {
                     continue;
                 }
                 boolean found = false;
-                for (var old : original.getAsJsonObject(name).getAsJsonArray("predicates"))
-                    found |= old.getAsJsonObject().get("sample").equals(binding.get("sample"));
+                if (ecSamples != null) {
+                    String block = bindingEntry.getKey().equals("@") ? "gtceu:element_copying"
+                            : binding.get("block").getAsString();
+                    found = ecSamples.has(block)
+                            && ecSamples.getAsJsonObject(block).get("sample").equals(binding.get("sample"));
+                } else {
+                    for (var old : original.getAsJsonObject(name).getAsJsonArray("predicates"))
+                        found |= old.getAsJsonObject().get("sample").equals(binding.get("sample"));
+                }
                 check(found, name + " original predicate provenance");
                 check(!mode.equals("hatch") || bindingEntry.getKey().equals("#"), name + " hatch panel only");
             }
@@ -120,8 +146,9 @@ final class StructureUpgradeRegression {
                     .digest(Files.readAllBytes(spec.has("sourceSchematic") ? Path.of(spec.get("sourceSchematic").getAsString())
                             : sourceDirectory.resolve(name + ".schem"))))
                     .equals(spec.get("sourceSha256").getAsString()), name + " exact source schematic");
-            check((spec.get("namespace").getAsString() + ":" + name)
-                    .equals(original.getAsJsonObject(name).get("id").getAsString()), name + " exact registered namespace");
+            String id = spec.get("namespace").getAsString() + ":" + name;
+            check(ecSamples != null ? id.equals("gtceu:element_copying") && ecSamples.has(id)
+                    : id.equals(original.getAsJsonObject(name).get("id").getAsString()), name + " exact registered namespace");
         }
     }
 

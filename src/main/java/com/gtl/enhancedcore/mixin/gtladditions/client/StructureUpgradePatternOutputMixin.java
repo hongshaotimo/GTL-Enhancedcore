@@ -10,7 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(value = StructureUpgradeEntry.class, remap = false)
 public abstract class StructureUpgradePatternOutputMixin {
     @ModifyReturnValue(method = "patternOutput", at = @At("RETURN"), require = 1)
-    private ItemStack gtlEnhancedcore$markMaterialList(ItemStack output) {
-        return StructureUpgradePatternMarker.mark(output);
+    private ItemStack gtlEnhancedcore$markMaterialList(ItemStack original) {
+        var entry = (StructureUpgradeEntry)(Object)this;
+        return StructureUpgradePatternMarker.orderBook(entry.getMachine(), entry.getToTier());
     }
 }

@@ -116,7 +116,7 @@ public final class CompressedFusionSeriesPattern {
     private static Set<Block> allowedInputBlocks(int voltage) {
         var allowed = new HashSet<>(PartAbility.INPUT_ENERGY.getBlockRange(voltage, GTValues.MAX));
         allowed.addAll(PartAbility.INPUT_LASER.getBlockRange(voltage, GTValues.MAX));
-        return Set.copyOf(allowed);
+        return FusionGridSockets.withEquivalents(allowed);
     }
 
     // Read-only stage and energy preflight. Never mutate the ADD ledger or inspect an unloaded block.

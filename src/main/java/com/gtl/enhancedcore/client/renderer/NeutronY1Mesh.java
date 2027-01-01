@@ -64,9 +64,10 @@ final class NeutronY1Mesh {
 
     /** matrixUniform = glGetUniformLocation(shader.getId(), "Parts[0]"), queried after reload. */
     void draw(ShaderInstance shader, int matrixUniform, NeutronY1VisualState state,
-              float phase, float emissionGain, boolean effects) {
+              float partialTick, float emissionGain, boolean effects) {
         int h=state.height();
         if (h<4 || h>200 || matrixUniform<0) return;
+        float phase=effects ? state.phase(partialTick) : 0f;
         float work=effects ? state.work() : 0f;
         float gain=effects && Float.isFinite(emissionGain) ? Math.max(0f,emissionGain) : 0f;
         shader.safeGetUniform("Nva").set(state.energy(),state.charge(),work,phase);
@@ -95,4 +96,3 @@ final class NeutronY1Mesh {
         }
     }
 }
-

@@ -26,12 +26,16 @@ public final class PerformanceMixinPlugin implements IMixinConfigPlugin {
     private static final String GRID_HATCH_MIXIN = "com.gtl.enhancedcore.mixin.gtmadvancedhatch.GridEnergyRecipeInputMixin";
 
     @Override public void onLoad(String mixinPackage) {
+        if (com.gtl.enhancedcore.common.integration.SubspacePreviewGate.ACTIVE) {
+            com.bawnorton.mixinsquared.canceller.MixinCancellerRegistrar.register(new com.gtl.enhancedcore.common.integration.SubspacePreviewCanceller());
+        }
         MachineOverrideConfig.current();
         ClientThreadSettings.configureBackground();
     }
     @Override public String getRefMapperConfig() { return null; }
 
     @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.gtladditions.client.SubspaceFix1")) return com.gtl.enhancedcore.common.integration.SubspacePreviewGate.ACTIVE;
         if (mixinClassName.startsWith("com.gtl.enhancedcore.mixin.oculus.")) return hasClass(targetClassName);
         if (AllTheLeaksChunkTracking.MIXIN.equals(mixinClassName)
                 || mixinClassName.equals("com.gtl.enhancedcore.mixin.modernfix.ModFileScanDataCompactorMixin")

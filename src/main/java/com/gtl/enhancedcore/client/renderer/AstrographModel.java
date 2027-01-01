@@ -136,7 +136,7 @@ final class AstrographModel {
         GL14.glBlendEquation(GL14.GL_FUNC_ADD);
         RenderSystem.blendFunc(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA);
         for (int i = 0; i < count; i++) draw(meshes[sorted[i]]);
-        RenderSystem.blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
+        RenderSystem.blendFunc(GL11.GL_ONE, GL11.GL_ONE);
         for (int i = COUNT - 1; i >= end; i--) draw(meshes[sorted[i]]);
     }
 

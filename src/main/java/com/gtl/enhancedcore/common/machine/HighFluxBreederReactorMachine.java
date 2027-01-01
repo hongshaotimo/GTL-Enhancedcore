@@ -1,11 +1,10 @@
 package com.gtl.enhancedcore.common.machine;
 
-import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
+import com.gtl.enhancedcore.common.recipe.ThreadLimitedRecipeLogic;
 
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import com.gtl.enhancedcore.common.gui.TitledMultiblockUIWidget;
-import com.gtladd.gtladditions.api.machine.logic.GTLAddMultipleRecipesLogic;
 import com.gtladd.gtladditions.api.machine.multiblock.GTLAddWorkableElectricParallelHatchMultipleRecipesMachine;
 import com.lowdragmc.lowdraglib.gui.modular.ModularUI;
 import net.minecraft.world.entity.player.Player;
@@ -18,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
  *       <b>并行控制仓</b>提供（{@code getMaxParallel()} 取并行仓当前并行），与用户指定的
  *       「支持并行控制仓」一致；不使用本模组的 IV 超级总成隔离。</li>
  *   <li>跨配方线程固定 {@value #CROSS_RECIPE_THREADS} 条（用户指定），经
- *       {@link GTLAddMultipleRecipesLogic#getMultipleThreads()} 生效。
+ *       {@link ThreadLimitedRecipeLogic#getMultipleThreads()} 生效。
  *       总并行 = 并行仓并行 × 跨配方线程。</li>
  *   <li>配方类型为 GTLCore 的裂变反应堆（{@code GTLRecipeTypes.FISSION_REACTOR_RECIPES}），
  *       在注册端用 {@code .recipeTypes(...)} 声明。</li>
@@ -41,20 +40,18 @@ public final class HighFluxBreederReactorMachine extends GTLAddWorkableElectricP
     }
 
     /**
-     * 512 条跨配方线程为基础，并**叠加**线程修改仓（Ω 天球分歧引擎）的附加线程。
-     *
-     * <p>ADD 原实现 {@code getMultipleThreads() = 128 + getAdditionalThread()}，
-     * 本机按用户指定改为 512 基准；保持叠加语义（项目规则：Ω 只叠加、不覆盖）。
+     * Keep this distinct logic type so that the stellar independent engine does not also
+     * claim these orders. Check combined outputs before paying the batch at setup.
      */
-    private static final class FixedThreadRecipeLogic extends GTLAddMultipleRecipesLogic {
+    private static final class FixedThreadRecipeLogic extends ThreadLimitedRecipeLogic {
         private FixedThreadRecipeLogic(GTLAddWorkableElectricParallelHatchMultipleRecipesMachine machine) {
-            super(machine);
+            super(machine, () -> (int) Math.min(Integer.MAX_VALUE,
+                    (long) CROSS_RECIPE_THREADS + Math.max(0, machine.getAdditionalThread())));
         }
 
         @Override
-        public int getMultipleThreads() {
-            long total = (long) CROSS_RECIPE_THREADS + Math.max(0, getMachine().getAdditionalThread());
-            return ThreadHatches.add(getMachine(), (int) Math.max(1L, Math.min(Integer.MAX_VALUE, total)));
+        public void serverTick() {
+            tickAddEngine();
         }
     }
 

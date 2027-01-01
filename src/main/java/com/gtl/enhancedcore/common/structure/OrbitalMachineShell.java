@@ -2,8 +2,6 @@ package com.gtl.enhancedcore.common.structure;
 
 import com.gregtechceu.gtceu.api.machine.multiblock.MultiblockControllerMachine;
 import com.gtl.enhancedcore.GTLEnhancedcore;
-import com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine;
-import com.gregtechceu.gtceu.api.machine.trait.RecipeLogic;
 import net.minecraft.resources.ResourceLocation;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import net.minecraft.core.BlockPos;
@@ -80,19 +78,11 @@ public final class OrbitalMachineShell {
     public final Spec spec;
     private volatile Layout layout;
     public final Animation animation;
-    private final MovingShell moving;
 
     OrbitalMachineShell(MultiblockControllerMachine machine, Spec spec) {
         this.machine = machine;
         this.spec = spec;
         animation = new Animation(spec);
-        moving = switch (spec) {
-            case STRIPPER -> new MovingShell(MovingShell.Model.STRIPPER);
-            case FACTORY -> new MovingShell(MovingShell.Model.JOINT);
-            case FUSION -> new MovingShell(MovingShell.Model.FUSION);
-            case DRAGON -> new MovingShell(MovingShell.Model.DRAGON);
-            default -> null;
-        };
     }
     public Layout layout() { return layout; }
     public boolean factoryRunning() { return animation.factoryRunning(); }
@@ -197,13 +187,6 @@ public final class OrbitalMachineShell {
             layout = null; animation.reset();
             return;
         }
-        if (moving != null) {
-            var logic = spec != Spec.DRAGON && machine instanceof WorkableMultiblockMachine w ? w.getRecipeLogic() : null;
-            boolean enabled = logic != null && logic.isWorkingEnabled();
-            float pose = frame(enabled && logic.isWorking(), enabled && logic.getStatus() == RecipeLogic.Status.IDLE,
-                    machine.getLevel().getGameTime(), 0);
-            moving.update(Math.max(0, pose));
-        }
         var place = spec.placement(machine);
         if (layout != null && layout.placement.equals(place)) return;
         var pages = spec.geometry();
@@ -225,7 +208,6 @@ public final class OrbitalMachineShell {
         if (box.getXsize()>32 || box.getYsize()>32 || box.getZsize()>32) return true;
         long a=l.placement.localCell(BlockPos.containing(box.minX,box.minY,box.minZ));
         long b=l.placement.localCell(BlockPos.containing(box.maxX,box.maxY,box.maxZ));
-        if (moving != null && moving.overlaps(a, b)) return true;
         for (int x=Math.min(BlockPos.getX(a),BlockPos.getX(b))>>3; x<=Math.max(BlockPos.getX(a),BlockPos.getX(b))>>3; x++)
             for (int y=Math.min(BlockPos.getY(a),BlockPos.getY(b))>>3; y<=Math.max(BlockPos.getY(a),BlockPos.getY(b))>>3; y++)
                 for (int z=Math.min(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z<=Math.max(BlockPos.getZ(a),BlockPos.getZ(b))>>3; z++)
@@ -239,8 +221,7 @@ public final class OrbitalMachineShell {
         long cell = l.placement.localCell(pos);
         int x=BlockPos.getX(cell),y=BlockPos.getY(cell),z=BlockPos.getZ(cell);
         byte[] page=l.pages.get(key(x>>3,y>>3,z>>3));
-        int fixed = page == null ? 0 : page[((x&7)<<6)|((y&7)<<3)|(z&7)] & 255;
-        return l.masks[moving == null ? fixed : moving.merge(fixed, x, y, z)];
+        return page==null ? 0 : l.masks[page[((x&7)<<6)|((y&7)<<3)|(z&7)]&255];
     }
 
     private static int key(int x,int y,int z) { return (x&255)<<16 | (y&255)<<8 | z&255; }

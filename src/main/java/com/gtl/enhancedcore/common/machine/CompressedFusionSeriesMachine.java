@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.machine;
 
+import com.gtl.enhancedcore.common.structure.SeriesUpgradeGate;
 import com.gregtechceu.gtceu.api.GTValues;
 import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
@@ -40,27 +41,11 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
                             FusionDirectBudget.itemCosts(true, stage),
                             List.of(new PreviousStage(stage - 1)))).toList());
 
-    @Persisted
-    @DescSynced
+    @Persisted @DescSynced
     private final StructureTierTrait tiers;
     private int energyInputs;
     private boolean operational;
-    // GTLAdd's trait is not a child of this block entity's LDLib description storage.
-    // Publish only the assembled geometry tier. Payment and unlock data stay server-owned.
-    @DescSynced private int visibleTier;
     @DescSynced private long pulse = Long.MIN_VALUE;
-    @DescSynced private double rotorShift, rotorLoad;
-
-    @Override public FittingMotion.Rotor rotor(long tick, float partial) {
-        return FittingMotion.rotor(true, tick, partial, pulse, rotorShift, rotorLoad);
-    }
-
-    private void advanceRotor(long now, boolean driving) {
-        var pose = rotor(now, 0);
-        rotorShift = pose.shift();
-        rotorLoad = driving ? pose.load() : 0;
-        pulse = driving ? now : Long.MIN_VALUE;
-    }
 
     public CompressedFusionSeriesMachine(IMachineBlockEntity holder) {
         // The native compressed subclass uses the aggregate overclock voltage at every level,
@@ -77,12 +62,18 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
     @Override public TierRequirement tierRequirement(int stage) { return SPEC.requirement(stage); }
 
     private record PreviousStage(int stage) implements TierCondition {
-        @Override public boolean test(IStructureTierMachine machine) {
-            return machine instanceof CompressedFusionSeriesMachine series && series.isFormed()
-                    && series.tiers.getStructureTier() == stage && !series.getRecipeLogic().isActive();
+        @Override public boolean test(IStructureTierMachine target) {
+            return target instanceof CompressedFusionSeriesMachine machine && SeriesUpgradeGate.state(machine, stage) == null;
         }
 
-        @Override public Component describe(IStructureTierMachine machine) { return describeRequirement(); }
+        @Override public Component describe(IStructureTierMachine target) {
+            if (target instanceof CompressedFusionSeriesMachine machine) {
+                Component issue = SeriesUpgradeGate.state(machine, stage);
+                return issue != null ? issue : SeriesUpgradeGate.message("ready", stage);
+            }
+            return describeRequirement();
+        }
+
         @Override public Component describeRequirement() {
             return Component.translatable("gui.gtl_enhancedcore.compressed_fusion_series.previous", stage,
                     GTValues.VN[GTValues.LuV + stage - 1]);
@@ -123,14 +114,22 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
         // Recover *exactly* the number of EU handlers admitted by GT, not a guessed hatch count.
         // The parent's EnergyContainerList has no public accessor for the underlying list.
         energyInputs = Math.toIntExact(energyContainer.getEnergyCapacity() / calculateEnergyStorageFactor(parentTier, 1));
+        inputEnergyContainers = FusionGridIntake.wrap(inputEnergyContainers);
         tiers.onStructureFormed(); // performs GTLAdd's own contiguous scan and invokes refreshActiveTier
-        visibleTier = activeStage(); // also covers a reloaded structure with no tier transition
+    }
+
+    @Override protected void updatePreHeatSubscription() {
+        if (inputEnergyContainers instanceof FusionGridIntake && isFormed()
+                && energyContainer.getEnergyStored() < energyContainer.getEnergyCapacity()) {
+            preHeatSubs = subscribeServerTick(preHeatSubs, this::updateHeat);
+            return;
+        }
+        super.updatePreHeatSubscription();
     }
 
     private void refreshActiveTier() {
         if (!(getLevel() instanceof ServerLevel)) return;
         int stage = activeStage();
-        visibleTier = stage;
         // As on native compressed reactors, zero energy handlers is a valid shape; the
         // inherited zero heat capacity prevents recipes with a positive startup cost.
         operational = stage > 0 && isFormed()
@@ -143,25 +142,20 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
         updatePreHeatSubscription();
         getRecipeLogic().markLastRecipeDirty();
         pulse = Long.MIN_VALUE;
-        rotorShift = rotorLoad = 0;
         onChanged();
     }
 
     @Override public void onStructureInvalid() {
-        visibleTier = 0;
         operational = false;
         energyInputs = 0;
         pulse = Long.MIN_VALUE;
-        rotorShift = rotorLoad = 0;
         tiers.onStructureInvalid();
         super.onStructureInvalid(); // GT resets the job, heat, stored EU, listeners and subscriptions
     }
 
     @Override public void onMachineRemoved() {
-        visibleTier = 0;
         operational = false;
         pulse = Long.MIN_VALUE;
-        rotorShift = rotorLoad = 0;
         tiers.onMachineRemoved();
     }
 
@@ -185,10 +179,9 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
     }
 
     private Component blocked() {
-        if (!(getLevel() instanceof ServerLevel server) || !server.getServer().isSameThread()
-                || !operational()) return Component.translatable("gtladditions.structure_tier.not_formed");
-        if (getRecipeLogic().isActive()) return Component.translatable("gui.gtl_enhancedcore.compressed_fusion_series.busy");
-        return null;
+        if (!(getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread() || !operational())
+            return Component.translatable("gtladditions.structure_tier.not_formed");
+        return SeriesUpgradeGate.idle(getRecipeLogic());
     }
 
     /** Called by the narrowly scoped guard before native unlock consumes anything. */
@@ -236,21 +229,17 @@ public final class CompressedFusionSeriesMachine extends FusionReactorMachine
         boolean accepted = super.onWorking();
         if (accepted && getRecipeLogic().isWorking() && getLevel() instanceof ServerLevel level) {
             long now = level.getGameTime();
-            if (pulse == Long.MIN_VALUE || now < pulse || now - pulse >= 4L) advanceRotor(now, true);
+            if (pulse == Long.MIN_VALUE || now < pulse || now - pulse >= 4L) pulse = now;
         }
         return accepted;
     }
 
     @Override public void setWorkingEnabled(boolean enabled) {
         super.setWorkingEnabled(enabled);
-        if (!enabled && pulse != Long.MIN_VALUE && getLevel() instanceof ServerLevel level)
-            advanceRotor(level.getGameTime(), false);
+        if (!enabled) pulse = Long.MIN_VALUE;
     }
 
-    @Override public int fusionVisualTier() {
-        if (!isFormed()) return 0;
-        return isRemote() ? visibleTier : activeStage();
-    }
+    @Override public int fusionVisualTier() { return isFormed() ? activeStage() : 0; }
     @Override public long fusionVisualPulse() {
         return fusionVisualTier() == 0 || !getRecipeLogic().isWorkingEnabled() ? Long.MIN_VALUE : pulse;
     }

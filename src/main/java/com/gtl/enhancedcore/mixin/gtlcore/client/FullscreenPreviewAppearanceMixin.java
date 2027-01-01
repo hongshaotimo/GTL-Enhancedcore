@@ -16,6 +16,13 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public abstract class FullscreenPreviewAppearanceMixin {
     @Shadow @Final private PreviewControls controls;
 
+    @org.spongepowered.asm.mixin.injection.Inject(method = "m_88315_(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
+            at = @At("HEAD"), require = 1, allow = 1)
+    private void enhanced$advanceVisiblePage(GuiGraphics graphics, int x, int y, float partial,
+            org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+        com.gtl.enhancedcore.client.preview.PreviewPreparation.advanceFullscreen(controls.widget());
+    }
+
     @Redirect(method = "m_88315_(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
             at = @At(value = "INVOKE", target =
                     "Lcom/lowdragmc/lowdraglib/gui/texture/ResourceBorderTexture;draw(Lnet/minecraft/client/gui/GuiGraphics;IIFFII)V"),

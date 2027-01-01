@@ -1,6 +1,7 @@
 package com.gtl.enhancedcore;
 
 import com.gtl.enhancedcore.common.machine.StarCoreStripperMachine;
+import com.gtl.enhancedcore.common.machine.hatch.ThreadHatches;
 import com.gtl.enhancedcore.common.recipe.EquipmentRecipeCatalog;
 import com.gtl.enhancedcore.common.structure.StructureData;
 import com.gtl.enhancedcore.common.util.TooltipPolicy;
@@ -13,7 +14,7 @@ import java.util.HexFormat;
 import java.util.Set;
 import java.util.regex.Pattern;
 
-/** Supplied geometry, UHV acquisition, port limits and shared scheduling at the requested 128 threads. */
+/** Supplied geometry, UHV acquisition, port limits and shared scheduling with 128 base threads. */
 public final class StarCoreStripperRegression {
     private static final Path JAVA = Path.of("src/main/java/com/gtl/enhancedcore");
     private static int assertions;
@@ -138,24 +139,34 @@ public final class StarCoreStripperRegression {
         check(!source("common/recipe/iv/IvBuffers.java").contains("\"gtl_enhancedcore:star_core_stripper\""),
                 "The star core is not an isolated-order controller");
         String machine = source("common/machine/StarCoreStripperMachine.java");
-        // The ADD engine keeps its fixed thread count and original processing rates.
+        // The released ADD logic applies the live hatch grant to the 128-thread base.
         check(machine.contains("extends GTLAddWorkableElectricParallelHatchMultipleRecipesMachine")
-                        && machine.contains("return CROSS_RECIPE_THREADS;")
+                        && machine.contains("return ThreadHatches.add(getMachine(), CROSS_RECIPE_THREADS);")
                         && machine.contains("extends GTLAddMultipleRecipesLogic")
                         && machine.contains("logic.setReduction(ENERGY_MULTIPLIER,")
                         && machine.contains("DURATION_MULTIPLIER);"),
-                "The ADD engine keeps fixed cross-recipe threads and upstream processing rates");
+                "The ADD engine reads the current hatch grant and preserves upstream processing rates");
         check(StarCoreStripperMachine.ENERGY_MULTIPLIER == 256.0
                         && StarCoreStripperMachine.DURATION_MULTIPLIER == 0.25,
                 "The upgrade preserves the original collector's energy and duration rates");
         check(StarCoreStripperMachine.CROSS_RECIPE_THREADS == 128,
-                "The fixed cross-recipe thread count stays 128");
+                "The base cross-recipe thread count stays 128");
     }
 
     private static void scheduling() {
         check(sourceUnchecked("common/machine/StarCoreStripperMachine.java")
                         .contains("public int getMultipleThreads()"),
                 "The ADD logic owns the cross-recipe thread limit");
+        int base = StarCoreStripperMachine.CROSS_RECIPE_THREADS;
+        check(ThreadHatches.add((ThreadHatches.Controller) () -> null, base) == 128,
+                "An absent hatch preserves all 128 base threads");
+        int[] grant = {16};
+        ThreadHatches.Controller controller = () -> () -> grant[0];
+        check(ThreadHatches.add(controller, base) == 144, "Apply the live grant once");
+        grant[0] = -1;
+        check(ThreadHatches.add(controller, base) == 128, "A withdrawn grant cannot reduce the base");
+        grant[0] = Integer.MAX_VALUE;
+        check(ThreadHatches.add(controller, base) == Integer.MAX_VALUE, "Thread grants must not overflow");
     }
 
     private static String sourceUnchecked(String relative) {

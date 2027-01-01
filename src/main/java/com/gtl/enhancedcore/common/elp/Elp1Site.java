@@ -39,7 +39,7 @@ public final class Elp1Site {
                 if(raw==null)return false;
                 try (var in=new GZIPInputStream(raw)) {
                     var sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[8192];for(int n;(n=in.read(b))!=-1;)sha.update(b,0,n);
-                    return HexFormat.of().formatHex(sha.digest()).equals("8b7abd3d005cc0befdd009b91a8ee726d70958eb857f7c8c00af78bad3aaebcd");
+                    return HexFormat.of().formatHex(sha.digest()).equals("1abcd68a978120eb0e6779fc27918e02dfaf427cf3da199b2fe9e603d64563fa");
                 }
             } catch(Exception e){return false;}
         }

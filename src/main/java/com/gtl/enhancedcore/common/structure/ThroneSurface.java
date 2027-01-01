@@ -2,7 +2,6 @@ package com.gtl.enhancedcore.common.structure;
 
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import java.io.IOException;
-import java.io.DataInputStream;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
@@ -14,11 +13,7 @@ public final class ThroneSurface {
     public final int cells, halves;
     private static int key(int x,int y,int z) { return (x&255)<<16 | (y&255)<<8 | z&255; }
     ThroneSurface(String name) throws IOException {
-        this(name, ThroneRig.open("/data/gtl_enhancedcore/collision/"+name+".bin.gz"), true);
-    }
-    // FCT1 embeds multiple independent CTV1 volumes in the same gzip stream.
-    ThroneSurface(String name, DataInputStream in, boolean standalone) throws IOException {
-        try {
+        try (var in = ThroneRig.open("/data/gtl_enhancedcore/collision/"+name+".bin.gz")) {
             if (in.readInt()!=0x43545631) throw new IOException("CTV1: "+name);
             int n = in.readUnsignedShort(), total = 0, bits = 0;
             if (n == 0) throw new IOException("empty volume: "+name);
@@ -36,11 +31,9 @@ public final class ThroneSurface {
                     ++total; bits += Integer.bitCount(mask);
                 }
             }
-            if (total==0 || standalone && in.read()!=-1) throw new IOException("CTV1 inventory: "+name);
+            if (total==0 || in.read()!=-1) throw new IOException("CTV1 inventory: "+name);
             low.sub(.5f,.5f,.5f); high.add(.5f,.5f,.5f);
             cells = total; halves = bits;
-        } finally {
-            if (standalone) in.close();
         }
     }
     public int mask(int x,int y,int z) {

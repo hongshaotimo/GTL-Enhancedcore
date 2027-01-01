@@ -32,7 +32,8 @@ public final class CheckPackedModels {
                 if (!entry.getName().startsWith(PREFIX)) continue;
                 String name = entry.getName().substring(PREFIX.length());
                 if (!name.endsWith(".bin.gz") && !name.equals("create_aggregation.cal.gz")) continue;
-                if (!name.matches("[a-z0-9_]+\\.(?:bin|cal)\\.gz")) throw new IOException("Bad model path");
+                if (!name.matches("[a-z0-9_]+\\.(?:bin|cal)\\.gz") && !name.equals("large_gas_collector.far.bin.gz"))
+                    throw new IOException("Bad model path");
                 try (var original = Files.newInputStream(source.resolve(name))) {
                     byte[] expected = read(new GZIPInputStream(original, 32768));
                     byte[] actual = read(PackedShm.openForUpload(zip.getInputStream(entry)));

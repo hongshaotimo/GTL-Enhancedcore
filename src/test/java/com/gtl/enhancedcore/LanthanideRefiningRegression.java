@@ -45,14 +45,18 @@ public final class LanthanideRefiningRegression {
         }
         var counts = new HashMap<Character, Integer>();
         int[] aisles = {0};
+        var payload = java.security.MessageDigest.getInstance("SHA-256");
+        payload.update("57 47 71\n".getBytes(java.nio.charset.StandardCharsets.US_ASCII));
         try (var input = Files.newInputStream(Path.of(
                 "src/main/resources/data/gtl_enhancedcore/structures/lanthanide_refining_hub.pattern.gz"))) {
             var structure = StructureData.read(input);
             structure.forEachAisle(rows -> {
-                check(rows.length == 45, "Every aisle retains its supplied height");
+                check(rows.length == 47, "LH-1 preserves all 47 rows in each aisle");
+                if (aisles[0] == 69) check(rows[7].charAt(28) == 'C', "LH-1 controller faces the supplied panel");
                 aisles[0]++;
                 for (String row : rows) {
                     check(row.length() == 57, "Every row retains its supplied width");
+                    payload.update((row + "\n").getBytes(java.nio.charset.StandardCharsets.US_ASCII));
                     row.chars().forEach(c -> counts.merge((char)c, 1, Integer::sum));
                 }
             });
@@ -60,6 +64,14 @@ public final class LanthanideRefiningRegression {
         check(aisles[0] == 71, "The supplied blueprint keeps its depth");
         check(counts.getOrDefault('C', 0) == 1 && counts.getOrDefault('X', 0) == 64,
                 "Exactly one controller and all 64 marked hatch cells remain");
+        // The reviewed LH-1 manifest distinguishes the raw runtime rows from the earlier source digest.
+        var spec = JsonParser.parseString(Files.readString(Path.of(
+                "src/main/resources/data/gtl_enhancedcore/structures/lanthanide_refining_hub.json"))).getAsJsonObject();
+        String digest = java.util.HexFormat.of().formatHex(payload.digest());
+        check(digest.equals("6e2aaf8e70459a4326fd95aa95d2935d482317ffe0e630ae6a4af3498f1d1f8c")
+                        && digest.equals(spec.get("rawPatternSha256").getAsString())
+                        && spec.get("sourceRevision").getAsString().equals("LH-1"),
+                "LH-1 preserves the published geometry and exact hatch locations");
         var page = TooltipPolicy.page("lanthanide_refining_hub");
         check(page.details().isEmpty() && page.summary().contains(
                         "tooltip.gtl_enhancedcore.lanthanide_refining_hub.hatches"),

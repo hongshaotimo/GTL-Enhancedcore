@@ -16,7 +16,7 @@ public interface StructurePanelPartRenderer extends IPartRenderer {
                                               RandomSource random, Direction modelSide, ModelState rotation) {
         for (var controller : part.getControllers()) {
             if (!controller.isFormed()) continue;
-            var casing = StructurePanelAppearance.hatchPanel(controller.self().getDefinition().getId());
+            var casing = StructurePanelAppearance.hatchPanel(controller, part);
             if (casing != null) return StructurePanelRenderer.render(quads, casing, part.self(), side, random);
             break;
         }

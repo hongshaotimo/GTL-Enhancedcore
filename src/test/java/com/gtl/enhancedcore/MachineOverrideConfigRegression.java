@@ -54,16 +54,17 @@ final class MachineOverrideConfigRegression {
 
     private static void selection(Settings settings) throws Exception {
         Set<String> structures = Set.of("gtceu.GtlMegastructurePatternMixin",
-                "gtceu.DraconicVolumeLifecycleMixin", "gtceu.LucidEtchdreamerPreviewMixin",
+                "gtceu.LucidEtchdreamerPreviewMixin",
                 "gtladditions.AntientropyBlueprintStructureMixin", "gtlcore.client.LucidSparsePreviewShapeMixin",
                 "gtladditions.client.AntientropyBlueprintRenderMixin", "gtceu.client.DraconicCollapseLifecycleMixin",
                 "gtladditions.DoorOfCreatePassageMixin", "mc.GateTeleportAccessor",
                 "gtladditions.MeridianClockMixin", "gtladditions.AstrographClockMixin", "gtladditions.client.AstrographNativeRendererMixin",
                 "gtlcore.client.EyeOfHarmonyEffectAnchorMixin",
-                "gtceu.client.UhvMachineBoundsMixin", "gtceu.client.UhvMachineRegistrationMixin",
-                "gtceu.client.UhvMachineTesrMixin",
                 "gtlcore.client.CelestialEffectViewDistanceMixin");
         Set<String> shared = Set.of(
+                // These hooks also serve our own machines with replacement disabled.
+                "gtceu.DraconicVolumeLifecycleMixin", "gtceu.client.UhvMachineBoundsMixin",
+                "gtceu.client.UhvMachineRegistrationMixin", "gtceu.client.UhvMachineTesrMixin",
                 "worldedit.BlockStateTransitionsMixin", "alltheleaks.ChunkUnloadTrackingMixin",
                 "AstralFlightMovementMixin", "gtceu.AssemblyManagerMachineLoadMixin",
                 "gtlcore.AssemblyManagerBufferIndexMixin", "gtlcore.AeAccumulatorExactMixin",
@@ -164,6 +165,22 @@ final class MachineOverrideConfigRegression {
                         && !config.getAsJsonArray("mixins").contains(zoom)
                         && (!config.has("server") || !config.getAsJsonArray("server").contains(zoom)),
                 "Biome zoom optimization is confined to the physical client");
+        // 7.8.24 (jar e6053e4b): independent shouldApply results for (structure, enhancement)
+        // 00, 01, 10, 11, plus physical side and name. Pin the LF text even on CRLF checkouts.
+        var lines = Files.readAllLines(Path.of("src/test/resources/machine-mixins-7.8.24.tsv"));
+        var digest = java.security.MessageDigest.getInstance("SHA-256")
+                .digest((String.join("\n", lines) + "\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        check(java.util.HexFormat.of().formatHex(digest).equals(
+                "732741f9c89d326a1e585a8c1d21152c49bc4543473fcb9c30aed94d774c3257"),
+                "Unchanged release switch matrix");
+        var masks = new java.util.HashMap<String, String>();
+        for (String row : lines) {
+            String[] fields = row.split("\t");
+            check(fields.length == 3 && fields[0].matches("[01]{4}")
+                            && masks.put(fields[1] + ":" + fields[2], fields[0]) == null,
+                    "Unique release entry: " + row);
+        }
+        int column = (settings.replaceOriginalStructures() ? 2 : 0) + (settings.enhanceOriginalMachines() ? 1 : 0);
         Set<String> registered = new java.util.HashSet<>();
         for (String section : new String[]{"mixins", "client"}) {
             for (var entry : config.getAsJsonArray(section)) {
@@ -193,14 +210,18 @@ final class MachineOverrideConfigRegression {
                         || name.equals("gtlcore.IvTransfiniteCraftingMixin") || name.equals("gtlcore.IvSmartDispatchMixin")
                         || name.equals("gtlcore.PatternBufferTerminalNameMixin")
                         || name.equals("gtlcore.SuperBufferNamePersistenceMixin");
-                boolean expected = name.equals("gtceu.GtlMegastructurePatternMixin")
-                        ? settings.replaceOriginalStructures() || settings.enhanceOriginalMachines()
-                        : structures.contains(name) ? settings.replaceOriginalStructures()
-                        : retained || settings.enhanceOriginalMachines();
+                String mask = masks.remove(section + ":" + name);
+                check(mask != null, "Unreviewed Mixin or physical side: " + section + ":" + name);
+                if (name.equals("gtceu.GtlMegastructurePatternMixin") || name.equals("gtceu.AssemblyLinePatternBufferMixin"))
+                    check(mask.equals("0111"), "Both switches independently require " + name);
+                else if (structures.contains(name)) check(mask.equals("0011"), "Structure hook: " + name);
+                else if (retained) check(mask.equals("1111"), "Shared hook: " + name);
+                boolean expected = mask.charAt(column) == '1';
                 check(ForeignMachineMixinPolicy.shouldApply(settings, "com.gtl.enhancedcore.mixin." + name) == expected,
                         "Mixin feature boundary: " + name + " / " + settings);
             }
         }
+        check(masks.isEmpty(), "Missing released Mixins: " + masks.keySet());
         for (String name : structures) {
             check(registered.contains(name), "Missing structure Mixin: " + name);
         }

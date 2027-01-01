@@ -56,7 +56,8 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
 
     public synchronized void ensureLoaded() {
         if (delegate != null) return;
-        if (org.gtlcore.gtlcore.client.preview.PreviewSettings.enabled()) {
+        // Height variants must stay bounded even when optional mesh acceleration is disabled.
+        if (org.gtlcore.gtlcore.client.preview.PreviewSettings.enabled() || NeutronHeightPages.supports(definition)) {
             PreviewPreparation.begin(this, definition);
             return;
         }
@@ -83,7 +84,7 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
 
     @Override
     public void drawInBackground(net.minecraft.client.gui.GuiGraphics graphics, int mouseX, int mouseY, float partialTicks) {
-        PreviewPreparation.advance(this, PreviewPreparation.FRAME_BUDGET_NANOS);
+        PreviewPreparation.advanceCompact(this, PreviewPreparation.FRAME_BUDGET_NANOS);
         super.drawInBackground(graphics, mouseX, mouseY, partialTicks);
         if (delegate == null) {
             String key = PreviewPreparation.failed(this) ? "gtl_enhancedcore.jei.preview_failed"
@@ -176,10 +177,13 @@ public final class LazyMultiblockPreviewWidget extends WidgetGroup {
             for (MultiblockShapeInfo shape : shapes) {
                 if (shape == null) continue;
                 BlockInfo[][][] blocks = shape.getBlocks();
+                BlockInfo[] previousRow = null;
                 for (BlockInfo[][] aisle : blocks) {
                     if (aisle == null) continue;
                     for (BlockInfo[] row : aisle) {
-                        if (row == null) continue;
+                        // Every identity in a repeated row has already passed through seen.
+                        if (row == null || row == previousRow) continue;
+                        previousRow = row;
                         for (BlockInfo info : row) {
                             // Candidate BlockInfo objects are shared across cells. Do not
                             // allocate stacks, coordinates or hash keys for every voxel.

@@ -20,8 +20,8 @@ public final class AdvancedHatchLaserRecipeCompatibilityRegression {
     private static int assertions;
 
     public static int run() throws Exception {
-        Path compileJar = Path.of("libs/gtmadvancedhatch-0.1.10-fix2.jar");
-        int total = run(compileJar);
+        Path historical = Path.of("libs/gtmadvancedhatch-0.1.10-fix2.jar");
+        int total = run(historical) + run(UpstreamPreviewContractRegression.dependencyJar("compileOnly", "GTMAdvancedHatch-"));
         String auditMods = System.getenv("GTLE_AUDIT_MODS");
         if (auditMods != null && !auditMods.isBlank()) {
             Path runtimeJar = Path.of(auditMods, "GTMAdvancedHatch-1.20.1-0.1.10 fix9.jar");
@@ -36,7 +36,7 @@ public final class AdvancedHatchLaserRecipeCompatibilityRegression {
         MethodNode method = method(node);
         var original = Arrays.asList(method.instructions.toArray());
         int conversions = AdvancedHatchLaserRecipeCompatibility.transform(node);
-        check(conversions == 8 || conversions == 10, "The audited fix2/fix9 laser conversion inventory receives the guard");
+        check(conversions == 8 || conversions == 10, "The audited laser conversion inventory receives the guard");
         List<AbstractInsnNode> added = new ArrayList<>();
         for (var instruction : method.instructions) if (!original.contains(instruction)) added.add(instruction);
         check(added.size() == 3, "Only one tier load, threshold and conditional branch are added");

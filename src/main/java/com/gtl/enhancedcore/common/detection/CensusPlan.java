@@ -90,16 +90,26 @@ final class CensusPlan {
   int[][] spans=new int[grid.length][];int[] count=new int[grid.length];
   int ranges=0;
   TraceabilityPredicate remembered=null;boolean active=false;
+  TraceabilityPredicate[] emptyRow=null;
   for(int z=0;z<grid.length;z++){
    if(Thread.currentThread().isInterrupted())return null;
    var a=new IntArrayList();int startRange=-1,idx=0;
    for(var row:grid[z]){
+    // The pattern factory shares immutable rows. A repeated empty row can
+    // close a span from the preceding row but contributes no active cells.
+    if(row==emptyRow){
+     if(startRange>=0){a.add(startRange);a.add(idx);startRange=-1;}
+     idx+=row.length;
+     continue;
+    }
+    int before=count[z];
     for(var t:row){
      if(t!=remembered){remembered=t;active=t!=null&&!t.isAny();}
      if(active){if(startRange<0)startRange=idx;count[z]++;}
      else if(startRange>=0){a.add(startRange);a.add(idx);startRange=-1;}
      idx++;
     }
+    if(before==count[z])emptyRow=row;
    }
    if(startRange>=0){a.add(startRange);a.add(idx);}
    ranges+=a.size()/2;if(ranges>MAX_RANGES)return null;

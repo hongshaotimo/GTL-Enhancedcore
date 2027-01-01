@@ -2366,10 +2366,10 @@
       "W": 3410,
       "T": 2605,
       "A": 744,
-      "G": 753,
-      "M": 1523,
-      "L": 178,
-      "R": 178,
+      "G": 751,
+      "M": 1529,
+      "L": 176,
+      "R": 176,
       "O": 453,
       "C": 168,
       "F": 64,
@@ -2384,10 +2384,10 @@
       "#"
     ],
     "hatchFallback": "gtlcore:molecular_casing",
-    "sourceRevision": "EC-1",
-    "sourceSchematic": "schematics/element_copying.schem",
-    "sourceSha256": "50ffd6109bde7aa23203d689111213a101031f0679a48d10e31b1f880bfc7d41",
-    "sha256": "7f00a0cf9f6e02309a5eca0b0a35f21f9f54694803a58be49b911554cebbf624",
+    "sourceRevision": "EC-1P",
+    "sourceSchematic": "SchemTool/input/panels_20261226/element_copying.schem",
+    "sourceSha256": "f875c7209bc92f9dfed0606f3fe1bdaf303b954ae96bd5a47a314eada2762910",
+    "sha256": "39857f1db6948bee522c34f567a4ef80072d976536087a8b9481f1c0785762e0",
     "markerAccess": [
       {
         "sourcePosition": [

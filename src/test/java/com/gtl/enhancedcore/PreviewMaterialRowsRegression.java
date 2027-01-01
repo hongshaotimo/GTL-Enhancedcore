@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipFile;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassWriter;
@@ -50,14 +52,40 @@ public final class PreviewMaterialRowsRegression {
                     "Native controls update the candidate panel directly");
             check(fieldRead(candidates, CONTROLS, "candidatePanel", "L" + PANEL + ";"),
                     "Candidate groups reach the installed native panel");
-            method(controls, "showCandidates", "()V");
+            // GTLCore fix2 handles selection and the manual toggle separately.
+            method(controls, "toggleCandidates", "()V");
+            check(controls.methods.stream().noneMatch(m -> m.name.equals("showCandidates")),
+                    "the obsolete helper must not be invoked on fix2");
             method(controls, "fullscreen", "()Z");
             method(controls, "heightText", "()Lnet/minecraft/network/chat/Component;");
             method(controls, "drawInfo", "(Lnet/minecraft/client/gui/GuiGraphics;)V");
             method(controls, "dimensions", "()Lorg/gtlcore/gtlcore/client/preview/PreviewHeight$Dimensions;");
-            hooks("PreviewCandidateSelectionMixin", widget);
+            check(PreviewMaterialRowsRegression.class.getClassLoader().getResource(
+                    "com/gtl/enhancedcore/mixin/gtlcore/client/PreviewCandidateSelectionMixin.class") == null,
+                    "the old selection hook must not be packaged with the native panel");
+            var ledger = hooks("StructureLedgerMixin", widget);
+            String plan = "com/gtl/enhancedcore/client/preview/StructureMaterialPlan";
+            String callback = "(Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfoReturnable;)V";
+            var resolve = method(ledger, "g2$plan", "(Ljava/util/List;)L" + plan + "$Plan;");
+            var order = method(ledger, "g2$order", callback);
+            method(widget, "patternIngredients", "(Z)Ljava/util/List;");
+            check(calls(resolve, plan, "resolve") == 1
+                            && calls(method(ledger, "g2$ui", callback), ledger.name, "g2$plan") == 1
+                            && calls(order, ledger.name, "g2$plan") == 1 && calls(order, ledger.name, "g2$rows") == 1
+                            && calls(order, plan + "$Plan", "required") == 2,
+                    "JEI and AE orders share the same material plan and preserve mandatory inputs");
+            var memory = hooks("PreviewPatternMemoryMixin", read(jar, WIDGET + "$MBPattern"));
+            var rows = method(memory, "enhanced$finishRows",
+                    "(Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;Ljava/util/Map;Ljava/util/Map;"
+                            + "Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)Ljava/util/Map;");
+            String prepared = "com/gtl/enhancedcore/client/preview/PreviewPreparation";
+            check(calls(rows, prepared, "preparedRows") == 1
+                            && calls(rows, prepared + "$PreparedRows", "materials") == 1
+                            && calls(rows, prepared + "$PreparedRows", "parts") == 1
+                            && calls(rows, "com/llamalad7/mixinextras/injector/wrapoperation/Operation", "call") == 1,
+                    "staged hosts provide their own material and part maps; other pages keep the native gather");
             hooks("PreviewFootprintInfoMixin", controls);
-            candidatesClosedOnEntry(hooks("PreviewControlsBehaviorMixin", controls));
+            candidatesClosedOnEntry(hooks("PreviewControlsBehaviorMixin", controls), candidates);
             hooks("PreviewAppearanceMixin", controls);
             hooks("PreviewCandidateAppearanceMixin", read(jar, PANEL));
             hooks("PreviewTextControlAppearanceMixin", widget);
@@ -71,7 +99,7 @@ public final class PreviewMaterialRowsRegression {
             if (config.has(section)) config.getAsJsonArray(section).forEach(entry -> enabled.add(entry.getAsString()));
         }
         var client = config.getAsJsonArray("client").asList().stream().map(entry -> entry.getAsString()).toList();
-        for (String extension : List.of("PreviewCandidateSelectionMixin", "PreviewFootprintInfoMixin",
+        for (String extension : List.of("PreviewPatternMemoryMixin", "StructureLedgerMixin", "PreviewFootprintInfoMixin",
                 "PreviewControlsBehaviorMixin", "PreviewAppearanceMixin", "PreviewCandidateAppearanceMixin",
                 "PreviewTextControlAppearanceMixin", "FullscreenPreviewAppearanceMixin")) {
             check(client.contains("gtlcore.client." + extension), extension + " is enabled only on the client");
@@ -79,7 +107,7 @@ public final class PreviewMaterialRowsRegression {
                     .anyMatch(entry -> entry.getAsString().equals("gtlcore.client." + extension)),
                     extension + " is absent from common mixins");
         }
-        for (String retired : List.of("PreviewMaterialRowsMixin", "PreviewMaterialLayoutMixin", "PreviewVisibilityMixin")) {
+        for (String retired : List.of("PreviewCandidateSelectionMixin", "PreviewMaterialRowsMixin", "PreviewMaterialLayoutMixin", "PreviewVisibilityMixin")) {
             check(!enabled.contains("gtlcore.client." + retired), retired + " no longer overrides native UI");
         }
         return assertions;
@@ -100,40 +128,49 @@ public final class PreviewMaterialRowsRegression {
         var world = method(transformed, "enhanced$previewWorld", "()Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;");
         check(calls(world, WIDGET, "ensureLevel") == 1 && calls(world, WIDGET, "ensurePreview") == 0,
                 "Staged matching initializes only the virtual level");
-        var form = original.methods.stream().filter(m -> m.name.equals("loadControllerFormed")).findFirst().orElseThrow();
+        String controller = "Lcom/gregtechceu/gtceu/api/machine/feature/multiblock/IMultiController;";
+        var form = method(original, "loadControllerFormed", "(Ljava/util/Collection;" + controller + ")V");
+        String pattern = "L" + WIDGET + "$MBPattern;";
+        var simple = method(original, "setupScene", "(" + pattern + ")V");
+        var draw = method(original, "setupScene", "(" + pattern + "Z)V");
+        check(opcodes(simple).equals(List.of("ALOAD 0", "ALOAD 1", "ICONST_0",
+                        "INVOKEVIRTUAL " + WIDGET + ".setupScene" + draw.desc, "RETURN")),
+                "setupScene(pattern) delegates once with preserveView=false and never draws directly");
         String scene = "com/lowdragmc/lowdraglib/gui/widget/SceneWidget";
         check(calls(form, "com/gregtechceu/gtceu/api/machine/feature/multiblock/IMultiController", "isFormed") == 1
                         && calls(form, scene, "setRenderedCore") == 1
-                        && calls(original.methods.stream().filter(m -> m.name.equals("setupScene")).findFirst().orElseThrow(),
-                                scene, "setRenderedCore") == 1,
+                        && calls(draw, scene, "setRenderedCore") == 1,
                 "Native formation has a single temporary scene write and setupScene owns the final draw");
         var page = method(transformed, "setPage", "(ILcom/lowdragmc/lowdraglib/gui/util/ClickData;)V");
         check(calls(page, preparation, "requestPage") == 1, "Page selection delegates to the staged guard once");
         for (String untouched : List.of("<init>", "initializePattern", "initializeModules", "setupScene", "onPosSelected",
                 "loadControllerFormed", "toggleModules", "gatherBlockDrops")) {
-            var before = original.methods.stream().filter(method -> method.name.equals(untouched)).findFirst().orElseThrow();
-            var after = transformed.methods.stream().filter(method -> method.name.equals(untouched)).findFirst().orElseThrow();
-            check(opcodes(before).equals(opcodes(after)), "Original feature retained: " + untouched);
+            var overloads = original.methods.stream().filter(m -> m.name.equals(untouched)).toList();
+            check(!overloads.isEmpty() && overloads.size() == transformed.methods.stream().filter(m -> m.name.equals(untouched)).count(),
+                    "preserve overloads of " + untouched);
+            for (var before : overloads) {
+                var after = method(transformed, untouched, before.desc);
+                check(opcodes(before).equals(opcodes(after)), "Original feature retained: " + untouched + before.desc);
+            }
         }
         for (var method : transformed.methods) {
             if (!method.name.startsWith("enhanced$")) continue;
             new Analyzer<>(new BasicVerifier()).analyze(transformed.name, method);
             check(true, "Generated bridge stack verified: " + method.name);
         }
-        var finish = transformed.methods.stream().filter(method -> method.name.equals("enhanced$finishPattern")).findFirst().orElseThrow();
-        check(calls(finish, target.replace('.', '/') + "$MBPattern", "<init>") == 1,
-                "Native MBPattern finalization retained");
-        var drop = transformed.methods.stream().filter(method -> method.name.equals("enhanced$gatherDrop")).findFirst().orElseThrow();
-        check(calls(drop, "java/util/Map", "computeIfAbsent") == 1,
-                "Native candidate material accumulation retained");
-        check(drop.desc.equals("(Ljava/util/Map;Ljava/util/Map;Ljava/util/Map$Entry;)V"),
-                "Staged material extraction receives the upstream position-to-item map");
-        check(calls(drop, "java/util/Map", "put") == 1,
-                "The extracted native drop loop retains its material-map write");
-        check(finish.instructions.iterator().hasNext() && finish.desc.equals(
-                "(Ljava/util/Map;Ljava/util/Set;Lcom/gregtechceu/gtceu/api/machine/feature/multiblock/IMultiController;"
-                        + "Ljava/util/Map;Ljava/util/Map;Ljava/util/Map;)Ljava/lang/Object;"),
-                "Staged finalization forwards the new MBPattern materials argument");
+        var finish = method(transformed, "enhanced$finishPattern",
+                "(Ljava/util/Map;" + controller + "Ljava/util/Map;Ljava/util/List;)Ljava/lang/Object;");
+        String ctor = "(Ljava/util/Map;Ljava/util/Map;" + controller + "Ljava/util/List;)V";
+        method(read(jar, WIDGET + "$MBPattern"), "<init>", ctor);
+        check(opcodes(finish).equals(List.of("NEW " + WIDGET + "$MBPattern", "DUP",
+                        "ALOAD 1", "ALOAD 3", "ALOAD 2", "ALOAD 4",
+                        "INVOKESPECIAL " + WIDGET + "$MBPattern.<init>" + ctor, "ARETURN")),
+                "finalize exactly once with blocks, predicates, controller and modules in native order");
+        var drop = method(transformed, "enhanced$gatherDrop",
+                "(Ljava/util/Map;Ljava/util/Map;Ljava/util/IdentityHashMap;Ljava/util/Map$Entry;)V");
+        var gather = method(original, "gatherBlockDrops",
+                "(Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;Ljava/util/Map;Ljava/util/Map;)Ljava/util/Map;");
+        checkDropLoop(gather, drop);
         boolean duplicateRejected = false;
         try { MultiblockPreviewLaziness.postApply(target, transformed, marker); }
         catch (IllegalStateException expected) { duplicateRejected = true; }
@@ -149,13 +186,46 @@ public final class PreviewMaterialRowsRegression {
         check(writer.toByteArray().length > 0, "Generated methods serialize");
     }
 
+    private static void checkDropLoop(MethodNode gather, MethodNode drop) {
+        // fix2 caches by item identity, verifies the stack, then counts the matching part.
+        // Compare the entire native loop body after mapping its local slots to the bridge arguments.
+        var nativeCode = opcodes(gather, Map.of(0, 5, 2, 2, 3, 1, 4, 3, 6, 4));
+        int start = nativeCode.indexOf("INVOKEINTERFACE java/util/Map$Entry.getKey()Ljava/lang/Object;") - 1;
+        int end = nativeCode.indexOf("PUTFIELD " + WIDGET + "$PartInfo.amount:I");
+        check(start >= 0 && end > start && calls(gather, "java/util/Map$Entry", "getKey") == 1,
+                "one native loop from the entry key through the part increment");
+        var expected = new ArrayList<String>();
+        expected.add("GETSTATIC " + WIDGET + ".LEVEL:Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;");
+        expected.add("ASTORE 5");
+        expected.addAll(nativeCode.subList(start, end + 1));
+        expected.add("RETURN");
+        check(opcodes(drop).equals(expected), "retain the native per-entry loop and distinct parts/material/cache slots");
+        check(calls(drop, "java/util/IdentityHashMap", "get") == 1 && calls(drop, "java/util/IdentityHashMap", "put") == 1
+                        && calls(drop, "java/util/Map", "get") == 1 && calls(drop, "java/util/Map", "put") == 2
+                        && calls(drop, "appeng/api/stacks/AEItemKey", "of") == 1,
+                "one position key, one part insertion and one identity-cache update");
+    }
+
     private static List<String> opcodes(MethodNode method) {
-        var result = new java.util.ArrayList<String>();
+        return opcodes(method, Map.of());
+    }
+
+    private static List<String> opcodes(MethodNode method, Map<Integer, Integer> slots) {
+        var labels = new java.util.IdentityHashMap<org.objectweb.asm.tree.LabelNode, Integer>();
+        int pc = 0;
+        for (var insn : method.instructions) {
+            if (insn instanceof org.objectweb.asm.tree.LabelNode label) labels.put(label, pc);
+            if (insn.getOpcode() >= 0) pc++;
+        }
+        var result = new ArrayList<String>();
         for (var insn : method.instructions) {
             if (insn.getOpcode() < 0) continue;
-            String signature = "" + insn.getOpcode();
-            if (insn instanceof MethodInsnNode call) signature += call.owner + call.name + call.desc;
-            if (insn instanceof FieldInsnNode field) signature += field.owner + field.name + field.desc;
+            String signature = org.objectweb.asm.util.Printer.OPCODES[insn.getOpcode()];
+            if (insn instanceof VarInsnNode var) signature += " " + slots.getOrDefault(var.var, var.var);
+            if (insn instanceof MethodInsnNode call) signature += " " + call.owner + "." + call.name + call.desc;
+            if (insn instanceof FieldInsnNode field) signature += " " + field.owner + "." + field.name + ":" + field.desc;
+            if (insn instanceof org.objectweb.asm.tree.TypeInsnNode type) signature += " " + type.desc;
+            if (insn instanceof org.objectweb.asm.tree.JumpInsnNode jump) signature += " " + (labels.get(jump.label) - result.size());
             result.add(signature);
         }
         return result;
@@ -256,7 +326,7 @@ public final class PreviewMaterialRowsRegression {
         return mixin;
     }
 
-    private static void candidatesClosedOnEntry(ClassNode mixin) throws Exception {
+    private static void candidatesClosedOnEntry(ClassNode mixin, MethodNode selection) throws Exception {
         var source = method(mixin, "enhanced$startWithCandidatesClosed",
                 "(IILorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V");
         var inject = annotations(source.visibleAnnotations, source.invisibleAnnotations).stream()
@@ -281,7 +351,7 @@ public final class PreviewMaterialRowsRegression {
         probe.access = Opcodes.ACC_PUBLIC;
         probe.name = "com/gtl/enhancedcore/audit/PreviewControlsEntryProbe";
         probe.superName = "java/lang/Object";
-        for (String field : List.of("fullscreen", "showCandidates")) {
+        for (String field : List.of("fullscreen", "showCandidates", "showModules")) {
             probe.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, field, "Z", null, null));
         }
         var constructor = new MethodNode(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
@@ -297,6 +367,26 @@ public final class PreviewMaterialRowsRegression {
         for (var instruction : entry.instructions) if (instruction instanceof FieldInsnNode field
                 && field.owner.equals(mixin.name)) field.owner = probe.name;
         probe.methods.add(entry);
+
+        // Run the installed setCandidates branches. Only substitute a recording sink for the GUI panel.
+        String sink = "java/util/concurrent/atomic/AtomicReference";
+        probe.fields.add(new FieldNode(Opcodes.ACC_PUBLIC, "candidatePanel", "L" + sink + ";", null, null));
+        var select = new MethodNode(Opcodes.ACC_PUBLIC, selection.name, selection.desc, null, null);
+        selection.accept(select);
+        select.localVariables = null;
+        for (var instruction : select.instructions) {
+            if (instruction instanceof FieldInsnNode field && field.owner.equals(CONTROLS)) {
+                field.owner = probe.name;
+                if (field.name.equals("candidatePanel")) field.desc = "L" + sink + ";";
+            }
+            if (instruction instanceof MethodInsnNode call && call.owner.equals(PANEL)
+                    && call.name.equals("setGroups") && call.desc.equals("(Ljava/util/List;)V")) {
+                call.owner = sink;
+                call.name = "set";
+                call.desc = "(Ljava/lang/Object;)V";
+            }
+        }
+        probe.methods.add(select);
         var writer = new ClassWriter(ClassWriter.COMPUTE_FRAMES | ClassWriter.COMPUTE_MAXS);
         probe.accept(writer);
         byte[] bytes = writer.toByteArray();
@@ -314,6 +404,24 @@ public final class PreviewMaterialRowsRegression {
         candidates.setBoolean(controls, true);
         enter.invoke(controls, 1280, 720, null);
         check(candidates.getBoolean(controls), "Compiled production hook keeps an open candidate panel when fullscreen resizes");
+
+        var panel = new AtomicReference<>();
+        type.getField("candidatePanel").set(controls, panel);
+        var modules = type.getField("showModules");
+        var set = type.getMethod("setCandidates", List.class);
+        for (boolean full : new boolean[]{false, true}) {
+            for (var groups : List.of(List.of(), List.of(new Object()))) {
+                boolean visible = full && !groups.isEmpty();
+                fullscreen.setBoolean(controls, full);
+                candidates.setBoolean(controls, !visible);
+                modules.setBoolean(controls, true);
+                panel.set(null);
+                set.invoke(controls, groups);
+                check(panel.get() == groups && candidates.getBoolean(controls) == visible
+                                && modules.getBoolean(controls) == !visible,
+                        "only nonempty fullscreen selections open candidates and close the modules panel");
+            }
+        }
     }
 
     private static List<AnnotationNode> annotations(List<AnnotationNode> visible, List<AnnotationNode> invisible) {
@@ -354,7 +462,8 @@ public final class PreviewMaterialRowsRegression {
 
     private static boolean fieldRead(MethodNode method, String owner, String name, String descriptor) {
         for (var instruction : method.instructions) if (instruction instanceof FieldInsnNode field
-                && field.owner.equals(owner) && field.name.equals(name) && field.desc.equals(descriptor)) return true;
+                && field.getOpcode() == Opcodes.GETFIELD && field.owner.equals(owner)
+                && field.name.equals(name) && field.desc.equals(descriptor)) return true;
         return false;
     }
 

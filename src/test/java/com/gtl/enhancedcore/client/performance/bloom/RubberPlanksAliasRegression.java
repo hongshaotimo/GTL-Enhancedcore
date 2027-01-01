@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.client.performance.bloom;
 
+import com.gtl.enhancedcore.UpstreamPreviewContractRegression;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -109,7 +110,7 @@ public final class RubberPlanksAliasRegression {
         check(adds == 1);
 
         var aliases = new ClassNode();
-        try (var core = new JarFile("libs/gtlcore-1.2.3.4.jar");
+        try (var core = new JarFile(UpstreamPreviewContractRegression.implementationJar("gtlcore-").toFile());
                 var in = core.getInputStream(core.getEntry("org/gtlcore/gtlcore/client/bloom/EmissiveAliases.class"))) {
             new ClassReader(in).accept(aliases, 0);
         }

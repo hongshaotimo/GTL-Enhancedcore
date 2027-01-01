@@ -29,6 +29,7 @@ final class PreviewSliceMatcher {
     private final BlockPos origin, ax, ay, az;
     private int slice;
     private boolean matched;
+    private final Direction front, up;
 
     static PreviewSliceMatcher begin(IMultiController controller, int size) {
         if (size < 8192 || !(controller.self().getLevel() instanceof TrackedDummyWorld)) return null;
@@ -58,6 +59,7 @@ final class PreviewSliceMatcher {
         this.cells = access.gtlEnhancedcore$getBlockMatches();
         this.center = access.enhanced$getCenterOffset();
         this.origin = origin;
+        this.front = front; this.up = up;
         ax = access.enhanced$chamberOffset(1, 0, 0, front, up, false);
         ay = access.enhanced$chamberOffset(0, 1, 0, front, up, false);
         az = access.enhanced$chamberOffset(0, 0, 1, front, up, false);
@@ -69,6 +71,12 @@ final class PreviewSliceMatcher {
     }
 
     boolean advance(long deadline) {
+        try (var foundation = EarthborePreviewFoundation.open(state, (BlockPatternAccessor) matcher, origin, front, up, false)) {
+            return advanceNative(deadline);
+        }
+    }
+
+    private boolean advanceNative(long deadline) {
         while (slice < cells.length) {
             if (System.nanoTime() >= deadline) return false;
             // Build only this aisle's traversal. The Z coordinate is passed separately by Core.

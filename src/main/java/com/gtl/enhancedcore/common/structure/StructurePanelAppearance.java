@@ -3,6 +3,9 @@ package com.gtl.enhancedcore.common.structure;
 import com.google.common.base.Suppliers;
 import com.google.gson.JsonParser;
 import com.gregtechceu.gtceu.api.machine.MultiblockMachineDefinition;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiController;
+import com.gregtechceu.gtceu.api.machine.feature.multiblock.IMultiPart;
+import com.gtl.enhancedcore.common.config.ForeignStructureBoundary;
 import com.gtl.enhancedcore.common.config.MachineOverrideConfig;
 import com.gtl.enhancedcore.common.registration.MachineRegistrationSupport;
 import java.io.IOException;
@@ -17,14 +20,15 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Explicit panel materials, independent of which blocks are allowed in empty hatch slots. */
 public final class StructurePanelAppearance {
-    private static final Map<ResourceLocation, Supplier<BlockState>> PANELS = load();
+    private static final Map<ResourceLocation, Supplier<BlockState>> PANELS = load("panel_appearance.json");
+    private static final Map<ResourceLocation, Supplier<BlockState>> PARTS = load("hatch_appearance.json");
 
     private static final Map<ResourceLocation, Supplier<BlockState>> HATCHES = GtlMegastructurePatterns.hatchCasings();
 
     private StructurePanelAppearance() {}
 
-    private static Map<ResourceLocation, Supplier<BlockState>> load() {
-        String path = "/data/gtl_enhancedcore/structures/panel_appearance.json";
+    private static Map<ResourceLocation, Supplier<BlockState>> load(String file) {
+        String path = "/data/gtl_enhancedcore/structures/" + file;
         try (var input = StructurePanelAppearance.class.getResourceAsStream(path)) {
             if (input == null) throw new IOException("Missing structure panel palette: " + path);
             var entries = JsonParser.parseReader(new InputStreamReader(input, StandardCharsets.UTF_8)).getAsJsonObject();
@@ -48,8 +52,16 @@ public final class StructurePanelAppearance {
     }
 
     public static Supplier<BlockState> hatchPanel(ResourceLocation id) {
+        if (!ForeignStructureBoundary.allow(id)) return null;
+        var selected = PARTS.get(id);
+        if (selected != null) return selected;
         if (id.getNamespace().equals("gtl_enhancedcore")) return PANELS.get(id);
-        return MachineOverrideConfig.current().replaceOriginalStructures() ? HATCHES.get(id) : null;
+        return HATCHES.get(id);
+    }
+
+    public static Supplier<BlockState> hatchPanel(IMultiController controller, IMultiPart part) {
+        var local = PanelPortLayouts.materialAt(controller, part);
+        return local != null ? local : hatchPanel(controller.self().getDefinition().getId());
     }
 
     /** Run after the builder has installed both its appearance and optional part-appearance function. */
@@ -57,6 +69,13 @@ public final class StructurePanelAppearance {
         var panel = panel(definition.getId());
         if (panel != null) definition.setAppearance(panel);
         var hatch = hatchPanel(definition.getId());
-        if (hatch != null) definition.setPartAppearance((controller, part, side) -> hatch.get());
+        var previous = definition.getPartAppearance();
+        if (PanelPortLayouts.applies(definition.getId()) || hatch != null) {
+            definition.setPartAppearance((controller, part, side) -> {
+                var state = hatchPanel(controller, part);
+                if (state != null) return state.get();
+                return previous == null ? null : previous.apply(controller, part, side);
+            });
+        }
     }
 }

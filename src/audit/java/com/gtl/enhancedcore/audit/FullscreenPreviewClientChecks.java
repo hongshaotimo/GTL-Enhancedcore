@@ -103,6 +103,7 @@ public final class FullscreenPreviewClientChecks {
         var wrapper = manager.createRecipeLookup(MultiblockInfoCategory.RECIPE_TYPE).get()
                 .filter(recipe -> recipe.definition == definition).findFirst().orElseThrow();
         widget = (PatternPreviewWidget) ((ModularWrapper<?>) wrapper).getWidget();
+        widget.ensurePreview();
         controls = widget.getPreviewControls();
         scene = controls.scene();
         scene.useCacheBuffer();
@@ -110,8 +111,7 @@ public final class FullscreenPreviewClientChecks {
         checkPatterns();
         pageButton = buttonAt(30);
         layerButton = buttonAt(50);
-        moduleButton = widget.widgets.stream().filter(w -> w instanceof ButtonWidget && w.getSelfPositionY() == 70)
-                .map(w -> (ButtonWidget) w).findFirst().orElse(null);
+        moduleButton = widget.moduleCount() == 0 ? null : buttonAt(70);
         PreviewJeiAudit.runtime.getRecipesGui().showRecipes(
                 manager.getRecipeCategory(MultiblockInfoCategory.RECIPE_TYPE), List.of(wrapper), List.of());
         parent = mc.screen;
@@ -189,18 +189,22 @@ public final class FullscreenPreviewClientChecks {
                     screenshot("layer");
                     widget.setPage(0, null);
                     if (moduleButton != null) {
+                        // Fullscreen opens the selection panel. The native select-all action
+                        // recomposes activePattern, which now owns the selected bounds.
                         click(moduleButton);
-                        check(controls.controllerHeight() == patternHeight(patterns()[0], true),
-                                "Module height not updated");
-                        check(controls.dimensions().equals(patternDimensions(patterns()[0], true)),
-                                "Module dimensions not updated");
+                        check((boolean) field(controls, "showModules"), "Module panel did not open");
+                        widget.selectAllModules();
+                        checkBounds(0, true);
+                        widget.selectAllModules();
+                        checkBounds(0, false);
+                        click(moduleButton);
+                        check(!(boolean) field(controls, "showModules"), "Module panel did not close");
                     }
                     checkLayout();
                     if (patterns().length > 1) {
                         click(pageButton);
-                        check((int) field(widget, "index") == 1, "Structure page button failed");
-                        check(controls.controllerHeight() == patternHeight(patterns()[1], (boolean) field(widget, "showModules")), "Structure page height stale");
-                        check(controls.dimensions().equals(patternDimensions(patterns()[1], (boolean) field(widget, "showModules"))), "Structure page dimensions stale");
+                        check(widget.previewPage() == 1, "Structure page button failed");
+                        checkBounds(1, false);
                         widget.setPage(0, null);
                     }
                 }
@@ -270,7 +274,12 @@ public final class FullscreenPreviewClientChecks {
                         check(mc.screen == parent, "Repeated close did not return to JEI");
                         checkRestored();
                     }
-                    if (moduleButton != null) click(moduleButton);
+                    if (moduleButton != null) {
+                        click(moduleButton);
+                        checkBounds(0, true);
+                        click(moduleButton);
+                        checkBounds(0, false);
+                    }
                     widget.setPage(0, null);
                     check(materials().equals(materials), "Roundtrip changed lamp/material stacks");
                     check(controls.controllerHeight() == height, "Roundtrip changed height");
@@ -326,35 +335,45 @@ public final class FullscreenPreviewClientChecks {
         check(layerButton.getSelfPosition().equals(new Position(138, 50)), "Layer button not restored");
     }
 
-    @SuppressWarnings("unchecked")
     private static void checkPatterns() throws Exception {
-        for (Object pattern : patterns()) {
-            var blocks = (Map<BlockPos, BlockInfo>) field(pattern, "blockMap");
-            var modules = (Set<BlockPos>) field(pattern, "moduleOnlyBlocks");
-            int y = ((IMultiController) field(pattern, "controllerBase")).self().getPos().getY();
-            for (boolean enabled : new boolean[]{false, true}) {
-                int min = blocks.entrySet().stream().filter(e -> !e.getValue().getBlockState().isAir())
-                        .filter(e -> enabled || !modules.contains(e.getKey())).mapToInt(e -> e.getKey().getY()).min().orElseThrow();
-                check(patternHeight(pattern, enabled) == y - min, "Occupied bounds differ from cached height");
-                var positions = blocks.entrySet().stream().filter(e -> !e.getValue().getBlockState().isAir())
-                        .filter(e -> enabled || !modules.contains(e.getKey())).map(Map.Entry::getKey).toList();
-                var xs = positions.stream().mapToInt(BlockPos::getX).summaryStatistics();
-                var ys = positions.stream().mapToInt(BlockPos::getY).summaryStatistics();
-                var zs = positions.stream().mapToInt(BlockPos::getZ).summaryStatistics();
-                check(patternDimensions(pattern, enabled).equals(new PreviewHeight.Dimensions(
-                        (long) xs.getMax() - xs.getMin() + 1, (long) zs.getMax() - zs.getMin() + 1,
-                        (long) ys.getMax() - ys.getMin() + 1)), "Occupied bounds differ from cached dimensions");
-            }
+        for (int page = 0; page < patterns().length; page++) {
+            widget.setPage(page, null);
+            checkBounds(page, false);
+            if (widget.moduleCount() > 0) widget.selectAllModules();
+            checkBounds(page, true);
+            if (widget.moduleCount() > 0) widget.selectAllModules();
         }
+        widget.setPage(0, null);
     }
 
-    private static int patternHeight(Object pattern, boolean modules) throws Exception {
-        int controllerY = ((IMultiController) field(pattern, "controllerBase")).self().getPos().getY();
-        return ((PreviewHeight) field(pattern, "bounds")).aboveBottom(controllerY, modules);
-    }
-
-    private static PreviewHeight.Dimensions patternDimensions(Object pattern, boolean modules) throws Exception {
-        return ((PreviewHeight) field(pattern, "bounds")).dimensions(modules);
+    @SuppressWarnings("unchecked")
+    private static void checkBounds(int page, boolean enabled) throws Exception {
+        Object host = patterns()[page];
+        var modules = (List<?>) field(host, "modules");
+        check(widget.previewPage() == page && widget.hostIncluded() && widget.moduleCount() == modules.size(),
+                "Wrong preview page, host or module inventory");
+        // Reconstruct expected occupied positions independently, honoring host precedence.
+        var blocks = new HashMap<>((Map<BlockPos, BlockInfo>) field(host, "blockMap"));
+        for (int i = 0; i < modules.size(); i++) {
+            check(widget.moduleSelected(i) == enabled, "Stale module selection " + i);
+            if (enabled) ((Map<BlockPos, BlockInfo>) field(modules.get(i), "blocks")).forEach(blocks::putIfAbsent);
+        }
+        Object active = field(widget, "activePattern");
+        check(blocks.equals(field(active, "blockMap")), "Selected blocks differ from host and modules");
+        var positions = blocks.entrySet().stream().filter(e -> !e.getValue().getBlockState().isAir())
+                .map(Map.Entry::getKey).toList();
+        check(!positions.isEmpty(), "Empty preview geometry");
+        var xs = positions.stream().mapToInt(BlockPos::getX).summaryStatistics();
+        var ys = positions.stream().mapToInt(BlockPos::getY).summaryStatistics();
+        var zs = positions.stream().mapToInt(BlockPos::getZ).summaryStatistics();
+        int y = ((IMultiController) field(host, "controllerBase")).self().getPos().getY();
+        var bounds = (PreviewHeight) field(active, "bounds");
+        check(bounds.aboveBottom(y) == y - ys.getMin(), "Occupied bounds differ from cached height");
+        check(bounds.dimensions().equals(new PreviewHeight.Dimensions(
+                (long) xs.getMax() - xs.getMin() + 1, (long) zs.getMax() - zs.getMin() + 1,
+                (long) ys.getMax() - ys.getMin() + 1)), "Occupied bounds differ from cached dimensions");
+        check(controls.controllerHeight() == bounds.aboveBottom(y), "Stale page or module height");
+        check(controls.dimensions().equals(bounds.dimensions()), "Stale page or module dimensions");
     }
 
     private static void checkPan(Screen full, double x, double y) throws Exception {
@@ -393,7 +412,7 @@ public final class FullscreenPreviewClientChecks {
 
     @SuppressWarnings("unchecked")
     private static String materials() throws Exception {
-        var parts = (List<List<ItemStack>>) field(patterns()[(int) field(widget, "index")], "parts");
+        var parts = (List<List<ItemStack>>) field(field(widget, "activePattern"), "parts");
         return parts.stream().flatMap(Collection::stream).map(s -> s.save(new net.minecraft.nbt.CompoundTag()).toString())
                 .sorted().toList().toString();
     }

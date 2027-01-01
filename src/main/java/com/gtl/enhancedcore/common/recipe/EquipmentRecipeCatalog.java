@@ -1,5 +1,7 @@
+// Reconstructed from the project’s 7.8.24 release (e6053e4b); see docs/核心源码恢复.md.
 package com.gtl.enhancedcore.common.recipe;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.Reader;
@@ -9,102 +11,173 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 
-/** Bundled equipment costs, independent of Minecraft registries for validation and review. */
 public final class EquipmentRecipeCatalog {
-    public static final List<String> TIERS = List.of("ulv", "lv", "mv", "hv", "ev", "iv", "luv", "zpm",
-            "uv", "uhv", "uev", "uiv", "uxv", "opv", "max");
-    /** 无限资源仓室只通过创造模式或命令获取，不生成生存配方。 */
-    public static final Set<String> CREATIVE_MODE_ONLY_OUTPUTS = Set.of(
-            "creative_computation_receiver_hatch", "plot_world_controller", "astral_wings");
-    /** 园区预设生成的专属设备；可在生存中使用，但不提供合成配方。 */
+    public static final List<String> TIERS = List.of("ulv", "lv", "mv", "hv", "ev", "iv", "luv", "zpm", "uv", "uhv", "uev", "uiv", "uxv", "opv", "max");
+    public static final Set<String> CREATIVE_MODE_ONLY_OUTPUTS = Set.of("creative_computation_receiver_hatch", "plot_world_controller", "astral_wings");
     public static final Set<String> CAMPUS_PRESET_ONLY_OUTPUTS = Set.of("virtual_marker", "central_teleporter");
-    public record Ingredient(String id, boolean tag, int count) {}
-    public record Fluid(String id, int amount) {}
-    public record Recipe(String output, int tier, String method, int duration, List<Ingredient> ingredients,
-                         List<Fluid> fluids, List<String> pattern, Map<Character, Ingredient> key) {}
+    private static final int MAX_INGREDIENT_COUNT = 1000000;
 
-    private EquipmentRecipeCatalog() {}
-
-    /** True when equipment_recipes.json owns the acquisition route. */
-    public static boolean requiresEquipmentRecipe(String output) {
-        return !CREATIVE_MODE_ONLY_OUTPUTS.contains(output) && !CAMPUS_PRESET_ONLY_OUTPUTS.contains(output)
-                // NanoForgeNativeAssemblerMixin redirects GTLCore's first-stage assembly line.
-                // Keep its original Carbon research and avoid a second acquisition recipe.
-                && !output.equals("nano_forge_series")
-                // Both original LuV routes now output the corresponding series controller directly.
-                && !output.equals("fusion_reactor_series") && !output.equals("compressed_fusion_reactor_series")
-                // Registered only for existing stacks; no acquisition or crafting route.
-                && !output.matches("fusion_(?:ordinary|compressed)_core_(?:luv|zpm|uv|uhv|uev)");
+    private EquipmentRecipeCatalog() {
     }
 
-    public static List<Recipe> read(Reader reader) {
+    public static boolean requiresEquipmentRecipe(String var0) {
+        return !CREATIVE_MODE_ONLY_OUTPUTS.contains(var0)
+            && !CAMPUS_PRESET_ONLY_OUTPUTS.contains(var0)
+            && !var0.equals("nano_forge_series")
+            && !var0.equals("fusion_reactor_series")
+            && !var0.equals("compressed_fusion_reactor_series")
+            && !var0.matches("fusion_(?:ordinary|compressed)_core_(?:luv|zpm|uv|uhv|uev)");
+    }
+
+    public static List<EquipmentRecipeCatalog.Recipe> read(Reader reader) {
         JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-        if (root.get("schema").getAsInt() != 1) throw new IllegalArgumentException("Unsupported equipment recipe schema");
-        List<Recipe> recipes = new ArrayList<>();
-        Set<String> outputs = new HashSet<>();
-        for (var element : root.getAsJsonArray("recipes")) {
-            JsonObject json = element.getAsJsonObject();
-            String output = json.get("output").getAsString();
-            if (!output.matches("[a-z0-9_]+") || !outputs.add(output)) throw new IllegalArgumentException("Invalid/duplicate output " + output);
-            int tier = TIERS.indexOf(json.get("tier").getAsString());
-            if (tier < 0) throw new IllegalArgumentException("Invalid tier for " + output);
-            String method = json.get("method").getAsString();
-            List<Ingredient> items = new ArrayList<>();
-            List<Fluid> fluids = new ArrayList<>();
-            List<String> pattern = new ArrayList<>();
-            Map<Character, Ingredient> key = new LinkedHashMap<>();
-            int duration = 0;
-            if (method.equals("crafting")) {
-                json.getAsJsonArray("pattern").forEach(row -> pattern.add(row.getAsString()));
-                if (pattern.size() != 3 || pattern.stream().anyMatch(row -> row.length() != 3)) throw new IllegalArgumentException("Invalid shaped pattern " + output);
-                json.getAsJsonObject("key").entrySet().forEach(entry -> {
-                    if (entry.getKey().length() != 1 || entry.getKey().equals(" ")) throw new IllegalArgumentException("Invalid pattern key");
-                    Ingredient value = ingredient(entry.getValue().getAsJsonObject());
-                    if (value.count != 1) throw new IllegalArgumentException("Crafting key count must be one");
-                    key.put(entry.getKey().charAt(0), value);
-                });
-                Set<Character> used = new HashSet<>();
-                pattern.forEach(row -> row.chars().filter(c -> c != ' ').forEach(c -> used.add((char) c)));
-                if (!used.equals(key.keySet())) throw new IllegalArgumentException("Pattern/key mismatch " + output);
-            } else {
-                int maxItems = switch (method) { case "assembler" -> 9; case "assembly_line" -> 16;
-                    default -> throw new IllegalArgumentException("Unknown recipe method " + method); };
-                duration = json.get("duration").getAsInt();
-                json.getAsJsonArray("ingredients").forEach(value -> items.add(ingredient(value.getAsJsonObject())));
-                if (duration <= 0 || items.isEmpty() || items.size() > maxItems) throw new IllegalArgumentException("Invalid machine recipe " + output);
-                json.getAsJsonArray("fluids").forEach(value -> {
-                    JsonObject fluid = value.getAsJsonObject();
-                    String id = fluid.get("fluid").getAsString();
-                    int amount = fluid.get("amount").getAsInt();
-                    if (!validId(id) || amount <= 0) throw new IllegalArgumentException("Invalid fluid " + id);
-                    fluids.add(new Fluid(id, amount));
-                });
-                if (fluids.size() > (method.equals("assembler") ? 1 : 4)) throw new IllegalArgumentException("Too many fluids " + output);
-                if (method.equals("assembly_line") && tier < 6) throw new IllegalArgumentException("Assembly line is LuV+ " + output);
+        if (root.get("schema").getAsInt() != 1) {
+            throw new IllegalArgumentException("Unsupported equipment recipe schema");
+        } else {
+            List<EquipmentRecipeCatalog.Recipe> recipes = new ArrayList<>();
+            Set<String> outputs = new HashSet<>();
+
+            for (JsonElement element : root.getAsJsonArray("recipes")) {
+                JsonObject json = element.getAsJsonObject();
+                String output = json.get("output").getAsString();
+                if (!output.matches("[a-z0-9_]+") || !outputs.add(output)) {
+                    throw new IllegalArgumentException("Invalid/duplicate output " + output);
+                }
+
+                int tier = TIERS.indexOf(json.get("tier").getAsString());
+                if (tier < 0) {
+                    throw new IllegalArgumentException("Invalid tier for " + output);
+                }
+
+                String method = json.get("method").getAsString();
+                List<EquipmentRecipeCatalog.Ingredient> items = new ArrayList<>();
+                List<EquipmentRecipeCatalog.Fluid> fluids = new ArrayList<>();
+                List<String> pattern = new ArrayList<>();
+                Map<Character, EquipmentRecipeCatalog.Ingredient> key = new LinkedHashMap<>();
+                int duration = 0;
+                if (method.equals("crafting")) {
+                    json.getAsJsonArray("pattern").forEach(row -> pattern.add(row.getAsString()));
+                    if (pattern.size() != 3 || pattern.stream().anyMatch(row -> row.length() != 3)) {
+                        throw new IllegalArgumentException("Invalid shaped pattern " + output);
+                    }
+
+                    json.getAsJsonObject("key").entrySet().forEach(entry -> {
+                        if (((String)entry.getKey()).length() == 1 && !((String)entry.getKey()).equals(" ")) {
+                            EquipmentRecipeCatalog.Ingredient value = ingredient(((JsonElement)entry.getValue()).getAsJsonObject(), false);
+                            if (value.count != 1) {
+                                throw new IllegalArgumentException("Crafting key count must be one");
+                            } else {
+                                key.put(((String)entry.getKey()).charAt(0), value);
+                            }
+                        } else {
+                            throw new IllegalArgumentException("Invalid pattern key");
+                        }
+                    });
+                    Set<Character> used = new HashSet<>();
+                    pattern.forEach(row -> row.chars().filter(c -> c != 32).forEach(c -> used.add((char)c)));
+                    if (!used.equals(key.keySet())) {
+                        throw new IllegalArgumentException("Pattern/key mismatch " + output);
+                    }
+                } else {
+                    int maxItems = switch (method) {
+                        case "assembler" -> 9;
+                        case "assembly_line" -> 16;
+                        default -> throw new IllegalArgumentException("Unknown recipe method " + method);
+                    };
+                    duration = json.get("duration").getAsInt();
+                    json.getAsJsonArray("ingredients").forEach(value -> items.add(ingredient(value.getAsJsonObject(), true)));
+                    if (duration <= 0 || items.isEmpty() || items.size() > maxItems) {
+                        throw new IllegalArgumentException("Invalid machine recipe " + output);
+                    }
+
+                    json.getAsJsonArray("fluids").forEach(value -> {
+                        JsonObject fluid = value.getAsJsonObject();
+                        String id = fluid.get("fluid").getAsString();
+                        int amount = fluid.get("amount").getAsInt();
+                        if (validId(id) && amount > 0) {
+                            fluids.add(new EquipmentRecipeCatalog.Fluid(id, amount));
+                        } else {
+                            throw new IllegalArgumentException("Invalid fluid " + id);
+                        }
+                    });
+                    if (fluids.size() > (method.equals("assembler") ? 1 : 4)) {
+                        throw new IllegalArgumentException("Too many fluids " + output);
+                    }
+
+                    if (method.equals("assembly_line") && tier < 6) {
+                        throw new IllegalArgumentException("Assembly line is LuV+ " + output);
+                    }
+                }
+
+                recipes.add(
+                    new EquipmentRecipeCatalog.Recipe(
+                        output, tier, method, duration, List.copyOf(items), List.copyOf(fluids), List.copyOf(pattern), Map.copyOf(key)
+                    )
+                );
             }
-            recipes.add(new Recipe(output, tier, method, duration, List.copyOf(items), List.copyOf(fluids),
-                    List.copyOf(pattern), Map.copyOf(key)));
+
+            return List.copyOf(recipes);
         }
-        return List.copyOf(recipes);
     }
 
-    private static Ingredient ingredient(JsonObject json) {
+    private static EquipmentRecipeCatalog.Ingredient ingredient(JsonObject json, boolean allowFallback) {
         boolean tag = json.has("tag");
-        if (tag == json.has("item")) throw new IllegalArgumentException("Expected one item or tag");
-        String id = json.get(tag ? "tag" : "item").getAsString();
-        int count = json.get("count").getAsInt();
-        // 上限 64 是原版单堆上限，但 GTCEu 配方允许更大的单条投料量
-        // （装配线惯用数百个，如龙蛋 128；构造期由 GTRecipeBuilder 直接接收数量，不按堆拆分）。
-        // 2026-09-24 用户配方「128× minecraft:dragon_egg」触发该断言，故上限放宽到 INTEGER 上限的合理值。
-        if (!validId(id) || count < 1 || count > MAX_INGREDIENT_COUNT) {
-            throw new IllegalArgumentException("Invalid ingredient " + id);
+        if (tag == json.has("item")) {
+            throw new IllegalArgumentException("Expected one item or tag");
+        } else {
+            String id = json.get(tag ? "tag" : "item").getAsString();
+            int count = json.get("count").getAsInt();
+            if (!validId(id) || count < 1 || count > 1000000) {
+                throw new IllegalArgumentException("Invalid ingredient " + id);
+            } else if (!json.has("fallback")) {
+                return new EquipmentRecipeCatalog.Ingredient(id, tag, count);
+            } else if (allowFallback && !tag) {
+                EquipmentRecipeCatalog.Ingredient fallback = ingredient(json.getAsJsonObject("fallback"), false);
+                if (!fallback.tag && !fallback.id.equals(id)) {
+                    return new EquipmentRecipeCatalog.Ingredient(id, false, count, fallback);
+                } else {
+                    throw new IllegalArgumentException("Invalid item fallback for " + id);
+                }
+            } else {
+                throw new IllegalArgumentException("Fallback requires a machine recipe item");
+            }
         }
-        return new Ingredient(id, tag, count);
     }
 
-    /** 单条配方的单种材料上限：GTCEu 无 64 限制，这里仅防御明显异常的配置值。 */
-    private static final int MAX_INGREDIENT_COUNT = 1_000_000;
+    private static boolean validId(String id) {
+        return id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+");
+    }
 
-    private static boolean validId(String id) { return id.matches("[a-z0-9_.-]+:[a-z0-9_./-]+"); }
+    public record Fluid(String id, int amount) {
+    }
+
+    public record Ingredient(String id, boolean tag, int count, EquipmentRecipeCatalog.Ingredient fallback) {
+        public Ingredient(String id, boolean tag, int count) {
+            this(id, tag, count, null);
+        }
+
+        private EquipmentRecipeCatalog.Ingredient resolve(Predicate<String> hasItem) {
+            return this.fallback != null && !hasItem.test(this.id) ? this.fallback : this;
+        }
+    }
+
+    public record Recipe(
+        String output,
+        int tier,
+        String method,
+        int duration,
+        List<EquipmentRecipeCatalog.Ingredient> ingredients,
+        List<EquipmentRecipeCatalog.Fluid> fluids,
+        List<String> pattern,
+        Map<Character, EquipmentRecipeCatalog.Ingredient> key
+    ) {
+        public EquipmentRecipeCatalog.Recipe resolveIngredients(Predicate<String> hasItem) {
+            List<EquipmentRecipeCatalog.Ingredient> resolved = this.ingredients.stream().map(ingredient -> ingredient.resolve(hasItem)).toList();
+            return resolved.equals(this.ingredients)
+                ? this
+                : new EquipmentRecipeCatalog.Recipe(this.output, this.tier, this.method, this.duration, resolved, this.fluids, this.pattern, this.key);
+        }
+    }
 }

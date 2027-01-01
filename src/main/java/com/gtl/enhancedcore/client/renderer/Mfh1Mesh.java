@@ -143,6 +143,6 @@ final class Mfh1Mesh {
             int signed=bits^((bits>>31)&0x7fffffff);
             order[i]=((long)signed<<32)|i;
         }
-        Arrays.sort(order);
+        FilmOrder.sort(order, order.length);
     }
 }

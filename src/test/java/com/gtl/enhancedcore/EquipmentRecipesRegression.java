@@ -50,13 +50,18 @@ public final class EquipmentRecipesRegression {
         var builder = Files.readString(common.resolve("builder/BuilderRegistration.java"));
         var parts = Files.readString(common.resolve("registration/PartMachineRegistration.java"));
         var ore = Files.readString(common.resolve("machine/ore/OreWorks.java"));
+        var production = Files.readString(common.resolve("production/Production.java"));
         for (String output : Set.of("multiblock_builder", "neutron_array_hatch", "assembly_manager",
-                "portable_central_teleporter", "me_process_terminal", "me_ore_processing_center")) {
+                "portable_central_teleporter", "me_process_terminal", "me_ore_processing_center",
+                "me_production_meter")) {
             boolean registered = switch (output) {
                 case "multiblock_builder" -> builder.contains(".block(\"" + output + "\",");
                 case "neutron_array_hatch" -> parts.contains(".machine(\"" + output + "\",");
                 case "me_ore_processing_center" -> ore.contains("NAME = \"" + output + "\"")
                         && ore.contains(".multiblock(NAME,");
+                case "me_production_meter" -> items.contains("com.gtl.enhancedcore.common.production.Production.init();")
+                        && production.matches("(?s).*REGISTRATE\\.item\\(\"" + output
+                                + "\",\\s*Production::new\\)[^;]*\\.register\\(\\);.*");
                 default -> items.contains(".item(\"" + output + "\",");
             };
             require(registered && EquipmentRecipeCatalog.requiresEquipmentRecipe(output),
@@ -64,7 +69,12 @@ public final class EquipmentRecipesRegression {
             expected.add(output);
         }
         expected.removeIf(output -> !EquipmentRecipeCatalog.requiresEquipmentRecipe(output));
-        require(byOutput.keySet().equals(expected), "Every recipe-required registered item needs exactly one acquisition recipe"); checked++;
+        var missing = new java.util.TreeSet<>(expected);
+        missing.removeAll(byOutput.keySet());
+        var extra = new java.util.TreeSet<>(byOutput.keySet());
+        extra.removeAll(expected);
+        require(byOutput.keySet().equals(expected), "Every recipe-required registered item needs exactly one acquisition recipe"
+                + " (missing=" + missing + ", extra=" + extra + ")"); checked++;
         var upgradedCircuits = java.util.Map.of(
                 "stellar_confinement_fusion_reactor", "kubejs:cosmic_mainframe");
         for (var entry : upgradedCircuits.entrySet()) {

@@ -17,7 +17,9 @@ public final class HollowStructureResources {
     private HollowStructureResources() {}
 
     public static String resolve(String source) {
-        return resolve(source, MachineOverrideConfig.current().replaceOriginalStructures() || com.gtl.enhancedcore.common.config.ForeignStructureBoundary.ownHollow(source));
+        if (com.gtl.enhancedcore.common.config.ForeignStructureBoundary.ownHollow(source))
+            return resolve(source, true);
+        return resolve(source, MachineOverrideConfig.current().replaceOriginalStructures());
     }
 
     public static String resolve(String source, boolean replaceOriginalStructures) {

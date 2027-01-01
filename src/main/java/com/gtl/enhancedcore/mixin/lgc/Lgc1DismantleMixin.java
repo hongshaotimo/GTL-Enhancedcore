@@ -8,8 +8,9 @@ import org.spongepowered.asm.mixin.*;import org.spongepowered.asm.mixin.injectio
 public abstract class Lgc1DismantleMixin {
  @Shadow @Final private IMultiController controller;
  @Shadow @Final private ServerLevel level;
+ @Shadow @Final private net.minecraft.core.Direction facing;
  @Inject(method="remove",at=@At("HEAD"),cancellable=true,require=1)
  private void lgc$protectNeighbor(BlockPos pos,BlockState state,CallbackInfoReturnable<Boolean> cir){
-  if(Lgc1Shared.preserve(controller.self(),level,pos))cir.setReturnValue(false);
+  if(Lgc1Shared.preserve(controller.self(),level,pos,facing))cir.setReturnValue(false);
  }
 }

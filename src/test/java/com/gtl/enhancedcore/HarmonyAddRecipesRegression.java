@@ -11,7 +11,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.zip.ZipFile;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.InvokeDynamicInsnNode;
+import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.AnnotationNode;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldInsnNode;
@@ -36,7 +39,7 @@ final class HarmonyAddRecipesRegression {
                 .filter(name -> name.startsWith("gtladditions-") && name.endsWith(".jar")).toList();
         check(jars.size() == 1, "Exactly one ADD variant must be selected");
         try (var additions = new ZipFile(Path.of("libs", jars.getFirst()).toFile());
-             var core = new ZipFile("libs/gtlcore-1.2.3.4.jar")) {
+             var core = new ZipFile(UpstreamPreviewContractRegression.implementationJar("gtlcore-").toFile())) {
             String kotlin = "kotlinforforge-4.11.0-all.jar";
             check(dependencies.getAsJsonArray("compileOnly").asList().stream().anyMatch(value -> value.getAsString().equals(kotlin))
                             && dependencies.getAsJsonArray("implementation").asList().stream().noneMatch(value -> value.getAsString().equals(kotlin)),
@@ -199,27 +202,79 @@ final class HarmonyAddRecipesRegression {
             new ClassReader(stream).accept(owner, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
             var cosmos = owner.methods.stream().filter(m -> m.name.equals("cosmos")).findFirst().orElseThrow();
             var pay = owner.methods.stream().filter(m -> m.name.equals("pay")).findFirst().orElseThrow();
-            check(transactionCalls(cosmos).equals(List.of("prepareRecipeInput", "getRecipeOutputChance",
+            var admission = transactionCalls(cosmos);
+            check(names(admission).equals(List.of("matchRecipeOutput", "prepareRecipeInput", "getRecipeOutputChance",
                             "matchRecipeOutput", "pay")),
-                    "Harmony checks cumulative output space before payment without early input consumption");
-            check(transactionCalls(pay).equals(List.of("addEUToGlobalEnergyMap", "consume", "addEUToGlobalEnergyMap",
-                            "setHydrogen", "setHelium"))
-                            && calls(pay, "org/gtlcore/gtlcore/api/recipe/RecipeRunner$InputMatch", "consume"),
-                    "Wireless payment, single prepared transfer, refund path and startup gas debit stay separate");
+                    "Check worst-case capacity, prepare, roll once and check actual capacity before paying");
+            for (int index : new int[]{0, 3}) {
+                var match = admission.get(index);
+                check(match.owner.equals("org/gtlcore/gtlcore/api/recipe/RecipeRunnerHelper")
+                                && match.getPrevious() instanceof MethodInsnNode merge
+                                && merge.owner.equals(owner.name) && merge.name.equals("merge")
+                                && match.getNext() instanceof JumpInsnNode branch && branch.getOpcode() == Opcodes.IFEQ,
+                        "Both output checks guard the merged batch");
+            }
+            var blocked = (JumpInsnNode) admission.get(3).getNext();
+            var charge = admission.get(4);
+            check(charge.owner.equals(owner.name) && charge.desc.equals(pay.desc)
+                            && charge.getNext() instanceof JumpInsnNode success && success.getOpcode() == Opcodes.IFNE
+                            && success.getNext() == blocked.label,
+                    "A blocked output bypasses payment and takes the same rollback path as a failed payment");
+
+            var payment = transactionCalls(pay);
+            check(names(payment).equals(List.of("pay", "consume", "refund", "setHydrogen", "setHelium"))
+                            && payment.get(1).owner.equals("org/gtlcore/gtlcore/api/recipe/RecipeRunner$InputMatch"),
+                    "Receipt debit, single prepared transfer, refund path and startup gas debit stay separate");
+            checkTransfer(owner, payment.get(0), true);
+            checkTransfer(owner, payment.get(2), false);
+            check(payment.get(0).getNext() instanceof JumpInsnNode debit && debit.getOpcode() == Opcodes.IFNE
+                            && debit.getNext().getOpcode() == Opcodes.ICONST_0
+                            && debit.getNext().getNext().getOpcode() == Opcodes.IRETURN
+                            && pay.instructions.indexOf(debit.label) < pay.instructions.indexOf(payment.get(1)),
+                    "Failed wireless debit exits before consuming inputs");
+            check(payment.get(1).getNext() instanceof JumpInsnNode consumed && consumed.getOpcode() == Opcodes.IFNE
+                            && pay.instructions.indexOf(consumed.label) > pay.instructions.indexOf(payment.get(2))
+                            && pay.instructions.indexOf(consumed.label) < pay.instructions.indexOf(payment.get(3))
+                            && payment.get(2).getNext().getOpcode() == Opcodes.POP
+                            && payment.get(2).getNext().getNext().getOpcode() == Opcodes.ICONST_0
+                            && payment.get(2).getNext().getNext().getNext().getOpcode() == Opcodes.IRETURN,
+                    "Only failed input transfer refunds and returns before either gas debit");
         }
     }
 
-    private static List<String> transactionCalls(MethodNode method) {
-        var names = new ArrayList<String>();
+    // Resolve the actual BooleanSupplier bound at each receipt call, independent of javac's lambda numbering.
+    private static void checkTransfer(ClassNode owner, MethodInsnNode call, boolean debit) {
+        check(call.owner.equals("com/gtl/enhancedcore/common/grid/GridFlow$Receipt")
+                        && call.desc.equals("(Ljava/util/function/BooleanSupplier;)Z")
+                        && call.getPrevious() instanceof InvokeDynamicInsnNode factory
+                        && factory.bsm.getOwner().equals("java/lang/invoke/LambdaMetafactory")
+                        && factory.bsmArgs[1] instanceof Handle target && target.getOwner().equals(owner.name),
+                "Receipt uses a local wireless transfer callback");
+        var target = (Handle) ((InvokeDynamicInsnNode) call.getPrevious()).bsmArgs[1];
+        var callback = method(owner, target.getName(), target.getDesc());
+        var calls = new ArrayList<String>();
+        for (var insn : callback.instructions)
+            if (insn instanceof MethodInsnNode invoke) calls.add(invoke.owner + "." + invoke.name);
+        String transfer = "com/hepdd/gtmthings/api/misc/WirelessEnergyManager.addEUToGlobalEnergyMap";
+        check(calls.equals(debit ? List.of("java/math/BigInteger.negate", transfer) : List.of(transfer)),
+                "One wireless energy transfer per receipt callback, negating only the debit");
+    }
+
+    private static List<String> names(List<MethodInsnNode> calls) {
+        return calls.stream().map(call -> call.name).toList();
+    }
+
+    private static List<MethodInsnNode> transactionCalls(MethodNode method) {
+        var calls = new ArrayList<MethodInsnNode>();
         for (var instruction : method.instructions) {
             if (!(instruction instanceof MethodInsnNode call)) continue;
             switch (call.name) {
-                case "prepareRecipeInput", "getRecipeOutputChance", "matchRecipeOutput", "pay",
+                case "prepareRecipeInput", "getRecipeOutputChance", "matchRecipeOutput", "pay", "refund",
                         "addEUToGlobalEnergyMap", "consume", "setHydrogen", "setHelium",
-                        "prepareAndConsumeRecipe", "handleRecipeInput" -> names.add(call.name);
+                        "prepareAndConsumeRecipe", "handleRecipeInput" -> calls.add(call);
             }
         }
-        return names;
+        return calls;
     }
 
     private static ClassNode read(ZipFile jar, String name) throws Exception {

@@ -8,15 +8,15 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.common.util.FakePlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Coerce;
+import net.minecraft.world.item.Item;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "org.gtlcore.gtlcore.integration.kjs.events.C2Tools", remap = false)
 public abstract class C2TimeAccelerationMixin {
-    @Inject(method = "twist(Lnet/minecraft/server/level/ServerPlayer;Ldev/latvian/mods/kubejs/item/ItemClickedEventJS;Z)V",
+    @Inject(method = "twist(Lnet/minecraft/server/level/ServerPlayer;Lnet/minecraft/world/item/Item;Z)V",
             at = @At("HEAD"), cancellable = true, require = 1)
-    private static void enhancedcore$twist(ServerPlayer player, @Coerce Object event, boolean wireless, CallbackInfo ci) {
+    private static void enhancedcore$twist(ServerPlayer player, Item item, boolean wireless, CallbackInfo ci) {
         if (!wireless && !player.isCreative()) return;
         ci.cancel();
         if (player instanceof FakePlayer || !player.isSteppingCarefully()) return;
