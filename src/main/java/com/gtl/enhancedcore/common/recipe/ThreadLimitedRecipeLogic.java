@@ -38,12 +38,11 @@ import org.gtlcore.gtlcore.api.machine.computation.ComputationAmounts;
 import org.gtlcore.gtlcore.api.machine.computation.ComputationNetwork;
 
 /** Shares GTLAdditions processing while enforcing the advertised concurrent recipe count. */
-public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
+public class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
     private static final ManagedFieldHolder FIELDS = new ManagedFieldHolder(ThreadLimitedRecipeLogic.class, MANAGED_FIELD_HOLDER);
     @DescSynced private String diagnosticJson = "";
     private final IntSupplier threads;
     private final boolean perRecipeLimit;
-    private long admittedParallel;
     private final FairRecipeSelector<GTRecipe> selector = new FairRecipeSelector<>();
     private RecipeResult searchFailure;
     private String searchDiagnostic = "";
@@ -88,6 +87,11 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         return com.gtl.enhancedcore.common.machine.galaxy.GalaxyLinks.threads(getMachine(), Math.max(1, threads.getAsInt()));
     }
 
+    /** For fixed-thread controllers that retain ADD's original idle and concurrent scheduling. */
+    protected final void tickAddEngine() {
+        super.serverTick();
+    }
+
     @Override
     public void serverTick() {
         if (!getMachine().isRecipeLogicAvailable()) return;
@@ -116,9 +120,6 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         pendingLock = null;
         observedBatch = null;
         GTRecipe recipe = super.getGTRecipe();
-        // ADD 3.6.12 binds its monitor after buildFinal* and otherwise writes zero for
-        // batches admitted here. Jade needs the amounts that actually fit the hatches.
-        if (perRecipeLimit && recipe != null) recipe.data.putLong("gtlcore:actual_parallels", admittedParallel);
         if (recipe == null && searchFailure != null) {
             var current = getRecipeStatus();
             if (current == null || current.isSuccess() || priority(searchFailure) >= priority(current)) {
@@ -146,7 +147,7 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
         }
         var admitted = new ArrayList<Admission>();
         long[] requested = data.getParallels();
-        long[] reservations = perRecipeLimit ? new long[requested.length] : null;
+        long[] reservations = new long[requested.length];
         for (int recipeIndex = 0; recipeIndex < data.getOriginRecipeList().size(); recipeIndex++) {
             GTRecipe origin = data.getOriginRecipeList().get(recipeIndex);
             // Total-CWU research has one work ledger; ordinary recipes cannot share that ledger.
@@ -158,7 +159,7 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             long accepted = BoundedRecipeAdmission.maximum(limit,
                     parallel -> fits(admitted, admitted.size(), origin, parallel, wireless));
             if (accepted <= 0) continue;
-            if (perRecipeLimit) reservations[recipeIndex] = accepted;
+            reservations[recipeIndex] = accepted;
             GTRecipe scaled = RecipeCalculationHelper.INSTANCE.multipleRecipe(origin.copy(), accepted);
             admitted.add(new Admission(origin, accepted, scaled, requested[recipeIndex]));
             if (wireless == null && totalEnergy(admitted) / getMachine().getOverclockVoltage() > 10000) break;
@@ -192,6 +193,9 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             ComputationNetwork.forget(machine);
             return null;
         }
+        // Publish accepted rows and settled inputs together, before ADD binds its monitor.
+        System.arraycopy(reservations, 0, requested, 0, requested.length);
+        data.addProcessed(batch, Arrays.stream(reservations).sum());
         return batch;
     }
 
@@ -210,9 +214,6 @@ public final class ThreadLimitedRecipeLogic extends GTLAddMultipleRecipesLogic {
             admitted.set(slot, new Admission(origin, total, scaled, requested[row]));
             reservations[row] = total;
         }
-        // ADD binds these rows to the completed batch, including zeros for skipped recipes.
-        System.arraycopy(reservations, 0, requested, 0, requested.length);
-        admittedParallel = Arrays.stream(reservations).sum();
     }
 
     private boolean fits(List<Admission> admitted, int slot, GTRecipe origin, long parallel,

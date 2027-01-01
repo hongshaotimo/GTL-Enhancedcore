@@ -1,5 +1,6 @@
 package com.gtl.enhancedcore.common.machine;
 
+import com.gtl.enhancedcore.common.structure.SeriesUpgradeGate;
 import com.gregtechceu.gtceu.api.gui.fancy.TabsWidget;
 import com.gregtechceu.gtceu.api.machine.IMachineBlockEntity;
 import com.gregtechceu.gtceu.api.machine.MetaMachine;
@@ -49,8 +50,7 @@ public final class NanoForgeSeriesMachine extends StorageMachine implements IStr
                     NanoForgeUpgradeCost.items(next),
                     List.of(new Previous(next-1)))).toList());
 
-    @Persisted
-    @DescSynced
+    @Persisted @DescSynced
     private final StructureTierTrait tiers;
     private boolean selecting;
     @DescSynced private int visibleTier, visualEpoch;
@@ -71,11 +71,18 @@ public final class NanoForgeSeriesMachine extends StorageMachine implements IStr
     @Override public TierRequirement tierRequirement(int stage) { return SPEC.requirement(stage); }
 
     private record Previous(int stage) implements TierCondition {
-        @Override public boolean test(IStructureTierMachine m) {
-            return m instanceof NanoForgeSeriesMachine n && n.operational() && n.activeTier() == stage
-                    && !n.getRecipeLogic().isActive();
+        @Override public boolean test(IStructureTierMachine target) {
+            return target instanceof NanoForgeSeriesMachine machine && SeriesUpgradeGate.state(machine, stage) == null;
         }
-        @Override public Component describe(IStructureTierMachine m) { return describeRequirement(); }
+
+        @Override public Component describe(IStructureTierMachine target) {
+            if (target instanceof NanoForgeSeriesMachine machine) {
+                Component issue = SeriesUpgradeGate.state(machine, stage);
+                return issue != null ? issue : SeriesUpgradeGate.message("ready", stage);
+            }
+            return describeRequirement();
+        }
+
         @Override public Component describeRequirement() { return Component.translatable(GUI+"previous",stage); }
     }
 
@@ -221,7 +228,7 @@ public final class NanoForgeSeriesMachine extends StorageMachine implements IStr
     private Component blocked() {
         if (!(getLevel() instanceof ServerLevel level) || !level.getServer().isSameThread() || !operational())
             return Component.translatable("gtladditions.structure_tier.not_formed");
-        return getRecipeLogic().isActive() ? Component.translatable(GUI+"busy") : null;
+        return SeriesUpgradeGate.idle(getRecipeLogic());
     }
     public Component unlockBlocker(Player player) {
         if (player == null || player.level() != getLevel() || player.distanceToSqr(

@@ -399,7 +399,12 @@ public final class IvRecipeLogic extends GTLAddMultipleRecipesLogic {
             if (stellar && stellarTotal.signum() > 0 && stellarPower.signum() == 0) {
                 waiting(ref, "gtl_enhancedcore.diagnostic.power"); return;
             }
-            var stellarTiming = stellar ? IvWideEnergy.timing(stellarTotal, stellarPower.max(BigInteger.ONE), machine.getLimitedDuration()) : null;
+            // A low positive balance can require more ticks than the job can store. Retry after recharge.
+            var stellarTiming = stellar ? com.gtl.enhancedcore.common.recipe.GalaxyBatchAccounting.plan(
+                    stellarTotal, Math.max(1, machine.getLimitedDuration()), stellarPower.max(BigInteger.ONE)) : null;
+            if (stellar && stellarTiming == null) {
+                waiting(ref, "gtl_enhancedcore.diagnostic.power"); return;
+            }
             double totalEu = stellar ? 0 : getTotalEuOfRecipe(job.recipe) * parallel * getEuMultiplier();
             if (!stellar && (!Double.isFinite(totalEu) || totalEu < 0 || totalEu / inputPower > Integer.MAX_VALUE))
                 throw new ArithmeticException("任务能量或计时超出有效范围");
