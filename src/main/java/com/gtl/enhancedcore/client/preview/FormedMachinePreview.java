@@ -5,7 +5,8 @@ import com.gtl.enhancedcore.GTLEnhancedcore;
 import com.gtl.enhancedcore.client.renderer.AggregationRenderer;
 import com.gtl.enhancedcore.client.renderer.FactoryAttachmentRenderer;
 import com.gtl.enhancedcore.client.renderer.EicV1Renderer;
-import com.gtl.enhancedcore.client.renderer.Spq4Renderer;
+import com.gtl.enhancedcore.client.renderer.Spc21Renderer;
+import com.gtl.enhancedcore.common.structure.Spc21Site;
 import com.gtl.enhancedcore.common.machine.Spq4Presentation;
 import com.gtl.enhancedcore.client.renderer.FourthBatchAttachments;
 import com.gtl.enhancedcore.common.machine.FactoryPresentation;
@@ -131,9 +132,10 @@ public final class FormedMachinePreview {
         models.put(LargeCrackerLr01.ID, new Registration(FactoryAttachmentRenderer.crackerAsset(), machine ->
                 attachment(FactoryAttachmentRenderer.layout(machine, FactoryAttachmentRenderer.CRACKER_SLOT))));
         models.put(NeutronActivatorY1.ID, new Registration(NeutronY1Renderer.previewAsset(), machine -> {
-            var layout = NeutronY1Renderer.layout(machine, NeutronY1Renderer.PREVIEW_HEIGHT);
+            int height = NeutronActivatorY1.matchedHeight(machine);
+            var layout = NeutronY1Renderer.layout(machine, height);
             return layout == null ? null : new Model(layout.placement().center(), layout.placement().basis(),
-                    layout.bounds(), NeutronY1Renderer::preview);
+                    layout.bounds(), (frame, basis, projection) -> NeutronY1Renderer.preview(frame, basis, projection, height));
         }));
         for (var id : FourthBatchAttachments.IDS) {
             models.put(id, new Registration(FourthBatchAttachments.previewAsset(id), machine -> {
@@ -142,9 +144,90 @@ public final class FormedMachinePreview {
                         (frame, basis, projection) -> FourthBatchAttachments.preview(id, frame, basis, projection));
             }));
         }
-        models.put(Spq4Presentation.ID, new Registration(Spq4Renderer.previewAsset(), machine -> {
-            var layout = Spq4Renderer.layout(machine);
-            return layout == null ? null : new Model(layout.center(), layout.basis(), layout.bounds(), Spq4Renderer::preview);
+        models.put(Spc21Site.ID,new Registration(Spc21Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=Spc21Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,Spc21Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.RiftSite.ID,new Registration(com.gtl.enhancedcore.client.renderer.SkeletonRiftRenderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.RiftSite.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.SkeletonRiftRenderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.ElementCopySite.ID,new Registration(com.gtl.enhancedcore.client.renderer.ElementCopyRenderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.ElementCopySite.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.ElementCopyRenderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Scaling2Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Scaling2Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Scaling2Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Scaling2Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Culture1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Culture1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Culture1Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Culture1Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Bagua2Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Bagua2Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Bagua2Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Bagua2Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.NeutronAna2Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.NeutronAna2Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.NeutronAna2Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.NeutronAna2Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Elevator22Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Elevator22Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Elevator22Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Elevator22Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Mixer1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Mixer1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Mixer1Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Mixer1Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Syphon1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Syphon1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Syphon1Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Syphon1Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Aep1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Aep1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Aep1Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Aep1Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Mass1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Mass1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Mass1Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Mass1Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Stellar2Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Stellar2Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Stellar2Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Stellar2Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Quantum2Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Quantum2Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Quantum2Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Quantum2Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Macro3Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Macro3Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Macro3Site.preview(machine);
+            return site==null?null:new Model(site.site.center(),site.site.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Macro3Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Dt3Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Dt3Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Dt3Site.preview(machine);
+            return site==null?null:new Model(site.placement.center(),site.placement.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Dt3Renderer::preview);
+        }));
+        models.put(com.gtl.enhancedcore.common.structure.Te1Site.ID,new Registration(com.gtl.enhancedcore.client.renderer.Te1Renderer.previewAsset(),m->{
+            if(!(m instanceof com.gregtechceu.gtceu.api.machine.multiblock.WorkableMultiblockMachine machine))return null;
+            var site=com.gtl.enhancedcore.common.structure.Te1Site.preview(machine);
+            return site==null?null:new Model(site.placement.center(),site.placement.basis(),site.bounds,com.gtl.enhancedcore.client.renderer.Te1Renderer::preview);
         }));
         models.put(EicV1Structure.ID, new Registration(EicV1Renderer.previewAsset(), machine -> {
             var model = EicV1Renderer.layout(machine);
@@ -204,6 +287,7 @@ public final class FormedMachinePreview {
         if (ForeignPreviewBoundary.clearIfDisabled(scene, machine)) return;
 
         var renderer = scene.getRenderer();
+        PreviewBakeRandom.track(renderer.world);
         var sceneAccess = (SceneAccess) renderer;
         sceneAccess.enhanced$setTierFrame(null);
         if (machine instanceof com.gtl.enhancedcore.common.machine.ore.OreCenterMachine && renderer.world instanceof TrackedDummyWorld

@@ -34,7 +34,7 @@ public final class DismantleMaterialIndex {
     public boolean mayContain(Block block) { return result == null || result.mayContain(block); }
 
     private static final class PatternAdapter implements Adapter<TraceabilityPredicate, SimplePredicate, BlockInfo, Block> {
-        public boolean any(TraceabilityPredicate predicate) { return predicate.isAny(); }
+        public boolean any(TraceabilityPredicate predicate) { return predicate.isAny() || com.gtl.enhancedcore.common.structure.EarthboreSiteCondition.isSite(predicate); }
         public int commonSize(TraceabilityPredicate predicate) { return predicate.common == null ? 0 : predicate.common.size(); }
         public int limitedSize(TraceabilityPredicate predicate) { return predicate.limited == null ? 0 : predicate.limited.size(); }
         public SimplePredicate common(TraceabilityPredicate predicate, int i) { return predicate.common.get(i); }

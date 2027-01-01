@@ -221,12 +221,19 @@ public final class MachineLand extends SavedData {
         var lock = m.getPatternLock();
         if (!lock.tryLock()) { dirty.add(s.pos); return; }
         Map<Long,Byte> plan;
+        ServerPlayer player = null;
         try {
             if (!m.isFormed() || m.getMultiblockState().hasError()) return;
+            // Only a new plan needs an owner before scanning. Existing plans
+            // must still be compared, even if their owner has logged out.
+            if (s.plan.isEmpty()) {
+                player = level.getServer().getPlayerList().getPlayer(s.owner);
+                if (player == null || player instanceof FakePlayer) return;
+            }
             plan = footprint(m, s.head);
         } finally { lock.unlock(); }
         if (plan.equals(s.plan)) { probes.cancel(level, s.pos); return; }
-        var player = level.getServer().getPlayerList().getPlayer(s.owner);
+        if (player == null) player = level.getServer().getPlayerList().getPlayer(s.owner);
         if (player == null || player instanceof FakePlayer) {
             if (!s.plan.isEmpty()) release(s);
             return;
