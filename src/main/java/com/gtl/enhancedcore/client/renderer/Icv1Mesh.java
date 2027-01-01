@@ -45,7 +45,7 @@ final class Icv1Mesh {
         JsonObject d;
         try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 6, g -> (g<4?5:g==4?3:8), false);}
         require("ICV-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
-             && "93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6".equals(d.get("gridSha256").getAsString()),"mismatched revision");
+             && "e3a75f8b30193c86cb3f8fd21177843400b560673be662565bce8ecd345043d2".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==41,"material count");
         var ids=new HashMap<String,Integer>();
         for(int i=0;i<41;i++) ids.put(mats.get(i).getAsString(),i);

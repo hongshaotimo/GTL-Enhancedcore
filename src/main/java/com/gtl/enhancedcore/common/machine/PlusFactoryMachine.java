@@ -24,6 +24,41 @@ public final class PlusFactoryMachine extends WorkableElectricMultiblockMachine 
     public static final double ENERGY_MULTIPLIER = 0.9;
     public static final double DURATION_MULTIPLIER = 0.6;
 
+    private static final String MODE_FORMAT = "gtlEnhancedFactoryModes";
+    private boolean legacyModesLoaded;
+
+    @Override public void saveCustomPersistedData(net.minecraft.nbt.CompoundTag tag, boolean forDrop) {
+        super.saveCustomPersistedData(tag, forDrop);
+        if (!legacyModesLoaded) tag.putInt(MODE_FORMAT, 1);
+    }
+
+    @Override public void loadCustomPersistedData(net.minecraft.nbt.CompoundTag tag) {
+        super.loadCustomPersistedData(tag);
+        legacyModesLoaded = !tag.contains(MODE_FORMAT, net.minecraft.nbt.Tag.TAG_ANY_NUMERIC);
+    }
+
+    @Override public void onLoad() {
+        super.onLoad();
+        migrateLegacyMode();
+    }
+
+    /** fix1 moved ore washing out of Mixing Plus. Never silently interpret saved old index 3 as brewing. */
+    public void migrateLegacyMode() {
+        if (!legacyModesLoaded || getLevel() == null || isRemote()) return;
+        legacyModesLoaded = false;
+        if (getActiveRecipeType() != 3 || !"mixing_plus".equals(getDefinition().getId().getPath())) return;
+        setActiveRecipeType(0);
+        getRecipeLogic().setWorkingEnabled(false);
+        var lock = (org.gtlcore.gtlcore.api.machine.trait.ILockRecipe) (Object) getRecipeLogic();
+        if (lock.getLockRecipe() != null && lock.getLockRecipe().recipeType ==
+                com.gregtechceu.gtceu.common.data.GTRecipeTypes.ORE_WASHER_RECIPES) {
+            lock.setLock(false);
+            lock.setLockRecipe(null);
+        }
+        getRecipeLogic().markLastRecipeDirty();
+        markDirty();
+    }
+
     public PlusFactoryMachine(IMachineBlockEntity holder, Object... args) {
         super(holder, args);
     }

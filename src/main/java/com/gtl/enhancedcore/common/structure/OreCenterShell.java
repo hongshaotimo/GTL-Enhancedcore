@@ -122,7 +122,13 @@ public final class OreCenterShell {
         var p=DraconicModel.Placement.ofPatternOrigin(machine);
         var last=layout;
         if(last!=null&&last.tier==tier&&last.place.equals(p))return;
-        int[] masks=p.halfCellRotation();
+        int[] masks=new int[256];
+        var basis=p.basis();var v=new Vector3f();
+        for(int i=0;i<8;i++){
+            basis.transformDirection((i&1)*2-1,(i&2)-1,(i>>2)*2-1,v);
+            masks[1<<i]=1<<((v.x>0?1:0)|(v.y>0?2:0)|(v.z>0?4:0));
+        }
+        for(int i=3;i<256;i++)masks[i]=masks[i&(i-1)]|masks[Integer.lowestOneBit(i)];
         layout=new Layout(p,tier,bounds(p,tier),masks);
     }
     boolean intersects(AABB box) {

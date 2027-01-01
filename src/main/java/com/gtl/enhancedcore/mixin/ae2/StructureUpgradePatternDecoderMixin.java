@@ -14,6 +14,6 @@ public abstract class StructureUpgradePatternDecoderMixin {
             "decodePattern(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/level/Level;Z)Lappeng/api/crafting/IPatternDetails;"
     }, at = @At("RETURN"), require = 2)
     private static IPatternDetails gtlEnhancedcore$excludeMaterialLists(IPatternDetails details) {
-        return StructureUpgradePatternMarker.isMaterialList(details) ? null : details;
+        return StructureUpgradePatternMarker.isBlockedMaterialList(details) ? null : details;
     }
 }

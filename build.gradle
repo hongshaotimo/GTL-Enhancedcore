@@ -95,6 +95,27 @@ dependencies {
     annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
 }
 
+// Earlier model implementations retained in this worktree. The 7.8.24 runtime
+// supersedes them; keep them out of javac and the Mixin annotation processor.
+sourceSets.main.java.exclude([
+    "com/gtl/enhancedcore/client/renderer/NeutronStarRenderTypes.java",
+    "com/gtl/enhancedcore/client/renderer/Spq4Mesh.java",
+    "com/gtl/enhancedcore/client/renderer/Spq4Renderer.java",
+    "com/gtl/enhancedcore/common/machine/FittingMotion.java",
+    "com/gtl/enhancedcore/common/structure/Coal1Pattern.java",
+    "com/gtl/enhancedcore/common/structure/FactoryFittings.java",
+    "com/gtl/enhancedcore/common/structure/FittingModel.java",
+    "com/gtl/enhancedcore/common/structure/FittingShell.java",
+    "com/gtl/enhancedcore/common/structure/MovingShell.java",
+    "com/gtl/enhancedcore/common/structure/StellarForgeField.java",
+    "com/gtl/enhancedcore/common/structure/UhvLayout.java",
+    "com/gtl/enhancedcore/mixin/cfr02/Cfr02LegacyFitMixin.java",
+    "com/gtl/enhancedcore/mixin/dfe/Dfe1OldMixin.java",
+    "com/gtl/enhancedcore/mixin/dh/Dh2OldMixin.java",
+    "com/gtl/enhancedcore/mixin/gtlcore/client/PreviewCandidateSelectionMixin.java",
+    "com/gtl/enhancedcore/mixin/hs/Hs3OldMixin.java"
+])
+
 tasks.register("verifyLocalDependencies") {
     doLast {
         def json = new groovy.json.JsonSlurper()
@@ -123,7 +144,7 @@ tasks.register("verifyLocalDependencies") {
 tasks.named("compileJava") { dependsOn("verifyLocalDependencies") }
 
 jar {
-    from(codecs, mixinSquared) { into "META-INF/jarjar" }
+    from(files(codecs, mixinSquared)) { into "META-INF/jarjar" }
     from(codecDir) {
         include "metadata.json"
         into "META-INF/jarjar"
@@ -170,11 +191,36 @@ sourceSets {
     test { java.setSrcDirs([]); resources.setSrcDirs([]) }
 }
 
+// Audit sources reference the transceiver, the wireless terminal and its Curios superinterface.
+// None belongs on main's compile/runtime classpath or in the production jar.
+dependencies {
+    auditCompileOnly files("libs/extendedae_plus-1.5.4.1.jar", "libs/ae2wtlib-15.3.3-forge.jar",
+            "libs/curios-forge-5.14.1+1.20.1.jar")
+}
+
 tasks.register("regressionTest", JavaExec) {
     dependsOn regressionClasses
     classpath = sourceSets.regression.runtimeClasspath
     mainClass = "com.gtl.enhancedcore.RegressionSuite"
     workingDir = projectDir
+    // Read these as historical bytecode fixtures only. Never load two ADD implementations.
+    def historicalFixtures = [
+        "gtmadvancedhatch-0.1.10-fix2.jar": "76baa30535988362026c831982bf24822b834fa6a3494c223f9d95399dc7a083",
+        "gtladditions-3.3.1Custom.jar": "17f0979124f0295a0954100ccc2ec153bccec6f8371985d138be1f19b8f42501",
+        "gtladditions-3.6.2Custom.jar": "6c4ce5c92a115c4e8698d6aeb1171dee769a3dce9318e654b7b0549416af2c61"
+    ]
+    doFirst {
+        historicalFixtures.each { name, expected ->
+            def fixture = file("libs/$name")
+            if (!fixture.isFile()) throw new GradleException("Missing historical fixture: $fixture")
+            def sha = MessageDigest.getInstance("SHA-256")
+            fixture.withInputStream { new DigestInputStream(it, sha).transferTo(OutputStream.nullOutputStream()) }
+            if (sha.digest().encodeHex().toString() != expected)
+                throw new GradleException("Historical fixture SHA-256 mismatch: $name")
+        }
+    }
+    def dictionary = providers.systemProperty("gtl.enhancedcore.pinyinDictionaryJar")
+    if (dictionary.isPresent()) systemProperty "gtl.enhancedcore.pinyinDictionaryJar", dictionary.get()
     // 必须与 compileJava 同用 Java 21 工具链：默认会用 JAVA_HOME（本机为 JDK 17），
     // 无法加载按 Java 21 编译的 class（UnsupportedClassVersionError 65.0 > 61.0）。
     javaLauncher = javaToolchains.launcherFor {
@@ -203,7 +249,12 @@ tasks.register("shellFootprintTest", JavaExec) {
 }
 tasks.named("check") { dependsOn "regressionTest", "campusMaterialRegistryTest", "shellFootprintTest" }
 
-// Explicit opt-in helper, never included in the production jar or the normal build.
+// ForgeGradle adds every registered reobfuscation task to assemble. Register
+// the two standalone probes only when their named tasks are actually requested.
+def requestsProbe = { String name ->
+    def remap = "reobf" + name.capitalize()
+    gradle.startParameter.taskNames.any { it.tokenize(":").last() in [name, remap] }
+}
 tasks.register("auditRuntimeJar", Jar) {
     archiveClassifier = "audit-runtime"
     from sourceSets.audit.output
@@ -222,7 +273,7 @@ tasks.register("auditRuntimeJar", Jar) {
     exclude "gtl_enhancedcore.refmap.json"
     doFirst { manifest.attributes.put("MixinConfigs", "enhancedcore_audit.mixins.json") }
 }
-reobf { auditRuntimeJar {} }
+if (requestsProbe("auditRuntimeJar")) reobf { auditRuntimeJar {} }
 
 // Pack only production SHM1 resources. Keep the source deliveries byte-identical for
 // authoring and the offline validators. JavaExec has an isolated, non-runtime classpath.
@@ -248,7 +299,14 @@ def packMeshes = tasks.register("packMeshes", JavaExec) {
     outputs.dir(packedShm)
     args authoredShm.absolutePath, packedShm.get().asFile.absolutePath
 }
-sourceSets.main.resources.exclude("$formedRoot/*.bin.gz", "$formedRoot/create_aggregation.cal.gz")
+// The current rigs generate their own SPM1 companions. Old extracted companions
+// and the superseded SPQ4 assets remain in the worktree, never on the classpath.
+def retiredFile = file("src/pack/retired-resources.txt")
+def retired = retiredFile.readLines("UTF-8").toSet()
+if (retired.any { !(it ==~ /(?:assets|data)\/gtl_enhancedcore\/[a-zA-Z0-9_.\/-]+/) || it.contains("..") })
+    throw new GradleException("Expected exact resource paths in " + retiredFile)
+sourceSets.main.resources.exclude(retired)
+sourceSets.main.resources.exclude("$formedRoot/*.bin.gz", "$formedRoot/*.pose.gz", "$formedRoot/create_aggregation.cal.gz")
 // The same manifest feeds the isolated client. Resource checks run even for a deployment
 // that skips the test suite. They require only the Python already used by the packer.
 def verifyGiantModels = tasks.register("verifyGiantModels", Exec) {
@@ -258,12 +316,14 @@ def verifyGiantModels = tasks.register("verifyGiantModels", Exec) {
 }
 processResources {
     dependsOn verifyGiantModels, packMeshes
+    inputs.file(retiredFile)
     from(packedShm) {
         into formedRoot
         // A previous incremental build may contain files for a retired model.
         include { entry ->
             def name = entry.name
-            name.endsWith(".gz") && (name.endsWith(".bin.gz") || name.endsWith(".pose.gz") ||
+            !retired.contains(formedRoot + "/" + name.replace(".pose.gz", ".bin.gz")) &&
+                    name.endsWith(".gz") && (name.endsWith(".bin.gz") || name.endsWith(".pose.gz") ||
                     name == "create_aggregation.cal.gz") &&
                     new File(authoredShm, name.replace(".pose.gz", ".bin.gz")).isFile()
         }
@@ -283,7 +343,8 @@ tasks.named("jar", Jar) {
             "src/pack/java/CheckFormedImages.java", "src/pack/formed-grade1.tsv", "src/pack/atlas-grades.tsv")
 }
 def assetManifest = layout.buildDirectory.file("generated/gradedAssets.tsv")
-def assetCache = file(".gradle/graded-assets")
+def cacheRoot = gradle.startParameter.projectCacheDir ?: file(".gradle")
+def assetCache = new File(cacheRoot, "graded-assets")
 def textureClasses = layout.buildDirectory.dir("classes/texturePacking")
 def packLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
 def compileTexturePacker = tasks.register("compileTexturePacker", JavaCompile) {
@@ -296,11 +357,12 @@ def compileTexturePacker = tasks.register("compileTexturePacker", JavaCompile) {
 }
 def packTextures = tasks.register("packTextures", Exec) {
     dependsOn packMeshes
-    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/mesh-frames.tsv", "src/pack/requirements.txt", packedShm)
+    inputs.files(textureProfiles, "src/pack/grade_assets.py", "src/pack/mesh-frames.tsv", "src/pack/requirements.txt", packedShm, retiredFile)
     inputs.files(fileTree(textureSource) { include "*.png" }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.file(assetManifest)
     // Recheck the content-addressed cache even after an external cache cleanup.
     outputs.upToDateWhen { false }
+    environment "GTL_GRADED_ASSETS", assetCache.absolutePath
     commandLine "python", "-B", "src/pack/grade_assets.py", packedShm.get().asFile, assetManifest.get().asFile
 }
 def productionArchive = tasks.named("jar", Jar).flatMap { it.archiveFile }
@@ -333,6 +395,7 @@ tasks.matching { it.name == "reobfJar" }.configureEach {
         def stage = new File(original.parentFile, original.name + "." + UUID.randomUUID() + ".stage")
         project.exec {
             commandLine "python", "-B", "src/pack/compact_assets.py", original, "--output", stage,
+                    "--cache", new File(cacheRoot, "formed-images"),
                     "--java", packLauncher.get().executablePath.asFile,
                     "--classpath", (files(textureClasses) + codecs).asPath
             if (tuneAtlases.get()) args "--tune-atlases"
@@ -354,4 +417,4 @@ tasks.register("skyProbe", Jar) {
     from(tasks.named("skyProbeCompile").map { it.destinationDirectory })
     from("src/audit/resources") { include "META-INF/mods.toml" }
 }
-reobf { skyProbe {} }
+if (requestsProbe("skyProbe")) reobf { skyProbe {} }

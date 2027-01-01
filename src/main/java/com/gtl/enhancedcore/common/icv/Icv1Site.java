@@ -39,7 +39,7 @@ public final class Icv1Site {
                 if(raw==null)return false;
                 try (var in=new GZIPInputStream(raw)) {
                     var sha=MessageDigest.getInstance("SHA-256");byte[] b=new byte[8192];for(int n;(n=in.read(b))!=-1;)sha.update(b,0,n);
-                    return HexFormat.of().formatHex(sha.digest()).equals("93027a1c5621bba50b9efb37bb2d4e91c19e009d15420555674923d2f1b969c6");
+                    return HexFormat.of().formatHex(sha.digest()).equals("e3a75f8b30193c86cb3f8fd21177843400b560673be662565bce8ecd345043d2");
                 }
             } catch(Exception e){return false;}
         }

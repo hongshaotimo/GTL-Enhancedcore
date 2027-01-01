@@ -1,0 +1,168 @@
+// Reconstructed from the project’s 7.8.24 release (e6053e4b); see docs/核心源码恢复.md.
+package com.gtl.enhancedcore.common.structure;
+
+import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.structure.DraconicModel.Placement;
+import it.unimi.dsi.fastutil.ints.IntArrayList;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import java.io.BufferedInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.zip.GZIPInputStream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.joml.Matrix4f;
+import org.joml.Vector3f;
+
+public final class Macro3Collider {
+    public static void warm() {
+        CompletableFuture<Macro3Collider.Part[]> started = Macro3Collider.Loader.DATA;
+    }
+
+    public static boolean ready() {
+        Macro3Collider.Part[] data = Macro3Collider.Loader.DATA.getNow(null);
+        return data != null && data.length == 4;
+    }
+
+    private static int cell(double a) {
+        return (int)Math.floor(a + 0.5);
+    }
+
+    private static Macro3Collider.Part[] read() {
+        long start = System.nanoTime();
+
+        try {
+            Macro3Collider.Part[] var17;
+            try (DataInputStream in = new DataInputStream(
+                    new BufferedInputStream(
+                        new GZIPInputStream(
+                            Objects.requireNonNull(
+                                Macro3Collider.class
+                                    .getResourceAsStream("/data/gtl_enhancedcore/structures/collision/macro_atomic_resonant_fragment_stripper.mrc3.gz")
+                            )
+                        )
+                    )
+                )) {
+                if (in.readInt() != 1297236787) {
+                    throw new IOException("Invalid MR-3 collision header");
+                }
+
+                Macro3Collider.Part[] p = new Macro3Collider.Part[4];
+                int boxes = 0;
+                int cells = 0;
+
+                for (int g = 0; g < 4; g++) {
+                    int n = in.readInt();
+                    if (n <= 0 || n > 550000) {
+                        throw new IOException("Invalid MR-3 hull count");
+                    }
+
+                    short[] spans = new short[n * 6];
+                    Long2ObjectOpenHashMap<IntArrayList> index = new Long2ObjectOpenHashMap<>();
+
+                    for (int i = 0; i < spans.length; i += 6) {
+                        for (int q = 0; q < 6; q++) {
+                            spans[i + q] = in.readShort();
+                        }
+
+                        if (spans[i] >= spans[i + 3] || spans[i + 1] >= spans[i + 4] || spans[i + 2] >= spans[i + 5]) {
+                            throw new IOException("Invalid MR-3 hull box");
+                        }
+
+                        for (int x = cell(spans[i] / 128.0); x <= cell((spans[i + 3] - 0.001) / 128.0); x++) {
+                            for (int y = cell(spans[i + 1] / 128.0); y <= cell((spans[i + 4] - 0.001) / 128.0); y++) {
+                                for (int z = cell(spans[i + 2] / 128.0); z <= cell((spans[i + 5] - 0.001) / 128.0); z++) {
+                                    index.computeIfAbsent(BlockPos.asLong(x, y, z), k -> new IntArrayList(4)).add(i);
+                                }
+                            }
+                        }
+                    }
+
+                    p[g] = new Macro3Collider.Part(spans, index);
+                    boxes += n;
+                    cells += index.size();
+                }
+
+                if (in.read() != -1) {
+                    throw new IOException("Trailing MR-3 collision bytes");
+                }
+
+                GTLEnhancedcore.LOGGER
+                    .info(
+                        "MR-3 loaded {} solid spans and {} indexed cells off-thread in {} ms",
+                        new Object[]{boxes, cells, (System.nanoTime() - start) / 1000000L}
+                    );
+                var17 = p;
+            }
+
+            return var17;
+        } catch (Exception var16) {
+            GTLEnhancedcore.LOGGER.warn("MR-3 hull unavailable, leaving authored blocks", var16);
+            return new Macro3Collider.Part[0];
+        }
+    }
+
+    static VoxelShape shape(Placement p, BlockPos pos, int x, int y, int z, float[] weights) {
+        Macro3Collider.Part[] groups = Macro3Collider.Loader.DATA.getNow(null);
+        if (groups != null && groups.length == 4) {
+            VoxelShape result = Shapes.empty();
+            Vector3f lo = null;
+            Vector3f hi = null;
+            Matrix4f basis = null;
+
+            for (int g = 0; g < groups.length; g++) {
+                float dx = Macro3Site.offset(g, 0, weights);
+                float dy = Macro3Site.offset(g, 1, weights);
+                int bx = (int)Math.floor(x - dx);
+                int by = (int)Math.floor(y - dy);
+                int endX = (int)Math.ceil(x - dx);
+                int endY = (int)Math.ceil(y - dy);
+                Macro3Collider.Part group = groups[g];
+                short[] span = group.spans();
+
+                for (int sx = bx; sx <= endX; sx++) {
+                    for (int sy = by; sy <= endY; sy++) {
+                        IntArrayList list = group.cells().get(BlockPos.asLong(sx, sy, z));
+                        if (list != null) {
+                            for (int k = 0; k < list.size(); k++) {
+                                int i = list.getInt(k);
+                                float ax = Math.max(-0.5F, span[i] / 128.0F + dx - x);
+                                float ay = Math.max(-0.5F, span[i + 1] / 128.0F + dy - y);
+                                float az = Math.max(-0.5F, span[i + 2] / 128.0F - z);
+                                float ex = Math.min(0.5F, span[i + 3] / 128.0F + dx - x);
+                                float ey = Math.min(0.5F, span[i + 4] / 128.0F + dy - y);
+                                float ez = Math.min(0.5F, span[i + 5] / 128.0F - z);
+                                if (!(ax >= ex) && !(ay >= ey) && !(az >= ez)) {
+                                    if (basis == null) {
+                                        basis = p.basis();
+                                        lo = new Vector3f();
+                                        hi = new Vector3f();
+                                    }
+
+                                    basis.transformAab(lo.set(ax, ay, az), hi.set(ex, ey, ez), lo, hi);
+                                    VoxelShape part = Shapes.box(lo.x + 0.5, lo.y + 0.5, lo.z + 0.5, hi.x + 0.5, hi.y + 0.5, hi.z + 0.5);
+                                    result = Shapes.joinUnoptimized(result, part, BooleanOp.OR);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            return result.isEmpty() ? null : result.optimize();
+        } else {
+            return null;
+        }
+    }
+
+    private static final class Loader {
+        static final CompletableFuture<Macro3Collider.Part[]> DATA = CompletableFuture.supplyAsync(Macro3Collider::read);
+    }
+
+    private record Part(short[] spans, Long2ObjectOpenHashMap<IntArrayList> cells) {
+    }
+}

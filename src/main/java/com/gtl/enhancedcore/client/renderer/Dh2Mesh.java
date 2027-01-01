@@ -75,7 +75,7 @@ final class Dh2Mesh {
 
         require("DH-2".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
 
-             && "c99bbebb64f60af7359aa23b7f21ac23181fd743871f0345c5eee3c68630ca03".equals(d.get("gridSha256").getAsString()),"mismatched revision");
+             && "7bdfa67c11fe285b94eff985885b5986ce3e87223459e0b97df7d779a3c4e0e7".equals(d.get("gridSha256").getAsString()),"mismatched revision");
 
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==20,"material count");
 

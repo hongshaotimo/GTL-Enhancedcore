@@ -83,12 +83,78 @@ final class PreviewPageTransformer {
                 "(Lnet/minecraft/world/level/block/state/BlockState;)" + INFO, false);
         delegate(node, "enhanced$formPreview", "loadControllerFormed",
                 "(Ljava/util/Collection;" + CONTROLLER + ")V", false);
-        delegate(node, "enhanced$initializeModule", "initializeModule",
-                "(" + DEFINITION + SHAPE + POS + DIRECTION + DIRECTION + "Z" + MAP + MAP + SET + ")" + CONTROLLER, true);
-        delegate(node, "enhanced$mergeModulePredicates", "mergeModulePredicates",
-                "(" + CONTROLLER + MAP + ")V", false);
+        String module = WIDGET + "$Module";
+        String params = DEFINITION + SHAPE + POS + DIRECTION + DIRECTION + "Z";
+        String initialize = "(" + params + ")L" + module + ";";
+        method(node, "initializeModule", initialize);
+        var createModule = bridge(node, "enhanced$initializeModule", "(" + params + ")Ljava/lang/Object;");
+        for (int slot = 1; slot <= 5; slot++) createModule.instructions.add(new VarInsnNode(Opcodes.ALOAD, slot));
+        createModule.instructions.add(new VarInsnNode(Opcodes.ILOAD, 6));
+        createModule.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, WIDGET, "initializeModule", initialize, false));
+        createModule.instructions.add(new InsnNode(Opcodes.ARETURN));
+        var mc = bridge(node, "enhanced$moduleController", "(Ljava/lang/Object;)" + CONTROLLER);
+        mc.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        mc.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, module));
+        mc.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, module, "controller", "()" + CONTROLLER, false));
+        mc.instructions.add(new InsnNode(Opcodes.ARETURN));
+        var positions = bridge(node, "enhanced$moduleBlocks", "(Ljava/lang/Object;)Ljava/util/Set;");
+        positions.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        positions.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, module));
+        positions.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, module, "blocks", "()" + MAP, false));
+        positions.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "keySet", "()Ljava/util/Set;", true));
+        positions.instructions.add(new InsnNode(Opcodes.ARETURN));
+        discoverModules(node, initializer);
         extractDrop(node);
         extractFinish(node);
+    }
+
+    /** Native fix1 scans every page while attaching the toolbar. A staged page is null until first visited.
+     * Keep its genuine control factory, callback, tooltip, translation and layout, including when a later page
+     * is the first module host. Offscreen shapes are never built by this lookup. */
+    private static void discoverModules(ClassNode node, MethodNode init) {
+        MethodInsnNode match = null;
+        for (var i : init.instructions) if (i instanceof MethodInsnNode c && c.owner.equals("java/util/stream/Stream")
+                && c.name.equals("anyMatch") && c.desc.equals("(Ljava/util/function/Predicate;)Z")) {
+            require(match == null, "ambiguous native module button scan"); match = c;
+        }
+        require(match != null && previousCode(match) instanceof InvokeDynamicInsnNode indy &&
+                previousCode(indy) instanceof MethodInsnNode stream && stream.owner.equals("java/util/Arrays")
+                && stream.name.equals("stream") && previousCode(stream) instanceof FieldInsnNode field &&
+                field.owner.equals(WIDGET) && field.name.equals("patterns"), "missing fix1 module scan");
+        AbstractInsnNode branch = match.getNext();
+        while (branch != null && branch.getOpcode() < 0) branch = branch.getNext();
+        require(branch instanceof JumpInsnNode j && j.getOpcode() == Opcodes.IFEQ, "module scan branch changed");
+        var end = ((JumpInsnNode) branch).label; var last = previousCode(end);
+        require(last != null && last.getOpcode() == Opcodes.POP && previousCode(last) instanceof MethodInsnNode add
+                && add.owner.equals(WIDGET) && add.name.equals("addWidget"), "native module-button factory changed");
+        int hints=0; for(var i=branch.getNext();i!=end;i=i.getNext()) if (i instanceof LdcInsnNode l && "gui.gtlcore.preview.module_hint".equals(l.cst)) hints++;
+        require(hints==1, "native module button identity changed");
+        match.setOpcode(Opcodes.INVOKESTATIC); match.owner = PREPARATION; match.name = "readyPagesMatch";
+        match.desc = "(Ljava/util/stream/Stream;Ljava/util/function/Predicate;)Z"; match.itf = false;
+        String flag="enhanced$moduleButtonInstalled";
+        require(node.fields.stream().noneMatch(f -> f.name.equals(flag)),"duplicate module button state");
+        node.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_SYNTHETIC,flag,"Z",null,null));
+        var method=bridge(node,"enhanced$discoverPageModules","(Ljava/lang/Object;)V");
+        var done=new LabelNode();
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD,0));
+        method.instructions.add(new FieldInsnNode(Opcodes.GETFIELD,WIDGET,flag,"Z"));
+        method.instructions.add(new JumpInsnNode(Opcodes.IFNE,done));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD,1));
+        method.instructions.add(new JumpInsnNode(Opcodes.IFNULL,done));
+        method.instructions.add(new VarInsnNode(Opcodes.ALOAD,1));
+        method.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST,PATTERN));
+        method.instructions.add(new FieldInsnNode(Opcodes.GETFIELD,PATTERN,"modules","Ljava/util/List;"));
+        method.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE,"java/util/List","isEmpty","()Z",true));
+        method.instructions.add(new JumpInsnNode(Opcodes.IFNE,done));
+        copyRange(init,method,branch.getNext(),end,Map.of());
+        method.instructions.add(markModuleButton(flag));
+        method.instructions.add(done); method.instructions.add(new InsnNode(Opcodes.RETURN));
+        init.instructions.insert(last,markModuleButton(flag));
+    }
+
+    private static InsnList markModuleButton(String flag) {
+        var out=new InsnList();out.add(new VarInsnNode(Opcodes.ALOAD,0));out.add(new InsnNode(Opcodes.ICONST_1));
+        out.add(new FieldInsnNode(Opcodes.PUTFIELD,WIDGET,flag,"Z"));return out;
     }
 
     private static void extractDrop(ClassNode node) {
@@ -106,31 +172,32 @@ final class PreviewPageTransformer {
                 end = insn.getNext();
             }
         }
-        require(start instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD && load.var == 5
+        require(start instanceof VarInsnNode load && load.getOpcode() == Opcodes.ALOAD && load.var == 6
                 && end != null, "drop loop signature changed");
-        MethodNode drop = bridge(node, "enhanced$gatherDrop", "(" + MAP + MAP + "Ljava/util/Map$Entry;)V");
+        MethodNode drop = bridge(node, "enhanced$gatherDrop", "(" + MAP + MAP + "Ljava/util/IdentityHashMap;Ljava/util/Map$Entry;)V");
         // New upstream map 2 records native material keys; preserve it alongside the drop count.
         drop.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, WIDGET, "LEVEL",
                 "Lcom/lowdragmc/lowdraglib/utils/TrackedDummyWorld;"));
-        drop.instructions.add(new VarInsnNode(Opcodes.ASTORE, 4));
-        copyRange(original, drop, start, end, Map.of(0, 4, 2, 2, 3, 1, 5, 3, 6, 6, 7, 7, 8, 8, 9, 9));
+        drop.instructions.add(new VarInsnNode(Opcodes.ASTORE, 5));
+        copyRange(original, drop, start, end, Map.ofEntries(Map.entry(0, 5), Map.entry(2, 2), Map.entry(3, 1), Map.entry(4, 3), Map.entry(6, 4), Map.entry(7, 7), Map.entry(8, 8), Map.entry(9, 9), Map.entry(10, 10), Map.entry(11, 11)));
         drop.instructions.add(new InsnNode(Opcodes.RETURN));
     }
 
     private static void extractFinish(ClassNode node) {
         MethodNode original = method(node, "initializePattern",
                 "(Lcom/gregtechceu/gtceu/api/pattern/MultiblockShapeInfo;)L" + PATTERN + ";");
-        AbstractInsnNode start = null;
-        for (var insn : original.instructions) {
-            if (insn instanceof TypeInsnNode type && type.getOpcode() == Opcodes.NEW && type.desc.equals(PATTERN)) {
-                require(start == null, "multiple pattern material finalizations");
-                start = insn;
-            }
-        }
-        require(start != null, "pattern finish signature changed");
-        MethodNode finish = bridge(node, "enhanced$finishPattern",
-                "(" + MAP + SET + CONTROLLER + MAP + MAP + MAP + ")Ljava/lang/Object;");
-        copyRange(original, finish, start, null, Map.of(2, 1, 3, 2, 4, 3, 10, 4, 11, 5, 12, 6, 13, 7));
+        String ctor = "(" + MAP + MAP + CONTROLLER + "Ljava/util/List;)V";
+        int found = 0;
+        for (var i : original.instructions) if (i instanceof MethodInsnNode c && c.owner.equals(PATTERN)
+                && c.name.equals("<init>") && c.desc.equals(ctor)) found++;
+        require(found == 1, "fix1 host/module constructor changed");
+        var finish = bridge(node, "enhanced$finishPattern",
+                "(" + MAP + CONTROLLER + MAP + "Ljava/util/List;)Ljava/lang/Object;");
+        finish.instructions.add(new TypeInsnNode(Opcodes.NEW, PATTERN));
+        finish.instructions.add(new InsnNode(Opcodes.DUP));
+        for (int slot : new int[]{1, 3, 2, 4}) finish.instructions.add(new VarInsnNode(Opcodes.ALOAD, slot));
+        finish.instructions.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, PATTERN, "<init>", ctor, false));
+        finish.instructions.add(new InsnNode(Opcodes.ARETURN));
     }
 
     private static void copyRange(MethodNode original, MethodNode target, AbstractInsnNode start,

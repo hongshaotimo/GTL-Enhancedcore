@@ -1,0 +1,199 @@
+// Reconstructed from the project’s 7.8.24 release (e6053e4b); see docs/核心源码恢复.md.
+package com.gtl.enhancedcore.client.renderer;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.gtl.enhancedcore.GTLEnhancedcore;
+import com.gtl.enhancedcore.common.structure.PackedShm;
+import com.gtl.enhancedcore.common.structure.RiftSite;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.zip.GZIPInputStream;
+
+final class SkeletonRiftMesh {
+    static final String NAME = "skeleton_shift_rift_engine";
+    static final String PATH = "models/formed/skeleton_shift_rift_engine";
+    static final String[] MATERIALS = new String[]{
+        "Oxide",
+        "Carbide",
+        "Scarlet",
+        "Vermilion",
+        "Machined",
+        "Nickel",
+        "Bushing",
+        "Gasket",
+        "Lens",
+        "Emitter",
+        "Corona",
+        "Edge",
+        "Ion",
+        "Stress",
+        "Fibre",
+        "Debris",
+        "Dust",
+        "Field",
+        "Flake"
+    };
+    static final List<String> groups = List.of("Housing", "West.Mid", "West.Top", "West.Low", "East.Mid", "East.Top", "East.Low");
+    final List<SkeletonRiftMesh.Range> ranges = new ArrayList<>();
+    final float[][] color = new float[MATERIALS.length][4];
+
+    private static void require(boolean b) throws IOException {
+        if (!b) {
+            throw new IOException("Invalid SR-1.1 mesh or tracks");
+        }
+    }
+
+    SkeletonRiftMesh(MachineUpload<?> upload) throws IOException {
+        JsonObject j;
+        try (InputStreamReader rd = new InputStreamReader(
+                ((net.minecraft.server.packs.resources.ResourceProvider)upload).open(GTLEnhancedcore.id("models/formed/skeleton_shift_rift_engine.timeline.json")), StandardCharsets.UTF_8
+            )) {
+            j = JsonParser.parseReader(rd).getAsJsonObject();
+        }
+
+        require(j.get("version").getAsString().equals("SR-1.1"));
+
+        for (int var26 = 0; var26 < MATERIALS.length; var26++) {
+            require(j.getAsJsonArray("materialIndex").get(var26).getAsString().equals(MATERIALS[var26]));
+            if (var26 >= 8) {
+                JsonArray a = j.getAsJsonObject("emissive").getAsJsonArray(MATERIALS[var26]);
+
+                for (int k = 0; k < 3; k++) {
+                    this.color[var26][k] = a.get(0).getAsJsonArray().get(k).getAsFloat();
+                }
+
+                this.color[var26][3] = a.get(1).getAsFloat();
+            }
+        }
+
+        try (DataInputStream in = new DataInputStream(PackedShm.open(((net.minecraft.server.packs.resources.ResourceProvider)upload).open(GTLEnhancedcore.id("models/formed/skeleton_shift_rift_engine.bin.gz"))))) {
+            require(in.readInt() == 1397247281 && in.readUnsignedShort() == 7 && in.readUnsignedShort() == 1 && in.readUnsignedShort() == 6);
+            int total = 0;
+
+            for (int g = 0; g < 7; g++) {
+                ShmMesh mesh = ShmMesh.read(in, upload);
+                int cursor = 0;
+
+                for (JsonElement entry : j.getAsJsonObject("shmRanges").getAsJsonArray(groups.get(g))) {
+                    JsonArray a = entry.getAsJsonArray();
+                    int mat = Arrays.asList(MATERIALS).indexOf(a.get(0).getAsString());
+                    int first = a.get(1).getAsInt();
+                    int count = a.get(2).getAsInt();
+                    require(mat >= 0 && mat < 10 && first == cursor && count > 0 && count % 3 == 0 && count <= mesh.indexCount() - cursor);
+                    this.ranges.add(new SkeletonRiftMesh.Range(mesh, g, mat, first, count));
+                    cursor += count;
+                }
+
+                require(cursor == mesh.indexCount());
+                total += cursor;
+            }
+
+            require(total == 284760);
+            JsonArray keys = j.getAsJsonObject("field").getAsJsonArray("weights");
+            require(keys.size() == 289);
+
+            for (int g = 1; g <= 6; g++) {
+                require(
+                    in.readShort() == -1
+                        && in.readShort() == g
+                        && in.readUnsignedByte() == 0
+                        && in.readUnsignedByte() == g - 1
+                        && in.readUnsignedShort() == 289
+                );
+
+                for (int f = 0; f < 289; f++) {
+                    JsonArray row = keys.get(f).getAsJsonArray();
+                    float[] w = new float[5];
+
+                    for (int i = 0; i < 5; i++) {
+                        w[i] = row.get(i).getAsFloat();
+                    }
+
+                    require(Math.abs(in.readFloat() - RiftSite.offset(g, w)) < 1.0E-4F && in.readFloat() == 0.0F && in.readFloat() == 0.0F);
+                }
+
+                require(
+                    in.readUnsignedShort() == 1
+                        && in.readFloat() == 0.0F
+                        && in.readFloat() == 0.0F
+                        && in.readFloat() == 0.0F
+                        && in.readFloat() == 1.0F
+                        && in.readUnsignedShort() == 1
+                        && in.readFloat() == 1.0F
+                        && in.readFloat() == 1.0F
+                        && in.readFloat() == 1.0F
+                );
+            }
+
+            require(in.read() == -1);
+        }
+
+        byte[] raw;
+        try (GZIPInputStream var30 = new GZIPInputStream(((net.minecraft.server.packs.resources.ResourceProvider)upload).open(GTLEnhancedcore.id("models/formed/skeleton_shift_rift_engine.rift.gz")))) {
+            raw = var30.readNBytes(16000001);
+            require(raw.length <= 16000000);
+        }
+
+        ByteBuffer var31 = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+        int var34 = 0;
+
+        for (JsonElement entry : j.getAsJsonObject("field").getAsJsonArray("arrays")) {
+            JsonObject a = entry.getAsJsonObject();
+            int mat = Arrays.asList(MATERIALS).indexOf(a.get("material").getAsString());
+            int nv = a.get("vertices").getAsInt();
+            int ni = a.get("triangles").getAsInt() * 3;
+            require(mat >= 10 && nv > 0 && nv <= 250000 && ni > 0 && ni <= 700000);
+            ShmMesh mesh = ShmMesh.rift(nv, ni, upload);
+            ByteBuffer b = mesh.riftBytes().order(ByteOrder.LITTLE_ENDIAN);
+            int[] offset = new int[7];
+            offset[0] = start(a.getAsJsonArray("position3"), nv * 12, raw.length);
+            offset[1] = start(a.getAsJsonArray("uv2"), nv * 8, raw.length);
+            JsonArray morphs = a.getAsJsonArray("morphs");
+            require(morphs.size() == 5);
+
+            for (int i = 0; i < 5; i++) {
+                offset[i + 2] = start(morphs.get(i).getAsJsonArray(), nv * 12, raw.length);
+            }
+
+            for (int k = 0; k < nv; k++) {
+                for (int i = 0; i < 7; i++) {
+                    int len = i == 1 ? 8 : 12;
+                    b.put(raw, offset[i] + k * len, len);
+                }
+            }
+
+            int at = start(a.getAsJsonArray("indices"), ni * 4, raw.length);
+
+            for (int k = 0; k < ni; k++) {
+                int index = var31.getInt(at + 4 * k);
+                require(index >= 0 && index < nv);
+                b.putInt(index);
+            }
+
+            b.flip();
+            this.ranges.add(new SkeletonRiftMesh.Range(mesh, 7, mat, 0, ni));
+            var34 += ni;
+        }
+
+        require(var34 == 201936);
+    }
+
+    private static int start(JsonArray a, int size, int length) throws IOException {
+        int off = a.get(0).getAsInt();
+        require(a.get(1).getAsInt() == size && off >= 0 && off <= length - size);
+        return off;
+    }
+
+    record Range(ShmMesh mesh, int group, int material, int first, int count) {
+    }
+}

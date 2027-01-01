@@ -76,7 +76,7 @@ final class Aal1Mesh {
 
         require("AAL-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
 
-             && "7c09e2028263a7c7a46ef0eb69dab36073ff42b6021b86e1c6ec2fcbaa2d6fdc".equals(d.get("gridSha256").getAsString()),"mismatched revision");
+             && "8646b11d820624be12491421acfe9bf7ab323315ad16bf36842e3dca5c0187bf".equals(d.get("gridSha256").getAsString()),"mismatched revision");
 
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==24,"material count");
 

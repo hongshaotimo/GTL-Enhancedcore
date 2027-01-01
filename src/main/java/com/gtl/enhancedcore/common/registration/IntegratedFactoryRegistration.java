@@ -52,7 +52,13 @@ public final class IntegratedFactoryRegistration {
                 GTRecipeTypes.MACERATOR_RECIPES, GTRecipeTypes.EXTRACTOR_RECIPES,
                 GTLRecipeTypes.DEHYDRATOR_RECIPES,
                 GTRecipeTypes.CHEMICAL_RECIPES, GTRecipeTypes.MIXER_RECIPES,
-                GTRecipeTypes.CHEMICAL_BATH_RECIPES, GTRecipeTypes.ORE_WASHER_RECIPES
+                GTRecipeTypes.CHEMICAL_BATH_RECIPES, GTRecipeTypes.ORE_WASHER_RECIPES,
+                // Append, never regroup: persisted indices and automatic buffer names use the first 24 positions.
+                GTRecipeTypes.ARC_FURNACE_RECIPES, GTRecipeTypes.FLUID_HEATER_RECIPES,
+                GTLRecipeTypes.LIGHTNING_PROCESSOR_RECIPES, GTRecipeTypes.AUTOCLAVE_RECIPES,
+                GTRecipeTypes.PACKER_RECIPES, GTRecipeTypes.CANNER_RECIPES,
+                GTRecipeTypes.ELECTROMAGNETIC_SEPARATOR_RECIPES, GTRecipeTypes.BREWING_RECIPES,
+                GTRecipeTypes.FERMENTING_RECIPES
         };
     }
 }

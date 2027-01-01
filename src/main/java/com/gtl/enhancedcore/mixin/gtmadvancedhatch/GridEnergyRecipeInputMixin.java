@@ -88,3 +88,4 @@ public abstract class GridEnergyRecipeInputMixin extends NotifiableEnergyContain
         cir.setReturnValue(paid ? null : left);
     }
 }
+

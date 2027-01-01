@@ -36,7 +36,7 @@ final class Elp1Mesh {
         JsonObject d;
         try(var r=new InputStreamReader(open(in,".timeline.json"),StandardCharsets.UTF_8)){d=MeshTimeline.read(r, FIELD, tracks, 2, g -> (g==0?1:46), false);}
         require("ELP-1".equals(d.get("version").getAsString())&&d.get("fps").getAsInt()==20
-             && "8b7abd3d005cc0befdd009b91a8ee726d70958eb857f7c8c00af78bad3aaebcd".equals(d.get("gridSha256").getAsString()),"mismatched revision");
+             && "1abcd68a978120eb0e6779fc27918e02dfaf427cf3da199b2fe9e603d64563fa".equals(d.get("gridSha256").getAsString()),"mismatched revision");
         JsonArray mats=d.getAsJsonArray("materialIndex");require(mats.size()==23,"material count");
         var ids=new HashMap<String,Integer>();
         for(int i=0;i<23;i++) ids.put(mats.get(i).getAsString(),i);
