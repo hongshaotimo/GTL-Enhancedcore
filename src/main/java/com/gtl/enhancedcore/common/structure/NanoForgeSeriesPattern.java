@@ -33,7 +33,6 @@ import static com.gtl.enhancedcore.common.registration.MachineRegistrationSuppor
 /** NFS-H1 native format: a master block pattern plus a non-virtual ADD stage mask. */
 public final class NanoForgeSeriesPattern {
     public static final int W = 100, H = 157, D = 101, X = 50, Y = 80, Z = 73, MAX = 4;
-    private static final String STEM = "/data/gtl_enhancedcore/structures/nano_forge_series";
     private static final ResourceLocation LEGACY_CORE = new ResourceLocation("gtceu", "nano_core");
     private NanoForgeSeriesPattern() {}
 
@@ -93,24 +92,7 @@ public final class NanoForgeSeriesPattern {
         // still accept a thread hatch, but the full-machine cap is checked in socketsError.
         // Give the base ports the native counter so generic port decorators see the
         // declared thread ability and will not inject it into paid-layer predicates.
-        var builder = FactoryBlockPattern.start();
-        var shape = StructurePatterns.data(STEM + ".pattern.gz");
-        var mask = StructurePatterns.data(STEM + ".stages.gz");
-        int[] depth = {0};
-        shape.forEachAisle(rows -> {
-            int z = depth[0]++;
-            for (int y = 0; y < rows.length; y++) {
-                String row = rows[y];
-                for (int x = row.indexOf('#'); x >= 0; x = row.indexOf('#', x + 1)) {
-                    if (mask.symbol(x, y, z) == '4') {
-                        char[] marked = rows[y].toCharArray();
-                        marked[x] = '!';
-                        rows[y] = new String(marked);
-                    }
-                }
-            }
-            builder.aisle(rows);
-        });
+        var builder = geometry();
         builder.where(' ', Predicates.any());
         Stock.FIXED.forEach((symbol, block) -> builder.where(symbol, literal(block)));
         return builder.where('@', Predicates.controller(Predicates.blocks(new IMachineBlock[]{definition.get()})))
@@ -120,17 +102,32 @@ public final class NanoForgeSeriesPattern {
                         .setPreviewCount(0))).build();
     }
 
-    private static final class Mask {
-        static final StructureData SHAPE = StructurePatterns.data(STEM + ".pattern.gz");
-        static final StructureData STAGE = StructurePatterns.data(STEM + ".stages.gz");
-        static final StructureTierLayout NATIVE = create();
-        private static StructureTierLayout create() {
+    private static FactoryBlockPattern geometry() {
+        return StructurePatterns.start(Grid.SHAPE, (x, y, z) -> switch (Grid.STAGE.symbol(x, y, z)) {
+            case '1' -> '#';
+            case '4' -> '!';
+            default -> throw new IllegalStateException("Wrong NFS-H1 port stage");
+        });
+    }
+
+    // Loading the geometry must not initialize the ADD layout or evaluate the machine factory.
+    private static final class Grid {
+        static final StructureData SHAPE = StructurePatterns.data("/data/gtl_enhancedcore/structures/nano_forge_series.pattern.gz");
+        static final StructureData STAGE = StructurePatterns.data("/data/gtl_enhancedcore/structures/nano_forge_series.stages.gz");
+        static {
             if (!SHAPE.dimensions(W,H,D) || !STAGE.dimensions(W,H,D)
                     || SHAPE.symbol(X,Y,Z) != '@' || STAGE.symbol(X,Y,Z) != '1')
                 throw new IllegalStateException("Wrong NFS-H1 anchor or dimensions");
+        }
+    }
+
+    private static final class Mask {
+        static final StructureTierLayout NATIVE = create();
+        private static StructureTierLayout create() {
+            var stages = Grid.STAGE;
             return new StructureTierLayout(1, MAX,
                     () -> Objects.requireNonNull(GTLEnhancedcoreMachines.getNanoForgeSeries()).getPatternFactory().get(),
-                    (aisle,row,col) -> switch (STAGE.symbol(col,row,aisle)) {
+                    (aisle,row,col) -> switch (stages.symbol(col,row,aisle)) {
                         case ' ', '1' -> 0;
                         case '2' -> 2;
                         case '3' -> 3;
@@ -145,7 +142,7 @@ public final class NanoForgeSeriesPattern {
 
     private static char symbol(int packed) {
         var api = StructureTierLayout.Companion;
-        return (char) Mask.SHAPE.symbol(api.column(packed), api.row(packed), PACKED_DEPTH.applyAsInt(packed));
+        return (char) Grid.SHAPE.symbol(api.column(packed), api.row(packed), PACKED_DEPTH.applyAsInt(packed));
     }
     private static final class Ports {
         static final int[] MAIN = Arrays.stream(layout().cells(0)).filter(p -> symbol(p) == '#').toArray();

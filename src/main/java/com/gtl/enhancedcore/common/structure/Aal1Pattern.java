@@ -27,16 +27,11 @@ public final class Aal1Pattern{
    if(Math.abs(dx.getX())!=1||Math.abs(dz.getZ())!=1)throw new IllegalStateException("AAL axes "+dx+" / "+dz);
    var dirs=orig.structureDir;var side=dx.getX()>0?dirs[2]:com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.LEFT;
    var depth=dz.getZ()>0?dirs[0]:com.gregtechceu.gtceu.api.pattern.util.RelativeDirection.FRONT;
-   var b=FactoryBlockPattern.start(depth,dirs[1],side);
+   var b=StructurePatterns.start(
+       "/data/gtl_enhancedcore/structures/advanced_assembly_line/head.pattern.gz",
+       "/data/gtl_enhancedcore/structures/advanced_assembly_line/repeat.pattern.gz",
+       "/data/gtl_enhancedcore/structures/advanced_assembly_line/tail.pattern.gz",depth,dirs[1],side);
    try{
-    for(String part:new String[]{"head","repeat","tail"}){
-     int w=part.equals("repeat")?1:52;try(var raw=Aal1Pattern.class.getResourceAsStream(ROOT+part+".pattern.gz");var br=new BufferedReader(new InputStreamReader(new java.util.zip.GZIPInputStream(raw),StandardCharsets.UTF_8))){
-      String head=br.readLine();if(!head.trim().matches(w+"\\s+43\\s+41"))throw new IOException("AAL size "+head);
-      char[][][] grid=new char[w][43][41];for(int z=0;z<41;z++)for(int y=0;y<43;y++){
-       String row=br.readLine();if(row==null||row.length()!=w)throw new IOException("Truncated "+part);for(int x=0;x<w;x++)grid[x][y][z]=row.charAt(x);
-      }if(br.readLine()!=null)throw new IOException("Trailing rows");for(var col:grid){String[] rows=new String[43];for(int y=0;y<43;y++)rows[y]=new String(col[y]);b.aisle(rows);if(w==1)b.setRepeatable(7,63);}
-     }
-    }
     b.where('@',m[0][2][0]).where('I',m[0][0][1]).where('F',m[0][0][0]).where('O',m[2][0][1]).where('D',m[1][2][0]).where('Y',m[0][3][1]).where('R',m[0][1][0]).where('T',m[0][1][1]).where('A',m[0][2][1]).where('G',m[0][2][2]).where(' ',Predicates.any());
     try(var rd=new InputStreamReader(Aal1Pattern.class.getResourceAsStream(ROOT+"variable.json"),StandardCharsets.UTF_8)){for(var e:JsonParser.parseReader(rd).getAsJsonObject().getAsJsonObject("blocks").entrySet()){
       char c=e.getKey().charAt(0);if("RTAG".indexOf(c)>=0)continue;var id=new ResourceLocation(e.getValue().getAsString());if(!ForgeRegistries.BLOCKS.containsKey(id))throw new IOException("Missing "+id);var block=ForgeRegistries.BLOCKS.getValue(id);BlockState opt=block.defaultBlockState();if((c=='H'||c=='Q')&&block instanceof com.gregtechceu.gtceu.common.block.LampBlock){opt=opt.setValue(com.gregtechceu.gtceu.common.block.LampBlock.INVERTED,true).setValue(com.gregtechceu.gtceu.common.block.LampBlock.LIGHT,true).setValue(com.gregtechceu.gtceu.common.block.LampBlock.BLOOM,false);}final BlockState state=opt;b.where(c,new TraceabilityPredicate(w->w.getBlockState().is(block),StableBlockCandidates.mark(()->new BlockInfo[]{LampPlacement.info(state)})));
