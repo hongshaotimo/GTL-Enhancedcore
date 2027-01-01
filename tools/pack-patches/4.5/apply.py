@@ -68,4 +68,3 @@ def main():
     (args.output/"enhanced_net_laser_circuits.js").write_bytes(laser)
     print("Verified 8 restored non-metal recipes; emitted the two accepted 4.5 scripts only.")
 if __name__=="__main__":main()
-

@@ -161,7 +161,7 @@ public final class FactoryAttachmentRenderer {
     private static final net.minecraft.resources.ResourceLocation GAS_GRATE =
             new net.minecraft.resources.ResourceLocation("gtceu", "assembly_line_grating");
     private static final Direction[] GAS_AXES = {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST};
-    
+
     // The native LGC-V1 match puts the unrotatable controller at pattern (6,3,3), not the authored
     // model datum at (6,1,7). GT may rotate the actual formed body while reporting NORTH.
     // Check the actual, compulsory datum + handed pipe/grate pair, not any optional hatch.

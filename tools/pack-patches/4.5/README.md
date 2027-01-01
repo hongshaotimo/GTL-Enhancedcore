@@ -13,4 +13,3 @@ python tools/pack-patches/4.5/apply.py <4.4的enhanced_rule_edits.js> <新的输
 ```
 
 脚本严格校验原 SHA-256 和成品 SHA-256。不改实例、不覆盖已有目录。生成文件可另行备份后放入目标实例的 `kubejs/server_scripts`；只替换旧的已匹配文件及新增激光脚本。已有自定义脚本不符合摘要时拒绝自动变更，先人工合流。不要覆盖其余 41 份脚本或任务配置。
-

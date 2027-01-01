@@ -159,4 +159,3 @@ final class Dt3Power {
         }
     }
 }
-
